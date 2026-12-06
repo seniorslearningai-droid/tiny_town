@@ -31,8 +31,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .speed button,.top .btn{background:none;border:0;color:#fff;padding:6px 10px;border-radius:8px;min-height:36px;font-weight:700}
 .speed button[aria-pressed=true]{background:var(--accent)}
 .speed button.hot{background:var(--accent)}#fsBtn{font-size:18px;padding:4px 10px}#fsBtn[aria-pressed=true]{background:rgba(255,255,255,.2)}.speed button.hot:hover{filter:brightness(1.08)}
-body.fs .side{display:none}body.fs .game{grid-template-columns:232px minmax(0,1fr)}
-@media(max-width:1050px){body.fs .game{grid-template-rows:minmax(0,1fr)}}
 .speed button:disabled{opacity:.4;cursor:default}
 .top .btn{background:rgba(255,255,255,.12)}
 .game{flex:1;display:grid;grid-template-columns:232px minmax(0,1fr) 262px;min-height:0}
@@ -106,7 +104,8 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 .card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .card button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;min-height:44px;background:var(--bg)}
 .card button.go{background:var(--accent);color:#fff}
-@media(max-width:1050px){.game{grid-template-columns:210px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 36vh}.side{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-content:start}}
+@media(max-width:1050px){.game{grid-template-columns:190px minmax(0,1fr) 220px}}
+@media(max-width:800px){.game{grid-template-columns:190px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 36vh}.side{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-content:start}}
 @media(max-width:640px){body{overflow:auto;height:auto}.game{display:flex;flex-direction:column}.mapwrap{height:min(62vh,calc(68vw + 70px));order:1}.tools{order:2;border:0}.side{order:3;max-height:none}
  .tlist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.tinfo{margin-top:0}.stats{margin-left:0;gap:12px}.brand h1{font-size:22px}.ticker{font-size:12px}}
 #cele{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:linear-gradient(135deg,#ff8a3d,#e5484d);color:#fff;padding:16px 28px;border-radius:18px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35);pointer-events:none;display:flex;flex-direction:column;gap:4px;z-index:5;max-width:70%}
@@ -1896,10 +1895,12 @@ $('#cExport').onclick=async()=>{const name=((($('#cName').value||'').trim()||'ti
 $('#cImport').onclick=()=>$('#cFile').click();
 $('#cFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{save();loadCity(String(r.result))};r.readAsText(f);e.target.value=''};
 // full screen: the real thing where the browser allows it; the side panel tucks away for a bigger map either way
-function toggleFS(){const on=!document.body.classList.contains('fs');document.body.classList.toggle('fs',on);$('#fsBtn').setAttribute('aria-pressed',on);$('#fsBtn').title=on?'Exit full screen (F)':'Full screen (F)';
- if(on){const r=document.documentElement.requestFullscreen?.();if(r)r.catch(()=>{});}else if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
+// full screen hides only the browser's own bars; the side panel with demand always stays
+function toggleFS(){if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});return}
+ const r=document.documentElement.requestFullscreen?.();if(!r){toast('Full screen is not available here.');return}
+ r.catch(()=>toast('Full screen is blocked here. Open the game in its own browser tab to use it.'))}
 $('#fsBtn').onclick=toggleFS;
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs')&&FSWAS)toggleFS();FSWAS=!!document.fullscreenElement});let FSWAS=false;
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;$('#fsBtn').setAttribute('aria-pressed',on);$('#fsBtn').title=on?'Exit full screen (F)':'Full screen (F)'});
 let onYes=null;
 function ask(title,text,yes,fn){$('#mT').textContent=title;$('#mP').textContent=text;$('#mYes').textContent=yes;onYes=fn;$('#modal').hidden=false;$('#mNo').focus()}
 $('#mNo').onclick=()=>$('#modal').hidden=true;
