@@ -115,7 +115,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @media(prefers-reduced-motion:reduce){#toast{transition:none}#cele.go{animation:none}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.07b</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.07c</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -124,7 +124,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
   <div class="st"><span>Happiness</span><b id="sHappy">–</b><i class="hbar"><i id="hFill"></i></i></div>
  </div>
  <div class="speed" role="group" aria-label="Game speed">
-  <button data-sp="0">Pause</button><button data-sp="1">1×</button><button data-sp="2">3×</button><button data-sp="3">10×</button>
+  <button data-sp="0">Pause</button><button data-sp="1">1×</button><button data-sp="2">3×</button><button data-sp="3">10×</button><button data-sp="4">30×</button>
  </div>
  <div class="speed"><button id="citiesBtn" class="hot" title="Save, load and download cities">💾 Save</button><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="restartBtn">Restart</button><button id="newBtn">New city</button><button id="fsBtn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">⛶</button></div>
 </header>
@@ -205,7 +205,7 @@ const B={
  station:{n:'Train station',s:2,cost:1500,up:20,un:800,d:'Put it next to a railway. Two connected stations boost business and land value.'},
 };
 // prices: buildings cost 2.5x their listed base and upkeep doubles (earnings stay as listed)
-for(const k in B){B[k].cost=Math.round(B[k].cost*2.5/50)*50;if(B[k].up>0)B[k].up*=2}
+for(const k in B){B[k].cost=Math.round(B[k].cost*2.5/50)*50;if(B[k].up>0)B[k].up*=2;if(B[k].pw)B[k].pw*=2}
 const UTIL=['coal','wind','solar','pump','sewage','dump','recycle'];
 const Z={R:{n:'Light residential',z:1,cost:12,d:'Low density: single-family houses. Over the years neighbours combine lots into bigger homes (1x2, then 2x2 estates). Families love them. Tip: start your drag on a road to zone both sides of it.'},
  RH:{n:'Heavy residential',z:1,den:1,cost:20,d:'High density: apartments that grow from small blocks into tower complexes up to 4x4. Lots of people, but more power, water and crime. Tip: start your drag on a road to zone both sides of it.'},
@@ -213,7 +213,7 @@ const Z={R:{n:'Light residential',z:1,cost:12,d:'Low density: single-family hous
  CH:{n:'Heavy commercial',z:2,den:1,cost:25,d:'High density: office towers that grow into 4x4 skyscrapers. Need well-educated workers (build schools). Pay sales, office and property tax: the richest taxes in town. Tip: start your drag on a road to zone both sides of it.'},
  I:{n:'Light industrial',z:3,cost:15,d:'Low density: workshops and warehouses (up to 2x2). Jobs for workers without much schooling. Some pollution. Tip: start your drag on a road to zone both sides of it.'},
  IH:{n:'Heavy industrial',z:3,den:1,cost:25,d:'High density: big factories up to 4x4. Lots of jobs for less educated workers and lots of smog. Near schools they turn into clean tech. Tip: start your drag on a road to zone both sides of it.'}};
-Z.AP={n:'Airport zone',port:1,cost:60,un:300,d:'Paint a long zone, at least 6 tiles long and 4 wide. The outer ring stays grass behind a high security fence. It starts as a grass airstrip with a small control tower and terminal and grows into a regional, city and finally an international airport as the town grows (the biggest needs about 12x6 tiles). Planes boost shops, industry and tourism. Loud, so keep it away from homes.'};
+Z.AP={n:'Airport zone',port:1,cost:60,un:300,d:'Paint a long zone, at least 6 tiles long and 5 wide. The outer ring stays grass behind a high security fence. It starts as a grass airstrip with a small control tower and terminal and grows into a regional, city and finally an international airport as the town grows (the biggest needs about 12x6 tiles). Planes boost shops, industry and tourism. Loud, so keep it away from homes.'};
 Z.PK={n:'Park zone',park:1,cost:5,d:'Paint green space near a road. The parks department fills it by itself with parks, playgrounds, fountains, restaurants and pools (paid from city funds, as you can afford them). Bulldoze a park and the zone stays.'};
 Z.SP={n:'Seaport zone',port:2,cost:50,un:200,d:'Paint it along the shore so it touches the water. It starts as a fishing dock and grows into a cargo wharf, a container port and a mega port as industry grows (bigger zones allow bigger ports). Ships boost industry and exports. Noisy and a bit dirty.'};
 const ZN={1:['Light residential','Heavy residential'],2:['Light commercial','Heavy commercial'],3:['Light industrial','Heavy industrial']};
@@ -697,7 +697,7 @@ function portRect(a,b,pt){const cost1=Z[pt===1?'AP':'SP'].cost,cells=[];
  const cost=cells.length*cost1;if(!cells.length||!can(cost))return;st.money-=cost;
  for(const i of cells){breakLot(i);kind[i]=5;pz[i]=pt;zt[i]=0;den[i]=0;lv[i]=0;aban[i]=0;graf[i]=0;tech[i]=0;fam[i]=0;tree[i]=0;pline[i]=0;age[i]=0;cons[i]=0}
  dirty();const C=PCOMP[PCI[cells[0]]];
- if(pt===2&&C&&!C.quay.length)toast('Seaports must touch the water to grow.');else if(pt===1&&C&&(C.L<6||C.W<4))toast('Make the airport zone at least 6 tiles long and 4 wide.');else toast(pt===1?'Airport zone painted. It grows as the town grows.':'Seaport zone painted. Ships will come as industry grows.')}
+ if(pt===2&&C&&!C.quay.length)toast('Seaports must touch the water to grow.');else if(pt===1&&C&&(C.L<6||C.W<5))toast('Make the airport zone at least 6 tiles long and 5 wide.');else toast(pt===1?'Airport zone painted. It grows as the town grows.':'Seaport zone painted. Ships will come as industry grows.')}
 const openT=i=>!kind[i]||kind[i]===6||kind[i]===3&&!lv[i]&&!cons[i]&&!aban[i]&&!fire[i]; // empty land, or a zone with nothing built yet
 function fits(t,x,y){const s=B[t].s;
  for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i))return false}
@@ -733,19 +733,23 @@ $('#zIn').onclick=()=>zoomAt(1.25,W/2,H/2);$('#zOut').onclick=()=>zoomAt(.8,W/2,
 const tileAt=e=>{const r=cv.getBoundingClientRect();setG(viewM());const w=unP(e.clientX-r.left,e.clientY-r.top);return {x:Math.floor(w[0]/S),y:Math.floor(w[1]/S)}};
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const t=tileAt(e);hover=t;
- if(e.button===1||e.button===2||tool==='inspect'){drag={m:'pan',x:e.clientX,y:e.clientY,mv:0,t};return}
+// holding Ctrl (Cmd on a Mac) works like the Look tool: drag to move the map, click to look at a tile
+let CTRL=false;const setCtrl=v=>{if(CTRL===v)return;CTRL=v;cv.style.cursor=v?(drag?.m==='pan'?'grabbing':'grab'):''};
+addEventListener('keydown',e=>{if(e.key==='Control'||e.key==='Meta')setCtrl(true)});addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta')setCtrl(false)});addEventListener('blur',()=>setCtrl(false));
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const t=tileAt(e);hover=t;const look=e.ctrlKey||e.metaKey;setCtrl(look);
+ if(e.button===1||e.button===2||tool==='inspect'||look&&e.button===0){drag={m:'pan',x:e.clientX,y:e.clientY,mv:0,t,look};if(look)cv.style.cursor='grabbing';return}
  if(e.button!==0)return;
  if(tool==='road'||tool==='avenue'||tool==='rail'||tool==='pline')drag={m:'line',a:t,b:t};
  else if(tool==='bulldoze'){beginAction();paint(T(t.x,t.y));drag={m:'paint',last:t}}
  else if(Z[tool])drag={m:!Z[tool].port&&!Z[tool].park&&kind[T(t.x,t.y)]===1?'along':'rect',a:t,b:t};
  else if(B[tool]){const s=B[tool].s;beginAction();place(tool,t.x-((s-1)>>1),t.y-((s-1)>>1));endAction()}});
-cv.addEventListener('pointermove',e=>{const t=tileAt(e);hover=t;if(!drag)return;
+cv.addEventListener('pointermove',e=>{const t=tileAt(e);hover=t;setCtrl(e.ctrlKey||e.metaKey);if(!drag)return;
  if(drag.m==='pan'){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;ox+=dx;oy+=dy;drag.x=e.clientX;drag.y=e.clientY;drag.mv+=Math.abs(dx)+Math.abs(dy)}
  else if(drag.m==='paint'){let {x,y}=drag.last;while(x!==t.x||y!==t.y){if(Math.abs(t.x-x)>=Math.abs(t.y-y))x+=Math.sign(t.x-x);else y+=Math.sign(t.y-y);paint(T(x,y))}drag.last=t}
  else if(drag.m==='rect'||drag.m==='line'||drag.m==='along')drag.b=t});
 cv.addEventListener('pointerup',e=>{if(!drag)return;
- if(drag.m==='pan'&&drag.mv<6&&tool==='inspect'&&e.button===0){const i=T(drag.t.x,drag.t.y);if(i>=0)showInspect(i)}
+ if(CTRL)cv.style.cursor='grab';
+ if(drag.m==='pan'&&drag.mv<6&&(tool==='inspect'||drag.look)&&e.button===0){const i=T(drag.t.x,drag.t.y);if(i>=0)showInspect(i)}
  if(drag.m==='rect'){beginAction();if(Z[tool].park)parkRect(drag.a,drag.b);else if(Z[tool].port)portRect(drag.a,drag.b,Z[tool].port);else zoneRect(drag.a,drag.b,Z[tool].z,Z[tool].den||0);endAction()}
  if(drag.m==='line'){beginAction();buildLine(drag.a,drag.b);endAction()}
  if(drag.m==='along'){beginAction();zoneCells(alongCells(drag.a,drag.b,Z[tool].den||0),Z[tool].z,Z[tool].den||0);endAction()}
@@ -1123,13 +1127,13 @@ function portsScan(){PCOMP=[];PCI=new Int16Array(N).fill(-1);SHIPAT=new Map();
   if(type===2)for(const j of tiles){const x=j%COLS,y=(j/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){if(x+dx<0||x+dx>=COLS||y+dy<0||y+dy>=ROWS)continue;const n=T(x+dx,y+dy);if(ter[n]===1){quay.push([j,dx,dy]);break}}}
   const C={type,tiles,x0,y0,x1,y1,horiz,L,W,stage:stg,age:ag,cons:cn,pw,rd,quay,k};for(const j of tiles)lv[j]=stg;PCOMP.push(C);
   if(type===2&&stg>=1&&quay.length){const ships=stg>=4&&quay.length>=4?2:1;for(let n=0;n<ships;n++){const [j,dx,dy]=quay[Math.floor(quay.length*(n+1)/(ships+1))];const w=T(j%COLS+dx,((j/COLS)|0)+dy);if(w>=0)SHIPAT.set(w,{C,j,dx,dy,n})}}}}
-function portCap(C){if(C.type===1){const L=C.L-2,W=C.W-2;return L>=10&&W>=4?4:L>=8&&W>=3?3:L>=6&&W>=2?2:L>=4&&W>=2?1:0}
+function portCap(C){if(C.type===1){const L=C.L-2,W=C.W-2;return L>=10&&W>=5?4:L>=8&&W>=4?3:L>=6&&W>=4?2:L>=4&&W>=3?1:0}
  if(!C.quay.length)return 0;const a=C.tiles.length;return a>=20?4:a>=12?3:a>=6?2:a>=2?1:0}
 const PGATE={1:[0,0,600,2500,7000],2:[0,0,500,2000,6000]},PWAIT=[0,3,18,24,36];
 function portHint(C){const cap=portCap(C),s=C.stage,nm=PNAME[C.type];
  if(s>=4)return 'Fully grown. Planes and ships keep the town busy.';
  if(C.rd>4)return 'Needs a road within 4 tiles.';if(!C.pw)return 'Needs power.';
- if(cap<=s)return C.type===1?(s===0?'Make the zone at least 6 tiles long and 4 wide (the outer ring is a fenced grass buffer).':'Make the zone bigger to grow: '+nm[s+1]+' needs about '+['','6x4','8x4','10x5','12x6'][s+1]+' tiles.'):(!C.quay.length?'Must touch the water.':'Make the zone bigger to grow into a '+nm[s+1].toLowerCase()+'.');
+ if(cap<=s)return C.type===1?(s===0?'Make the zone at least 6 tiles long and 5 wide (the outer ring is a fenced grass buffer).':'Make the zone bigger to grow: '+nm[s+1]+' needs about '+['','6x5','8x6','10x6','12x7'][s+1]+' tiles.'):(!C.quay.length?'Must touch the water.':'Make the zone bigger to grow into a '+nm[s+1].toLowerCase()+'.');
  const need=PGATE[C.type][s+1];if(need>st.pop&&C.type===1)return nm[s+1]+' needs '+need.toLocaleString('en-US')+' people.';
  return C.cons?'Under construction!':'Growing: '+nm[s+1].toLowerCase()+' coming soon.'}
 function portGrow(pop,ji){for(const C of PCOMP){if(C.cons||C.rd>4||!C.pw)continue;const cap=portCap(C);if(C.stage>=cap)continue;const s=C.stage+1;
@@ -1152,19 +1156,35 @@ function apFence(c,i,px,py,S){const h=S*.42,o=S*.1,post=Math.max(1,S*.025);
   for(const f of [0,.5,1]){const x=ax+(bx-ax)*f,y=ay+(by-ay)*f;seg(c,P(x,y,0),P(x,y,h*1.15),'#5d6670',post)}}}
 // where the tower and terminal go: the row furthest from the runway that has a long enough stretch of real
 // airport tiles (zones painted around existing buildings have gaps), terminal centred in that stretch
+// where the tower and terminal go: the row(s) furthest from the runway with a long enough stretch of real
+// airport tiles (zones painted around existing buildings have gaps). Two rows deep when there is room:
+// a 2x2 control tower and a two-deep terminal; otherwise one row.
 function apLay(C){const s=C.stage;if(Object.prototype.hasOwnProperty.call(C,'lay')&&C.lay.s===s)return C.lay;
  const L=C.L,W=C.W,has=new Set();for(const j of C.tiles){const [u,v]=pUV(C,j);if(u>=0&&v>=0&&u<L&&v<W)has.add(u*64+v)}
- const want=s===1?3:(s===2?2:s===3?3:Math.max(5,Math.min(L-4,(L/3)|0)))+1,minRow=s>=2&&W>=3?2:1;let best=null;
- for(let v=W-1;v>=minRow;v--){for(let u=0;u<L;){if(!has.has(u*64+v)){u++;continue}let e=u;while(e<L&&has.has(e*64+v))e++;
-   const r={v,a:u,e,len:e-u};if(!best||r.len>best.len&&!(best.len>=want))best=r;u=e}if(best&&best.len>=want)break}
- if(!best)best={v:W-1,a:0,e:L,len:L};
- const span=s===1?1:Math.max(1,Math.min(want-1,best.len-1)),t0=s===1?best.a+2:best.a+Math.max(1,Math.floor((best.len-span)/2));
- return C.lay={s,tr:best.v,a:best.a,e:best.e,t0,span}}
-function apRole(C,u,v){const s=C.stage,L=C.L,W=C.W;if(v===0)return 'run';if(W>=3&&v===1&&s>=2)return 'taxi';const lay=apLay(C),tr=lay.tr;
- if(s===1){if(v!==tr)return 'grass';const k=u-lay.a;return k<0||u>=lay.e?'plane':k===0?'sock':k===1?'tower':k===2?'term':k===3?'hangar':'plane'}
- const span=lay.span,t0=lay.t0;
- if(v===tr){if(u>=t0&&u<t0+span)return 'term';if(u===t0-1)return 'tower';if(u>=L-2)return 'hangar';if(s===4&&u===0)return 'garage';if(s>=3&&u===t0+span)return 'fuel';return 'plane'}
- if(W>=4&&v===tr-1&&u>=t0&&u<t0+span)return (u-t0)%2?'apron':'gate';return hh(C.k*7+u*3+v,5)<.45?'plane':'apron'}
+ const minRow=s>=2&&W>=3?2:1,tsp=s===1?1:s===2?3:s===3?4:Math.max(6,Math.min(L-6,(L/3)|0));
+ const find=(D,need)=>{let best=null;for(let v=W-1;v>=minRow+D-1;v--){const ok=x=>{for(let d=0;d<D;d++)if(!has.has(x*64+v-d))return false;return true};
+   for(let u=0;u<L;){if(!ok(u)){u++;continue}let e=u;while(e<L&&ok(e))e++;const r={v,a:u,e,len:e-u};if(!best||r.len>best.len&&best.len<need)best=r;u=e}
+   if(best&&best.len>=need)break}return best};
+ let D=2,tw=2,b=find(2,s===1?4:2+tsp);if(!b||b.len<3){D=1;tw=1;b=find(1,s===1?3:1+tsp)}if(!b){D=1;tw=1;b={v:W-1,a:0,e:L,len:L}}
+ let span,tu,t0;if(s===1){tu=b.a;t0=b.a+tw;span=1}
+ else{span=Math.max(1,Math.min(tsp,b.len-tw));tu=b.a+Math.max(0,Math.floor((b.len-tw-span)/2));t0=tu+tw}
+ return C.lay={s,tr:b.v,D,tw,tu,a:b.a,e:b.e,t0,span,top:b.v-D+1}}
+function apTower(c,cx,cy,s,t,k){const m=k===2?1.75:1,th=S*(s===1?.55:.75+s*.2)*(k===2?1.4:1),cw=S*(s===1?.13:.16+s*.02)*m;
+ if(s===1){for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])seg(c,P(cx+a*S*.14*m,cy+b*S*.14*m,0),P(cx+a*S*.08*m,cy+b*S*.08*m,th),'#9aa3ab',Math.max(1,S*.025*m));
+  for(const f of [.33,.66])seg(c,P(cx-S*.12*m,cy,th*f),P(cx+S*.12*m,cy,th*f),'#9aa3ab',Math.max(1,S*.018*m));
+  box3(c,cx-S*.3*m,cy+S*.2*m,S*.6*m,S*.3*m,0,S*.18,'#e9e2d0','#d9cfb8',1)}
+ else{const bw=S*.36*m,bd=S*.3*m;box3(c,cx-bw,cy-bd,bw*2,bd*2,0,S*.22*m,'#d9dde1','#b9c0c7',1);owins(c,cx-bw,cy-bd,bw*2,bd*2,0,S*.22*m,1,'#dff0fb');cyl(c,cx,cy,S*.1*m,th-S*.22*m,'#eef0f2',0,S*.22*m)}
+ box3(c,cx-cw*1.15,cy-cw*1.15,cw*2.3,cw*2.3,th,S*.03*m,'#cfd5db','#aab3bd',0);box3(c,cx-cw,cy-cw,cw*2,cw*2,th+S*.03*m,S*.14*m,'#2f3a45','#7fc0ea',0);
+ const top=th+S*.17*m;box3(c,cx-cw*1.05,cy-cw*1.05,cw*2.1,cw*2.1,top,S*.025,'#4a5560','#4a5560',0);seg(c,P(cx,cy,top),P(cx,cy,top+S*.22*m),'#5d6670',Math.max(1,S*.02*m));
+ if(s>=3){const a=t*2,rx=Math.cos(a)*S*.1*m,ry=Math.sin(a)*S*.1*m;seg(c,P(cx-rx,cy-ry,top+S*.08*m),P(cx+rx,cy+ry,top+S*.08*m),'#e6e8ea',Math.max(1.2,S*.035*m))}
+ if((t*2|0)%2){const q=P(cx,cy,top+S*.22*m);scr(c,()=>{c.fillStyle='#e5484d';c.fillRect(q[0]-2,q[1]-2,4,4)})}}
+function apRole(C,u,v){const s=C.stage,L=C.L,W=C.W;if(v===0)return 'run';if(W>=3&&v===1&&s>=2)return 'taxi';
+ const y=apLay(C),tr=y.tr,top=y.top,inB=v>=top&&v<=tr;
+ if(inB&&u>=y.tu&&u<y.tu+y.tw)return 'tower';
+ if(s===1){if(v!==tr)return 'grass';const k=u-y.t0;return k===0?'term':k===1?'hangar':k===2?'sock':k>2&&u<y.e?'plane':'grass'}
+ const span=y.span,t0=y.t0;if(inB&&u>=t0&&u<t0+span)return 'term';
+ if(v===tr){if(u>=L-2)return 'hangar';if(s===4&&u===0)return 'garage';if(s>=3&&u===t0+span)return 'fuel'}
+ if(v===top-1&&top-1>=2&&u>=t0&&u<t0+span)return (u-t0)%2?'apron':'gate';return hh(C.k*7+u*3+v,5)<.45?'plane':'apron'}
 function portGround(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;const s=C.stage;let [u,v]=pUV(C,i),bd=false;if(C.type===1&&s)[C,u,v,bd]=apIn(C,i);
  if(C.type===1){if(!s){Rc(c,px,py,S+.5,S+.5,'#d9d4ea');c.strokeStyle='#7a5cd6';c.lineWidth=Math.max(1,S*.06);c.setLineDash([S*.15,S*.1]);setM(c,GM);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([]);CURM=null;return}
   Rc(c,px,py,S+.5,S+.5,'#5fc24a');if(bd)return;const r=apRole(C,u,v);
@@ -1197,19 +1217,14 @@ function portObj(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;const s=C.stage
   else if(r==='plane'){const [x,y]=pXY(C,u,v);plane(c,x+S*.5,y+S*.5,S*(s===1?.42:s===2?.6:.85),dirx,diry,0,cl,s===1)}
   else if(r==='term'&&s===1){const [x,y,w,h]=pRect(C,u,v,.14,.22,.72,.56),th=S*.2;box3(c,x,y,w,h,0,th,'#f1e6d2','#f1e6d2',1);gable(c,x,y,w,h,th,S*.1,'#3d8bfd','#2f6fd0','#f1e6d2');doors(c,x,y,w,h,th,1,'#5d5a55');
    const q=P(x+w/2,y+h/2,th+S*.16);scr(c,()=>{c.font='700 '+Math.max(7,S*.22)+'px Fredoka';c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=2;c.strokeText('✈',q[0],q[1]);c.fillText('✈',q[0],q[1])})}
-  else if(r==='term'){const [x,y,w,h]=pRect(C,u,v,0,.1,1,.8),th=S*(.3+s*.1);box3(c,x,y,w,h,0,th,'#f2f4f6','#8fc3e8',1);owins(c,x,y,w,h,0,th,1,'#dff0fb');
-   {const [cx2,cy2,cw2,ch2]=pRect(C,u,v,0,-.06,1,.18);box3(c,cx2,cy2,cw2,ch2,th*.45,S*.03,'#c9d2da','#aab3bd',0)}
-   if(u===Math.floor((C.L-1)/2)){const [sx,sy,sw,sh2]=pRect(C,u,v,.2,.35,.6,.3);box3(c,sx,sy,sw,sh2,th,S*.12,'#3d8bfd','#2f6fd0',0);const q=P(sx+sw/2,sy+sh2/2,th+S*.2);scr(c,()=>{c.font='700 '+Math.max(8,S*.24)+'px Fredoka';c.textAlign='center';c.fillStyle='#fff';c.fillText('✈',q[0],q[1])})}
-   if(s>=3){setM(c,roofM(th));c.fillStyle='#dfe6ec';c.fillRect(x+w*.1,y+h*.2,w*.8,h*.6);CURM=null}if(s===4&&u%2===0)box3(c,x+w*.35,y+h*.3,w*.3,h*.4,th,S*.12,'#cfe8f8','#9cc8e8',0)}
+  else if(r==='term'){const y0=apLay(C),f0=v>y0.top?0:.1,f1=v<y0.tr?1:.9,[x,y,w,h]=pRect(C,u,v,0,f0,1,f1-f0),th=S*(.4+s*.12);box3(c,x,y,w,h,0,th,'#f2f4f6','#8fc3e8',1);owins(c,x,y,w,h,0,th,1,'#dff0fb');
+   if(v===y0.top){const [cx2,cy2,cw2,ch2]=pRect(C,u,v,0,-.06,1,.18);box3(c,cx2,cy2,cw2,ch2,th*.45,S*.03,'#c9d2da','#aab3bd',0)}
+   if(s>=3){setM(c,roofM(th));c.fillStyle='#dfe6ec';c.fillRect(x+w*.1,y+h*.2,w*.8,h*.6);CURM=null}if(s===4&&u%2===0)box3(c,x+w*.35,y+h*.3,w*.3,h*.4,th,S*.12,'#cfe8f8','#9cc8e8',0);
+   if(u===y0.t0+(y0.span>>1)&&v===y0.top){const [sx,sy,sw,sh2]=pRect(C,u,v,.15,.35,.7,.3);box3(c,sx,sy,sw,sh2,th,S*.14,'#3d8bfd','#2f6fd0',0);const q=P(sx+sw/2,sy+sh2/2,th+S*.24);scr(c,()=>{c.font='700 '+Math.max(9,S*.3)+'px Fredoka';c.textAlign='center';c.fillStyle='#fff';c.fillText('✈',q[0],q[1])})}}
   else if(r==='gate'){const [x,y]=pXY(C,u,v);const [bx,by,bw,bd]=pRect(C,u,v,.42,.55,.16,.5);box3(c,bx,by,bw,bd,S*.1,S*.06,'#e6e8ea','#aab3bd',0);plane(c,x+S*.5,y+S*.45,S*.85,dirx,diry,0,cl,0)}
-  else if(r==='tower'){const cx=px+S*.5,cy=py+S*.5,th=S*(s===1?.55:.75+s*.2),cw=S*(s===1?.13:.16+s*.02);
-   if(s===1){for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])seg(c,P(cx+a*S*.14,cy+b*S*.14,0),P(cx+a*S*.08,cy+b*S*.08,th),'#9aa3ab',Math.max(1,S*.025));seg(c,P(cx-S*.12,cy,th*.5),P(cx+S*.12,cy,th*.5),'#9aa3ab',Math.max(1,S*.018))}
-   else{box3(c,cx-S*.24,cy-S*.2,S*.48,S*.4,0,S*.2,'#d9dde1','#b9c0c7',1);owins(c,cx-S*.24,cy-S*.2,S*.48,S*.4,0,S*.2,1,'#dff0fb');cyl(c,cx,cy,S*.09,th,'#eef0f2')}
-   box3(c,cx-cw*1.15,cy-cw*1.15,cw*2.3,cw*2.3,th,S*.03,'#cfd5db','#aab3bd',0);box3(c,cx-cw,cy-cw,cw*2,cw*2,th+S*.03,S*.14,'#2f3a45','#7fc0ea',0);
-   seg(c,P(cx,cy,th+S*.17),P(cx,cy,th+S*.36),'#5d6670',Math.max(1,S*.02));
-   if(s>=3){const a=t*2,rx=Math.cos(a)*S*.09,ry=Math.sin(a)*S*.09;seg(c,P(cx-rx,cy-ry,th+S*.25),P(cx+rx,cy+ry,th+S*.25),'#e6e8ea',Math.max(1.2,S*.035))}
-   if((t*2|0)%2){const q=P(cx,cy,th+S*.36);scr(c,()=>{c.fillStyle='#e5484d';c.fillRect(q[0]-2,q[1]-2,4,4)})}
-   }
+  else if(r==='tower'){const y0=apLay(C),key=-1-C.k;if(!DEFD.has(key)){DEFD.add(key);
+    const [x1,y1]=pXY(C,y0.tu,y0.top),[x2,y2]=pXY(C,y0.tu+y0.tw-1,y0.tr),cx=(x1+x2)/2+S/2,cy=(y1+y2)/2+S/2,k=y0.tw;
+    PQ.push({d:GM[1]*cx+GM[3]*cy,k:PQ.length,fn:()=>apTower(c,cx,cy,s,t,k),tint:TINT});PQ.sort((p,q)=>p.d-q.d||p.k-q.k)}}
   else if(r==='garage'){const [x,y,w,h]=pRect(C,u,v,.06,.1,.88,.8);box3(c,x,y,w,h,0,S*.4,'#b0b8c0','#9aa3ab',1);faceDo(c,x,y,w,h,()=>{c.fillStyle='#5d636a';for(let k=0;k<4;k++)c.fillRect(x,y+h-S*.4+k*S*.1+S*.03,w,S*.04)})}
   else if(r==='fuel'){const [x,y]=pXY(C,u,v);cyl(c,x+S*.3,y+S*.5,S*.16,S*.22,'#f2f2f2');cyl(c,x+S*.7,y+S*.5,S*.16,S*.22,'#f2f2f2')}
   return}
@@ -1765,7 +1780,7 @@ function order(){if(ORD&&ORDA===ANG)return ORD;ORDA=ANG;const co=Math.cos(ANG),s
 // a big building is drawn when we reach its front-most tile
 const frontT=(x,y,w,h)=>{let best=-1,bd=-1e9;for(const [a,b] of [[x,y],[x+w-1,y],[x,y+h-1],[x+w-1,y+h-1]]){const j=T(a,b);if(j>=0&&DEP[j]>bd){bd=DEP[j];best=j}}return best};
 function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
- const iv=[0,1000,333,100][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;while(acc>=iv){acc-=iv;tick()}}
+ const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;while(acc>=iv){acc-=iv;tick()}}
  NIGHT=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
  DPR=dpr;if(W>0&&!(S>1&&isFinite(ox)&&isFinite(oy)))fit();
  if(ANG!==ANGT){setG(viewM());const w=unP(W/2,H/2),d=ANGT-ANG;ANG=Math.abs(d)<.004?ANGT:ANG+d*Math.min(1,dt/120);setG(viewM());const p=P(w[0],w[1]);ox+=W/2-p[0];oy+=H/2-p[1]}
@@ -1836,7 +1851,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
   Rc(c,px,py,S+.5,S+.5,col)}}
  // preview
  setM(c,GM);
- if(hover&&hover.x>=0&&hover.y>=0&&hover.x<COLS&&hover.y<ROWS){c.lineWidth=2;
+ if(hover&&!(CTRL&&!drag)&&!drag?.look&&hover.x>=0&&hover.y>=0&&hover.x<COLS&&hover.y<ROWS){c.lineWidth=2;
   if(drag?.m==='along'){const dn=Z[tool].den||0,L=alongCells(drag.a,drag.b,dn).filter(i=>zoneOK(i,Z[tool].z,dn));c.fillStyle={R:'rgba(63,184,92,.4)',RH:'rgba(20,128,74,.45)',C:'rgba(61,139,253,.4)',CH:'rgba(31,79,168,.45)',I:'rgba(232,169,28,.45)',IH:'rgba(154,106,8,.5)'}[tool];
    for(const i of L)c.fillRect((i%COLS)*S,((i/COLS)|0)*S,S,S);for(const i of linePath(drag.a,drag.b)){if(i<0||kind[i]!==1)continue;c.strokeStyle='#fff';c.strokeRect((i%COLS)*S+1,((i/COLS)|0)*S+1,S-2,S-2)}
    const q=P((drag.b.x+1)*S,drag.b.y*S),cost=L.length*Z[tool].cost;scr(c,()=>{c.font='700 14px Fredoka';c.textAlign='left';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(fmt(cost),q[0]+6,q[1]+14);c.fillStyle=st.money>=cost?'#fff':'#ff8a8d';c.fillText(fmt(cost),q[0]+6,q[1]+14)})}
