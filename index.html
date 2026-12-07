@@ -115,7 +115,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @media(prefers-reduced-motion:reduce){#toast{transition:none}#cele.go{animation:none}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.07c</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.07d</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -242,7 +242,7 @@ function fixLots(){ // keeps lots tidy after undo, bulldozing or rezoning
  for(let a=0;a<N;a++){if(anc[a]!==a||lw[a]*lh[a]<2)continue;if(rectT(a).some(j=>j<0||anc[j]!==a||kind[j]!==3||zt[j]!==zt[a]||den[j]!==den[a]))breakLot(a)}
  for(let i=0;i<N;i++){const a=anc[i];if(a!==i&&(anc[a]!==a||lw[a]*lh[a]<2||!rectT(a).includes(i))){anc[i]=i;lw[i]=1;lh[i]=1}}}
 function syncLot(a){if(lw[a]*lh[a]<2)return;for(const j of rectT(a))if(j!==a){lv[j]=lv[a];aban[j]=aban[a];tech[j]=tech[a];fam[j]=fam[a]}}
-const consTot=a=>3+lw[a]*lh[a]+(den[a]?3:0);
+const consTot=a=>Math.round(2+lw[a]*lh[a]*.5+(den[a]?2:0));
 function startCons(a){cons[a]=consTot(a);if(!st.seen.cons){st.seen.cons=1;news('Cranes are up! New buildings take a few months to finish.')}}
 // heavy zones may start a big project straight away on empty neighbouring tiles
 const BIGW=[[[1,1],.3],[[1,2],.1],[[2,1],.1],[[2,2],.14],[[2,3],.07],[[3,2],.07],[[3,3],.1],[[4,4],.12]];
@@ -259,8 +259,8 @@ function bigStart(i,dm=0){let r=Math.random(),sz=BIGW[0][0];if(dm>.3)r=Math.max(
 const BRK=new Set();
 function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
  const sz=(dn||z===3?HSZ:LSZ).filter(([w,h])=>w*h>cw*ch&&w>=cw&&h>=ch);if(!sz.length)return;
- const mA=Math.min(...sz.map(([w,h])=>w*h));if(age[a]<Math.min(18,4+mA)*(1-dm*.6)||(mA>=9&&lv[a]<2))return; // bigger buildings take a little longer
- const big=dm>.4?sz.filter(([w,h])=>w*h<=mA*(1+dm*2.5)&&age[a]>=Math.min(18,4+w*h)*(1-dm*.6)):[],pool=big.length&&Math.random()<dm?big:sz.filter(([w,h])=>w*h===mA),order=[...pool].sort((p,q)=>q[0]*q[1]-p[0]*p[1]+Math.random()-.5),ax=a%COLS,ay=(a/COLS)|0;
+ const mA=Math.min(...sz.map(([w,h])=>w*h));if(age[a]<Math.min(10,2+mA*.5)*(1-dm*.6)||(mA>=16&&lv[a]<2))return; // bigger buildings take a little longer
+ const big=dm>.2?sz.filter(([w,h])=>w*h<=mA*(1+dm*3)&&age[a]>=Math.min(10,2+w*h*.5)*(1-dm*.6)):[],pool=big.length&&Math.random()<.4+dm?big:sz.filter(([w,h])=>w*h===mA),order=[...pool].sort((p,q)=>q[0]*q[1]-p[0]*p[1]+Math.random()-.5),ax=a%COLS,ay=(a/COLS)|0;
  for(const [w,h] of order){const pl=[];
  for(let y=ay-(h-ch);y<=ay;y++)for(let x=ax-(w-cw);x<=ax;x++)if(x>=0&&y>=0&&x+w<=COLS&&y+h<=ROWS)pl.push([x,y]);
  pl.sort(()=>Math.random()-.5);
@@ -272,7 +272,7 @@ function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
   for(const j of L){anc[j]=A;lw[j]=1;lh[j]=1;lv[j]=nl;tech[j]=tech[a];fam[j]=fam[a];aban[j]=0}lw[A]=w;lh[A]=h;for(const j of L)cons[j]=0;if(z!==3){const tb=Math.max(tech[a],dm>.6?3:dm>.35?2:dm>.15?1:0);for(const j of L)tech[j]=tb}startCons(A);
   if(!st.seen.merge){st.seen.merge=1;news('Neighbours combined their lots. Bigger buildings are going up!')}
   if(w*h>=16&&!st.seen.mega){st.seen.mega=1;news(dn&&z!==3?'A huge 4x4 tower complex now dominates the skyline!':'A giant 4x4 development opens in town!')}
-  return}}}
+  return true}}return false}
 const FXN={police:'Police',fire:'Fire safety',edu:'Education',health:'Health',fun:'Fun',lv:'Land value',pol:'Pollution',crim:'Crime',ugly:'Eyesore (lowers land value)'};
 
 /* ---------- state ---------- */
@@ -455,6 +455,7 @@ function tick(){
    if(aban[i]>=48){for(const j of L){aban[j]=0;lv[j]=0;fam[j]=0;graf[j]=0;age[j]=0;litter[j]=Math.min(10,litter[j]+4)}breakLot(i);collapsed++;return}
    if(aban[i]){abN+=L.length;if(aban[i]>=24)crumN+=L.length;return}}
   const eNeed=den[i]?35:15;if(z===2&&lv[i]&&M.edu[i]<eNeed)eduCap+=L.length;
+  if(ok&&!cons[i]&&d>-.2&&lv[i]>=1&&Math.random()<.3+Math.max(0,d)*.7&&tryMerge(i,Math.max(0,d)))return; // settled neighbours combine lots into bigger buildings
   if(Math.random()>.35)return;
   if(!ok)return;
   let cap=z===3?3:M.lval[i]<30?1:M.lval[i]<55?2:3;if(z===1&&M.crime[i]>65)cap=1;
@@ -464,8 +465,7 @@ function tick(){
   else if(d>0&&lv[i]<cap&&Math.random()<d*.6*(den[i]?.45:1)){let g=i;if(!lv[i]&&(den[i]||z===3)&&lw[i]*lh[i]===1){const A=bigStart(i,d);if(A>=0)g=A}
    lv[g]++;startCons(g);if(z===3)tech[g]=M.edu[i]>45?1:0;else if(den[i]){const tb=d>.6?3:d>.35?2:d>.15?1:0;for(const j of lotT(g))tech[j]=tb}
    if(lv[i]===4&&!st.seen.lv4){st.seen.lv4=1;news('A grand new building rises in an established neighbourhood!')}}
-  if(z===1)fam[i]=lv[i]&&!den[i]&&M.fun[i]>35&&M.crime[i]<40?1:0;
-  if(d>-.2&&lv[i]>=2&&Math.random()<.12+Math.max(0,d)*.5)tryMerge(i,Math.max(0,d))}; // settled neighbours combine lots into bigger buildings
+  if(z===1)fam[i]=lv[i]&&!den[i]&&M.fun[i]>35&&M.crime[i]<40?1:0;}; 
  for(let i=0;i<N;i++){if(kind[i]!==3||fire[i]||anc[i]!==i)continue;grow(i);syncLot(anc[i])}
  for(let i=0;i<N;i++)if(age[i]<60000)age[i]++;
  if(collapsed&&st.month-(st.lastCol??-99)>12){st.lastCol=st.month;news('An abandoned building collapsed into rubble.')}
