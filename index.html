@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09b</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09c</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -184,7 +184,7 @@ const B={
  sewage:{n:'Sewage plant',s:2,cost:2500,up:25,r:4,fx:{pol:20,ugly:45},sw:500,un:300,d:'Treats wastewater. Villages need one or health drops.'},
  dump:{n:'Landfill',s:2,cost:800,up:10,r:5,fx:{pol:40,ugly:60},gb:500,d:'Takes the trash. Smelly, so keep it away from homes.'},
  recycle:{n:'Recycling center',s:2,cost:3000,up:30,gb:700,un:800,d:'Takes more trash than a landfill and stays clean.'},
- police:{n:'Police station',s:2,cost:900,up:30,r:9,fx:{police:100},d:'Cuts crime nearby and breaks up protests. Safer streets raise land value.'},
+ police:{n:'Police station',s:2,cost:900,up:30,r:9,fx:{police:100},d:'Cuts crime and breaks up protests. Strongest right around the station, fading slowly well past the circle. Safer streets raise land value.'},
  firest:{n:'Fire station',s:2,cost:900,up:30,r:9,fx:{fire:100},d:'Puts out fires fast and stops them spreading.'},
  clinic:{n:'Hospital',s:2,cost:2500,up:50,r:10,fx:{health:100},un:300,d:'Keeps people healthy and happy.'},
  school:{n:'School',s:2,cost:1200,up:35,r:9,fx:{edu:100},d:'Smarter workers earn more, pay more tax and commit less crime. Raises land value.'},
@@ -325,6 +325,9 @@ let U={},D={R:1,C:.6,I:1},stats={};
 function stamp(m,cx,cy,r,v){
  for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;
   const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<=r)m[i]+=v*Math.min(1,1.3-d/r)}}
+// a softer spread: strongest at the centre, fading gently far beyond the main circle
+function stampSoft(m,cx,cy,r,v){const R=r*1.8,s2=r*.7;for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){const i=T(x,y);if(i<0)continue;
+  const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<=R)m[i]+=v*1.15/(1+(d/s2)*(d/s2))*(1-Math.max(0,d-r)/(R-r)*.5)}}
 function railNet(){ // which stations share a railway
  const comp=new Int16Array(N).fill(-1);let c=0;
  for(let i=0;i<N;i++)if(kind[i]===2&&comp[i]<0){const q=[i];comp[i]=c;while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;
@@ -372,7 +375,7 @@ function maps(){
  const eduAll=blds.some(b=>b&&b.t==='univ')?10:0;
  for(const b of blds){if(!b)continue;const d=B[b.t],c=b.s/2;
   if(b.t==='park'){b.stage=Math.min(3,Math.floor((st.month-(b.born??-999))/36));stamp(M.fun,b.x+c,b.y+c,d.r,b.stage*10);stamp(M.lv,b.x+c,b.y+c,d.r,b.stage*5)}
-  if(d.fx&&b.pow!==false)for(const k in d.fx)stamp(M[k],b.x+c,b.y+c,d.r,d.fx[k]);
+  if(d.fx&&b.pow!==false)for(const k in d.fx)(k==='police'?stampSoft:stamp)(M[k],b.x+c,b.y+c,d.r,d.fx[k]);
   if(b.t==='station'&&b.active)stamp(M.lv,b.x+1,b.y+1,7,25);
   if(b.t==='park'){b.pier=[[0,-1],[1,0],[0,1],[-1,0]].some(([dx,dy])=>{const j=T(b.x+dx,b.y+dy);return j>=0&&ter[j]});if(b.pier){stamp(M.lv,b.x+.5,b.y+.5,4,15);stamp(M.fun,b.x+.5,b.y+.5,4,10)}}}
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;
