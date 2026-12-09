@@ -115,7 +115,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @media(prefers-reduced-motion:reduce){#toast{transition:none}#cele.go{animation:none}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.08</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.08b</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -221,7 +221,7 @@ const ZG={1:['#6fcc58','#8fcf74'],2:['#d3d9e0','#bcc6d4'],3:['#cfc6b2','#c2b59a'
 // lot sizes neighbours can combine into, smallest first
 const LSZ=[[1,2],[2,1],[2,2]],HSZ=[[1,2],[2,1],[2,2],[2,3],[3,2],[3,3],[4,4]];
 const MISC={pline:{n:'Power line',cost:15,d:'Carries power from plants to the city. Homes, shops and buildings pass power to their neighbours, but roads and empty land do not: run lines across them. Lines can follow roads. Over water $40.'},
- inspect:{n:'Look',d:'Click a tile to see how it is doing. Drag to move the map. Touchpad: swipe with two fingers to move, pinch to zoom. Keys: arrows or W A S D move, + and − zoom, 0 fits the whole map, Q and E turn it. Hold Ctrl with any tool to look and drag.'},
+ inspect:{n:'Look',d:'Shortcut: L or Esc. Click a tile to see how it is doing. Drag to move the map. Touchpad: swipe with two fingers to move, pinch to zoom. Keys: arrows or W A S D move, + and − zoom, 0 fits the whole map, Q and E turn it. Hold Ctrl with any tool to look and drag.'},
  bulldoze:{n:'Bulldozer',cost:10,d:'Clear roads, zones, trees and buildings.'},
  avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). Over water it becomes a wide bridge ($250).'},
  road:{n:'Road',cost:25,d:'Zones only grow within 4 tiles of a road. Too few roads cause traffic jams. Over water it becomes a bridge ($150). Drag to plan a route; it is built when you let go. Esc cancels.'},
@@ -769,6 +769,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key!=='Escape')r
  if(!e.ctrlKey&&!e.metaKey&&(k==='0'||k==='Home')){fit();return}
  if(k===' '){setSpeed(st.speed?0:1);e.preventDefault()}else if(k==='Escape'){if(!$('#cities').hidden){$('#cities').hidden=true}else if(!$('#modal').hidden){$('#modal').hidden=true}else if(drag&&drag.m!=='pan'){if(drag.m==='paint'){endAction();undo(true)}drag=null;toast('Cancelled.')}else if(tool!=='inspect')selectTool('inspect');else closeInspect()}
  else if(!e.ctrlKey&&!e.metaKey&&(k==='f'||k==='F'))toggleFS();
+ else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(k==='l'||k==='L'))selectTool('inspect');
  else if(!e.ctrlKey&&!e.metaKey&&'qQeE'.includes(k))rotateView(k.toLowerCase()==='q'?-1:1);
  else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();if(drag?.m==='paint'){endAction();drag=null}undo()}});
 
