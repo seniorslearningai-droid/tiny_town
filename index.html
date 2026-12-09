@@ -115,7 +115,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @media(prefers-reduced-motion:reduce){#toast{transition:none}#cele.go{animation:none}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.07d</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.08</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -221,7 +221,7 @@ const ZG={1:['#6fcc58','#8fcf74'],2:['#d3d9e0','#bcc6d4'],3:['#cfc6b2','#c2b59a'
 // lot sizes neighbours can combine into, smallest first
 const LSZ=[[1,2],[2,1],[2,2]],HSZ=[[1,2],[2,1],[2,2],[2,3],[3,2],[3,3],[4,4]];
 const MISC={pline:{n:'Power line',cost:15,d:'Carries power from plants to the city. Homes, shops and buildings pass power to their neighbours, but roads and empty land do not: run lines across them. Lines can follow roads. Over water $40.'},
- inspect:{n:'Look',d:'Click a tile to see how it is doing. Drag to move the map.'},
+ inspect:{n:'Look',d:'Click a tile to see how it is doing. Drag to move the map. Touchpad: swipe with two fingers to move, pinch to zoom. Keys: arrows or W A S D move, + and − zoom, 0 fits the whole map, Q and E turn it. Hold Ctrl with any tool to look and drag.'},
  bulldoze:{n:'Bulldozer',cost:10,d:'Clear roads, zones, trees and buildings.'},
  avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). Over water it becomes a wide bridge ($250).'},
  road:{n:'Road',cost:25,d:'Zones only grow within 4 tiles of a road. Too few roads cause traffic jams. Over water it becomes a bridge ($150). Drag to plan a route; it is built when you let go. Esc cancels.'},
@@ -732,7 +732,13 @@ function zoomAt(f,mx,my){const ns=clamp(S*f,S0*.8,90);setG(viewM());const w=unP(
 $('#zIn').onclick=()=>zoomAt(1.25,W/2,H/2);$('#zOut').onclick=()=>zoomAt(.8,W/2,H/2);$('#zFit').onclick=fit;$('#rL').onclick=()=>rotateView(-1);$('#rR').onclick=()=>rotateView(1);
 const tileAt=e=>{const r=cv.getBoundingClientRect();setG(viewM());const w=unP(e.clientX-r.left,e.clientY-r.top);return {x:Math.floor(w[0]/S),y:Math.floor(w[1]/S)}};
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let padT=0;
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,now=performance.now();
+ if(e.ctrlKey){zoomAt(Math.exp(-clamp(e.deltaY,-60,60)*.012),mx,my);return} // pinch on a touchpad (and Ctrl + wheel)
+ const k=e.deltaMode===1?24:e.deltaMode===2?400:1,dx=e.deltaX*k,dy=e.deltaY*k;
+ const wheel=e.deltaMode!==0||(dx===0&&Math.abs(dy)>=50&&Number.isInteger(dy)&&now-padT>400); // a mouse wheel clicks in big whole steps
+ if(wheel){zoomAt(dy<0?1.12:.89,mx,my);return}
+ padT=now;ox-=dx;oy-=dy},{passive:false});
 // holding Ctrl (Cmd on a Mac) works like the Look tool: drag to move the map, click to look at a tile
 let CTRL=false;const setCtrl=v=>{if(CTRL===v)return;CTRL=v;cv.style.cursor=v?(drag?.m==='pan'?'grabbing':'grab'):''};
 addEventListener('keydown',e=>{if(e.key==='Control'||e.key==='Meta')setCtrl(true)});addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta')setCtrl(false)});addEventListener('blur',()=>setCtrl(false));
@@ -755,9 +761,13 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;
  if(drag.m==='along'){beginAction();zoneCells(alongCells(drag.a,drag.b,Z[tool].den||0),Z[tool].z,Z[tool].den||0);endAction()}
  if(drag.m==='paint')endAction();drag=null});
 cv.addEventListener('pointerleave',()=>{if(!drag)hover=null});
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key!=='Escape')return;const k=e.key,p=40;
- if(k==='ArrowLeft')ox+=p;else if(k==='ArrowRight')ox-=p;else if(k==='ArrowUp')oy+=p;else if(k==='ArrowDown')oy-=p;
- else if(k===' '){setSpeed(st.speed?0:1);e.preventDefault()}else if(k==='Escape'){if(!$('#cities').hidden){$('#cities').hidden=true}else if(!$('#modal').hidden){$('#modal').hidden=true}else if(drag&&drag.m!=='pan'){if(drag.m==='paint'){endAction();undo(true)}drag=null;toast('Cancelled.')}else if(tool!=='inspect')selectTool('inspect');else closeInspect()}
+const PANK={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1],a:[1,0],d:[-1,0],w:[0,1],s:[0,-1]},HELD=new Set();
+addEventListener('keyup',e=>{HELD.delete(e.key.length===1?e.key.toLowerCase():e.key)});addEventListener('blur',()=>HELD.clear());
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key!=='Escape')return;const k=e.key,kk=k.length===1?k.toLowerCase():k;
+ if(PANK[kk]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){HELD.add(kk);e.preventDefault();return}
+ if(!e.ctrlKey&&!e.metaKey&&(k==='+'||k==='=')){zoomAt(1.2,W/2,H/2);return}if(!e.ctrlKey&&!e.metaKey&&(k==='-'||k==='_')){zoomAt(1/1.2,W/2,H/2);return}
+ if(!e.ctrlKey&&!e.metaKey&&(k==='0'||k==='Home')){fit();return}
+ if(k===' '){setSpeed(st.speed?0:1);e.preventDefault()}else if(k==='Escape'){if(!$('#cities').hidden){$('#cities').hidden=true}else if(!$('#modal').hidden){$('#modal').hidden=true}else if(drag&&drag.m!=='pan'){if(drag.m==='paint'){endAction();undo(true)}drag=null;toast('Cancelled.')}else if(tool!=='inspect')selectTool('inspect');else closeInspect()}
  else if(!e.ctrlKey&&!e.metaKey&&(k==='f'||k==='F'))toggleFS();
  else if(!e.ctrlKey&&!e.metaKey&&'qQeE'.includes(k))rotateView(k.toLowerCase()==='q'?-1:1);
  else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();if(drag?.m==='paint'){endAction();drag=null}undo()}});
@@ -1780,6 +1790,7 @@ function order(){if(ORD&&ORDA===ANG)return ORD;ORDA=ANG;const co=Math.cos(ANG),s
 // a big building is drawn when we reach its front-most tile
 const frontT=(x,y,w,h)=>{let best=-1,bd=-1e9;for(const [a,b] of [[x,y],[x+w-1,y],[x,y+h-1],[x+w-1,y+h-1]]){const j=T(a,b);if(j>=0&&DEP[j]>bd){bd=DEP[j];best=j}}return best};
 function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
+ if(HELD.size){let mx=0,my=0;for(const k of HELD){mx+=PANK[k][0];my+=PANK[k][1]}const v=Math.min(dt,50)*.75;ox+=mx*v;oy+=my*v}
  const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;while(acc>=iv){acc-=iv;tick()}}
  NIGHT=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
  DPR=dpr;if(W>0&&!(S>1&&isFinite(ox)&&isFinite(oy)))fit();
