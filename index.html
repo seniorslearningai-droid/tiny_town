@@ -115,7 +115,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @media(prefers-reduced-motion:reduce){#toast{transition:none}#cele.go{animation:none}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.08f</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.08i</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -220,7 +220,7 @@ const ZN={1:['Light residential','Heavy residential'],2:['Light commercial','Hea
 const ZG={1:['#6fcc58','#8fcf74'],2:['#d3d9e0','#bcc6d4'],3:['#cfc6b2','#c2b59a']},ZM={1:['#3fb85c','#14804a'],2:['#3d8bfd','#1f4fa8'],3:['#e8a91c','#9a6a08']};
 // lot sizes neighbours can combine into, smallest first
 const LSZ=[[1,2],[2,1],[2,2],[4,4]],HSZ=[[1,2],[2,1],[2,2],[2,3],[3,2],[3,3],[4,4]];
-const MISC={pline:{n:'Power line',cost:15,d:'Carries power from plants to the city. Homes, shops and buildings pass power to their neighbours, but roads and empty land do not: run lines across them. Lines can follow roads. Over water $40.'},
+const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and water. Roads, zones and buildings already pass power along, so you only need lines to reach places with no road. Over water $40.'},
  inspect:{n:'Look',d:'Shortcut: L or Esc. Click a tile to see how it is doing. Drag to move the map. Touchpad: swipe with two fingers to move, pinch to zoom. Keys: arrows or W A S D move, + and − zoom, 0 fits the whole map, Q and E turn it. Hold Ctrl with any tool to look and drag.'},
  bulldoze:{n:'Bulldozer',cost:10,d:'Shortcut: B. Drag a square to clear roads, zones, trees and buildings. Land must be cleared before it can be zoned again.'},
  avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). Over water it becomes a wide bridge ($250).'},
@@ -345,9 +345,9 @@ function utilities(){
  use.sw=st.peak>=300?Math.round(use.wa*.8):0;if(st.peak<150)use.gb=0;
  const ratio=k=>use[k]?sup[k]/use[k]:sup[k]?9:0;
  U={sup,use,rp:ratio('pw'),rw:ratio('wa'),swShort:use.sw>sup.sw,gbShort:use.gb>sup.gb};
- // power travels through connected zones, buildings and power lines; each network shares only its own plants
+ // power travels through connected zones, buildings, roads and power lines; each network shares only its own plants
  const net=new Int32Array(N).fill(-1),nS=[],nU=[];let nn=0;
- const cond=i=>kind[i]===3||kind[i]===4||kind[i]===5||pline[i];
+ const cond=i=>kind[i]===1||kind[i]===3||kind[i]===4||kind[i]===5||kind[i]===6||pline[i];
  for(let i=0;i<N;i++)if(cond(i)&&net[i]<0){const q=[i];net[i]=nn;nS.push(0);nU.push(0);
   while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&net[k]<0&&cond(k)){net[k]=nn;q.push(k)}}}nn++}
  blds.forEach(b=>{if(!b)return;const d=B[b.t],n=net[T(b.x,b.y)];if(d.pw)nS[n]+=d.pw;else if(!UTIL.includes(b.t))nU[n]+=d.use??5});
@@ -486,13 +486,14 @@ function tick(){
  for(let i=0;i<N;i++){if(kind[i]===1)roads+=(ter[i]?2:.6)*(den[i]?1.6:1);if(kind[i]===2)roads+=ter[i]?2:.8}
  const avgLv=pop?lvW/pop:0; // pricier homes attract richer residents who pay more tax
   // where the money comes from: every resident and business pays tax, plus tourism, exports and side income
- const k=st.tax/100*6.5,svcUp=blds.reduce((a,b)=>a+(b&&B[b.t].up>0?B[b.t].up:0),0),biz=blds.reduce((a,b)=>a+(b&&B[b.t].up<0?-B[b.t].up:0),0);
+ const k=st.tax/100*4.5,svcUp=blds.reduce((a,b)=>a+(b&&B[b.t].up>0?B[b.t].up:0),0),biz=blds.reduce((a,b)=>a+(b&&B[b.t].up<0?-B[b.t].up:0),0);
  const tf=st.tax/9;let tour=0;for(const b of blds)if(b){tour+=B[b.t].tour||0;if(b.t==='park'&&b.pier)tour+=6}
  tour*=(.4+happy/100)*(air?1.6:1)*(act?1.2:1);
  const inc0={homes:pop*(.55+avgEdu/120+avgLv/100)*k,sales:(cS+cO*.4+svc*.5)*.3*k*(.6+happy/120),offices:cO*.3*k*(.5+avgEdu/60),cprop:cPv*.05*k,industry:ji*.38*k,tourism:tour,
   exports:ji*.35*Math.min(1.6,(blds.some(b=>b&&b.t==='seaport')?1:0)+PCOMP.reduce((a,C)=>a+(C.type===2?C.stage*.3:0),0)),power:Math.min(250,Math.max(0,U.sup.pw-U.use.pw)*.06),business:biz},inc={...inc0,tourism:inc0.tourism*tf,exports:inc0.exports*tf,business:inc0.business*tf};
  let loanPay=0;st.loans=(st.loans||[]).filter(l=>{loanPay+=l.pay;return --l.left>0});
- const cost={services:svcUp,roads,loans:loanPay};
+ const ramp=.15+.85*Math.min(1,pop/20000),Uu=U.use||{}; // running a big city costs more per person than a village
+ const cost={services:svcUp*(1+ramp),staff:pop*.6*ramp,utilRun:((Uu.pw||0)*.45+(Uu.wa||0)*.33+(Uu.sw||0)*.26+(Uu.gb||0)*.26)*ramp,roads:roads*(1+2*ramp),loans:loanPay};
  const tin=Object.values(inc).reduce((a,b)=>a+b,0),tout=Object.values(cost).reduce((a,b)=>a+b,0);
  st.money+=tin-tout;st.lastIn=tin;st.lastOut=tout;st.budget={inc,cost};
  if(st.money<0){st.debtM=(st.debtM||0)+1;if(st.debtM===1)news('We are in the red! Workers go unpaid, people are unhappy and fewer want to move here.');
@@ -588,7 +589,7 @@ function ui(){
 }
 function renderBudget(){const b=st.budget;const el=$('#bud');el.innerHTML='';if(!b){el.innerHTML='<dt>Press play to collect taxes.</dt><dd></dd>';return}
  const IN=[['Taxes from homes','homes'],['Sales tax (shops)','sales'],['Office income tax','offices'],['Property tax (shops & offices)','cprop'],['Taxes from industry','industry'],['Tourism','tourism'],['Exports (seaport)','exports'],['Selling spare power','power'],['Restaurants & casinos','business']],
-  OUT=[['Building upkeep','services'],['Roads & rail','roads'],['Loan payments','loans']];
+  OUT=[['Building upkeep','services'],['City workers (wages)','staff'],['Running power, water & trash','utilRun'],['Roads & rail','roads'],['Loan payments','loans']];
  const row=(n,v,cl,tot)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=n;dd.textContent=(v<0?'−':'+')+fmt(Math.abs(v));dd.className=cl;if(tot){dt.className='tot';dd.classList.add('tot')}el.append(dt,dd)};
  for(const [n,k] of IN)if(b.inc[k]>=1)row(n,b.inc[k],'g');for(const [n,k] of OUT)if(b.cost[k]>=1)row(n,-b.cost[k],'r');
  const net=st.lastIn-st.lastOut;row('Each month',net,net>=0?'g':'r',1);
@@ -1712,8 +1713,18 @@ function bld(c,k,x,y,S,t,id=-1){const W=S*(B[k].s);
   c.save();c.translate(x+W*.5,y+W*.3);c.rotate(t*2.4);for(let b=0;b<3;b++){c.rotate(2.094);RR(c,-W*.035,-W*.42,W*.07,W*.42,W*.03,'#fff')}c.restore();Ci(c,x+W*.5,y+W*.3,W*.06,'#c9ced3')});break;
  case 'solar':lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q<2;q++){RR(c,x+W*(.06+q*.47),y+W*(.06+r*.31),W*.41,W*.25,2,'#2b4c86');
    c.strokeStyle='#6f94d6';c.lineWidth=1;c.beginPath();for(let l=1;l<4;l++){const lx=x+W*(.06+q*.47)+W*.41*l/4;c.moveTo(lx,y+W*(.06+r*.31));c.lineTo(lx,y+W*(.31+r*.31))}c.stroke()}break;
- case 'pump':lot(c,x,y,W,'#cdd5c0');withBB(c,x+W*.5,y+W*.9,()=>{c.strokeStyle='#7a8088';c.lineWidth=Math.max(1,W*.05);c.beginPath();c.moveTo(x+W*.3,y+W*.9);c.lineTo(x+W*.42,y+W*.45);c.moveTo(x+W*.7,y+W*.9);c.lineTo(x+W*.58,y+W*.45);c.stroke();
-  Ci(c,x+W*.5,y+W*.36,W*.28,'#4aa8e8');Ci(c,x+W*.42,y+W*.28,W*.1,'#9fd4f5')});break;
+ case 'pump':{lot(c,x,y,W,'#cdd5c0');Rc(c,x+W*.04,y+W*.04,W*.92,W*.92,'#bfc6b6'); // waterworks: tower, pump house, pipes and a well
+  const cx=x+W*.32,cy=y+W*.32,lz=W*.5,tr=W*.17,th=W*.2,lw2=Math.max(1,W*.025);
+  const pq=Math.sin(t*1.5)*.5+.5;Ci(c,x+W*.25,y+W*.76,W*.17,'#8e948c');Ci(c,x+W*.25,y+W*.76,W*.14,'#3d8bfd');c.globalAlpha=.5*(1-pq);c.strokeStyle='#cfe8f8';c.lineWidth=1;setM(c,GM);c.beginPath();c.arc(x+W*.25,y+W*.76,W*(.03+pq*.1),0,7);c.stroke();c.globalAlpha=1;CURM=null;
+  for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]])seg(c,P(cx+dx*W*.13,cy+dy*W*.13,0),P(cx+dx*W*.09,cy+dy*W*.09,lz),'#7d868f',lw2);
+  for(const z of [lz*.35,lz*.7])for(const [p,q] of [[[-1,-1],[1,-1]],[[1,-1],[1,1]],[[1,1],[-1,1]],[[-1,1],[-1,-1]]]){const f=.13-(z/lz)*.04;seg(c,P(cx+p[0]*W*f,cy+p[1]*W*f,z),P(cx+q[0]*W*f,cy+q[1]*W*f,z),'#9aa3ab',Math.max(.6,W*.012))}
+  seg(c,P(cx,cy,lz),P(cx,cy,W*.04),'#5d6670',Math.max(1.2,W*.035));seg(c,P(cx,cy,W*.04),P(x+W*.6,y+W*.7,W*.04),'#5d6670',Math.max(1.2,W*.035));seg(c,P(x+W*.25,y+W*.76,W*.04),P(x+W*.55,y+W*.76,W*.04),'#3a7fc0',Math.max(1.2,W*.035));
+  cyl(c,cx,cy,tr,th,'#4aa8e8',0,lz);cyl(c,cx,cy,tr*1.01,W*.035,'#f2f4f6',0,lz+th*.45);cyl(c,cx,cy,tr*1.04,W*.07,'#3a7fc0',1,lz+th);
+  seg(c,P(cx+tr,cy,lz),P(cx+tr,cy,lz+th),'#5d6670',Math.max(.6,W*.012));
+  const hx=x+W*.52,hy=y+W*.55,hw=W*.38,hd=W*.32,hh2=W*.22;box3(c,hx,hy,hw,hd,0,hh2,'#c9785a','#b5654a',1);gable(c,hx,hy,hw,hd,hh2,W*.1,'#6b7580','#59626b','#c9785a');
+  faceDo(c,hx,hy,hw,hd,()=>{c.fillStyle='#5b4636';c.fillRect(hx+hw*.15,hy+hd-hh2*.75,hw*.22,hh2*.75);c.fillStyle='#8fc3e8';c.fillRect(hx+hw*.55,hy+hd-hh2*.7,hw*.3,hh2*.35)});
+  const vw=P(hx+hw*.5,hy+hd+W*.02,hh2*.25);scr(c,()=>{c.strokeStyle='#e5484d';c.lineWidth=Math.max(1,W*.02);c.beginPath();c.arc(vw[0],vw[1],Math.max(1.5,W*.045),0,7);c.stroke();const an=t*2;c.beginPath();c.moveTo(vw[0]-Math.cos(an)*W*.045,vw[1]-Math.sin(an)*W*.045);c.lineTo(vw[0]+Math.cos(an)*W*.045,vw[1]+Math.sin(an)*W*.045);c.stroke()});
+  break}
  case 'sewage':lot(c,x,y,W,'#c4c7c0');for(const [a,b] of [[.3,.32],[.7,.62]]){Ci(c,x+W*a,y+W*b,W*.22,'#8e948c');Ci(c,x+W*a,y+W*b,W*.17,'#8a9a5b');Ci(c,x+W*a+W*.04*Math.sin(t*2),y+W*b,W*.03,'#c8d39a')}
   block(c,x+W*.06,y+W*.88,W*.3,W*.08,W*.12,'#9da3a8','#d7dade');break;
  case 'dump':lot(c,x,y,W,'#a8916b');for(const [a,b,r] of [[.32,.4,.24],[.66,.62,.26],[.3,.78,.14]]){Ci(c,x+W*a,y+W*b,W*r,'#8a7350');Ci(c,x+W*a-W*r*.3,y+W*b-W*r*.3,W*r*.4,'#9d8660')}
@@ -1960,7 +1971,8 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
  const blink=(t*2.5|0)%2,br=Math.max(5,S*.28); // flashing lightning bolt = no power, water drop = no water
  if(blink)scr(c,()=>{for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]&&(lv[i]||!pow[i])&&(!pow[i]||(lv[i]&&!wat[i]))){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.7);
    if(!pow[i])bolt(c,p[0],p[1],br);else drop(c,p[0],p[1],br*.8)}
-  for(const b of blds)if(b&&b.pow===false){const p=P((b.x+b.s/2)*S,(b.y+b.s/2)*S,S*1.1);bolt(c,p[0],p[1],br*1.3)}});
+  for(const b of blds)if(b&&b.pow===false){const p=P((b.x+b.s/2)*S,(b.y+b.s/2)*S,S*1.1);bolt(c,p[0],p[1],br*1.3)}
+  for(const C of PCOMP)if(!C.pw)for(const i of C.tiles){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.7);bolt(c,p[0],p[1],br)}}); // unpowered airports and seaports
  if(!blink&&S>6)scr(c,()=>{for(let i=0;i<N;i++){if(!VIS[i]||kind[i]!==3||lv[i]||age[i]<8)continue;const w=whyNot(i);if(!w||w==='power'||w==='water')continue;
    if(w==='demand'&&hh(i,9)>.2||w!=='demand'&&(i%COLS+((i/COLS)|0))%2)continue;const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.6);whyIcon(c,p[0],p[1],br*.85,w,zt[i])}});
  // overlays
