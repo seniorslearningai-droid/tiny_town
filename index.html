@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09b</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -236,14 +236,14 @@ const POP=[0,8,16,26,36],POPH=[0,28,65,120,200],JC=[0,4,12,30,55],JI=[0,6,16,36,
 // tiles that share one big building: anc = top-left tile, lw x lh = lot size (stored on the top-left tile)
 const rectT=a=>{const ax=a%COLS,ay=(a/COLS)|0,r=[];for(let dy=0;dy<lh[a];dy++)for(let dx=0;dx<lw[a];dx++)r.push(T(ax+dx,ay+dy));return r};
 const lotT=i=>rectT(anc[i]),lotA=i=>lw[anc[i]]*lh[anc[i]],lotMul=i=>1+.05*(lotA(i)-1);
-const popOf=i=>aban[i]?0:(den[i]?POPH[lv[i]]:POP[lv[i]]*(fam[i]?1.25:1))*lotMul(i);
-const jobsOf=i=>aban[i]?0:(zt[i]===2?(den[i]?JCH:JC):(den[i]?JIH:JI))[lv[i]]*lotMul(i);
+const ULT=i=>den[i]&&zt[i]!==3&&tech[i]>=4,popOf=i=>aban[i]?0:(den[i]?POPH[lv[i]]*(ULT(i)?2.5:1):POP[lv[i]]*(fam[i]?1.25:1))*lotMul(i);
+const jobsOf=i=>aban[i]?0:(zt[i]===2?(den[i]?JCH:JC):(den[i]?JIH:JI))[lv[i]]*lotMul(i)*(ULT(i)?2.5:1);
 function breakLot(i){const a=anc[i];if(a<0||a>=N)return;for(const j of rectT(a))if(j>=0&&anc[j]===a){anc[j]=j;lw[j]=1;lh[j]=1}lw[a]=1;lh[a]=1;anc[a]=a;anc[i]=i;lw[i]=1;lh[i]=1}
 function fixLots(){ // keeps lots tidy after undo, bulldozing or rezoning
  for(let a=0;a<N;a++){if(anc[a]!==a||lw[a]*lh[a]<2)continue;if(rectT(a).some(j=>j<0||anc[j]!==a||kind[j]!==3||zt[j]!==zt[a]||den[j]!==den[a]))breakLot(a)}
  for(let i=0;i<N;i++){const a=anc[i];if(a!==i&&(anc[a]!==a||lw[a]*lh[a]<2||!rectT(a).includes(i))){anc[i]=i;lw[i]=1;lh[i]=1}}}
 function syncLot(a){if(lw[a]*lh[a]<2)return;for(const j of rectT(a))if(j!==a){lv[j]=lv[a];aban[j]=aban[a];tech[j]=tech[a];fam[j]=fam[a]}}
-const consTot=a=>Math.round(2+lw[a]*lh[a]*.5+(den[a]?2:0)+(lw[a]*lh[a]>=16?12:0)); // megas take about 2 years to build
+const consTot=a=>Math.round(2+lw[a]*lh[a]*.5+(den[a]?2:0)+(lw[a]*lh[a]>=16?12:0)+(ULT(a)?18:0)); // megas take about 2 years to build
 function startCons(a){cons[a]=consTot(a);if(!st.seen.cons){st.seen.cons=1;news('Cranes are up! New buildings take a few months to finish.')}}
 // heavy zones may start a big project straight away on empty neighbouring tiles
 const BIGW=[[[1,1],.3],[[1,2],.1],[[2,1],.1],[[2,2],.14],[[2,3],.07],[[3,2],.07],[[3,3],.1],[[4,4],.12]];
@@ -341,7 +341,7 @@ function utilities(){
  for(const b of blds){if(!b)continue;const d=B[b.t];for(const k in sup)sup[k]+=d[k]||0;
   if(!UTIL.includes(b.t)){use.pw+=d.use??5;use.wa+=d.wuse??3}}
  for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]){const l=Math.max(lv[i],.5),z=zt[i];
-  const dn=den[i]?2.5:1;use.pw+=l*(z===1?2:z===2?3:4)*dn;use.wa+=l*(z===2?2:3)*dn;use.gb+=lv[i]*(z===3?3:2)}
+  const dn=den[i]?2.5:1;const ux=ULT(i)?2.5:1;use.pw+=l*(z===1?2:z===2?3:4)*dn*ux;use.wa+=l*(z===2?2:3)*dn*ux;use.gb+=lv[i]*(z===3?3:2)}
  for(let i=0;i<N;i++)if(kind[i]===5){use.pw+=Math.max(lv[i],.3)*5;use.wa+=lv[i]*2}
  use.sw=st.peak>=300?Math.round(use.wa*.8):0;if(st.peak<150)use.gb=0;
  const ratio=k=>use[k]?sup[k]/use[k]:sup[k]?9:0;
@@ -353,7 +353,7 @@ function utilities(){
   while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&net[k]<0&&cond(k)){net[k]=nn;q.push(k)}}}nn++}
  blds.forEach(b=>{if(!b)return;const d=B[b.t],n=net[T(b.x,b.y)];if(d.pw)nS[n]+=d.pw;else if(!UTIL.includes(b.t))nU[n]+=d.use??5});
  for(let i=0;i<N;i++)if(kind[i]===5)nU[net[i]]+=Math.max(lv[i],.3)*5;
- for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]){const l=Math.max(lv[i],.5),z=zt[i];nU[net[i]]+=l*(z===1?2:z===2?3:4)*(den[i]?2.5:1)}
+ for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]){const l=Math.max(lv[i],.5),z=zt[i];nU[net[i]]+=l*(z===1?2:z===2?3:4)*(den[i]?2.5:1)*(ULT(i)?2.5:1)}
  const nr=nS.map((sv,k)=>nU[k]?sv/nU[k]:sv?9:0);
  pow=new Uint8Array(N);wat=new Uint8Array(N);let unconn=0;
  for(let i=0;i<N;i++){pow[i]=net[i]>=0&&hh(i,7)<nr[net[i]];wat[i]=hh(i,9)<U.rw;if(kind[i]===3&&!aban[i]&&net[i]>=0&&!nS[net[i]])unconn++}
@@ -433,6 +433,9 @@ function tick(){
  D.R=clamp((jobs*1.1+40-workers)/(workers*.3+40)+(happy-50)/80+tx,-1,1);
  D.C=clamp((pop*.22+10-jc)/(pop*.1+15)+tx+trains+air+unemp+(avgEdu-30)/90,-1,1); // shops and offices want educated workers
  D.I=clamp((pop*.28+20-ji)/(pop*.12+20)+tx+trains+air+sea+unemp*2+(35-avgEdu)/110,-1,1); // factories hire people with less schooling
+ // ten years of strong demand for homes or shops unlocks ultra-dense supertall towers
+ st.hiD=st.hiD||{1:0,2:0};for(const z of [1,2]){const v=z===1?D.R:D.C,was=st.hiD[z];st.hiD[z]=v>.35?was+1:Math.max(0,was-2);
+  if(was<120&&st.hiD[z]>=120&&st.pop>=2000&&!st.seen['ultraOn'+z]&&(st.seen['ultraOn'+z]=1))news(z===1?'Ten years of people wanting homes: ultra-dense residential towers can now rise!':'Ten years of strong demand for shops and offices: ultra-dense commercial towers can now rise!')}
  // growth
  const dz=[0,D.R,D.C,D.I];
  // traffic: every home, shop and factory sends cars onto the roads near it
@@ -465,8 +468,10 @@ function tick(){
   if(z!==3&&cap===3&&age[i]>=(d>.5?30:96)&&M.lval[i]>(d>.5?50:58))cap=4; // strong demand pushes buildings taller sooner
   if(lv[i]>cap||(d<-.3&&Math.random()<-d*.15)){if(lv[i])lv[i]--}
   else if(d>0&&lv[i]<cap&&Math.random()<d*.6*(den[i]?.45:1)){let g=i;if(!lv[i]&&(den[i]||z===3)&&lw[i]*lh[i]===1){const A=bigStart(i,d);if(A>=0)g=A}
-   lv[g]++;startCons(g);if(z===3)tech[g]=M.edu[i]>45?1:0;else if(den[i]){const tb=d>.6?3:d>.35?2:d>.15?1:0;for(const j of lotT(g))tech[j]=tb}
+   lv[g]++;startCons(g);if(z===3)tech[g]=M.edu[i]>45?1:0;else if(den[i]){const tb=d>.6?3:d>.35?2:d>.15?1:0;for(const j of lotT(g))tech[j]=tech[j]>=4?tech[j]:tb}
    if(lv[i]===4&&!st.seen.lv4){st.seen.lv4=1;news('A grand new building rises in an established neighbourhood!')}}
+  if(den[i]&&z!==3&&lv[i]>=3&&!cons[i]&&!ULT(i)&&(st.hiD?.[z]||0)>=120&&st.pop>=2000&&d>.2&&M.lval[i]>55&&Math.random()<.12){for(const j of lotT(i))tech[j]=4;startCons(i);
+   if(!st.seen.ultra){st.seen.ultra=1;news('Our first ultra-dense supertall tower is going up!')}}
   if(z===1)fam[i]=lv[i]&&!den[i]&&M.fun[i]>35&&M.crime[i]<40?1:0;}; 
  for(let i=0;i<N;i++){if(kind[i]!==3||fire[i]||anc[i]!==i)continue;grow(i);syncLot(anc[i])}
  for(let i=0;i<N;i++)if(age[i]<60000)age[i]++;
@@ -789,7 +794,7 @@ addEventListener('keydown',e=>{const typing=e.target.tagName==='TEXTAREA'||e.tar
 function closeInspect(){insp=-1;$('#inspect').hidden=true}
 function showInspect(i){insp=i;const el=$('#inspect');el.hidden=false;const z=zt[i];let title,sub='';
  if(kind[i]===4){const b=blds[bid[i]];title=B[b.t].n;sub=b.t==='park'?(['A brand new park.','Flower gardens have been planted.','Gardens and a running track.','Gardens, running track, fountain and play corner.'][b.stage||0]+(b.pier?' Has a pier!':'')):b.t==='station'?(b.active?'Trains running!':'Needs a railway to a second station.'):b.pow===false?'No power!':''}
- else if(kind[i]===3){const a=anc[i],n=lw[a]*lh[a];title=ZN[z][den[i]?1:0]+(lv[i]?(lv[i]===4?' · landmark':` · level ${lv[i]}`):' · empty lot')+(n>1?` · ${lw[a]}×${lh[a]} lot`:'');
+ else if(kind[i]===3){const a=anc[i],n=lw[a]*lh[a];title=(ULT(i)?(z===1?'Ultra-dense residential':'Ultra-dense commercial'):ZN[z][den[i]?1:0])+(lv[i]?(lv[i]===4?' · landmark':` · level ${lv[i]}`):' · empty lot')+(n>1?` · ${lw[a]}×${lh[a]} lot`:'');
   sub=fire[i]?'On fire!':aban[i]?(aban[i]>=24?'Crumbling and abandoned. It will collapse unless the area improves.':'Abandoned. Nobody lives or works here.'):M.rd[i]>4?'Too far from a road (more than 4 tiles).':!pow[i]?'No power.':!wat[i]?'No water.':
    z===1&&lv[i]?`${Math.round(popOf(i)*lotA(i))} residents${fam[i]?', a family home':''}`:z===3&&tech[i]?`Clean tech industry, ${Math.round(jobsOf(i)*lotA(i))} jobs`:lv[i]?`${Math.round(jobsOf(i)*lotA(i))} jobs`+(z===3?(den[i]?'. Heavy industry: lots of smog.':'. Hires workers with little schooling.'):''):(WHY[whyNot(i)]||'Waiting to grow.');
   if(z===2&&lv[i]&&!aban[i]&&M.edu[i]<(den[i]?55:15))sub+=' Needs more education nearby to grow (build a school).'}
@@ -1630,7 +1635,7 @@ function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];const v=hh(i,1),q=(hh(i*3+l
    A(c,x+S*.5,y+S*.66-S*1.85);c.fillStyle='#e8c35a';c.beginPath();const tx=x+S*.16,ty=y+S*.66-S*1.75;c.moveTo(tx,ty);c.lineTo(tx+S*.34,ty-S*.22);c.lineTo(tx+S*.68,ty);c.fill()}
   return}
  if(z===1&&dn){ // high density: apartment buildings in many styles
-  Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*(1+tech[i]*.22),i*11+5,l,t)}
+  Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
  else if(z===1){ // low density: a house with a yard, a driveway and maybe a pool, playground or dog
   const wall=HWALL[(hh(i,23)*HWALL.length)|0],k2=hh(i,21);
   const yard=l>=2&&k2<.4?'pool':fm||k2>.72?'play':k2<.58?'garden':'tramp';
@@ -1653,7 +1658,7 @@ function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];const v=hh(i,1),q=(hh(i*3+l
   if(hh(i,22)>.45){const p=Math.sin(t*.9+i),dir=Math.cos(t*.9+i)>0?1:-1;dog(c,x+S*(.34+p*.26),y+S*.93,S*.06,t,dir)}
   if(fm){Ci(c,x+S*.62,y+S*.94,S*.04,'#ff6b4a');Ci(c,x+S*.56,y+S*.95,S*.035,'#7a5cd6')}}
  else if(z===2&&dn){const h=S*(.5+l*.3),gl=['#5aa2e6','#2bb3a3','#7f98b3','#3f78b8'][(v*4)|0],rw=m=>Math.max(1,Math.round(h*m/S*5)); // office towers
-  Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#d6dbe1');otower(c,x+S*.18,y+S*.22,S*.64,S*.6,h*(.85+hh(i,59)*.35)*(1+tech[i]*.22),i*7+3,l,t)}
+  Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#d6dbe1');otower(c,x+S*.18,y+S*.22,S*.64,S*.6,h*(.85+hh(i,59)*.35)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*7+3,l,t)}
  else if(z===2){const sw=SHOPW[(hh(i,61)*SHOPW.length)|0],sw2=SHOPW[(hh(i,63)*SHOPW.length)|0],aw=SHOPA[(hh(i,62)*SHOPA.length)|0],aw2=SHOPA[(hh(i,64)*SHOPA.length)|0],rf=SHOPR[(hh(i,65)*SHOPR.length)|0],gA=OGL[(hh(i,66)*OGL.length)|0],gB=OFR[(hh(i,67)*OFR.length)|0];
   if(l<=2&&hh(i,91)<.85)shop(c,x,y,S,i,l,t);
   else if(l===1){
@@ -1770,7 +1775,7 @@ function drawBig(c,a,x,y,S,t){TINT=ZTN[zt[a]];
   return}
  if(dn&&z!==3&&area>=6){plazaLot(c,a,x,y,W,H,S,t);return}
  if(dn&&z!==3){ // apartment and office tower complexes
-  const dq=p=>P(x+W*(p[0]+p[2]/2),y+H*(p[1]+p[3]/2))[1],L=(TL[key]||TL['2x2']).slice().sort((p,o)=>dq(p)-dq(o)),hb=S*(.35+l*.28)*(1+area*.03)*(z!==3?1+tech[a]*.22:1);
+  const dq=p=>P(x+W*(p[0]+p[2]/2),y+H*(p[1]+p[3]/2))[1],L=(TL[key]||TL['2x2']).slice().sort((p,o)=>dq(p)-dq(o)),hb=S*(.35+l*.28)*(1+area*.03)*(z!==3?(1+tech[a]*.22)*(tech[a]>=4?1.5:1):1);
   Rc(c,x+S*.03,y+S*.03,W-S*.06,H-S*.06,z===1?'#cfe3b8':'#cfd4da');c.fillStyle=z===1?'#e7d7a6':'#e9e4da';c.fillRect(x+W*.5-S*.06,y+S*.03,S*.12,H-S*.06);
   if(area>=9){green(.36,.06,.28,.28);if(l>=3){Ci(c,x+W*.5,y+H*.2,S*.14,'#bfb6a5');Ci(c,x+W*.5,y+H*.2,S*.1,'#64b8ec')}}
   else if(z===1&&area>=4)treeAt(c,x+W*.85,y+H*.25,S*.16);
@@ -2120,7 +2125,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
 
 // the Look panel shows a live close-up of the building, cut from the map
 function inspPic(c){const el=document.querySelector('#inspect .ipic');if(!el||$('#inspect').hidden)return;const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6;
- if(kind[i]===3){const a=anc[i];x0=a%COLS;y0=(a/COLS)|0;w=lw[a];h=lh[a];const l=lv[a];ht=den[a]||zt[a]===3?S*(.6+l*.55)*(1+w*h*.06)*(1+tech[a]*.22)+S*(zt[a]===3?.8:0):S*(.5+l*.15)*Math.max(1,w*.7)}
+ if(kind[i]===3){const a=anc[i];x0=a%COLS;y0=(a/COLS)|0;w=lw[a];h=lh[a];const l=lv[a];ht=den[a]||zt[a]===3?S*(.6+l*.55)*(1+w*h*.06)*(1+tech[a]*.22)*(ULT(a)?1.7:1)+S*(zt[a]===3?.8:0):S*(.5+l*.15)*Math.max(1,w*.7)}
  else if(kind[i]===4){const b=blds[bid[i]];if(b){x0=b.x;y0=b.y;w=h=b.s;ht=S*(.9+b.s*.5)}}
  else if(kind[i]===5){const C=PCOMP[PCI[i]];if(C){x0=C.x0;y0=C.y0;w=C.x1-C.x0+1;h=C.y1-C.y0+1;ht=S*1.2}}
  let mx=1e9,my=1e9,Mx=-1e9,My=-1e9;for(const z of [0,ht])for(const [px,py] of [[x0,y0],[x0+w,y0],[x0,y0+h],[x0+w,y0+h]]){const p=P(px*S,py*S,z);mx=Math.min(mx,p[0]);my=Math.min(my,p[1]);Mx=Math.max(Mx,p[0]);My=Math.max(My,p[1])}
