@@ -64,7 +64,7 @@ aside{background:var(--panel);overflow-y:auto;padding:12px}
 .zoom button.sm{font-size:12px}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--panel);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%;text-align:center}
 #toast.on{opacity:1}
-.inspect{position:absolute;left:12px;top:12px;background:var(--panel);border-radius:14px;padding:12px;width:230px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px}
+.inspect{position:absolute;left:12px;top:12px;background:var(--panel);border-radius:14px;padding:12px;width:min(330px,46vw);max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px}
 .inspect h3{margin:0 0 6px;font:600 17px Fredoka,sans-serif}
 .inspect .x{position:absolute;right:6px;top:6px;border:0;background:none;width:32px;height:32px;font-size:18px}
 .mrow{display:grid;grid-template-columns:92px 1fr 30px;align-items:center;gap:6px;margin:3px 0}
@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09f</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09g</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2188,8 +2188,8 @@ function inspPic(c){const el=document.querySelector('#inspect .ipic');if(!el||$(
  try{inspPic2(c,off)}finally{S=S0;GM=G0;GMA=GA0;setM(c,GM)}
  if(IPC.i!==insp||!(IPC.n++%15)){IPC.i=insp;const D=off.getContext('2d').getImageData(0,0,640,640).data;let x0=640,y0=640,x1=-1,y1=-1;
   for(let y=0;y<640;y+=2)for(let x=0;x<640;x+=2)if(D[(y*640+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1>x0){const p=Math.max(x1-x0,y1-y0)*.06;IPC.r=[x0-p,y0-p,x1-x0+2*p,y1-y0+2*p]}}
- const g=el.getContext('2d'),r=IPC.r||[0,0,640,640],want=Math.round(Math.max(200,Math.min(560,520*r[3]/r[2])));if(el.height!==want)el.height=want;
+  if(x1>x0){const p=Math.max(x1-x0,y1-y0)*.03;IPC.r=[x0-p,y0-p,x1-x0+2*p,y1-y0+2*p]}}
+ const g=el.getContext('2d'),r=IPC.r||[0,0,640,640],want=Math.round(Math.max(240,Math.min(700,520*r[3]/r[2])));if(el.height!==want)el.height=want;
  const EW=el.width,EH=el.height,k=Math.min(EW/r[2],EH/r[3]);g.setTransform(1,0,0,1,0,0);g.fillStyle=NIGHT?'#1d3350':'#bfe4f5';g.fillRect(0,0,EW,EH);
  g.imageSmoothingEnabled=true;g.drawImage(off,r[0],r[1],r[2],r[3],(EW-r[2]*k)/2,(EH-r[3]*k)/2,r[2]*k,r[3]*k)}
 let IPOFF=null;const IPC={i:-1,n:0,r:null};
