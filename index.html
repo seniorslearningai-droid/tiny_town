@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09h</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09i</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2201,7 +2201,7 @@ function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6
  const pad=(Mx-mx)*.07;mx-=pad;Mx+=pad;my-=(My-my)*.3+pad;My+=pad*.6;
  const g=el.getContext('2d'),EW=el.width,EH=el.height,k=Math.min(EW/(Mx-mx),EH/(My-my)),ex=(EW/k-(Mx-mx))/2,ey=(EH/k-(My-my))/2;
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,EW,EH);
- const sv=[DPR,GM,GMA,LIT,BOXES,BBM,CURM,AGEF],t=TT;DPR=k;LIT=null;BOXES=[];BBM=null;const m=GM.slice();m[4]+=ex-mx;m[5]+=ey-my;setG(m);setM(g,GM);
+ const sv=[DPR,GM,GMA,LIT,BOXES,BBM,CURM,AGEF],t=TT,pq0=PQ;PQ=[];/* the picture keeps its own draw queue so nothing leaks onto the map */DPR=k;LIT=null;BOXES=[];BBM=null;const m=GM.slice();m[4]+=ex-mx;m[5]+=ey-my;setG(m);setM(g,GM);
  try{ // ground under the property
   for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const j=T(x,y);if(j<0)continue;const px=x*S,py=y*S;setM(g,GM);
    if(kind[j]===3)Rc(g,px,py,S+.5,S+.5,ZG[zt[j]][den[j]?1:0]);else if(kind[j]===5)portGround(g,j,px,py,S,t);else if(kind[j]!==4)Rc(g,px,py,S+.5,S+.5,'#b9c46b')}
@@ -2212,8 +2212,9 @@ function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6
    else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],fam[a],ax,ay,S,a,t))}
   else if(kind[i]===4){const b=blds[bid[i]];if(b)spr(g,()=>bld(g,b.t,b.x*S,b.y*S,S,t,bid[i]))}
   else if(kind[i]===5){const C=PCOMP[PCI[i]];if(C){const set=new Set(C.tiles);for(const j of order())if(set.has(j))spr(g,()=>portObj(g,j,(j%COLS)*S,((j/COLS)|0)*S,S,t))}}
+ while(PQ.length)runQ(g,PQ.shift());
  }catch(e){}
- [DPR,GM,GMA,LIT,BOXES,BBM,CURM,AGEF]=sv;setM(c,GM)}
+ PQ=pq0;[DPR,GM,GMA,LIT,BOXES,BBM,CURM,AGEF]=sv;setM(c,GM)}
 /* ---------- toolbar icons ---------- */
 function icon(cv2,k){const c=cv2.getContext('2d'),S=80,t=1,sv=[DPR,GM,LIT];DPR=1;LIT=null;BOXES=[];BBM=null;setG(SCR);setM(c,SCR);c.fillStyle='#86c463';c.fillRect(0,0,S,S);
  if(B[k]||Z[k]){const Wd=B[k]&&B[k].s>1?50:44,co=Math.cos(Math.PI/6),si=Math.sin(Math.PI/6);setG([co,TILT*si,-si,TILT*co,0,0]);const p=P(Wd/2,Wd/2);GM[4]=40-p[0];GM[5]=(Z[k]?62:56)-p[1];setM(c,GM);
