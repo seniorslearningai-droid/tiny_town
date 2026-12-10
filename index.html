@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.12j</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.12k</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1180,6 +1180,46 @@ function doors(c,x,y,w,d,h,n,col){for(const m of faceMs({x,y,w,d})){setM(c,m);c.
 const CONT=['#f15bb5','#00bbf9','#fee440','#9b2226','#6a994e','#bc4749','#5e548e','#ffffff','#e5484d','#3d8bfd','#3fb85c','#e8a91c','#7a5cd6','#14a3a3','#ff6b4a','#2f4f8f'];
 function truck(c,x,y,S,col,vert){if(vert){box3(c,x,y,S*.13,S*.34,0,S*.12,'#f2f2f2',col,1);box3(c,x,y+S*.36,S*.13,S*.1,0,S*.1,col,shade(col,-.2),0)}
  else{box3(c,x,y,S*.34,S*.13,0,S*.12,'#f2f2f2',col,1);box3(c,x+S*.36,y,S*.1,S*.13,0,S*.1,col,shade(col,-.2),0)}}
+const IBIG=['bighall','distrib','arch','brewery','mfg','lumber','grain','foundry','refinery'];
+function indBig(c,m,bx,by,bw,bd,S,t,sd,l){const pc=(k,A)=>A[(hh(sd,k)*A.length)|0],X=f=>bx+bw*f,Y=f=>by+bd*f,lw=Math.max(.8,S*.02),along=bw>=bd;
+ if(m==='distrib'){/* distribution centre: one long low box, a row of dock doors with trucks backed up to them */
+  const h=S*(.28+l*.04),wl=pc(1,['#e8e4dc','#d9dde2','#cfd6dc','#e6dccb']);box3(c,X(0),Y(0),bw,bd*.62,0,h,'#c9ccd1',wl,1);doors(c,X(0),Y(0),bw,bd*.62,h,Math.max(4,Math.round(bw/S*4)),'#5d6670');
+  faceDo(c,X(0),Y(0),bw,bd*.62,()=>{c.fillStyle=pc(2,['#3d8bfd','#e5484d','#3fb85c','#e8a91c']);c.fillRect(X(.05),Y(.62)-h*.95,bw*.25,h*.16)});
+  const n=Math.max(2,Math.round(bw/S*2));for(let k=0;k<n;k++)if(hh(sd,10+k)<.7)truck(c,X((k+.3)/n),Y(.68),S,pc(20+k,['#e5484d','#f2f2f2','#3d8bfd','#3fb85c','#e8a91c']),1)}
+ else if(m==='arch'){/* barrel-roof hall: curved roof built from stepped slices, big end door */
+  const h=S*(.2+l*.03),rf=pc(1,['#9aa3ab','#7d8a96','#b5864f','#6f8f6a']),wl=pc(2,['#d9dde2','#c9b69a','#e6e8ea']);box3(c,X(0),Y(0),bw,bd,0,h,rf,wl,1);
+  const r=(along?bd:bw)/2,N=6;for(let k=1;k<=N;k++){const a=k/N*Math.PI/2,inset=r*(1-Math.cos(a)),z=h+r*.7*Math.sin(a)-r*.7*Math.sin((k-1)/N*Math.PI/2);
+   const zb=h+r*.7*Math.sin((k-1)/N*Math.PI/2);if(along)box3(c,X(0),by+inset,bw,bd-inset*2,zb,z,shade(rf,.04*k),shade(rf,-.03*k),0);else box3(c,bx+inset,Y(0),bw-inset*2,bd,zb,z,shade(rf,.04*k),shade(rf,-.03*k),0)}
+  doors(c,X(0),Y(0),bw,bd,h,1,'#4a525a')}
+ else if(m==='brewery'){/* brewery: brick brewhouse with a gable roof and chimney, copper kettles and tall steel fermenters */
+  const h=S*(.32+l*.04),br=pc(1,['#a85a3c','#9a4f3a','#b8704a']);box3(c,X(0),Y(.3),bw*.55,bd*.7,0,h,br,br,1);gable(c,X(0),Y(.3),bw*.55,bd*.7,h,S*.16,'#5d4a3a','#4a3a2e',br);owins(c,X(0),Y(.3),bw*.55,bd*.7,0,h,2,'#ffd88a');
+  box3(c,X(.4),Y(.35),S*.08,S*.08,h,S*.35,'#7a4030','#6a3528',0);for(let k=0;k<3;k++)cyl(c,X(.68+(k%2)*.16),Y(.3+(k>>1)*.3+(k%2)*.08),S*.11,S*.28,'#c8783e',1);
+  for(let k=0;k<4;k++)cyl(c,X(.12+k*.2),Y(.12),S*.08,S*.5,'#d9dde2',1)}
+ else if(m==='mfg'){/* modern factory: big flat box with rooftop units, a glass office at the front and a car park */
+  const h=S*(.34+l*.05),wl=pc(1,['#eef1f4','#d9dde2','#cfd6dc','#e3e9ee']);box3(c,X(0),Y(0),bw,bd*.6,0,h,'#c9ccd1',wl,1);faceDo(c,X(0),Y(0),bw,bd*.6,()=>{c.fillStyle=pc(2,['#3d8bfd','#14a3a3','#7a5cd6','#e5484d']);c.fillRect(X(0),Y(.6)-h*.75,bw,h*.12)});
+  for(let k=0;k<Math.max(2,Math.round(bw/S*2));k++)box3(c,X(.08+k*.22),Y(.15),S*.12,S*.12,h,S*.06,'#b9bec4','#8f969d',0);
+  box3(c,X(.05),Y(.6),bw*.3,bd*.16,0,h*1.2,'#9aa0a8',pc(3,TGLASS),1);owins(c,X(.05),Y(.6),bw*.3,bd*.16,0,h*1.2,1,'#dff0fb');
+  Rc(c,X(.4),Y(.7),bw*.58,bd*.28,'#8a8f96');for(let k=0;k<5;k++)if(hh(sd,30+k)<.7)miniCar(c,X(.42+k*.11),Y(.74),S*.1,S*.06,CARC[(k+sd)%CARC.length],1)}
+ else if(m==='lumber'){/* lumber yard: open-sided sheds on posts over timber stacks, log piles */
+  const h=S*.3;for(let k=0;k<2;k++){const y0=Y(.08+k*.45),d0=bd*.34;for(let q=0;q<4;q++)box3(c,X(.06+q*.28),y0+d0*.3,S*.12,d0*.4,0,S*.1,'#e0c08a','#c9a46a',0);
+   for(const [fx,fy] of [[.05,0],[.93,0],[.05,1],[.93,1]]){const p0=P(X(fx),y0+d0*fy,0),p1=P(X(fx),y0+d0*fy,h);seg(c,p0,p1,'#6b4f37',lw*1.4)}
+   box3(c,X(.02),y0-S*.02,bw*.96,d0+S*.04,h,S*.025,'#8a949e','#6f7882',0)}
+  for(let q=0;q<3;q++)cyl(c,X(.85),Y(.9)-q*S*.05,S*.05,S*.02,'#a0703f',0,q*S*.05)}
+ else if(m==='grain'){/* grain elevator: a row of tall joined concrete silos with a head house on top and a loading conveyor */
+  const n=Math.max(3,Math.round((along?bw:bd)/(S*.24))),r=Math.min((along?bw:bd)/n/2,(along?bd:bw)*.3),hs=S*(.9+l*.15),col=pc(1,['#e3ddd0','#d9d2c2','#cfc8b8']);
+  for(let k=0;k<n;k++){const cx=along?X((k+.5)/n):X(.4),cy=along?Y(.4):Y((k+.5)/n);cyl(c,cx,cy,r,hs,col,0)}
+  const [hx,hy,hw,hd]=along?[X(.3),Y(.4)-r*.6,bw*.25,r*1.2]:[X(.4)-r*.6,Y(.3),r*1.2,bd*.25];box3(c,hx,hy,hw,hd,hs,S*.3,'#b9b09c',col,0);
+  seg(c,P(hx+hw,hy+hd/2,hs+S*.15),P(X(.95),Y(.95),S*.1),'#7d868f',lw*2)}
+ else if(m==='foundry'){/* foundry: tall dark brick shed with a raised roof lantern, glowing doors and a tall chimney */
+  const h=S*(.5+l*.08),br=pc(1,['#5d4a3e','#6b4f42','#4a4038']);box3(c,X(0),Y(0),bw,bd,0,h,'#3d3a36',br,1);
+  if(along)box3(c,X(.05),Y(.38),bw*.9,bd*.24,h,S*.12,'#2f2c29','#8fa3b5',0);else box3(c,X(.38),Y(.05),bw*.24,bd*.9,h,S*.12,'#2f2c29','#8fa3b5',0);
+  faceDo(c,X(0),Y(0),bw,bd,()=>{const g=(t*3|0)%2?'#ff8a3d':'#ffb347';c.fillStyle=g;for(let k=0;k<3;k++)c.fillRect(X(.12+k*.3),Y(1)-h*.45,bw*.12,h*.45)});
+  const cx=X(.88),cy=Y(.15);cyl(c,cx,cy,S*.07,h+S*1.1,'#6f625a',0);const q=P(cx,cy,h+S*1.15);scr(c,()=>smoke(c,q[0],q[1],S,t+sd,'#8a8a8a',1.3))}
+ else if(m==='refinery'){/* refinery: distillation columns with platforms, a pipe rack, a flare stack */
+  for(let k=0;k<3;k++){const cx=X(.18+k*.22),cy=Y(.3+(k%2)*.15),hh2=S*(1+k*.35+l*.1);cyl(c,cx,cy,S*.07,hh2,'#d9dde2',1);for(let p=1;p<4;p++)cyl(c,cx,cy,S*.1,S*.015,'#e8a91c',0,hh2*p/4)}
+  for(let k=0;k<2;k++)seg(c,P(X(.05),Y(.75+k*.06),S*.2),P(X(.95),Y(.75+k*.06),S*.2),k?'#e8a91c':'#7d868f',lw*2.2);
+  for(let k=0;k<4;k++)seg(c,P(X(.1+k*.27),Y(.78),0),P(X(.1+k*.27),Y(.78),S*.2),'#5d6670',lw*1.2);
+  const fx=X(.88),fy=Y(.2),fh=S*(1.4+l*.15);seg(c,P(fx,fy,0),P(fx,fy,fh),'#9aa3ab',lw*1.6);const q=P(fx,fy,fh);scr(c,()=>{const f=1+Math.sin(t*9+sd)*.25;c.fillStyle='#ff8a3d';c.beginPath();c.ellipse(q[0],q[1]-S*.08*f,S*.05,S*.1*f,0,0,6.3);c.fill();c.fillStyle='#ffd34d';c.beginPath();c.ellipse(q[0],q[1]-S*.05*f,S*.025,S*.05*f,0,0,6.3);c.fill()})}}
 function indMod(c,m,bx,by,bw,bd,S,t,sd,l){
  if(INDN.includes(m)){indModN(c,m,bx,by,bw,bd,S,t,sd,l);return}
  if(INDW.includes(m)){indModW(c,m,bx,by,bw,bd,S,t,sd,l);return}
@@ -1254,14 +1294,14 @@ function indLot(c,a,x,y,W,H,S,t){const w=lw[a],h=lh[a],dn=den[a],l=lv[a],area=w*
  for(let k=1;k<h;k++)Rc(c,x+S*.05,y+k*S-S*.06,W-S*.1,S*.12,'#8c8f93');
  const occ=new Uint8Array(area),mods=[],put=(cx,cy,cw,ch,m)=>{for(let yy=cy;yy<cy+ch;yy++)for(let xx=cx;xx<cx+cw;xx++)occ[yy*w+xx]=1;mods.push([m,cx,cy,cw,ch])};
  const fitsC=(cx,cy,cw,ch)=>{if(cx+cw>w||cy+ch>h)return false;for(let yy=cy;yy<cy+ch;yy++)for(let xx=cx;xx<cx+cw;xx++)if(occ[yy*w+xx])return false;return true};
- const big=[];if(area>=4)big.push(dn?'bighall':'bighall');if(dn&&area>=9&&l>=2)big.push('cool');if(!dn&&area>=6)big.push('crane');if(dn&&area>=6)big.push('tankfarm');
- let n=0;for(const m of big){const [cw,ch]=m==='bighall'?(area>=9&&hh(a,1)<.6?[2,2]:w>=2?[2,1]:[1,2]):m==='crane'?(w>=2?[2,1]:[1,2]):[2,2];
+ const BIGL=['bighall','distrib','arch','brewery','mfg','lumber','grain'],BIGH=['bighall','foundry','refinery','grain','bighall','foundry'],big=[];if(area>=4)big.push((dn?BIGH:BIGL)[(hh(a,711)*(dn?BIGH:BIGL).length)|0]);if(dn&&area>=9&&l>=2)big.push('cool');if(!dn&&area>=6)big.push('crane');if(dn&&area>=6)big.push('tankfarm');
+ let n=0;for(const m of big){const [cw,ch]=IBIG.includes(m)?(area>=9&&hh(a,1)<.6?[2,2]:w>=2?[2,1]:[1,2]):m==='crane'?(w>=2?[2,1]:[1,2]):[2,2];
   for(let tries=0;tries<12;tries++){const cx=(hh(a,10+tries+n*13)*(w-cw+1))|0,cy=(hh(a,30+tries+n*13)*(h-ch+1))|0;if(fitsC(cx,cy,cw,ch)){put(cx,cy,cw,ch,m);break}}n++}
  const singles=dn?['tanks','stack','silos','pipes','box','scrap','tanks','hall','pump','vats','chem','solar','steel','gas','flare','conv','kiln','paint','textile','print','column','fuel','blast','wtower','column','blast','cement','smelt','tyre','pulp','glass','sphere','magnet','subst','cement','smelt','tyre','pulp','glass','sphere','magnet','subst']:['cont','logs','trucks','box','water','office','hall','scrap','green','solar','mill','brew','robot','bake','recy','quarry','saw','dairy','chip','dock','pallets','wtower','dock','yardco','lab','garage','bottle','furn','cold','data','nursery','mini','lab','garage','bottle','furn','cold','data','nursery','mini'];
  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(!occ[yy*w+xx])put(xx,yy,1,1,singles[(hh(a*7+xx*3+yy*11,50)*singles.length)|0]);
  const D=DS();
  for(const [m,cx,cy,cw,ch] of mods){const bx=x+cx*S+S*.08,by=y+cy*S+S*.1,bw=cw*S-S*.16,bd=ch*S-S*.2,sd=a*5+cx*17+cy*29;
-  const mm=m==='bighall'?'hall':m==='tankfarm'?'tanks':m;D.add(bx+bw/2,by+bd/2,()=>indMod(c,mm,bx,by,bw,bd,S,t,sd,l));
+  const mm=m==='bighall'?'hall':m==='tankfarm'?'tanks':m;if(IBIG.includes(m)&&m!=='bighall'){D.add(bx+bw/2,by+bd/2,()=>indBig(c,m,bx,by,bw,bd,S,t,sd,l));continue}D.add(bx+bw/2,by+bd/2,()=>indMod(c,mm,bx,by,bw,bd,S,t,sd,l));
   if(m==='bighall'&&dn)D.add(bx+bw*.9,by+bd*.15,()=>indMod(c,'stack',bx+bw*.85,by+bd*.08,S*.1,S*.1,S,t,sd+1,l))}
  if(!dn)for(const [px,py] of [[x+S*.15,y+H-S*.12],[x+W-S*.15,y+S*.15]])D.add(px,py,()=>treeAt(c,px,py,S*.12));
  const zk0=ZK;if(dn)ZK*=INDZK[l]||1;try{D.run()}finally{ZK=zk0}}
