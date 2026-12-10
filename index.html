@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10o</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10p</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -359,7 +359,12 @@ function hillsPrep(){CORN=new Uint8Array((COLS+1)*(ROWS+1));FLAT=new Uint8Array(
 let HF=null;
 function hillField(){const R=Math.random,f=new Float32Array(N);
  const add=(cx,cy,r,amp)=>{for(let y=Math.max(0,cy-r*2|0);y<Math.min(ROWS,cy+r*2);y++)for(let x=Math.max(0,cx-r*2|0);x<Math.min(COLS,cx+r*2);x++){const d=Math.hypot(x+.5-cx,y+.5-cy)/r;f[y*COLS+x]+=amp*Math.exp(-d*d)}};
- const nh=1+Math.round(N/1400);for(let k=0;k<nh;k++)add(-6+R()*(COLS+12),-6+R()*(ROWS+12),10+R()*10,.9+R()*1.1);
+ // each hill is a cluster of stretched, turned bumps, and a layer of rolling noise breaks up the outlines
+ const addE=(cx,cy,rx,ry,th,amp)=>{const co=Math.cos(th),si=Math.sin(th),rr=Math.max(rx,ry)*2;for(let y=Math.max(0,cy-rr|0);y<Math.min(ROWS,cy+rr);y++)for(let x=Math.max(0,cx-rr|0);x<Math.min(COLS,cx+rr);x++){const dx=x+.5-cx,dy=y+.5-cy,u=(dx*co+dy*si)/rx,v=(-dx*si+dy*co)/ry,i=y*COLS+x;f[i]=Math.max(f[i],amp*Math.exp(-(u*u+v*v)))}}; /* bumps merge rather than pile up */
+ const nh=1+Math.round(N/1400);for(let k=0;k<nh;k++){const cx=-6+R()*(COLS+12),cy=-6+R()*(ROWS+12),amp=1.3+R()*1.3,th0=R()*Math.PI,nb=3+(R()*3|0);
+  for(let j=0;j<nb;j++){const d=R()*12,t2=R()*Math.PI*2,th=th0+(R()-.5)*1.4,rl=8+R()*9;addE(cx+Math.cos(t2)*d,cy+Math.sin(t2)*d,rl,rl*(.35+R()*.45),th,amp*(.7+R()*.35))}}
+ const vnoise=sc=>{const gw=Math.ceil(COLS/sc)+2,gh=Math.ceil(ROWS/sc)+2,gv=Array.from({length:gw*gh},()=>R()),sm=t=>t*t*(3-2*t);return (x,y)=>{const fx=x/sc,fy=y/sc,ix=fx|0,iy=fy|0,tx=sm(fx-ix),ty=sm(fy-iy),g=(a,b)=>gv[(iy+b)*gw+ix+a];return (g(0,0)*(1-tx)+g(1,0)*tx)*(1-ty)+(g(0,1)*(1-tx)+g(1,1)*tx)*ty}};
+ {const n1=vnoise(14),n2=vnoise(7);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const i=y*COLS+x,v=(n1(x,y)-.5)*1.1+(n2(x,y)-.5)*.5;f[i]=Math.max(0,f[i]+v*Math.min(.8,f[i]*1.1+.15))}}
  // blur the field: smooth terrace edges mean fewer slope squares
  for(let p=0;p<3;p++){const g=Float32Array.from(f);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){let t=0,n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=T(x+a,y+b);if(k>=0){t+=g[k];n++}}f[y*COLS+x]=t/n}}
  const np=1+(R()*3|0);for(let k=0;k<np;k++){const side=R()*4|0,u=R(),m=-2+R()*10;const [cx,cy]=side===0?[8+u*(COLS-16),m]:side===1?[COLS-m,8+u*(ROWS-16)]:side===2?[8+u*(COLS-16),ROWS-m]:[m,8+u*(ROWS-16)];add(cx,cy,2.8+R()*1.4,4.9+R()*.9)}
