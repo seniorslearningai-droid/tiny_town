@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13c</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13d</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1122,17 +1122,17 @@ const LAWNC=['#6fcf55','#7ad35a','#83d867','#8bd46a','#74c95a','#7fce63','#90d87
 /* fence round a yard: 0 none, 1 white picket, 2 hedge, 3 black iron, 4 low stone wall, 5 ranch rails, 6 wooden boards; gap is the drive or gate on the front edge */
 function yardFence(c,x,y,W,H,S,type,g0,g1){if(!type||S<7)return;const e=S*.04,x0=x+e,y0=y+e,x1=x+W-e,y1=y+H-e,lw=Math.max(.7,S*.018);
  const edges=[[x0,y0,x1,y0],[x0,y0,x0,y1],[x1,y0,x1,y1],[x0,y1,g0,y1],[g1,y1,x1,y1]];
- const C={1:['#ffffff','#e6e6e6',S*.08],2:['#3f8f3a','#2f7a30',S*.1],3:['#2b2f36','#2b2f36',S*.09],4:['#cfc3ad','#b3a68f',S*.06],5:['#a87a52','#8a5f3c',S*.08],6:['#b98a5e','#9a6c45',S*.12]}[type],[col,dk,fh]=C;
+ const C={1:['#ffffff','#e6e6e6',S*.08],2:['#3f8f3a','#2f7a30',S*.1],3:['#2b2f36','#2b2f36',S*.09],4:['#cfc3ad','#b3a68f',S*.06],5:['#a87a52','#8a5f3c',S*.08],6:['#b98a5e','#9a6c45',S*.12],7:['#c9c0ad','#a39a88',S*.07],8:['#b8643f','#94502f',S*.075]}[type],[col,dk,fh]=C;
  scr(c,()=>{for(const [ax,ay,bx,by] of edges){const L=Math.hypot(bx-ax,by-ay);if(L<S*.05)continue;
-  if(type===2||type===4||type===6){const t=type===2?S*.07:S*.035;setM(c,SCR);box3(c,Math.min(ax,bx)-(ax===bx?t/2:0),Math.min(ay,by)-(ay===by?t/2:0),ax===bx?t:L,ay===by?t:L,0,fh,dk,col,0);
+  if(type===2||type===4||type===6||type===7||type===8){const t=type===2?S*.07:S*.035;setM(c,SCR);box3(c,Math.min(ax,bx)-(ax===bx?t/2:0),Math.min(ay,by)-(ay===by?t/2:0),ax===bx?t:L,ay===by?t:L,0,fh,dk,col,0);
    if(type===6){c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=lw*.6;const n=Math.round(L/(S*.06));for(let k=1;k<n;k++){const u=k/n,p0=P(ax+(bx-ax)*u,ay+(by-ay)*u,0),p1=P(ax+(bx-ax)*u,ay+(by-ay)*u,fh);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke()}}
-   if(type===4){c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=lw*.6;const p0=P(ax,ay,fh*.5),p1=P(bx,by,fh*.5);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke()}
+   if(type===4||type===7||type===8){c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=lw*.6;const p0=P(ax,ay,fh*.5),p1=P(bx,by,fh*.5);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke()}
    continue}
   c.strokeStyle=col;c.lineWidth=lw;const n=Math.max(1,Math.round(L/(S*(type===5?.2:.06))));
   for(let k=0;k<=n;k++){const u=k/n,px=ax+(bx-ax)*u,py=ay+(by-ay)*u,p0=P(px,py,0),p1=P(px,py,fh*(type===3&&k%2?.85:1));c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke();
    if(type===1||type===3){c.fillStyle=col;c.fillRect(p1[0]-lw*.7,p1[1]-lw*1.2,lw*1.4,lw*1.4)}}
   for(const hz of type===5?[fh*.45,fh*.9]:type===3?[fh*.3,fh*.8]:[fh*.35,fh*.7]){const p0=P(ax,ay,hz),p1=P(bx,by,hz);c.lineWidth=lw*(type===5?1.3:.9);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke()}}})}
-const fenceType=(i,rich)=>{const v=hh(i,601);if(v<.18)return 0;return rich?[3,4,2,2,3,1][(hh(i,602)*6)|0]:[1,1,2,5,6,1,4][(hh(i,602)*7)|0]};
+const fenceType=(i,rich)=>{const v=hh(i,601);if(v<.18)return rich?7:8; /* every house has a boundary: low stone or brick walls replace the old open yards */return rich?[3,4,2,2,3,1][(hh(i,602)*6)|0]:[1,1,2,5,6,1,4][(hh(i,602)*7)|0]};
 function hDetail(c,x,y,w,d,h,wall){setM(c,SCR);for(const [x1,y1,x2,y2,nx,ny] of SIDES(x,y,w,d)){if(GM[1]*nx+GM[3]*ny<=.001)continue;const q=u=>[x1+(x2-x1)*u,y1+(y2-y1)*u],L=Math.hypot(x2-x1,y2-y1);
   if(L<S*.15)continue;poly(c,[P(...q(.42),0),P(...q(.58),0),P(...q(.58),h*.62),P(...q(.42),h*.62)],'#7a4e36');
   for(const u of [.14,.68])poly(c,[P(...q(u),h*.4),P(...q(u+.18),h*.4),P(...q(u+.18),h*.78),P(...q(u),h*.78)],'#cfe6f5');
@@ -2556,7 +2556,7 @@ function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1)
  if(l===4&&z===1&&!dn){ // landmark mansion; other landmarks use the normal tower designs at full height so a valuable district is not all one building
   {Rc(c,x,y,S,S,'#6fcf55');c.strokeStyle='#2f8a3f';c.lineWidth=Math.max(1,S*.06);c.strokeRect(x+S*.04,y+S*.04,S*.92,S*.92);
    RR(c,x+S*.1,y+S*.08,S*.36,S*.18,S*.05,'#47b3ea');Ci(c,x+S*.78,y+S*.18,S*.08,'#bfb6a5');Ci(c,x+S*.78,y+S*.18,S*.05,'#64b8ec');
-   house(c,x+S*.3,y+S*.55,S*.38,S*.2,S*.22,'#fffaf0','#7a5cd6','#5d43ad');treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
+   yardFence(c,x,y,S,S,S,3,x+S*.42,x+S*.58);house(c,x+S*.3,y+S*.55,S*.38,S*.2,S*.22,'#fffaf0','#7a5cd6','#5d43ad');treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
   return}
  if(z===1&&dn){ // high density: apartment buildings in many styles
   Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');zprops(c,'apt',x,y,S,i,t);zmore(c,'apt',x,y,S,i,t,l);treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
@@ -2692,7 +2692,7 @@ function megaBlock(c,a,x,y,W,H,S,t,z,dn,l){capLot(lw[a]*lh[a],S);const D=DS(),X=
  else if(z===1){/* cul-de-sac village: houses round a loop lane with a green and a pond in the middle */
   Rc(c,X(.03),Y(.03),W*.94,H*.94,'#8fd16a');Rc(c,X(.2),Y(.2),W*.6,H*.6,'#c9ccd1');Rc(c,X(.27),Y(.27),W*.46,H*.46,'#7fcf5f');Rc(c,X(.46),Y(.8),W*.08,H*.17,'#c9ccd1');
   Ci(c,X(.5),Y(.5),m*.08,'#64b8ec');D.add(X(.4),Y(.4),()=>treeAt(c,X(.4),Y(.42),S*.14));D.add(X(.6),Y(.6),()=>treeAt(c,X(.62),Y(.6),S*.12));
-  const nx=Math.max(3,Math.round(W/S*1.1)),ny=Math.max(3,Math.round(H/S*1.1)),house=(px,py,k)=>{const hs=S*.46,col=pc(320+k,BR);D.add(px+hs/2,py+hs/2,()=>{box3(c,px,py,hs,hs*.8,0,S*.2,col,col,1);gable(c,px,py,hs,hs*.8,S*.2,S*.16,pc(340+k,ROOF),shade(pc(340+k,ROOF),-.15),col)})};
+  const nx=Math.max(3,Math.round(W/S*1.1)),ny=Math.max(3,Math.round(H/S*1.1)),house=(px,py,k)=>{const hs=S*.46,col=pc(320+k,BR);D.add(px+hs/2,py+hs/2,()=>{yardFence(c,px-S*.06,py-S*.06,hs+S*.12,hs*.8+S*.2,S,fenceType(a*31+k,l>=3)||2,px+hs*.38,px+hs*.62);box3(c,px,py,hs,hs*.8,0,S*.2,col,col,1);gable(c,px,py,hs,hs*.8,S*.2,S*.16,pc(340+k,ROOF),shade(pc(340+k,ROOF),-.15),col)})};
   let k=0;for(let q=0;q<nx;q++){house(X(.06)+W*.88*(q+.2)/nx,Y(.05),k++);if(Math.abs((q+.5)/nx-.5)>.12)house(X(.06)+W*.88*(q+.2)/nx,Y(.83),k++)}
   for(let q=1;q<ny-1;q++){house(X(.04),Y(.06)+H*.88*(q+.2)/ny,k++);house(X(.84),Y(.06)+H*.88*(q+.2)/ny,k++)}}
  else if(z===2&&dn){/* mall with office towers: a shopping podium with a glass atrium and rooftop parking, towers behind, a plaza in front */
