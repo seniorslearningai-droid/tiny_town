@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13f</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13g</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1841,11 +1841,28 @@ function techLot(c,a,x,y,W,H,S,l,t){const pc=(k,A)=>A[(hh(a,k)*A.length)|0],gl=p
   Ci(c,X(.84),Y(.76),m*.1,'#5d636a');Ci(c,X(.84),Y(.76),m*.07,'#f5c518');Ci(c,X(.84),Y(.76),m*.055,'#5d636a');
   wing(.76,.08,.18,.4,h0*1.1,1);
   for(let q=0;q<3;q++){const px=X(.82+.07*Math.cos(t*.7+q*2.1)),py=Y(.62+.12*Math.sin(t*.7+q*2.1)),dz=S*(.55+.12*Math.sin(t*2.3+q*2));D.add(px,py,()=>box3(c,px-S*.04,py-S*.04,S*.08,S*.08,dz,S*.025,'#2f3a45','#3a434d',0))}}
- else if(th===7){/* battery and solar plant: low hall with a solar roof, a field of panels and a wind turbine */
-  D.add(X(.5),Y(.24),()=>{box3(c,X(.05),Y(.06),W*.9,H*.34,0,h0*.6,'#2b4c86',wl,1);faceDo(c,X(.05),Y(.06),W*.9,H*.34,()=>{c.fillStyle=ac;c.fillRect(X(.05),Y(.06)+H*.34-h0*.6,W*.9,Math.max(1,S*.03))})});
-  for(let r=0;r<3;r++){Rc(c,X(.07),Y(.5+r*.15),W*.62,H*.08,'#2b4c86');Rc(c,X(.07),Y(.5+r*.15),W*.62,Math.max(.5,S*.012),'#9cc3ff')}
-  D.add(X(.85),Y(.72),()=>{const hz=S*(1.6+l*.15),q=P(X(.85),Y(.72),hz);seg(c,P(X(.85),Y(.72),0),q,'#eef1f4',Math.max(1.5,S*.05));
-   scr(c,()=>{c.strokeStyle='#f4f6f8';c.lineWidth=Math.max(1.2,S*.035);for(let b=0;b<3;b++){const an=t*2+b*2.094;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+Math.cos(an)*S*.6,q[1]+Math.sin(an)*S*.6);c.stroke()}c.fillStyle='#c9d2da';c.beginPath();c.arc(q[0],q[1],Math.max(1.5,S*.05),0,7);c.fill()})})}
+ else if(th===7){/* battery and solar plant: assembly hall with a panelled roof, loading docks and office, battery container yard, substation with transformers, tilted solar field, two wind turbines */
+  const hf=h0*.6,pv='#2b4c86',pvl='#9cc3ff';
+  Rc(c,X(.04),Y(.42),W*.92,H*.05,'#a9afb5');Rc(c,X(.72),Y(.42),W*.05,H*.54,'#a9afb5'); // service roads
+  D.add(X(.36),Y(.22),()=>{box3(c,X(.05),Y(.06),W*.6,H*.3,0,hf,'#d6dade',wl,1);
+   faceDo(c,X(.05),Y(.06),W*.6,H*.3,()=>{const fy=Y(.06)+H*.3;c.fillStyle=ac;c.fillRect(X(.05),fy-hf*.9,W*.6,Math.max(1,S*.03));for(let q=0;q<4;q++){c.fillStyle='#5d6670';c.fillRect(X(.1+q*.13),fy-hf*.55,W*.08,hf*.55);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(X(.1+q*.13),fy-hf*.55,W*.08,Math.max(.6,S*.01))}});
+   setM(c,roofM(hf));const nr=Math.max(3,Math.round(H*.26/(S*.14))),nc=Math.max(4,Math.round(W*.56/(S*.2)));for(let r=0;r<nr;r++)for(let q=0;q<nc;q++){c.fillStyle=pv;c.fillRect(X(.07)+W*.56*q/nc+S*.01,Y(.08)+H*.26*r/nr+S*.01,W*.56/nc-S*.02,H*.26/nr-S*.03);c.fillStyle=pvl;c.fillRect(X(.07)+W*.56*q/nc+S*.01,Y(.08)+H*.26*r/nr+S*.01,W*.56/nc-S*.02,Math.max(.5,S*.012))}CURM=null;
+   for(let q=0;q<3;q++)box3(c,X(.1+q*.2),Y(.31),W*.06,H*.03,hf,S*.06,'#c9ced3','#9aa3ab',0)}); // hall with solar roof, dock doors, roof vents
+  D.add(X(.82),Y(.18),()=>{box3(c,X(.7),Y(.06),W*.25,H*.24,0,h0*1.2,rf,gl,1);owins(c,X(.7),Y(.06),W*.25,H*.24,0,h0*1.2,1,shade(gl,-.18));box3(c,X(.73),Y(.09),W*.19,H*.18,h0*1.2,S*.02,'#7fcf5f','#5fae4a',0)}); // office with green roof
+  for(let q=0;q<2;q++)D.add(X(.2+q*.25),Y(.39),()=>truck(c,X(.12+q*.25),Y(.37),S,['#e5484d','#3f7fd0'][q],0)); // lorries at the docks
+  const nb=Math.max(3,Math.round(W*.3/(S*.22)));for(let r=0;r<2;r++)for(let q=0;q<nb;q++)D.add(X(.06)+W*.3*(q+.5)/nb,Y(.56+r*.1),()=>{const bx=X(.06)+W*.3*q/nb+S*.02,by=Y(.52+r*.1),bw=W*.3/nb-S*.04,bd=H*.07;box3(c,bx,by,bw,bd,0,S*.14,'#f4f6f8','#dfe4e8',1);
+   faceDo(c,bx,by,bw,bd,()=>{c.fillStyle='#9aa3ab';for(let v=1;v<4;v++)c.fillRect(bx+bw*v/4,by+bd-S*.12,Math.max(.5,S*.01),S*.09);c.fillStyle=(t*2+q+r)%2<1.6?'#5fd36a':'#2f7a30';c.fillRect(bx+bw*.08,by+bd-S*.12,S*.025,S*.025)});box3(c,bx+bw*.3,by+bd*.3,bw*.4,bd*.4,S*.14,S*.03,'#9aa3ab','#6f777f',0)}); // battery containers with status lights
+  Rc(c,X(.4),Y(.51),W*.3,H*.2,'#b8bcb4');D.add(X(.55),Y(.61),()=>{for(let q=0;q<2;q++){box3(c,X(.43+q*.13),Y(.54),W*.09,H*.09,0,S*.16,'#7d8a94','#5d6670',1);for(let k=0;k<3;k++)seg(c,P(X(.45+q*.13+k*.025),Y(.58),S*.16),P(X(.45+q*.13+k*.025),Y(.58),S*.26),'#c9a227',lw2)}
+   const px=X(.66),py=Y(.6),hz=S*.75;seg(c,P(px-S*.05,py,0),P(px,py,hz),'#8a939c',lw2);seg(c,P(px+S*.05,py,0),P(px,py,hz),'#8a939c',lw2);seg(c,P(px-S*.12,py,hz*.85),P(px+S*.12,py,hz*.85),'#8a939c',lw2);seg(c,P(px-S*.08,py,hz*.65),P(px+S*.08,py,hz*.65),'#8a939c',lw2);
+   for(const v of [-.12,.12])seg(c,P(px+S*v,py,hz*.85),P(X(.98),Y(.6)+S*v,hz*.75),'rgba(60,60,60,.5)',Math.max(.5,lw2*.5));
+   seg(c,P(X(.4),Y(.51),S*.1),P(X(.7),Y(.51),S*.1),'#9aa3ab',lw2*.8);seg(c,P(X(.4),Y(.71),S*.1),P(X(.7),Y(.71),S*.1),'#9aa3ab',lw2*.8)}); // substation: transformers, insulators, pylon, fence
+  for(let r=0;r<2;r++)for(let q=0;q<3;q++)D.add(X(.13+q*.2),Y(.82+r*.08),()=>{const bx=X(.05+q*.2),by=Y(.78+r*.08),bw=W*.18,bd=H*.05,z0=S*.04,z1=S*.11;
+   seg(c,P(bx+bw*.15,by+bd,0),P(bx+bw*.15,by+bd,z0),'#5d6670',lw2*.7);seg(c,P(bx+bw*.85,by+bd,0),P(bx+bw*.85,by+bd,z0),'#5d6670',lw2*.7);
+   const p=[P(bx,by+bd,z0),P(bx+bw,by+bd,z0),P(bx+bw,by,z1),P(bx,by,z1)];c.fillStyle=pv;c.beginPath();p.forEach((v,j)=>j?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]));c.fill();c.strokeStyle=pvl;c.lineWidth=Math.max(.5,lw2*.5);
+   for(let v=1;v<5;v++){const u=v/5,s0=P(bx+bw*u,by+bd,z0),s1=P(bx+bw*u,by,z1);c.beginPath();c.moveTo(s0[0],s0[1]);c.lineTo(s1[0],s1[1]);c.stroke()}c.beginPath();c.moveTo(p[3][0],p[3][1]);c.lineTo(p[2][0],p[2][1]);c.stroke()}); // tilted solar panels on legs
+  for(const [fx,fy,hk,ph] of [[.86,.74,1,0],[.86,.92,.8,1.3]])D.add(X(fx),Y(fy),()=>{const hz=S*(1.6+l*.15)*hk,q=P(X(fx),Y(fy),hz);cyl(c,X(fx),Y(fy),S*.07,S*.05,'#c9ced3');seg(c,P(X(fx),Y(fy),0),q,'#eef1f4',Math.max(1.5,S*.05));
+   scr(c,()=>{c.fillStyle='#e6e9ec';c.fillRect(q[0]-S*.04,q[1]-S*.03,S*.1,S*.05);c.strokeStyle='#f4f6f8';c.lineWidth=Math.max(1.2,S*.035);for(let b2=0;b2<3;b2++){const an=t*2+ph+b2*2.094;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+Math.cos(an)*S*.6*hk,q[1]+Math.sin(an)*S*.6*hk);c.stroke()}c.fillStyle='#c9d2da';c.beginPath();c.arc(q[0],q[1],Math.max(1.5,S*.05),0,7);c.fill();
+    if((t*1.2|0)%2){c.fillStyle='#e5484d';c.beginPath();c.arc(q[0]+S*.05,q[1]-S*.04,Math.max(1,S*.02),0,7);c.fill()}})})} // two turbines with nacelles and blinking lights
  else if(th===8){/* robotics: a stepped building with planted terraces and an orange robot arm working in the yard */
   D.add(X(.41),Y(.38),()=>{for(let q=0;q<3;q++){const f=q*.09,bx2=X(.06+f),by2=Y(.08+f),bw2=W*(.7-2*f),bd2=H*(.6-2*f),z0=h0*.5*q;box3(c,bx2,by2,bw2,bd2,z0,h0*.5,rf,wl,1);owins(c,bx2,by2,bw2,bd2,z0,h0*.5,1,shade(gl,-.1));box3(c,bx2,by2,bw2,bd2,z0+h0*.5,S*.015,'#7fcf5f','#5fae4a',0)}});
   D.add(X(.85),Y(.8),()=>{const bx2=X(.85),by2=Y(.8),a1=t*1.2,ex=bx2+Math.cos(a1)*S*.18,ey=by2+Math.sin(a1)*S*.18,lw3=Math.max(1.5,S*.05);box3(c,bx2-S*.08,by2-S*.08,S*.16,S*.16,0,S*.08,'#f5c518','#d9a800',0);
