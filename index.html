@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09g</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.09h</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -160,7 +160,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 </main>
 <div class="modal" id="cities" hidden><div class="card cities" role="dialog" aria-modal="true" aria-labelledby="cT"><h2 id="cT">Save and load cities</h2>
  <div class="row sv"><input id="cName" maxlength="40" placeholder="Name this city" aria-label="City name"><button class="go" id="cSave">Save</button></div>
- <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser. Your current city also saves itself automatically.</p>
+ <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser, and your current city saves itself automatically. Use <b>Download file</b> now and then to keep a copy on your computer.</p>
  <div class="row"><button id="cExport">Download file</button><button id="cImport">Open file</button><input type="file" id="cFile" accept=".json,application/json" hidden></div>
  <div class="row"><button id="cClose">Close</button></div></div></div>
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT"></h2><p id="mP"></p>
@@ -2241,21 +2241,14 @@ setInterval(save,10000);addEventListener('visibilitychange',()=>{if(document.hid
 const SLOTS='tinytown-cities';
 const slots=()=>{try{return JSON.parse(localStorage.getItem(SLOTS))||[]}catch(e){return []}};
 function setSlots(L){try{localStorage.setItem(SLOTS,JSON.stringify(L));return true}catch(e){toast('Not enough browser storage. Delete an old city or download a file instead.');return false}}
-// run from server.js on this computer, cities are kept as files in its saves folder; anywhere else, in this browser
-let FILES=null;const cleanName=n=>String(n||'').replace(/[^A-Za-z0-9 _-]+/g,'').trim().slice(0,60);
-const filesReady=/^(127[.]0[.]0[.]1|localhost)$/.test(location.hostname)?fetch('api/cities',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.cities))FILES={dir:j.dir}}).catch(()=>{}):Promise.resolve();
-const capi=n=>'api/cities/'+encodeURIComponent(n);
-async function listCities(){await filesReady;
- if(FILES){try{return (await (await fetch('api/cities',{cache:'no-store'})).json()).cities}catch(e){toast('Could not reach the save folder.');return []}}
- return slots().map(c=>{let d={};try{d=JSON.parse(c.data)}catch(e){}return {name:c.name,at:c.at,pop:d.st?.pop||0,month:d.st?.month||0,cols:d.cols||44,rows:d.rows||30}})}
-async function getCity(n){if(FILES){const r=await fetch(capi(n),{cache:'no-store'});return r.ok?r.text():null}return slots().find(c=>c.name===n)?.data}
-async function putCity(n,data){if(FILES){try{const r=await fetch(capi(n),{method:'PUT',body:data});if(r.ok)return true}catch(e){}toast('Could not write the save file.');return false}
- const L=slots(),k=L.findIndex(c=>c.name===n),e={name:n,at:Date.now(),data};if(k>=0)L[k]=e;else L.unshift(e);return setSlots(L)}
-async function delCity(n){if(FILES){await fetch(capi(n),{method:'DELETE'}).catch(()=>{});return}setSlots(slots().filter(c=>c.name!==n))}
+const cleanName=n=>String(n||'').replace(/[^A-Za-z0-9 _-]+/g,'').trim().slice(0,60);
+async function listCities(){return slots().map(c=>{let d={};try{d=JSON.parse(c.data)}catch(e){}return {name:c.name,at:c.at,pop:d.st?.pop||0,month:d.st?.month||0,cols:d.cols||44,rows:d.rows||30}})}
+async function getCity(n){return slots().find(c=>c.name===n)?.data}
+async function putCity(n,data){ const L=slots(),k=L.findIndex(c=>c.name===n),e={name:n,at:Date.now(),data};if(k>=0)L[k]=e;else L.unshift(e);return setSlots(L)}
+async function delCity(n){setSlots(slots().filter(c=>c.name!==n))}
 const cityLine=c=>`${(c.pop||0).toLocaleString('en-US')} people · ${MON[(c.month||0)%12]} ${1900+Math.floor((c.month||0)/12)} · ${c.cols}×${c.rows}`;
 let CL=[];
 async function openCities(){$('#cities').hidden=false;const ul=$('#cList');CL=await listCities();ul.innerHTML='';
- $('#cHint').textContent=FILES?'Saved as files in '+FILES.dir+'. Your current city also saves itself automatically in this browser.':'Saved cities stay in this browser. Your current city also saves itself automatically.';
  if(!CL.length)ul.innerHTML='<li class="empty">No saved cities yet.</li>';
  CL.forEach((c,k)=>{const li=document.createElement('li');
   li.innerHTML=`<div><b></b><small>${cityLine(c)} · saved ${new Date(c.at).toLocaleDateString()}</small></div><button data-a="load">Load</button><button data-a="del" title="Delete">✕</button>`;li.querySelector('b').textContent=c.name;li.dataset.k=k;ul.append(li)});

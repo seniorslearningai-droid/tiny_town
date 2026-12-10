@@ -4,16 +4,10 @@ A small, friendly city builder in a single web page. Paint zones, lay roads and 
 
 ## Play
 
-Double-click **Start Tinytown.cmd** (needs [Node.js](https://nodejs.org)). It opens the game at http://127.0.0.1:8796.
-
-Or from a terminal:
-
-```
-node server.js
-```
-
-You can also open `index.html` directly, but then saved cities stay in the browser instead of in the `saves` folder.
+Double-click `index.html` to open it in your browser. Nothing to install.
 
 ## Saving
 
-Click **💾 Save** in the game. When it runs through `server.js`, each city is saved as a file in `saves/`. **Download file** and **Open file** move cities between computers and browsers.
+Your current city saves itself automatically in the browser.
+
+Click **💾 Save** to keep named cities in the browser too. Use **Download file** to save a copy of your city to your computer (it goes to Downloads), and **Open file** to load one back. Download a file now and then: clearing your browser's data would wipe cities kept only in the browser.
