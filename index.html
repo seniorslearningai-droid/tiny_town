@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10m</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10o</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -311,7 +311,7 @@ function fresh(){
 }
 const T=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS?-1:y*COLS+x;
 // water: a sea coast on one side, a winding river (sometimes with a branch), lakes and ponds; every map is different
-function genTerrain(){const R=Math.random,W=(x,y)=>{const i=T(x,y);if(i>=0)ter[i]=1},disc=(cx,cy,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(Math.hypot(x+.5-cx,y+.5-cy)<=r)W(x,y)};
+function genTerrain(){HF=hillField();const hAt=(x,y)=>HF[clamp(Math.floor(y),0,ROWS-1)*COLS+clamp(Math.floor(x),0,COLS-1)];const R=Math.random,W=(x,y)=>{const i=T(x,y);if(i>=0)ter[i]=1},disc=(cx,cy,r)=>{for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(Math.hypot(x+.5-cx,y+.5-cy)<=r)W(x,y)};
  for(let tries=0;tries<20;tries++){ter.fill(0);
   const side=R()<.8?(R()*4|0):-1,L=side%2?ROWS:COLS,ph=R()*9,ph2=R()*9,dep=[];
   for(let k=0;k<L;k++)dep.push(side<0?0:Math.max(6,10+3.5*Math.sin(k*.11+ph)+1.8*Math.sin(k*.33+ph2)+(R()-.5)));
@@ -321,22 +321,30 @@ function genTerrain(){const R=Math.random,W=(x,y)=>{const i=T(x,y);if(i>=0)ter[i
   // river: one main channel from a far edge to the coast (or across the map), wider as it goes downstream.
   // Near the sea it may split into a small delta. No tributaries.
   {const out=(x,y)=>x<-2||y<-2||x>COLS+1||y>ROWS+1;
-   const from=side<0?(R()*4|0):(side+2)%4,t0=.2+R()*.6;let x,y;
+   const from=side<0?(R()*4|0):(side+2)%4,st0=k=>{const u=.2+k*.6/7;return from===0?hAt(COLS*u,0):from===1?hAt(COLS-1,ROWS*u):from===2?hAt(COLS*u,ROWS-1):hAt(0,ROWS*u)};let t0=.2+R()*.6,lo=9;for(let k=0;k<8;k++){const v=st0(k)+R()*.15;if(v<lo){lo=v;t0=.2+k*.6/7}}let x,y;
    if(from===0){x=COLS*t0;y=-1}else if(from===1){x=COLS;y=ROWS*t0}else if(from===2){x=COLS*t0;y=ROWS}else{x=-1;y=ROWS*t0}
    const tx=side===0||(side<0&&from===2)?COLS*(.2+R()*.6):side===2||(side<0&&from===0)?COLS*(.2+R()*.6):from===1?-2:COLS+1,
     ty=side===0?-2:side===2?ROWS+1:side<0&&from===0?ROWS+1:side<0&&from===2?-2:ROWS*(.2+R()*.6),
     TX=side===1?COLS+1:side===3?-2:tx,TY=side===1||side===3?ROWS*(.2+R()*.6):ty;
    const pts=[];let a=Math.atan2(TY-y,TX-x),wob=0;
-   for(let k=0;k<1400&&!out(x,y);k++){const want=Math.atan2(TY-y,TX-x);wob+=(R()-.5)*.35;wob*=.94;a+=((want-a+Math.PI*3)%(Math.PI*2)-Math.PI)*.06+wob*.12;x+=Math.cos(a)*.35;y+=Math.sin(a)*.35;pts.push([x,y,a])}
-   const n=pts.length,w0=1.6+R()*.4,w1=3+R()*.5,wAt=f=>w0+(w1-w0)*f,delta=side>=0&&n>80&&R()<.45?Math.floor(n*(.68+R()*.08)):-1;
+   for(let k=0;k<1400&&!out(x,y);k++){const want=Math.atan2(TY-y,TX-x);wob+=(R()-.5)*.35;wob*=.94;a+=((want-a+Math.PI*3)%(Math.PI*2)-Math.PI)*.06+wob*.12;
+    {const gx=(hAt(x+1.5,y)-hAt(x-1.5,y))/3,gy=(hAt(x,y+1.5)-hAt(x,y-1.5))/3,gm=Math.hypot(gx,gy);if(gm>.005){const da=Math.atan2(-gy,-gx);a+=((da-a+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(.14,gm*1.8)}} /* water runs around hills, not over them */
+    {const e0=Math.min(x,y,COLS-x,ROWS-y);if(e0<10&&e0>0&&Math.hypot(TX-x,TY-y)>16){const ia=Math.atan2(ROWS/2-y,COLS/2-x);a+=((ia-a+Math.PI*3)%(Math.PI*2)-Math.PI)*.045*(10-e0)/10}} /* and keeps off the map edges */
+    {const nx=x+Math.cos(a)*.35,ny=y+Math.sin(a)*.35;const ed=(p,q)=>Math.min(p,q,COLS-p,ROWS-q);if(k>12&&ed(nx,ny)<1.5&&ed(nx,ny)<ed(x,y)&&Math.hypot(TX-nx,TY-ny)>10){a=want;continue} /* stays on the map until it reaches the coast */}
+    x+=Math.cos(a)*.35;y+=Math.sin(a)*.35;pts.push([x,y,a])}
+   const n=pts.length,w0=1.6+R()*.4,w1=3+R()*.5,wAt=f=>w0+(w1-w0)*f,sea0=pts.findIndex(([px,py])=>{const i=T(Math.floor(px),Math.floor(py));return i>=0&&ter[i]}),delta=side>=0&&sea0>60&&R()<.45?sea0-30-(R()*25|0):-1; /* a delta starts 10-20 squares before the sea */
    pts.forEach(([px,py],k)=>disc(px,py,delta>=0&&k>delta?wAt(k/n)*.72:wAt(k/n)));
    // delta: a second channel peels off near the mouth and reaches the sea on its own
-   if(delta>=0){const [dx0,dy0,da]=pts[delta],sg=R()<.5?1:-1;let bx=dx0,by=dy0,ba=da+sg*.8,bw=wAt(delta/n)*.62;
-    for(let k=0;k<600&&!out(bx,by);k++){ba+=((da+sg*.5-ba))*.025+(R()-.5)*.06;bx+=Math.cos(ba)*.35;by+=Math.sin(ba)*.35;disc(bx,by,bw)}}}
+   if(delta>=0){const [dx0,dy0,da]=pts[delta],sg=R()<.5?1:-1;let bx=dx0,by=dy0,ba=da+sg*.7,bw=wAt(delta/n)*.62;const dp=[];let ok=false;
+    for(let k=0;k<200&&!out(bx,by);k++){const w2=Math.atan2(TY-by,TX-bx),gx=(hAt(bx+1.5,by)-hAt(bx-1.5,by))/3,gy=(hAt(bx,by+1.5)-hAt(bx,by-1.5))/3;
+     ba+=((w2+sg*.35-ba+Math.PI*3)%(Math.PI*2)-Math.PI)*.05+(R()-.5)*.06;if(Math.hypot(gx,gy)>.005)ba+=((Math.atan2(-gy,-gx)-ba+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(.14,Math.hypot(gx,gy)*1.8);
+     bx+=Math.cos(ba)*.35;by+=Math.sin(ba)*.35;dp.push([bx,by]);const i=T(Math.floor(bx),Math.floor(by));if(k>10&&i>=0&&ter[i]&&!pts.some(([qx,qy])=>Math.hypot(qx-bx,qy-by)<4)){ok=true;break}}
+    if(ok)dp.forEach(([px,py])=>disc(px,py,bw))}}
   // lakes made of a few overlapping blobs, plus small ponds
-  const lakes=1+(R()*2|0);for(let l=0;l<lakes;l++){const cx=4+R()*(COLS-8),cy=4+R()*(ROWS-8);for(let b=0;b<4;b++){const ex=cx+(R()-.5)*5,ey=cy+(R()-.5)*4,rx=1.5+R()*2.5,ry=1.3+R()*2;
+  const lowSpot=()=>{let b=null,bv=9;for(let k=0;k<10;k++){const px=4+R()*(COLS-8),py=4+R()*(ROWS-8),v=hAt(px,py);if(v<bv){bv=v;b=[px,py]}}return b};
+  const lakes=1+(R()*2|0);for(let l=0;l<lakes;l++){const [cx,cy]=lowSpot();for(let b=0;b<4;b++){const ex=cx+(R()-.5)*5,ey=cy+(R()-.5)*4,rx=1.5+R()*2.5,ry=1.3+R()*2;
    for(let y=Math.floor(ey-ry);y<=ey+ry;y++)for(let x=Math.floor(ex-rx);x<=ex+rx;x++)if(((x+.5-ex)/rx)**2+((y+.5-ey)/ry)**2<1)W(x,y)}}
-  for(let p=0;p<2+(R()*4|0);p++)disc(2+R()*(COLS-4),2+R()*(ROWS-4),.7+R()*.6);
+  for(let p=0;p<2+(R()*4|0);p++){const [px,py]=lowSpot();disc(px,py,.7+R()*.6)}
   fixWater(ter,null,COLS,ROWS);let n=0;for(let i=0;i<N;i++)n+=ter[i];if(n<N*.4&&n>N*.08)break}}
 
 
@@ -348,12 +356,15 @@ function hillsPrep(){CORN=new Uint8Array((COLS+1)*(ROWS+1));FLAT=new Uint8Array(
  for(let y=0;y<=ROWS;y++)for(let x=0;x<=COLS;x++){let m=99;for(const [a,b] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const i=T(a,b);if(i>=0)m=Math.min(m,elev[i])}CORN[y*(COLS+1)+x]=m===99?0:m}
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0,e=elev[i],C1=COLS+1;MAXE=Math.max(MAXE,e);
   FLAT[i]=e<4&&CORN[y*C1+x]===e&&CORN[y*C1+x+1]===e&&CORN[(y+1)*C1+x]===e&&CORN[(y+1)*C1+x+1]===e?1:0}}
-function genElev(){const R=Math.random,f=new Float32Array(N);elev.fill(0);
+let HF=null;
+function hillField(){const R=Math.random,f=new Float32Array(N);
  const add=(cx,cy,r,amp)=>{for(let y=Math.max(0,cy-r*2|0);y<Math.min(ROWS,cy+r*2);y++)for(let x=Math.max(0,cx-r*2|0);x<Math.min(COLS,cx+r*2);x++){const d=Math.hypot(x+.5-cx,y+.5-cy)/r;f[y*COLS+x]+=amp*Math.exp(-d*d)}};
  const nh=1+Math.round(N/1400);for(let k=0;k<nh;k++)add(-6+R()*(COLS+12),-6+R()*(ROWS+12),10+R()*10,.9+R()*1.1);
  // blur the field: smooth terrace edges mean fewer slope squares
  for(let p=0;p<3;p++){const g=Float32Array.from(f);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){let t=0,n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=T(x+a,y+b);if(k>=0){t+=g[k];n++}}f[y*COLS+x]=t/n}}
  const np=1+(R()*3|0);for(let k=0;k<np;k++){const side=R()*4|0,u=R(),m=-2+R()*10;const [cx,cy]=side===0?[8+u*(COLS-16),m]:side===1?[COLS-m,8+u*(ROWS-16)]:side===2?[8+u*(COLS-16),ROWS-m]:[m,8+u*(ROWS-16)];add(cx,cy,2.8+R()*1.4,4.9+R()*.9)}
+ return f}
+function genElev(){const R=Math.random,f=HF&&HF.length===N?HF:hillField();elev.fill(0);
  // distance to water keeps valleys low
  const dw=new Int16Array(N).fill(999),q=[];for(let i=0;i<N;i++)if(ter[i]){dw[i]=0;q.push(i)}
  for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&dw[k]>dw[j]+1){dw[k]=dw[j]+1;q.push(k)}}}
@@ -2459,7 +2470,7 @@ $('#mNo').onclick=()=>$('#modal').hidden=true;
 $('#mYes').onclick=()=>{$('#modal').hidden=true;onYes?.()};
 $('#newBtn').onclick=()=>ask('Start a new city?','Your current town will be cleared. A fresh valley with a new river awaits.','New city',()=>{if(COLS!==MAPW||ROWS!==MAPH){NOSAVE=1;localStorage.removeItem(KEY);location.reload();return}fresh();init();save();toast('A brand new valley. Good luck, mayor!')});
 $('#restartBtn').onclick=()=>ask('Restart this city?','Everything you built will be cleared and your money reset to the start. You keep the same map.','Restart',()=>{
- const t0=ter.slice(),tr0=(st.origTree||tree).slice?Uint8Array.from(st.origTree||tree):tree.slice();fresh();ter.set(t0);tree.set(tr0);st.origTree=[...tr0];st.news=[];news('Back to the drawing board. Same valley, fresh start!');init();save();toast('City restarted.')});
+ const t0=ter.slice(),tr0=(st.origTree||tree).slice?Uint8Array.from(st.origTree||tree):tree.slice();const e0=elev.slice();fresh();ter.set(t0);tree.set(tr0);elev.set(e0);hillsPrep();st.origTree=[...tr0];st.news=[];news('Back to the drawing board. Same valley, fresh start!');init();save();toast('City restarted.')});
 $('#undoBtn').onclick=()=>undo();
 function init(){undos=[];pre=null;$('#undoBtn').disabled=true;
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let w=0;for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const j=T(x+dx,y+dy);if(j>=0&&ter[j])w=Math.max(w,[1,1,.75,.55,.35,.18][Math.max(Math.abs(dx),Math.abs(dy))])}M.wnear[i]=ter[i]?0:w}
