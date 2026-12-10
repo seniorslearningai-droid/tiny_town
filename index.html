@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11w</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11x</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1080,7 +1080,7 @@ function mix(col,tc,a){if(!tc||col[0]!=='#')return col;const k=col+tc+a;let r=MI
  r='#'+A.map((v,i)=>Math.round(v*(1-a)+B2[i]*a).toString(16).padStart(2,'0')).join('');MIXC.set(k,r);return r}
 function poly(c,p,f){c.fillStyle=f;c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)c.lineTo(p[k][0],p[k][1]);c.closePath();c.fill()}
 const SIDES=(x,y,w,d)=>[[x,y,x+w,y,0,-1],[x+w,y,x+w,y+d,1,0],[x+w,y+d,x,y+d,0,1],[x,y+d,x,y,-1,0]];
-function box3(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(TINT){const ta=TINT===ZTN[2]?.36:TINT===ZTN[1]?.36:.4;top=mix(top,TINT,ta);side=mix(side,TINT,ta)}const z1=z0+h;
+function box3(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(TINT){const ta=TINT===ZTN[2]?.36:TINT===ZTN[1]?.36:.27;top=mix(top,TINT,ta);side=mix(side,TINT,ta)}const z1=z0+h;
  if(sh&&!z0&&h>0){const o=h*.45;poly(c,[P(x,y),P(x+w,y),P(x+w+o,y+o*.6),P(x+w+o,y+d+o*.6),P(x+o,y+d+o*.6),P(x,y+d)],'rgba(20,40,20,.2)')}
  for(const [x1,y1,x2,y2,nx,ny] of SIDES(x,y,w,d)){if(GM[1]*nx+GM[3]*ny<=.001)continue;const sx=GM[0]*nx+GM[2]*ny;
   poly(c,[P(x1,y1,z0),P(x2,y2,z0),P(x2,y2,z1),P(x1,y1,z1)],shade(side,-.08-.2*sx))}
@@ -1168,8 +1168,14 @@ const IND_L=[[['lab',.06,.06,.88,.88]],[['garage',.06,.06,.88,.88]],[['bottle',.
 const IND_H=[[['cement',.06,.06,.88,.88]],[['smelt',.06,.06,.88,.88]],[['tyre',.06,.06,.88,.88]],[['pulp',.06,.06,.88,.88]],[['glass',.06,.06,.88,.88]],[['sphere',.06,.06,.88,.88]],[['magnet',.06,.06,.88,.88]],[['subst',.06,.06,.88,.88]],[['sphere',.06,.06,.88,.44],['glass',.06,.52,.88,.42]],[['paint',.06,.06,.88,.6],['tanks',.1,.7,.3,.26]],[['textile',.06,.06,.88,.88]],[['print',.06,.06,.88,.88]],[['vats',.06,.06,.88,.4],['hall',.1,.55,.8,.38]],[['pump',.08,.08,.4,.4],['pump',.54,.5,.4,.4],['tanks',.54,.04,.4,.4]],[['chem',.06,.06,.55,.62],['tanks',.62,.08,.34,.34],['pipes',.06,.74,.88,.2]],[['tanks',.06,.06,.5,.5],['hall',.08,.62,.84,.3],['stack',.72,.2,.12,.12]],[['silos',.08,.08,.84,.32],['box',.1,.52,.8,.4]],[['cool',.12,.06,.76,.7],['pipes',.08,.78,.84,.16]],
  [['hall',.06,.38,.6,.54],['stack',.78,.6,.1,.1],['stack',.78,.3,.1,.1],['tanks',.66,.04,.3,.22]],[['scrap',.06,.06,.5,.4],['tanks',.5,.5,.44,.44],['pipes',.06,.55,.4,.3]],[['silos',.06,.06,.4,.88],['mill',.5,.06,.44,.6],['trucks',.5,.7,.44,.24]],[['chem',.06,.06,.4,.5],['vats',.5,.06,.44,.4],['stack',.2,.7,.1,.1],['pipes',.5,.6,.44,.3]],[['cool',.06,.06,.5,.5],['tanks',.6,.06,.34,.34],['hall',.06,.62,.88,.32]],
  [['steel',.06,.06,.88,.88]],[['gas',.06,.06,.88,.88]],[['flare',.06,.06,.44,.88],['tanks',.52,.06,.42,.42],['pipes',.52,.55,.42,.38]],[['steel',.06,.06,.6,.88],['gas',.66,.06,.3,.4],['conv',.66,.5,.3,.44]],[['quarry',.06,.06,.5,.88],['conv',.56,.06,.38,.88]]];
-function indOne(c,x,y,S,i,l,dn,t){Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,dn?'#bdb4a0':'#cfc6b2');let set=dn?IND_H:IND_L,k=(hh(i,92)*set.length)|0;if(dn&&k===14&&l<2)k=0;
- const D=DS();for(const [m,fx,fy,fw,fd] of set[k]){const bx=x+S*fx,by=y+S*fy,bw=S*fw,bd=S*fd;D.add(bx+bw/2,by+bd/2,()=>indMod(c,m,bx,by,bw,bd,S,t,i*3+fx*7,l))}
+/* single-square factories: varied ground, and nearly half of them pair two random kinds of works, so neighbours rarely match */
+const IND_MIX_H=['tanks','stack','silos','pipes','box','scrap','hall','pump','vats','chem','steel','gas','flare','conv','kiln','paint','textile','print','column','fuel','blast','wtower','cement','smelt','tyre','pulp','glass','sphere','magnet','subst','robot','brew'],
+ IND_MIX_L=['cont','logs','trucks','box','water','office','hall','scrap','green','solar','mill','brew','robot','bake','recy','saw','dairy','chip','dock','pallets','yardco','lab','garage','bottle','furn','cold','data','nursery','mini','print','paint'],
+ IND_GND_H=['#bdb4a0','#9ea3a8','#b8ab92','#a8a196','#c2b49a','#8f949a','#b5a48c','#a59b8b'],IND_GND_L=['#cfc6b2','#c4c8cc','#d6cbb4','#c9c0ae','#bfc4b8','#d3c7b8'];
+function indOne(c,x,y,S,i,l,dn,t){const GL=dn?IND_GND_H:IND_GND_L;Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,GL[(hh(i,97)*GL.length)|0]);let set=dn?IND_H:IND_L,k=(hh(i,92)*set.length)|0;if(dn&&k===14&&l<2)k=0;
+ let lay=set[k];if(hh(i,93)<.45){const L2=dn?IND_MIX_H:IND_MIX_L,a1=L2[(hh(i,94)*L2.length)|0];let a2=L2[(hh(i,95)*L2.length)|0];if(a2===a1)a2=L2[(L2.indexOf(a1)+5)%L2.length];
+  const r=.3+hh(i,98)*.4;lay=hh(i,96)<.5?[[a1,.06,.06,r*.88,.88],[a2,.06+r*.88+.04,.06,.84-r*.88,.88]]:[[a1,.06,.06,.88,r*.88],[a2,.06,.06+r*.88+.04,.88,.84-r*.88]]}
+ const D=DS();for(const [m,fx,fy,fw,fd] of lay){const bx=x+S*fx,by=y+S*fy,bw=S*fw,bd=S*fd;D.add(bx+bw/2,by+bd/2,()=>indMod(c,m,bx,by,bw,bd,S,t,i*3+fx*7,l))}
  const zk0=ZK;if(dn)ZK*=INDZK[l]||1;try{D.run()}finally{ZK=zk0}}
 const INDZK=[1,1.1,1.4,1.8]; /* heavy industry grows much taller than light */
 // big industrial complexes: halls, tank farms, stacks, cooling towers, container yards with cranes
