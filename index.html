@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.12n</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.12p</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -233,7 +233,7 @@ const B={
  stadium:{n:'Stadium',s:4,cost:10000,up:40,tour:80,r:12,fx:{fun:60,ugly:10},use:15,un:1500,d:'Game days bring fans and tourists. Loud crowds nearby.'},
  seaport:{n:'Seaport',s:3,cost:8000,up:35,r:5,fx:{pol:25,ugly:30},jobs:40,un:800,d:'Build it on the shore. Ships bring trade: lots of industry demand and jobs. Noisy and a bit dirty.'},
  airport:{n:'Airport',s:4,cost:15000,up:60,r:6,fx:{pol:30,ugly:35},jobs:60,use:20,un:1500,d:'Planes bring visitors and business: boosts shops and industry. Loud, so keep it away from homes.'},
- station:{n:'Train station',s:2,cost:1500,up:20,un:800,d:'Put it next to a railway. Two connected stations take up to 85% of car trips off nearby roads (more on longer lines); the effect reaches about 20 squares, weaker further from the station and boost business and land value.'},
+ station:{n:'Train station',s:2,cost:1500,up:20,un:800,d:'Put it next to a railway. Two connected stations take up to 85% of car trips off nearby roads (more on longer lines); the effect reaches about 30 squares, weaker further from the station and boost business and land value.'},
 };
 // prices: buildings cost 2.5x their listed base and upkeep doubles (earnings stay as listed)
 for(const k in B){B[k].cost=Math.round(B[k].cost*2.5/50)*50;if(B[k].up>0)B[k].up*=2;if(B[k].pw)B[k].pw*=4;if(B[k].wa)B[k].wa*=2}
@@ -425,13 +425,13 @@ function slopeGround(c,i){const x=i%COLS,y=(i/COLS)|0,C1=COLS+1,E=S*EHK,px=x*S,p
   c.moveTo(...P(px+u0*S,py+v0*S,zt(u0,v0)));c.lineTo(...P(px+u1*S,py+v1*S,zt(u1,v1)))}c.stroke();c.lineCap='butt'}
 /* ---------- simulation ---------- */
 let U={},D={R:1,C:.6,I:1},stats={};
-/* station reach: full effect next to the station, fading smoothly to nothing 22 squares away */
+/* station reach: full effect next to the station, fading gently to nothing 33 squares away */
 let FLATV=false;function toggleFlat(){FLATV=!FLATV;const b=$('#zFlat');if(b){b.classList.toggle('on',FLATV);b.style.background=FLATV?'#ff6b4a':'';b.style.color=FLATV?'#fff':''}dirty()}
 const FLATC={1:'#7fcf6a',2:'#6fa8e8',3:'#e8c35a'};
 function flatTile(c,i,px,py,S){const a=anc[i],z=zt[i],col=cons[a]?'#d9b46a':z===3&&tech[a]?'#5fc9b8':shade(FLATC[z]||'#ccc',-.09*(lv[a]-1)-(den[a]?.06:0));
  Rc(c,px,py,S,S,col);if(her[a])Ci(c,px+S*.5,py+S*.5,S*.12,'#e8b81c');
  if(i===a){const w=lw[a]*S,h=lh[a]*S;c.strokeStyle='rgba(30,40,50,.55)';c.lineWidth=Math.max(1,S*.05);c.strokeRect(px+S*.04,py+S*.04,w-S*.08,h-S*.08)}}
-function stampFade(m,cx,cy,r,v){for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<r)m[i]+=v*Math.min(1,1.15*Math.pow(1-d/r,1.2))}}
+function stampFade(m,cx,cy,r,v){for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<r)m[i]+=v*Math.min(1,1.1*Math.pow(1-d/r,.9))}}
 function stamp(m,cx,cy,r,v){
  for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;
   const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<=r)m[i]+=v*Math.min(1,1.3-d/r)}}
@@ -568,7 +568,7 @@ function tick(){INDC.clear();countFP();
  const dz=[0,D.R,D.C,D.I];
  // traffic: every home, shop and factory sends cars onto the roads near it
  const trips=new Float32Array(N),stn=new Float32Array(N);
- for(const b of blds)if(b&&b.t==='station'&&b.active){b.rail=railShare(b);stampFade(stn,b.x+1,b.y+1,22,b.rail)}
+ for(const b of blds)if(b&&b.t==='station'&&b.active){b.rail=railShare(b);stampFade(stn,b.x+1,b.y+1,33,b.rail)}
  for(let i=0;i<N;i++)if(kind[i]===3&&lv[i]&&!aban[i]){const z=zt[i],x=i%COLS,y=(i/COLS)|0;
   let tr=(z===1?popOf(i)*(isRet(i)?.12:.5):jobsOf(i)*.6)*(1-Math.min(.85,stn[i]));const rs=[];
   for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const j=T(x+dx,y+dy);if(j>=0&&kind[j]===1&&Math.abs(dx)+Math.abs(dy)<=4)rs.push(j)}
@@ -1055,7 +1055,7 @@ addEventListener('keydown',e=>{const typing=e.target.tagName==='TEXTAREA'||e.tar
 /* ---------- inspect ---------- */
 function closeInspect(){insp=-1;$('#inspect').hidden=true}
 function showInspect(i){insp=i;const el=$('#inspect');el.hidden=false;const z=zt[i];let title,sub='';
- if(kind[i]===4){const b=blds[bid[i]];title=B[b.t].n;sub=b.t==='park'?(['A brand new park.','Flower gardens have been planted.','Gardens and a running track.','Gardens, running track, fountain and play corner.'][b.stage||0]+(b.pier?' Has a pier!':'')):b.t==='station'?(b.active?`Trains running! They take about ${Math.round((b.rail||.5)*100)}% of car trips off the roads near this station (strongest nearby, fading out about 20 squares away). Longer lines take more.`:'Needs a railway to a second station.'):b.pow===false?'No power!':''}
+ if(kind[i]===4){const b=blds[bid[i]];title=B[b.t].n;sub=b.t==='park'?(['A brand new park.','Flower gardens have been planted.','Gardens and a running track.','Gardens, running track, fountain and play corner.'][b.stage||0]+(b.pier?' Has a pier!':'')):b.t==='station'?(b.active?`Trains running! They take about ${Math.round((b.rail||.5)*100)}% of car trips off the roads near this station (strongest nearby, fading out about 30 squares away). Longer lines take more.`:'Needs a railway to a second station.'):b.pow===false?'No power!':''}
  else if(kind[i]===3){const a=anc[i],n=lw[a]*lh[a];title=(ULT(i)?(z===1?'Ultra-dense residential':'Ultra-dense commercial'):ZN[z][den[i]?1:0])+(lv[i]?(lv[i]===4?' · landmark':` · level ${lv[i]}`):' · empty lot')+(n>1?` · ${lw[a]}×${lh[a]} lot`:'');
   sub=fire[i]?'On fire!':aban[i]?(aban[i]>=24?'Crumbling and abandoned. It will collapse unless the area improves.':'Abandoned. Nobody lives or works here.'):M.rd[i]>5?'Too far from a road (more than 5 tiles).':!pow[i]?'No power.':!wat[i]?'No water.':
    z===1&&lv[i]?`${Math.round(popOf(i)*lotA(i))} residents${fam[i]?', a family home':''}`:z===3&&tech[i]?`Clean tech industry, ${Math.round(jobsOf(i)*lotA(i))} jobs`:lv[i]?`${Math.round(jobsOf(i)*lotA(i))} jobs`+(z===3?(den[i]?'. Heavy industry: lots of smog.':'. Hires workers with little schooling.'):''):(WHY[whyNot(i)]||'Waiting to grow.');
@@ -3031,10 +3031,13 @@ function streetTrees(c,i,x,y,S,front){const v=hh(i,41);if(v<.15)return;for(const
 function cars(c,x,y,S,t,i){const cg=M.cong[i]/50,xx=i%COLS,yy=(i/COLS)|0,jam=cg>1;
  const av=den[i],n=Math.min(av?14:8,Math.max(1,Math.round(cg*(av?9:5)))),hz=[[1,0],[-1,0]].some(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1}),
   vt=[[0,1],[0,-1]].some(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1}),sp=jam?.04:.7/(1+cg*2.5);
+ /* highways are two squares wide: run along the longer stretch, each square one carriageway going one way */
+ let hwH=-1,hwD=1;if(av===2){const run=(a,b)=>{let n=0;for(let k=1;k<5;k++){const j=T(xx+a*k,yy+b*k);if(j<0||kind[j]!==1||den[j]!==2)break;n++}return n};hwH=run(1,0)+run(-1,0)>=run(0,1)+run(0,-1)?1:0;
+  const isH=j=>j>=0&&kind[j]===1&&den[j]===2,p1=hwH?T(xx,yy+1):T(xx+1,yy),p0=hwH?T(xx,yy-1):T(xx-1,yy);hwD=isH(p1)?-1:isH(p0)?1:0} /* a lone (old one-square) highway keeps both directions */
  if(jam){c.fillStyle='rgba(229,72,77,.18)';c.fillRect(x,y,S,S)} // jammed roads glow red
- for(let k=0;k<n;k++){const ln=k%2,h2=hz&&(!vt||(k>>1)%2===0),dirn=ln?-1:1,jit=jam?Math.sin(t*2+k)*.01:0,
+ for(let k=0;k<n;k++){const ln=k%2,h2=hwH>=0?hwH===1:hz&&(!vt||(k>>1)%2===0),dirn=hwH>=0&&hwD?hwD:ln?-1:1,jit=jam?Math.sin(t*2+k)*.01:0,
   f=((t*sp*dirn+(k>>1)/Math.ceil(n/2)+hh(i,k)*(jam?.1:1)+jit)%1+1)%1,col=['#e5484d','#3d8bfd','#f5c518','#f4f2ec','#3fb85c','#7a5cd6','#ff8a3d'][(i+k)%7];
-  const q=(k>>2)%2,L=S*.18,Wd=S*.11,cx=h2?x+f*S:x+S*(av?(ln?.6+.2*q:.4-.2*q):(ln?.61:.39)),cy=h2?y+S*(av?(ln?.4-.2*q:.6+.2*q):(ln?.39:.61)):y+f*S,w=h2?L:Wd,hgt=h2?Wd:L,bx=cx-w/2,by=cy-hgt/2;
+  const q=(k>>2)%2,L=S*.18,Wd=S*.11,cx=h2?x+f*S:x+S*(hwH>=0&&hwD?(ln?.68:.32):av?(ln?.6+.2*q:.4-.2*q):(ln?.61:.39)),cy=h2?y+S*(hwH>=0&&hwD?(ln?.68:.32):av?(ln?.4-.2*q:.6+.2*q):(ln?.39:.61)):y+f*S,w=h2?L:Wd,hgt=h2?Wd:L,bx=cx-w/2,by=cy-hgt/2;
   c.fillStyle='rgba(0,0,0,.2)';c.fillRect(bx+S*.02,by+S*.03,w,hgt);c.fillStyle=col;c.fillRect(bx,by,w,hgt);
   c.fillStyle=shade(col,-.25);c.fillRect(h2?bx+w*.28:bx+w*.12,h2?by+hgt*.12:by+hgt*.28,h2?w*.44:w*.76,h2?hgt*.76:hgt*.44); // roof
   const fx=h2?(dirn>0?bx+w:bx):cx,fy=h2?cy:(dirn>0?by+hgt:by),rx=h2?(dirn>0?bx:bx+w):cx,ry=h2?cy:(dirn>0?by:by+hgt);
