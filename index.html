@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10h</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10i</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -167,9 +167,9 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
  <div class="row"><button id="mNo">Keep playing</button><button class="go" id="mYes"></button></div></div></div>
 <script>
 {
-// cities are 96x64; older, smaller saves are grown to that size with the old map in the middle
+// cities are 120x80; older, smaller saves are grown to that size with the old map in the middle
 // (the new border copies the old edge outward: sea stays sea, rivers run on, land gets a few trees)
-const MAPW=96,MAPH=64;
+const MAPW=120,MAPH=80;
 function fixWater(ter,kind,C,R){const T2=(x,y)=>x<0||y<0||x>=C||y>=R?-1:y*C+x,free=i=>i>=0&&!ter[i]&&(!kind||!kind[i]);
  for(let pass=0;pass<2;pass++)for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=T2(x,y);if(!ter[i])continue;
   for(const [dx,dy] of [[1,1],[-1,1]]){const j=T2(x+dx,y+dy);if(j<0||!ter[j])continue;const a=T2(x+dx,y),b=T2(x,y+dy);if(ter[a]||ter[b])continue;if(free(a))ter[a]=1;else if(free(b))ter[b]=1}}
@@ -178,7 +178,7 @@ function growSave(d){if(!d||!d.kind)return d;const oc=d.cols||44,or=d.rows||30;
  if(oc<MAPW||or<MAPH){const nc=Math.max(MAPW,oc),nr=Math.max(MAPH,or),ox=(nc-oc)>>1,oy=(nr-or)>>1,NN=nc*nr,re=a=>(((a/oc)|0)+oy)*nc+(a%oc)+ox;
   const keys=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz'],out={};
   for(const k of keys){if(!d[k])continue;const a=new Array(NN);for(let Y=0;Y<nr;Y++)for(let X=0;X<nc;X++){const n=Y*nc+X,sx=X-ox,sy=Y-oy,inside=sx>=0&&sy>=0&&sx<oc&&sy<or,src=Math.min(or-1,Math.max(0,sy))*oc+Math.min(oc-1,Math.max(0,sx));
-    a[n]=inside?(k==='anc'?re(d.anc[src]):d[k][src]):k==='ter'?d.ter[src]:k==='bid'?-1:k==='anc'?n:k==='lw'||k==='lh'?1:k==='tree'?(!d.ter[src]&&Math.random()<.18?1:0):0}out[k]=a}
+    a[n]=inside?(k==='anc'?re(d.anc[src]):d[k][src]):k==='ter'||k==='el'?d[k][src]:k==='bid'?-1:k==='anc'?n:k==='lw'||k==='lh'?1:k==='tree'?(!d.ter[src]&&Math.random()<.18?1:0):0}out[k]=a}
   if(d.st&&Array.isArray(d.st.origTree)&&d.st.origTree.length===oc*or){const a=new Array(NN);for(let n=0;n<NN;n++){const X=n%nc,Y=(n/nc)|0,sx=X-ox,sy=Y-oy;a[n]=sx>=0&&sy>=0&&sx<oc&&sy<or?d.st.origTree[sy*oc+sx]:out.tree[n]}d.st.origTree=a}
   Object.assign(d,out);d.cols=nc;d.rows=nr;for(const b of d.blds||[])if(b){b.x+=ox;b.y+=oy;delete b._s}}
  if(!d.st?.seen?.water2){const t2=Uint8Array.from(d.ter),k2=Uint8Array.from(d.kind);fixWater(t2,k2,d.cols,d.rows);for(let i=0;i<t2.length;i++)if(t2[i]&&!d.ter[i]){d.ter[i]=1;if(d.tree)d.tree[i]=0}if(d.st){d.st.seen=d.st.seen||{};d.st.seen.water2=1}}
@@ -319,7 +319,7 @@ function genTerrain(){const R=Math.random,W=(x,y)=>{const i=T(x,y);if(i>=0)ter[i
   // bays and inlets along the coast
   if(side>=0)for(let b=0;b<2+(R()*2|0);b++){const k=4+R()*(L-8),r=2+R()*3,d=dep[k|0]+r*.6;const [cx,cy]=side===0?[k,d]:side===1?[COLS-d,k]:side===2?[k,ROWS-d]:[d,k];disc(cx,cy,r)}
   // river: one main channel from a far edge to the coast (or across the map), wider as it goes downstream.
-  // A narrower tributary may join it upstream, and near the sea it may split into a small delta.
+  // Near the sea it may split into a small delta. No tributaries.
   {const out=(x,y)=>x<-2||y<-2||x>COLS+1||y>ROWS+1;
    const from=side<0?(R()*4|0):(side+2)%4,t0=.2+R()*.6;let x,y;
    if(from===0){x=COLS*t0;y=-1}else if(from===1){x=COLS;y=ROWS*t0}else if(from===2){x=COLS*t0;y=ROWS}else{x=-1;y=ROWS*t0}
@@ -330,12 +330,6 @@ function genTerrain(){const R=Math.random,W=(x,y)=>{const i=T(x,y);if(i>=0)ter[i
    for(let k=0;k<1400&&!out(x,y);k++){const want=Math.atan2(TY-y,TX-x);wob+=(R()-.5)*.35;wob*=.94;a+=((want-a+Math.PI*3)%(Math.PI*2)-Math.PI)*.06+wob*.12;x+=Math.cos(a)*.35;y+=Math.sin(a)*.35;pts.push([x,y,a])}
    const n=pts.length,w0=1.6+R()*.4,w1=3+R()*.5,wAt=f=>w0+(w1-w0)*f,delta=side>=0&&n>80&&R()<.45?Math.floor(n*(.68+R()*.08)):-1;
    pts.forEach(([px,py],k)=>disc(px,py,delta>=0&&k>delta?wAt(k/n)*.72:wAt(k/n)));
-   // tributary: starts at a point in the upper half and is traced upstream, away from the main river, to the map's edge
-   // (traced first; a course that wanders back into water is thrown away, so tributaries never loop back into the river)
-   if(n>60&&R()<.55)for(let tr=0;tr<4;tr++){const j=Math.floor(n*(.22+R()*.3)),[jx,jy,ja]=pts[j],sg=R()<.5?1:-1,hd=ja+Math.PI+sg*(.9+R()*.5);let bx=jx,by=jy,ba=hd,bw=wAt(j/n)*.62,bwob=0,ok=true;const tp=[];
-    for(let k=0;k<900&&!out(bx,by);k++){bwob+=(R()-.5)*.3;bwob*=.93;ba+=bwob*.1+(hd-ba)*.02;bx+=Math.cos(ba)*.35;by+=Math.sin(ba)*.35;tp.push([bx,by,bw]);bw=Math.max(1.05,bw-.0025);
-     if(k>14){const i=T(Math.floor(bx),Math.floor(by));if(i>=0&&ter[i]){ok=false;break}}}
-    if(ok){tp.forEach(([px,py,pw])=>disc(px,py,pw));break}}
    // delta: a second channel peels off near the mouth and reaches the sea on its own
    if(delta>=0){const [dx0,dy0,da]=pts[delta],sg=R()<.5?1:-1;let bx=dx0,by=dy0,ba=da+sg*.8,bw=wAt(delta/n)*.62;
     for(let k=0;k<600&&!out(bx,by);k++){ba+=((da+sg*.5-ba))*.025+(R()-.5)*.06;bx+=Math.cos(ba)*.35;by+=Math.sin(ba)*.35;disc(bx,by,bw)}}}
