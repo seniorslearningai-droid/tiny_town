@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11z</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.12a</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -305,7 +305,7 @@ function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
  for(const [x,y] of pl){const A=T(x,y),L=[];let ok=true;
   for(let dy=0;dy<h&&ok;dy++)for(let dx=0;dx<w;dx++){const j=T(x+dx,y+dy);
    if(kind[j]!==3||zt[j]!==z||den[j]!==dn||fire[j]||aban[j]||her[j]||(lv[j]&&age[j]<3)){ok=false;break}
-   const b=anc[j],bx=b%COLS,by=(b/COLS)|0;if(bx<x||by<y||bx+lw[b]>x+w||by+lh[b]>y+h){if((dn?lw[b]*lh[b]<=Math.max(2,w*h>=16?cw*ch:cw*ch/2):lw[b]*lh[b]===1)&&b!==a)BRK.add(b);else{ok=false;break}}L.push(j)}
+   const b=anc[j],bx=b%COLS,by=(b/COLS)|0;if(bx<x||by<y||bx+lw[b]>x+w||by+lh[b]>y+h){if((dn?lw[b]*lh[b]<=Math.max(1,w*h>=16?cw*ch-1:cw*ch/2):lw[b]*lh[b]===1)&&b!==a&&(lw[b]*lh[b]===1||st.month-bt[b]>=60))BRK.add(b);else{ok=false;break}}L.push(j)}
   if(!ok){BRK.clear();continue}for(const b of BRK)breakLot(b);BRK.clear();const nl=Math.max(...L.map(j=>lv[j]));
   for(const j of L){anc[j]=A;lw[j]=1;lh[j]=1;lv[j]=nl;tech[j]=tech[a];fam[j]=fam[a];aban[j]=0}lw[A]=w;lh[A]=h;for(const j of L)cons[j]=0;if(z!==3){const tb=Math.max(tech[a],dm>.6?3:dm>.35?2:dm>.15?1:0);for(const j of L)tech[j]=tb}startCons(A);
   if(!st.seen.merge){st.seen.merge=1;news('Neighbours combined their lots. Bigger buildings are going up!')}
@@ -585,8 +585,8 @@ function tick(){INDC.clear();
   let cap=z===3?3:M.lval[i]<30?1:M.lval[i]<55?2:3;if(z===1&&M.crime[i]>65)cap=1;
   if(z===2){if(M.edu[i]<eNeed)cap=1;else if(den[i]&&M.edu[i]<55)cap=Math.min(cap,2)} // commerce needs schooling
   if(z!==3&&cap===3&&age[i]>=(d>.5?30:96)&&M.lval[i]>(d>.5?50:58))cap=4; // strong demand pushes buildings taller sooner
-  if(lv[i]>cap||(d<-.3&&Math.random()<-d*.15)){if(lv[i])lv[i]--}
-  else if(d>0&&lv[i]<cap&&Math.random()<d*.6*(den[i]?.45:1)){let g=i;if(!lv[i]&&(den[i]||z===3)&&lw[i]*lh[i]===1){const A=bigStart(i,d);if(A>=0)g=A}
+  if(lv[i]>cap&&Math.random()<.08||(d<-.3&&Math.random()<-d*.15)){if(lv[i])lv[i]--}
+  else if(d>0&&lv[i]<cap&&(!lv[i]||st.month-bt[i]>=36)&&Math.random()<d*.6*(den[i]?.45:1)){let g=i;if(!lv[i]&&(den[i]||z===3)&&lw[i]*lh[i]===1){const A=bigStart(i,d);if(A>=0)g=A}
    lv[g]++;startCons(g);if(z===3)tech[g]=M.edu[i]>(NUKE?25:45)?1:0;else if(den[i]){const tb=d>.6?3:d>.35?2:d>.15?1:0;for(const j of lotT(g))tech[j]=tech[j]>=4?tech[j]:tb}
    if(lv[i]===4&&!st.seen.lv4){st.seen.lv4=1;news('A grand new building rises in an established neighbourhood!')}}
   if(den[i]&&z!==3&&lv[i]>=3&&!cons[i]&&!ULT(i)&&(st.hiD?.[z]||0)>=120&&st.pop>=2000&&d>.2&&M.lval[i]>55&&Math.random()<.12){for(const j of lotT(i))tech[j]=4;startCons(i);
