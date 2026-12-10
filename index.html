@@ -117,7 +117,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11b</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11c</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -253,7 +253,7 @@ const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and
  bulldoze:{n:'Bulldozer',cost:10,d:'Shortcut: B. Drag a square to clear roads, zones, trees and buildings. Land must be cleared before it can be zoned again.'},
  avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). To cross water, build a bridge first, then widen it ($100 a tile).'},
  highway:{n:'Highway',cost:120,un:1500,d:'Two squares wide, with a barrier down the middle. Carries ten times the cars of a road, and nearby roads send their traffic onto it. Drag to build ($120 a square, $400 over water). Dragging over a road upgrades it.'},
- road:{n:'Road',cost:25,d:'Zones only grow within 4 tiles of a road. Too few roads cause traffic jams. Roads stop at water: use the Bridge tool to cross. Drag to plan a route; it is built when you let go. Esc cancels.'},
+ road:{n:'Road',cost:25,d:'Zones only grow within 5 tiles of a road. Too few roads cause traffic jams. Roads stop at water: use the Bridge tool to cross. Drag to plan a route; it is built when you let go. Esc cancels.'},
  bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
  rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take cars off the roads. Over water it becomes a rail bridge ($200). Drag to plan, let go to build.'}};
 const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','highway','bulldoze']],['Utilities',['pline',...UTIL]],['Civic',['police','firest','clinic','school','library','museum','univ']],
@@ -281,7 +281,7 @@ function bigStart(i,dm=0){let r=Math.random(),sz=BIGW[0][0];if(dm>.3)r=Math.max(
  for(let y=iy-h+1;y<=iy;y++)for(let x=ix-w+1;x<=ix;x++)if(x>=0&&y>=0&&x+w<=COLS&&y+h<=ROWS)pl.push([x,y]);pl.sort(()=>Math.random()-.5);
  for(const [x,y] of pl){const L=[];let ok=true;
   for(let dy=0;dy<h&&ok;dy++)for(let dx=0;dx<w;dx++){const j=T(x+dx,y+dy);
-   if(kind[j]!==3||zt[j]!==z||den[j]!==dn||lv[j]||fire[j]||aban[j]||anc[j]!==j||lw[j]*lh[j]!==1||!pow[j]||!wat[j]||M.rd[j]>4){ok=false;break}L.push(j)}
+   if(kind[j]!==3||zt[j]!==z||den[j]!==dn||lv[j]||fire[j]||aban[j]||anc[j]!==j||lw[j]*lh[j]!==1||!pow[j]||!wat[j]||M.rd[j]>5){ok=false;break}L.push(j)}
   if(!ok)continue;const A=T(x,y);for(const j of L){anc[j]=A;lw[j]=1;lh[j]=1;cons[j]=0}lw[A]=w;lh[A]=h;
   if(w*h>=9&&!st.seen.bigNew){st.seen.bigNew=1;news('Developers broke ground on a big new project on empty land!')}
   return A}
@@ -481,7 +481,7 @@ function maps(){
   M.lval[i]=clamp(lvParts(i).reduce((a,p)=>a+p[1],0),0,100)}
  // road distance
  M.rd.fill(9);const q=[];for(let i=0;i<N;i++)if(kind[i]===1){M.rd[i]=0;q.push(i)}
- for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0,d=M.rd[j];if(d>=4)continue;
+ for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0,d=M.rd[j];if(d>=5)continue;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&M.rd[k]>d+1){M.rd[k]=d+1;q.push(k)}}}
 }
 function tick(){
@@ -553,7 +553,7 @@ function tick(){
   if(kind[i]===1&&cg>.8){stamp(M.traf,i%COLS+.5,((i/COLS)|0)+.5,2,(cg-.8)*40);if(cg>1)jam++}}
  for(let i=0;i<N;i++)M.traf[i]=Math.min(M.traf[i],60);
  let abN=0,crumN=0,collapsed=0,eduCap=0;
- const grow=i=>{const L=lotT(i),z=zt[i],ok=Math.min(...L.map(j=>M.rd[j]))<=4&&pow[i]&&wat[i],d=dz[z];
+ const grow=i=>{const L=lotT(i),z=zt[i],ok=Math.min(...L.map(j=>M.rd[j]))<=5&&pow[i]&&wat[i],d=dz[z];
   // bad areas: people move out, the building is boarded up, then it crumbles and finally collapses
   const bad=!ok||M.crime[i]>(z===3?75:62)||(z===1&&M.hap[i]&&M.hap[i]<18)||d<-.6;
   if(lv[i]&&(aban[i]||bad)){
@@ -621,9 +621,9 @@ function tick(){
 }
 // the main reason an empty zone tile is not growing (null if it should grow soon)
 function whyNot(i){if(kind[i]!==3||lv[i]||aban[i]||cons[i]||fire[i])return null;const z=zt[i],d=D[['','R','C','I'][z]];
- if(lotT(i).every(j=>M.rd[j]>4))return 'road';if(!pow[i])return 'power';if(!wat[i])return 'water';
+ if(lotT(i).every(j=>M.rd[j]>5))return 'road';if(!pow[i])return 'power';if(!wat[i])return 'water';
  if(M.crime[i]>(z===3?75:62))return 'crime';if(z===1&&M.pol[i]>60)return 'smog';if(d<=0)return 'demand';return null}
-const WHY={road:'Not growing: too far from a road. Zones need a road within 4 tiles.',power:'Not growing: no power. Connect a power plant with power lines.',water:'Not growing: no water. Build a water pump.',
+const WHY={road:'Not growing: too far from a road. Zones need a road within 5 tiles.',power:'Not growing: no power. Connect a power plant with power lines.',water:'Not growing: no water. Build a water pump.',
  crime:'Not growing: too much crime here. Build a police station nearby.',smog:'Not growing: the air is too dirty for homes. Move industry away or plant parks.',
  demand:'Not growing: nobody wants this kind of zone right now (see "What people want"). It will fill in as the town grows.'};
 function complaint(i,unemp){return !pow[i]?'power':!wat[i]?'water':M.crime[i]>35?'safe streets':M.pol[i]>35?'clean air':
@@ -674,7 +674,7 @@ function advise(){taxHint();
 let ADVM='';
 /* detailed help for each advisor message: [test, title, steps, map view to show] */
 const ADVHELP=[
- [/^Draw a road/,'Getting started',['Pick Road in the Build menu.','Drag across the map to draw a road.','Zones only grow within 4 squares of a road.']],
+ [/^Draw a road/,'Getting started',['Pick Road in the Build menu.','Drag across the map to draw a road.','Zones only grow within 5 squares of a road.']],
  [/^Zone some homes/,'Zone homes',['Pick Light residential (green).','Drag beside your road to paint a zone. Dragging along a road zones both sides of it.','Homes need power and water before they grow.']],
  [/^Nothing grows without power|^Brownouts|not connected to power/,'Power',['Open the Utilities menu and build a power plant: coal is cheap, wind and solar are clean.','Power reaches buildings through anything that touches: zones, roads and buildings pass it on. Draw power lines across gaps.','Buildings with a flashing lightning bolt have no power.','The Power bar on the right shows what you make and what you use; build more before it fills up.'],'util'],
  [/water|Taps/i,'Water',['Build a water pump from the Utilities menu. Pumps beside rivers, lakes or in valleys pump more.','Pumps need power to run.','Buildings with a flashing water drop have no water.','Keep the Water bar on the right below full.'],'util'],
@@ -946,7 +946,7 @@ function closeInspect(){insp=-1;$('#inspect').hidden=true}
 function showInspect(i){insp=i;const el=$('#inspect');el.hidden=false;const z=zt[i];let title,sub='';
  if(kind[i]===4){const b=blds[bid[i]];title=B[b.t].n;sub=b.t==='park'?(['A brand new park.','Flower gardens have been planted.','Gardens and a running track.','Gardens, running track, fountain and play corner.'][b.stage||0]+(b.pier?' Has a pier!':'')):b.t==='station'?(b.active?'Trains running!':'Needs a railway to a second station.'):b.pow===false?'No power!':''}
  else if(kind[i]===3){const a=anc[i],n=lw[a]*lh[a];title=(ULT(i)?(z===1?'Ultra-dense residential':'Ultra-dense commercial'):ZN[z][den[i]?1:0])+(lv[i]?(lv[i]===4?' · landmark':` · level ${lv[i]}`):' · empty lot')+(n>1?` · ${lw[a]}×${lh[a]} lot`:'');
-  sub=fire[i]?'On fire!':aban[i]?(aban[i]>=24?'Crumbling and abandoned. It will collapse unless the area improves.':'Abandoned. Nobody lives or works here.'):M.rd[i]>4?'Too far from a road (more than 4 tiles).':!pow[i]?'No power.':!wat[i]?'No water.':
+  sub=fire[i]?'On fire!':aban[i]?(aban[i]>=24?'Crumbling and abandoned. It will collapse unless the area improves.':'Abandoned. Nobody lives or works here.'):M.rd[i]>5?'Too far from a road (more than 5 tiles).':!pow[i]?'No power.':!wat[i]?'No water.':
    z===1&&lv[i]?`${Math.round(popOf(i)*lotA(i))} residents${fam[i]?', a family home':''}`:z===3&&tech[i]?`Clean tech industry, ${Math.round(jobsOf(i)*lotA(i))} jobs`:lv[i]?`${Math.round(jobsOf(i)*lotA(i))} jobs`+(z===3?(den[i]?'. Heavy industry: lots of smog.':'. Hires workers with little schooling.'):''):(WHY[whyNot(i)]||'Waiting to grow.');
   if(z===2&&lv[i]&&!aban[i]&&M.edu[i]<(den[i]?55:15))sub+=' Needs more education nearby to grow (build a school).'}
  else if(kind[i]===6){title='Park zone';sub=M.rd[i]>3?'Too far from a road. Parks need a road within 3 tiles.':'The parks department will build something fun here when the city can afford it.'}
@@ -1571,11 +1571,11 @@ function portCap(C){if(C.type===1){const L=C.L-2,W=C.W-2;return L>=10&&W>=5?4:L>
 const PGATE={1:[0,0,600,2500,7000],2:[0,0,500,2000,6000]},PWAIT=[0,3,18,24,36];
 function portHint(C){const cap=portCap(C),s=C.stage,nm=PNAME[C.type];
  if(s>=4)return 'Fully grown. Planes and ships keep the town busy.';
- if(C.rd>4)return 'Needs a road within 4 tiles.';if(!C.pw)return 'Needs power.';
+ if(C.rd>5)return 'Needs a road within 5 tiles.';if(!C.pw)return 'Needs power.';
  if(cap<=s)return C.type===1?(s===0?'Make the zone at least 6 tiles long and 5 wide (the outer ring is a fenced grass buffer).':'Make the zone bigger to grow: '+nm[s+1]+' needs about '+['','6x5','8x6','10x6','12x7'][s+1]+' tiles.'):(!C.quay.length?'Must touch the water.':'Make the zone bigger to grow into a '+nm[s+1].toLowerCase()+'.');
  const need=PGATE[C.type][s+1];if(need>st.pop&&C.type===1)return nm[s+1]+' needs '+need.toLocaleString('en-US')+' people.';
  return C.cons?'Under construction!':'Growing: '+nm[s+1].toLowerCase()+' coming soon.'}
-function portGrow(pop,ji){for(const C of PCOMP){if(C.cons||C.rd>4||!C.pw)continue;const cap=portCap(C);if(C.stage>=cap)continue;const s=C.stage+1;
+function portGrow(pop,ji){for(const C of PCOMP){if(C.cons||C.rd>5||!C.pw)continue;const cap=portCap(C);if(C.stage>=cap)continue;const s=C.stage+1;
   const gate=C.type===1?pop:pop+ji*3;if(gate<PGATE[C.type][s]||C.age<PWAIT[s]||Math.random()>.18)continue;
   for(const j of C.tiles){lv[j]=s;cons[j]=4+s*2;age[j]=0}C.stage=s;C.cons=4+s*2;
   news(C.type===1?['','A grass airstrip opens. Small planes are flying in!','Our airport gets a paved runway and a terminal!','Jets arrive: the airport is now a city airport!','The airport goes international!'][s]:['','Fishing boats tie up at the new dock.','A cargo wharf opens with its first crane!','Container ships arrive: we have a container port!','The port is now a mega port!'][s])}}
