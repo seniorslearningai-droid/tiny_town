@@ -117,7 +117,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10v</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10w</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -209,7 +209,7 @@ const B={
  school:{n:'School',s:2,cost:1200,up:35,r:6,fx:{edu:100},d:'A neighbourhood school: strong right nearby, not far beyond. Smarter workers earn more, pay more tax and commit less crime. Raises land value.'},
  library:{n:'Library',s:1,cost:800,up:15,r:6,fx:{edu:45,fun:15,lv:12},un:300,d:'A little learning and a quiet place to hang out.'},
  museum:{n:'Museum',s:2,cost:3500,up:30,tour:25,r:10,fx:{edu:30,fun:35,lv:25},un:800,d:'Learning plus a big land value boost.'},
- univ:{n:'University',s:4,cost:8000,tour:10,up:90,r:15,fx:{edu:100,lv:15},use:15,un:1500,d:'Huge reach, and +10 education across the whole city. Turns factories into clean tech.'},
+ univ:{n:'University',s:4,cost:8000,tour:10,up:90,r:22,soft:1,fx:{edu:70,lv:12},use:15,un:1500,d:'A gentle boost to education spread far across town (it fades slowly with distance), plus +10 education across the whole city. Turns factories into clean tech.'},
  park:{n:'Park',s:1,cost:150,up:2,r:4,fx:{fun:35,lv:18,pol:-20},use:0,wuse:1,d:'Fun, cleaner air. Families love parks. Over the years it grows gardens, a running track and a fountain. Next to water it gets a pier.'},
  playground:{n:'Playground',s:1,cost:250,up:3,r:4,fx:{fun:45,lv:8},use:0,wuse:0,d:'Kids love it, so families move in.'},
  fountain:{n:'Fountain',s:1,cost:400,tour:3,up:3,r:3,fx:{fun:20,lv:30},use:1,wuse:2,d:'Pretty. Raises land value a lot for its size.'},
@@ -466,7 +466,7 @@ function maps(){
  const eduAll=blds.some(b=>b&&b.t==='univ')?10:0;
  for(const b of blds){if(!b)continue;const d=B[b.t],c=b.s/2;
   if(b.t==='park'){b.stage=Math.min(3,Math.floor((st.month-(b.born??-999))/36));stamp(M.fun,b.x+c,b.y+c,d.r,b.stage*10);stamp(M.lv,b.x+c,b.y+c,d.r,b.stage*5)}
-  if(d.fx&&b.pow!==false)for(const k in d.fx)(k==='police'?stampSoft:stamp)(M[k],b.x+c,b.y+c,d.r,d.fx[k]);
+  if(d.fx&&b.pow!==false)for(const k in d.fx)(k==='police'||d.soft?stampSoft:stamp)(M[k],b.x+c,b.y+c,d.r,d.fx[k]);
   if(b.t==='station'&&b.active)stamp(M.lv,b.x+1,b.y+1,7,25);
   if(b.t==='park'){b.pier=[[0,-1],[1,0],[0,1],[-1,0]].some(([dx,dy])=>{const j=T(b.x+dx,b.y+dy);return j>=0&&ter[j]});if(b.pier){stamp(M.lv,b.x+.5,b.y+.5,4,15);stamp(M.fun,b.x+.5,b.y+.5,4,10)}}}
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;
