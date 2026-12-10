@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10i</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10l</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -196,7 +196,7 @@ const B={
  coal:{n:'Coal plant',s:2,cost:3000,up:40,r:7,fx:{pol:70,ugly:60},pw:800,d:'Lots of cheap power, lots of smog. Keep it far from homes.'},
  wind:{n:'Wind turbine',s:1,cost:700,up:6,pw:100,d:'Clean power. Small, so build a row of them.'},
  solar:{n:'Solar farm',s:2,cost:5000,up:25,pw:600,un:800,d:'Clean and strong, but pricey.'},
- pump:{n:'Water pump',s:1,cost:1000,up:12,wa:350,d:'Pumps fresh water for the whole city.'},
+ pump:{n:'Water pump',s:2,cost:1000,up:12,wa:1400,d:'Pumps fresh water for the whole city. Works best down in the valleys, near rivers and lakes.'},
  sewage:{n:'Sewage plant',s:2,cost:2500,up:25,r:4,fx:{pol:20,ugly:45},sw:500,un:300,d:'Treats wastewater. Villages need one or health drops.'},
  dump:{n:'Landfill',s:2,cost:800,up:10,r:5,fx:{pol:40,ugly:60},gb:500,d:'Takes the trash. Smelly, so keep it away from homes.'},
  recycle:{n:'Recycling center',s:2,cost:3000,up:30,gb:700,un:800,d:'Takes more trash than a landfill and stays clean.'},
@@ -371,9 +371,14 @@ function edgeWall(c,i){const x=i%COLS,y=(i/COLS)|0,C1=COLS+1,E=S*EHK;setG(VG);se
   if(!on||VG[1]*nx+VG[3]*ny<=.001)continue;const h1=CORN[y1*C1+x1]*E,h2=CORN[y2*C1+x2]*E;if(!h1&&!h2)continue;
   poly(c,[P(x1*S,y1*S,0),P(x2*S,y2*S,0),P(x2*S,y2*S,h2),P(x1*S,y1*S,h1)],shade('#a07a52',nx+ny>0?-.06:.04))}}
 function slopeGround(c,i){const x=i%COLS,y=(i/COLS)|0,C1=COLS+1,E=S*EHK,px=x*S,py=y*S,a=CORN[y*C1+x],b=CORN[y*C1+x+1],d=CORN[(y+1)*C1+x],e=CORN[(y+1)*C1+x+1];
- setG(VG);setM(c,SCR);const top=Math.max(a,b,d,e),col=tc_(LVC[Math.min(5,top>=4?top:elev[i])]),dzx=(b+e-a-d)/2,dzy=(d+e-a-b)/2;
+ setG(VG);setM(c,SCR);const top=Math.max(a,b,d,e),col=tc_(top>=4?LVC[Math.min(5,top)]:'#a39d5c'),dzx=(b+e-a-d)/2,dzy=(d+e-a-b)/2;
  const A=P(px,py,a*E),B2=P(px+S,py,b*E),D2=P(px,py+S,d*E),E2=P(px+S,py+S,e*E);
- const sh=clamp(.14*dzx-.16*dzy-.04,-.3,.18),f=shade(col,sh);c.lineJoin='round';c.strokeStyle=f;c.lineWidth=.8;poly(c,[A,B2,E2,D2],f);c.beginPath();c.moveTo(...A);c.lineTo(...B2);c.lineTo(...E2);c.lineTo(...D2);c.closePath();c.stroke()}
+ const sh=clamp(.2*dzx-.22*dzy-.06,-.38,.2),f=shade(col,sh);c.lineJoin='round';c.strokeStyle=f;c.lineWidth=.8;poly(c,[A,B2,E2,D2],f);c.beginPath();c.moveTo(...A);c.lineTo(...B2);c.lineTo(...E2);c.lineTo(...D2);c.closePath();c.stroke();
+ // downhill hatch marks: the usual map sign for a slope, so steep (unbuildable) ground stands out
+ const gl=Math.hypot(dzx,dzy);if(S<6||!gl)return;const ux=-dzx/gl,uy=-dzy/gl,zt=(u,v)=>(a*(1-u)*(1-v)+b*u*(1-v)+d*(1-u)*v+e*u*v)*E;
+ c.strokeStyle=shade(f,-.22);c.lineWidth=Math.max(1,S*.045);c.lineCap='round';c.beginPath();
+ for(const o of [-.28,0,.28]){const u0=.5-ux*.2-uy*o,v0=.5-uy*.2+ux*o,u1=u0+ux*.34,v1=v0+uy*.34;if(Math.min(u0,v0,u1,v1)<.04||Math.max(u0,v0,u1,v1)>.96)continue;
+  c.moveTo(...P(px+u0*S,py+v0*S,zt(u0,v0)));c.lineTo(...P(px+u1*S,py+v1*S,zt(u1,v1)))}c.stroke();c.lineCap='butt'}
 /* ---------- simulation ---------- */
 let U={},D={R:1,C:.6,I:1},stats={};
 function stamp(m,cx,cy,r,v){
@@ -420,7 +425,7 @@ function utilities(){
  U.unconn=unconn;U.netShort=nS.some((sv,k)=>sv&&nU[k]>sv);
 }
 // what makes a tile valuable: each part is [label, points]
-function lvParts(i){return [['Base',20],['Established neighbourhood',Math.min(age[i],120)/12],['Waterfront',M.wnear[i]*20],['Hilltop view',elev[i]*6],['Nature view',M.nat[i]],['Nice buildings nearby',M.lv[i]*.6],
+function lvParts(i){return [['Base',20],['Established neighbourhood',Math.min(age[i],120)/12],['Waterfront',M.wnear[i]*35],['Hilltop view',elev[i]*6],['Nature view',M.nat[i]],['Nice buildings nearby',M.lv[i]*.6],
  ['Fun nearby',M.fun[i]*.2],['Good schools',M.edu[i]*.18],['Health care',M.health[i]*.06],['Police',M.police[i]*.06],
  ['Ugly neighbours',-M.ugly[i]*.45],['Pollution',-M.pol[i]*.4],['Crime',-M.crime[i]*.3],['Litter',-M.lit[i]*.35],['Traffic',-M.traf[i]*.3],['Empty buildings nearby',-Math.min(M.ab[i],50)*.25],['Graffiti',graf[i]?-8:0]]}
 function maps(){
@@ -2455,7 +2460,7 @@ $('#restartBtn').onclick=()=>ask('Restart this city?','Everything you built will
  const t0=ter.slice(),tr0=(st.origTree||tree).slice?Uint8Array.from(st.origTree||tree):tree.slice();fresh();ter.set(t0);tree.set(tr0);st.origTree=[...tr0];st.news=[];news('Back to the drawing board. Same valley, fresh start!');init();save();toast('City restarted.')});
 $('#undoBtn').onclick=()=>undo();
 function init(){undos=[];pre=null;$('#undoBtn').disabled=true;
- for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let w=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const j=T(x+dx,y+dy);if(j>=0&&ter[j])w=Math.max(w,[1,1,.6,.3][Math.max(Math.abs(dx),Math.abs(dy))])}M.wnear[i]=ter[i]?0:w}
+ for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let w=0;for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const j=T(x+dx,y+dy);if(j>=0&&ter[j])w=Math.max(w,[1,1,.75,.55,.35,.18][Math.max(Math.abs(dx),Math.abs(dy))])}M.wnear[i]=ter[i]?0:w}
  M.crime.fill(0);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';setSpeed(st.speed);closeInspect();buildTools();dirty();advise()}
 if(!load())fresh();
 st.speed=0; // always open paused
