@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10q</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10r</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2250,13 +2250,13 @@ function prot0(c,x,y,S,t,i){const shirts=['#e5484d','#7a5cd6','#3d8bfd','#e8a91c
   Ci(c,bx+S*.04,y+S*.86,S*.08,'rgba(0,0,0,.2)');RR(c,bx-S*.07,by-S*.1,S*.14,S*.2,S*.05,shirts[(k+i)%4]);Ci(c,bx,by-S*.16,S*.065,'#f0c8a0');
   Rc(c,bx+S*.07,by-S*.42-up,Math.max(1,S*.025),S*.34,'#7a5238');Rc(c,bx-S*.02,by-S*.52-up,S*.2,S*.13,'#fff');Rc(c,bx+S*.01,by-S*.47-up,S*.14,Math.max(1,S*.03),'#e5484d')}}
 /* ---------- world drawing ---------- */
-function brG(i){const x=i%COLS,y=(i/COLS)|0,zb=S*.32,D=[[0,-1],[1,0],[0,1],[-1,0]],land=D.map(([a,b])=>{const j=T(x+a,y+b);return j>=0&&!ter[j]&&kind[j]===1});
+function brG(i){const x=i%COLS,y=(i/COLS)|0,zb=S*.32,D=[[0,-1],[1,0],[0,1],[-1,0]],k=kind[i],same=j=>kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'),land=D.map(([a,b])=>{const j=T(x+a,y+b);return j>=0&&!ter[j]&&same(j)});
  const nL=land.filter(Boolean).length;let gx=0,gy=0,zc=zb;if(nL===1){const [a,b]=D[land.indexOf(true)];gx=-a*zb/S;gy=-b*zb/S;zc=zb/2}else if(nL>1)zc=S*.14;
  const V=VG,cx=(x+.5)*S,cy=(y+.5)*S;return {m:[V[0],V[1]-ZK*gx,V[2],V[3]-ZK*gy,V[4],V[5]-ZK*(zc-gx*cx-gy*cy)],flat:nL===0,zc}}
-function drawBridge(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1}),Bg=brG(i),hz=nb[1]||nb[3];
+function drawBridge(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,k=kind[i],nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))}),Bg=brG(i),hz=nb[1]||nb[3];
  if(Bg.flat){const pw=S*.16;if(hz)box3(c,x+S*.42,y+S*.18,pw,S*.64,0,Bg.zc-S*.07,'#a7acb3','#878c93');else box3(c,x+S*.18,y+S*.42,S*.64,pw,0,Bg.zc-S*.07,'#a7acb3','#878c93');
   box3(c,x,y,S,S,Bg.zc-S*.08,S*.08,'#9aa0a8','#7b8189')}
- setG(Bg.m);setM(c,GM);drawRoad(c,i,x,y,S,1);
+ setG(Bg.m);setM(c,GM);if(k===2)Rc(c,x,y,S,S,'#8d939b');drawRoad(c,i,x,y,S,k);
  for(const [d,rx,ry,rw,rh] of [[0,0,0,1,.05],[1,.95,0,.05,1],[2,0,.95,1,.05],[3,0,0,.05,1]])if(!nb[d])box3(c,x+rx*S,y+ry*S,rw*S,rh*S,0,S*.09,'#eef0f2','#b4b9bf');
  setM(c,GM)}
 function drawRoad(c,i,x,y,S,k){const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
@@ -2275,7 +2275,7 @@ function drawRoad(c,i,x,y,S,k){const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0
   if(nb[0])c.fillRect(cx-w/2,y,w,S*.3);if(nb[2])c.fillRect(cx-w/2,y+S*.7,w,S*.3);if(nb[3])c.fillRect(x,cy-w/2,S*.3,w);if(nb[1])c.fillRect(x+S*.7,cy-w/2,S*.3,w)}
  else{if(!ter[i])Rc(c,x,y,S,S,'#b2bd68');const cx=x+S/2,cy=y+S/2,arms=nb.some(Boolean)?nb:[true,false,true,false],g=S*.42;
   for(let d=0;d<4;d++)if(arms[d]){const [a,b]=[[0,-1],[1,0],[0,1],[-1,0]][d];c.save();c.translate(cx,cy);c.rotate(Math.atan2(b,a));
-   Rc(c,0,-g/2,S/2+.5,g,ter[i]?'#6d5644':'#b9a68e');for(let q=0;q<3;q++)Rc(c,q*S/6+S*.03,-g*.5,S*.05,g,'#6d4c33');Rc(c,0,-g*.3,S/2+.5,Math.max(1,S*.05),'#666');Rc(c,0,g*.25,S/2+.5,Math.max(1,S*.05),'#666');c.restore()}}}
+   Rc(c,0,-g/2,S/2+.5,g,'#b9a68e');for(let q=0;q<3;q++)Rc(c,q*S/6+S*.03,-g*.5,S*.05,g,'#6d4c33');Rc(c,0,-g*.3,S/2+.5,Math.max(1,S*.05),'#666');Rc(c,0,g*.25,S/2+.5,Math.max(1,S*.05),'#666');c.restore()}}}
 let lastT=performance.now(),acc=0;
 const VIS=new Uint8Array(N),DEP=new Float32Array(N);let ORD=null,ORDA=null;
 function order(){if(ORD&&ORDA===ANG)return ORD;ORDA=ANG;const co=Math.cos(ANG),si=Math.sin(ANG);
@@ -2299,7 +2299,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
    for(const [a,b,rx,ry,rw,rh] of [[0,-1,0,0,1,.1],[0,1,0,.9,1,.1],[-1,0,0,0,.1,1],[1,0,.9,0,.1,1]]){const j=T(x+a,y+b);if(j>=0&&!ter[j])Rc(c,px+rx*S,py+ry*S,rw*S,rh*S,'#e8d9a0')}}
   else if(!kind[i]&&FLAT[i]){const v=hh(i,5);if(v>.62)Rc(c,px,py,S+.5,S+.5,'#aebb62');else if(v<.12)Rc(c,px,py,S+.5,S+.5,'#c6c779');if(S>10&&hh(i,6)>.55){for(let k=0;k<3;k++)Rc(c,px+S*hh(i,k+7)*.85,py+S*hh(i,k+11)*.9,S*.12,Math.max(1,S*.03),'#d2c98a')}}
   if(ter[i])for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const j=T(x+dx,y+dy);if(j>=0&&kind[j]===4&&blds[bid[j]]?.t==='park'&&!kind[i]){setM(c,GM);pier(c,px,py,S,dx,dy)}}
-  if(kind[i]===1&&ter[i])Rc(c,px+S*.06,py+S*.06,S,S,'rgba(15,45,80,.28)');
+  if((kind[i]===1||kind[i]===2)&&ter[i])Rc(c,px+S*.06,py+S*.06,S,S,'rgba(15,45,80,.28)');
   else if(kind[i]===1||kind[i]===2){setM(c,GM);drawRoad(c,i,px,py,S,kind[i])}
   else if(kind[i]===5)portGround(c,i,px,py,S,t);
   else if(kind[i]===6){Rc(c,px,py,S+.5,S+.5,hh(i,5)>.5?'#86cf62':'#7dc85a');c.strokeStyle='#2f8a3f';c.lineWidth=Math.max(1,S*.07);c.setLineDash([S*.15,S*.1]);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([]);if(S>10)Ci(c,px+S*.5,py+S*.5,S*.12,'#3fa860')}
@@ -2311,7 +2311,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
  for(const i of ord){if(!VIS[i])continue;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
   {const di=VG[1]*(px+S/2)+VG[3]*(py+S/2);while(PQ.length&&PQ[0].d<=di)runQ(c,PQ.shift())}
   atT(c,i);
-  if(kind[i]===1&&ter[i]){drawBridge(c,i,px,py,S);atT(c,i)}
+  if((kind[i]===1||kind[i]===2)&&ter[i]){drawBridge(c,i,px,py,S);atT(c,i)}
   AGEF=1+Math.min(age[i],180)/180*.8;
   if(kind[i]===5){spr(c,()=>portObj(c,i,px,py,S,t));continue}
   if(ter[i]&&SHIPAT.has(i))spr(c,()=>shipAt(c,i,px,py,S,t));
