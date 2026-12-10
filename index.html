@@ -58,7 +58,8 @@ aside{background:var(--panel);overflow-y:auto;padding:12px}
 .mapwrap{position:relative;overflow:hidden;background:#2f7fb8;touch-action:none}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .ticker{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(20,26,34,.86);color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;pointer-events:none}
-.ticker{cursor:pointer;pointer-events:auto}.ticker:hover{background:rgba(20,26,34,.95)}.advbtn{flex:none;border:0;border-radius:10px;padding:6px 12px;background:var(--accent);color:#fff;font:600 13px Fredoka,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}.advbtn:hover{filter:brightness(1.1)}.advbtn:active{transform:translateY(1px);box-shadow:none}.advbtn.ghost{margin-left:auto;background:rgba(255,255,255,.14);box-shadow:none}.advh ol{margin:8px 0 0;padding-left:20px;line-height:1.45}.advh li{margin:4px 0}
+.ticker{cursor:pointer;pointer-events:auto}.ticker:hover{background:rgba(20,26,34,.95)}.advbtn{flex:none;border:0;border-radius:10px;padding:6px 12px;background:var(--accent);color:#fff;font:600 13px Fredoka,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}.advbtn:hover{filter:brightness(1.1)}.advbtn:active{transform:translateY(1px);box-shadow:none}.advbtn.ghost{margin-left:auto;background:rgba(255,255,255,.14);box-shadow:none}.advf{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.12);font-size:13px;line-height:1.45}.advf:empty{display:none}.advf b{color:var(--accent)}.advacts{flex-wrap:wrap;justify-content:flex-start;margin-top:8px}.advacts:empty{display:none}.advacts button{font-size:13px}
+.advh ol{margin:8px 0 0;padding-left:20px;line-height:1.45}.advh li{margin:4px 0}
 .ticker i{font-style:normal;background:var(--accent);border-radius:8px;padding:1px 8px;font:600 12px Fredoka,sans-serif;flex:none}
 .zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
 .zoom button{width:40px;height:40px;border-radius:10px;border:0;background:rgba(20,26,34,.82);color:#fff;font:700 18px Fredoka,sans-serif}
@@ -117,7 +118,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11h</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11i</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -164,8 +165,8 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
  <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser, and your current city saves itself automatically. Use <b>Download file</b> now and then to keep a copy on your computer.</p>
  <div class="row"><button id="cExport">Download file</button><button id="cImport">Open file</button><input type="file" id="cFile" accept=".json,application/json" hidden></div>
  <div class="row"><button id="cClose">Close</button></div></div></div>
-<div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT"><h2 id="aT"></h2><p id="aP"></p><ol id="aL"></ol>
- <div class="row"><button id="aNo">Close</button><button class="go" id="aMap" hidden>Show on map</button></div></div></div>
+<div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT"><h2 id="aT"></h2><p id="aP"></p><div id="aF" class="advf"></div><ol id="aL"></ol>
+ <div class="row advacts" id="aActs"></div><div class="row"><button id="aNo">Close</button><button class="go" id="aMap" hidden>Show on map</button></div></div></div>
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT"></h2><p id="mP"></p>
  <div class="row"><button id="mNo">Keep playing</button><button class="go" id="mYes"></button></div></div></div>
 <script>
@@ -693,9 +694,39 @@ const ADVHELP=[
  [/need work|want jobs/,'Jobs',['Zone more industry (yellow) or commercial (blue).','Look at "What people want" on the right to see which zone is in demand.']],
  [/move here|somewhere to shop/,'Demand',['Look at "What people want" on the right.','Zone more of whatever has the tallest bar.','Yellow arrow markers on zones mean nobody wants that kind of zone right now.']],
 ];
+function goTile(i){if(i<0)return;S=Math.max(S,Math.min(40,S0*3.5));setG(viewM());const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);ox+=W/2-p[0];oy+=H/2-p[1]}
+function worst(f){let b=-1,bv=-1e9;for(let i=0;i<N;i++){const v=f(i);if(v!=null&&v>bv){bv=v;b=i}}return b}
+const nf=n=>Math.round(n).toLocaleString('en-US');
+function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLowerCase()+' ('+fmt(B[k].cost)+')',()=>{selectTool(k);$('#advH').hidden=true}]),go=(i,lab,ovk)=>{if(i>=0)A.push([lab,()=>{$('#advH').hidden=true;if(ovk)$('#ovl').querySelector(`[data-ov="${ovk}"]`)?.click();goTile(i);showInspect(i)}])};
+ const home=i=>kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i];
+ const util=(k,name,bk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=B[bk].pw||B[bk].wa||B[bk].sw||B[bk].gb||1,need=Math.max(0,Math.ceil((us*1.1-sp)/per));
+  F.push(`Your city makes <b>${nf(sp)}</b> ${name} and uses <b>${nf(us)}</b>.`+(need?` One ${B[bk].n.toLowerCase()} adds ${nf(per)}, so you need about <b>${need}</b> more (${fmt(need*B[bk].cost)}).`:' You have enough right now, with a little to spare.'))};
+ if(/power/i.test(m)){util('pw','power','solar');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}tool('solar');tool('wind');tool('pline','Draw power lines')}
+ else if(/water|Taps/i.test(m)){util('wa','water','pump');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');tool('pump')}
+ else if(/sewage|Pipes/i.test(m)){util('sw','sewage','sewage');tool('sewage')}
+ else if(/Trash|litter/i.test(m)){util('gb','trash','dump');tool('dump');tool('recycle')}
+ else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('avenue','Widen roads to avenues');tool('highway','Build a highway');tool('station','Build a train station')}
+ else if(/abandoned/.test(m)){const i=worst(j=>aban[j]?1+M.crime[j]:null);F.push(`<b>${stats.abN}</b> buildings stand empty. Click one with Look to see why people left.`);go(i,'Show an empty building')}
+ else if(/in the red/.test(m)){F.push(`Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${TOK}%</b> with your services.`+(st.tax<TOK?' You can raise taxes a little without people leaving.':' Raising taxes further will make people leave, so cut costs or add services first.'));
+  A.push(['Raise tax by 1%',()=>{st.tax=Math.min(20,st.tax+1);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';taxHint();openAdvice()}])}
+ else if(/Fire!/.test(m)){const i=worst(j=>fire[j]?1:null);go(i,'Show the fire');tool('firest')}
+ else if(/schools|educated/.test(m)){const i=worst(j=>home(j)?100-M.edu[j]:null);if(i>=0)F.push(`The least-schooled homes have education <b>${Math.round(M.edu[i])}</b> out of 100.`);go(i,'Show where schools are needed','edu');tool('school');tool('library')}
+ else if(/Crime/.test(m)){const i=worst(j=>home(j)?M.crime[j]:null);if(i>=0)F.push(`Average crime is <b>${Math.round(stats.crime)}</b>; the worst homes have <b>${Math.round(M.crime[i])}</b>.`);go(i,'Show the worst area','crime');tool('police')}
+ else if(/Graffiti/.test(m)){const i=worst(j=>graf[j]?1:null);go(i,'Show graffiti');tool('police')}
+ else if(/Protestors/.test(m)){const i=worst(j=>home(j)?100-M.hap[j]:null);go(i,'Show the unhappiest homes')}
+ else if(/Smog/.test(m)){const i=worst(j=>home(j)?M.pol[j]:null);if(i>=0)F.push(`The smoggiest homes have pollution <b>${Math.round(M.pol[i])}</b> out of 100.`);go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones')}
+ else if(/families/.test(m)){tool('PK','Paint park zones');tool('school')}
+ else if(/need work|want jobs/.test(m)){F.push(`<b>${Math.round(stats.unemp*100)}%</b> of workers have no job.`);tool('I','Zone light industry');tool('C','Zone light commercial')}
+ else if(/move here/.test(m))tool('R','Zone light residential');
+ else if(/somewhere to shop/.test(m))tool('C','Zone light commercial');
+ else if(/^Draw a road/.test(m))tool('road','Draw a road');
+ else if(/^Zone some homes/.test(m))tool('R','Zone light residential');
+ const z=[['R','homes',D.R],['C','shops',D.C],['I','industry',D.I]].sort((a,b)=>b[2]-a[2])[0];if(z[2]>.3&&!/move here|somewhere to shop|want jobs|need work/.test(m))F.push(`Right now people most want more <b>${z[1]}</b>.`);
+ return {F,A}}
 function openAdvice(){const h=ADVHELP.find(h=>h[0].test(ADVM));$('#aT').textContent=h?h[1]:'Advisor';$('#aP').textContent=ADVM;
  $('#aL').innerHTML='';(h?h[2]:['Nothing urgent right now. Keep growing your town!']).forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#aL').appendChild(li)});
- const mp=h&&h[3];$('#aMap').hidden=!mp;$('#aMap').onclick=()=>{$('#advH').hidden=true;$('#ovl').querySelector(`[data-ov="${mp}"]`)?.click()};$('#advH').hidden=false;$('#aNo').focus()}
+ const X=advX(ADVM);$('#aF').innerHTML=X.F.join('<br>');$('#aActs').innerHTML='';for(const [lab,fn] of X.A){const b=document.createElement('button');b.className='go';b.textContent=lab;b.onclick=fn;$('#aActs').appendChild(b)}
+ const mp=h&&h[3];$('#aMap').hidden=!mp||X.A.length>0;$('#aMap').onclick=()=>{$('#advH').hidden=true;$('#ovl').querySelector(`[data-ov="${mp}"]`)?.click()};$('#advH').hidden=false;$('#aNo').focus()}
 $('#tickBox').onclick=openAdvice;$('#aNo').onclick=()=>$('#advH').hidden=true;
 $('#advH').onclick=e=>{if(e.target.id==='advH')$('#advH').hidden=true};
 function news(m){st.news.unshift([st.month||0,m]);st.news.length=Math.min(st.news.length,6);if(st.month!==undefined)renderNews()}
