@@ -117,7 +117,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10y</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10z</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -832,10 +832,11 @@ function parkRect(a,b){const cells=[];
  for(const i of cells){breakLot(i);kind[i]=6;zt[i]=0;den[i]=0;lv[i]=0;aban[i]=0;graf[i]=0;tech[i]=0;fam[i]=0;tree[i]=0;pline[i]=0;age[i]=0;cons[i]=0}
  dirty();toast('Park zone painted. Parks will appear here near roads.')}
 const PKOPT=[['lawn',2],['grove',2],['monument',1],['park',5],['meadow',4],['playground',4],['rosegarden',2],['fountain',2],['formal',2],['restaurant',2],['pool',2],['ballfield',2],['track',2],['rink',1]];
-function parkGrow(){const cand=[];for(let i=0;i<N;i++)if(kind[i]===6&&M.rd[i]<=3)cand.push(i);if(!cand.length)return;
- const tries=1+Math.min(3,cand.length/30|0);
+function parkGrow(){const cand=[];for(let i=0;i<N;i++)if(kind[i]===6)cand.push(i);if(!cand.length)return;
+ const tries=1+Math.min(5,cand.length/25|0);
  for(let n=0;n<tries;n++){if(Math.random()>.4)continue;const i=cand[(Math.random()*cand.length)|0];if(kind[i]!==6)continue;const x=i%COLS,y=(i/COLS)|0;
-  const opts=PKOPT.filter(([t])=>(B[t].un||0)<=st.peak&&st.money>=B[t].cost+1000);if(!opts.length)return;
+  const far=M.rd[i]>3; /* squares deep inside a park, far from roads, become lawn, trees or a monument */
+  const opts=PKOPT.filter(([t])=>(!far||B[t].fill)&&(B[t].un||0)<=st.peak&&st.money>=B[t].cost+(B[t].fill?0:1000));if(!opts.length)continue;
   /* only choose among things that fit here; big ones get extra weight while there is room for them */
   const fitAt=t=>{const sz=B[t].s,all6=(ax,ay)=>{for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){const j=T(ax+dx,ay+dy);if(j<0||kind[j]!==6||(dx||dy)&&Math.abs(((j/COLS)|0)-ay-dy)>0)return false}return ax>=0&&ay>=0&&ax+sz<=COLS&&ay+sz<=ROWS};
   const tries2=[];for(let oy2=0;oy2<sz;oy2++)for(let ox2=0;ox2<sz;ox2++)tries2.push([x-ox2,y-oy2]);return tries2.find(([ax,ay])=>all6(ax,ay))};
