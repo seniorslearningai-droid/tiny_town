@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11x</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11y</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -497,7 +497,7 @@ function maps(){
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&M.rd[k]>d+1){M.rd[k]=d+1;q.push(k)}}}
 }
 let NUKE=false;
-function tick(){
+function tick(){INDC.clear();
  for(let i=0;i<N;i++)if(cons[i])cons[i]--;
  fixLots();utilities();const act=railNet();maps();portsScan();
  if(NUKE)for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===3&&lv[i]&&!tech[i]&&!aban[i]&&anc[i]===i&&M.edu[i]>25&&Math.random()<.04){for(const j of lotT(i))tech[j]=1;dirty()}
@@ -963,7 +963,7 @@ function place(t,x,y){const d=B[t];
 function fitsIgnoringRail(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}return true}
 function steepAt(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i>=0&&!ter[i]&&!FLAT[i])return true}return false}
 function removeB(id){const b=blds[id];if(!b)return;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);kind[i]=b.pk?6:0;bid[i]=-1;age[i]=0}blds[id]=null;dirty()}
-let dirtyT=0;function dirty(){fixLots();utilities();railNet();maps();portsScan();ui()}
+let dirtyT=0;function dirty(){INDC.clear();fixLots();utilities();railNet();maps();portsScan();ui()}
 
 /* ---------- camera & input ---------- */
 let W=0,H=0,dpr=1,S=20,ox=0,oy=0,hover=null,drag=null,insp=-1;
@@ -1172,9 +1172,18 @@ const IND_H=[[['cement',.06,.06,.88,.88]],[['smelt',.06,.06,.88,.88]],[['tyre',.
 const IND_MIX_H=['tanks','stack','silos','pipes','box','scrap','hall','pump','vats','chem','steel','gas','flare','conv','kiln','paint','textile','print','column','fuel','blast','wtower','cement','smelt','tyre','pulp','glass','sphere','magnet','subst','robot','brew'],
  IND_MIX_L=['cont','logs','trucks','box','water','office','hall','scrap','green','solar','mill','brew','robot','bake','recy','saw','dairy','chip','dock','pallets','yardco','lab','garage','bottle','furn','cold','data','nursery','mini','print','paint'],
  IND_GND_H=['#bdb4a0','#9ea3a8','#b8ab92','#a8a196','#c2b49a','#8f949a','#b5a48c','#a59b8b'],IND_GND_L=['#cfc6b2','#c4c8cc','#d6cbb4','#c9c0ae','#bfc4b8','#d3c7b8'];
-function indOne(c,x,y,S,i,l,dn,t){const GL=dn?IND_GND_H:IND_GND_L;Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,GL[(hh(i,97)*GL.length)|0]);let set=dn?IND_H:IND_L,k=(hh(i,92)*set.length)|0;if(dn&&k===14&&l<2)k=0;
- let lay=set[k];if(hh(i,93)<.45){const L2=dn?IND_MIX_H:IND_MIX_L,a1=L2[(hh(i,94)*L2.length)|0];let a2=L2[(hh(i,95)*L2.length)|0];if(a2===a1)a2=L2[(L2.indexOf(a1)+5)%L2.length];
-  const r=.3+hh(i,98)*.4;lay=hh(i,96)<.5?[[a1,.06,.06,r*.88,.88],[a2,.06+r*.88+.04,.06,.84-r*.88,.88]]:[[a1,.06,.06,.88,r*.88],[a2,.06,.06+r*.88+.04,.88,.84-r*.88]]}
+/* one candidate layout for a single-square factory; try n gives a different roll */
+function indPick(i,dn,l,n){const q=n*41,set=dn?IND_H:IND_L;let k=(hh(i,92+q)*set.length)|0;if(dn&&k===14&&l<2)k=0;
+ if(hh(i,93+q)>=.45)return set[k];const L2=dn?IND_MIX_H:IND_MIX_L,a1=L2[(hh(i,94+q)*L2.length)|0];let a2=L2[(hh(i,95+q)*L2.length)|0];if(a2===a1)a2=L2[(L2.indexOf(a1)+5)%L2.length];
+ const r=.3+hh(i,98+q)*.4;return hh(i,96+q)<.5?[[a1,.06,.06,r*.88,.88],[a2,.06+r*.88+.04,.06,.84-r*.88,.88]]:[[a1,.06,.06,.88,r*.88],[a2,.06,.06+r*.88+.04,.88,.84-r*.88]]}
+/* the same kind of works within 2 squares makes a layout unlikely: each clash is kept only 15% of the time; remembered until the next month */
+const INDC=new Map();
+function indLay(i,dn,l){const key=i*8+dn*4+l;let r=INDC.get(key);if(r)return r;const x=i%COLS,y=(i/COLS)|0,near=new Set();
+ for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(!a&&!b)continue;const j=T(x+a,y+b);if(j<0||j>i||kind[j]!==3||zt[j]!==3||tech[j]||anc[j]!==j||lw[j]*lh[j]!==1)continue;
+  for(const e of (j<i?indLay(j,den[j]?1:0,Math.max(1,lv[j])):[]))near.add(e[0])} /* squares are settled in order, each avoiding the ones already chosen around it */
+ let best=null,bc=1e9;for(let n=0;n<8;n++){const L=indPick(i,dn,l,n);let cl=0;for(const e of L)if(near.has(e[0])&&hh(i,300+n*7+cl)>=.15)cl++;if(cl<bc){bc=cl;best=L}if(!cl)break}
+ INDC.set(key,best);return best}
+function indOne(c,x,y,S,i,l,dn,t){const GL=dn?IND_GND_H:IND_GND_L;Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,GL[(hh(i,97)*GL.length)|0]);const lay=indLay(i,dn?1:0,l);
  const D=DS();for(const [m,fx,fy,fw,fd] of lay){const bx=x+S*fx,by=y+S*fy,bw=S*fw,bd=S*fd;D.add(bx+bw/2,by+bd/2,()=>indMod(c,m,bx,by,bw,bd,S,t,i*3+fx*7,l))}
  const zk0=ZK;if(dn)ZK*=INDZK[l]||1;try{D.run()}finally{ZK=zk0}}
 const INDZK=[1,1.1,1.4,1.8]; /* heavy industry grows much taller than light */
@@ -1691,9 +1700,13 @@ function indModW(c,m,bx,by,bw,bd,S,t,sd,l){const pc=(k,A)=>A[(hh(sd,k)*A.length)
 const TGLASS=['#5aa2e6','#2bb3a3','#7f98b3','#3f78b8','#6fc3c9','#8a7fd0','#4a90a4','#9fc9e8','#5fb08a','#c98ad0'];
 function techLot(c,a,x,y,W,H,S,l,t){const w=lw[a],h=lh[a];Rc(c,x+S*.03,y+S*.03,W-S*.06,H-S*.06,'#cfd8cc');
  if(w*h>=4&&hh(a,202)<.35){techCell(c,x+S*.06,y+S*.06,W-S*.12,H-S*.12,S,t,a*13+1,l,1);return}
- const D=DS();for(let cy=0;cy<h;cy++)for(let cx=0;cx<w;cx++){const bx=x+cx*S+S*.04,by=y+cy*S+S*.04;D.add(bx+S*.46,by+S*.46,()=>techCell(c,bx,by,S*.92,S*.92,S,t,a*31+cy*7+cx*3,l))}D.run()}
+ const D=DS(),used=new Set();for(let cy=0;cy<h;cy++)for(let cx=0;cx<w;cx++){const bx=x+cx*S+S*.04,by=y+cy*S+S*.04,sd=a*31+cy*7+cx*3,v=pickAvoid(sd,201,10,used);used.add(v);if(used.size>=10)used.clear();D.add(bx+S*.46,by+S*.46,()=>techCell(c,bx,by,S*.92,S*.92,S,t,sd,l,0,v))}D.run()}
 /* one clean-tech building: glass offices, biotech lab, data centre, battery farm, chip fab, robot plant, wind-turbine works, electric car plant, research tower or vertical farm */
-function techCell(c,bx,by,bw,bd,S,t,sd,l,big){const v=big?[0,8,4,7][(hh(sd,203)*4)|0]:(hh(sd,201)*10)|0,pc=(k,A)=>A[(hh(sd,k)*A.length)|0],gl=pc(204,TGLASS),wl=pc(205,IWALL),ac=pc(206,IACC),rf=pc(207,IROOF2),lw=Math.max(.8,S*.015),D=DS(),X=f=>bx+bw*f,Y=f=>by+bd*f,u=Math.min(bw,bd)/S;
+function techV(i){const x=i%COLS,y=(i/COLS)|0,near=new Set();for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(!a&&!b)continue;const j=T(x+a,y+b);if(j>=0&&kind[j]===3&&zt[j]===3&&tech[j]&&lw[anc[j]]*lh[anc[j]]===1)near.add((hh(j*7+3,201)*10)|0)}
+ return pickAvoid(i*7+3,201,10,near)}
+/* roll a variant 0..n-1, re-rolling (up to 8 times) while it is in 'used'; a clash is kept 15% of the time */
+function pickAvoid(sd,k,n,used){let v=(hh(sd,k)*n)|0;for(let r=1;r<8&&used.has(v)&&hh(sd,k+500+r)>=.15;r++)v=(hh(sd,k+r*13)*n)|0;return v}
+function techCell(c,bx,by,bw,bd,S,t,sd,l,big,vF){const v=vF!=null?vF:big?[0,8,4,7][(hh(sd,203)*4)|0]:(hh(sd,201)*10)|0,pc=(k,A)=>A[(hh(sd,k)*A.length)|0],gl=pc(204,TGLASS),wl=pc(205,IWALL),ac=pc(206,IACC),rf=pc(207,IROOF2),lw=Math.max(.8,S*.015),D=DS(),X=f=>bx+bw*f,Y=f=>by+bd*f,u=Math.min(bw,bd)/S;
  if(v===1){indModW(c,'lab',bx,by,bw,bd,S,t,sd,l);return}if(v===2){indModW(c,'data',bx,by,bw,bd,S,t,sd,l);return}if(v===5){indMod(c,'robot',bx,by,bw,bd,S,t,sd,l);return}
  if(v===0){Rc(c,X(.02),Y(.02),bw*.96,bd*.96,'#8fd16a');const h=S*(.3+l*.1)*(big?1.4:1);D.add(X(.32),Y(.32),()=>{box3(c,X(.06),Y(.08),bw*.5,bd*.46,0,h,rf,gl,1);owins(c,X(.06),Y(.08),bw*.5,bd*.46,0,h,1,shade(gl,-.15));box3(c,X(.06),Y(.08),bw*.5,bd*.46,h,S*.03,'#7fcf5f','#5fae4a',0)});
   D.add(X(.75),Y(.7),()=>{box3(c,X(.6),Y(.52),bw*.34,bd*.4,0,h*.7,rf,wl,1);owins(c,X(.6),Y(.52),bw*.34,bd*.4,0,h*.7,1,gl)});D.add(X(.25),Y(.82),()=>{treeAt(c,X(.2),Y(.8),S*.08);zUmb(c,X(.4),Y(.82),S*.8,ac,t)})}
@@ -2346,7 +2359,7 @@ function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];const v=hh(i,1),q=(hh(i*3+l
  else{
   if(!tc&&hh(i,98)<.8){indOne(c,x,y,S,i,l,dn,t);return}
   if(dn&&!tc){l=Math.min(3,l+1);for(const [a,b] of [[.84,.18],[.64,.12]]){Ci(c,x+S*a,y+S*b,S*.13,'#7d868f');Ci(c,x+S*a,y+S*b,S*.1,'#c4ccd3')}} // heavy: bigger works and tanks
-  if(tc){Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,'#cfd8cc');techCell(c,x+S*.04,y+S*.04,S*.92,S*.92,S,t,i*7+3,l);return}
+  if(tc){Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,'#cfd8cc');techCell(c,x+S*.04,y+S*.04,S*.92,S*.92,S,t,i*7+3,l,0,techV(i));return}
   if(false){Ci(c,x+S*.7,y+S*.52-S*(.16+l*.07)+S*.14,S*.1,'#3d8bfd');wins(c,x+S*.14,y+S*.92-S*.14,S*.72,S*.1,4,1);return}
   if(l===1){
    if(q===0)block(c,x+S*.15,y+S*.52,S*.7,S*.38,S*.22,'#b7a58b','#ddd2bc');
