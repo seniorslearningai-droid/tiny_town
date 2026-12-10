@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10s</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10t</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -241,10 +241,11 @@ const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and
  inspect:{n:'Look',d:'Shortcut: L or Esc. Click a tile to see how it is doing. Drag to move the map. Touchpad: swipe with two fingers to move, pinch to zoom. Keys: arrows or W A S D move, + and − zoom, 0 fits the whole map, Q and E turn it. Hold Ctrl with any tool to look and drag.'},
  bulldoze:{n:'Bulldozer',cost:10,d:'Shortcut: B. Drag a square to clear roads, zones, trees and buildings. Land must be cleared before it can be zoned again.'},
  avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). To cross water, build a bridge first, then widen it ($100 a tile).'},
+ highway:{n:'Highway',cost:120,un:1500,d:'Two squares wide, with a barrier down the middle. Carries ten times the cars of a road, and nearby roads send their traffic onto it. Drag to build ($120 a square, $400 over water). Dragging over a road upgrades it.'},
  road:{n:'Road',cost:25,d:'Zones only grow within 4 tiles of a road. Too few roads cause traffic jams. Roads stop at water: use the Bridge tool to cross. Drag to plan a route; it is built when you let go. Esc cancels.'},
  bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
  rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take cars off the roads. Over water it becomes a rail bridge ($200). Drag to plan, let go to build.'}};
-const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','bulldoze']],['Utilities',['pline',...UTIL]],['Civic',['police','firest','clinic','school','library','museum','univ']],
+const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','highway','bulldoze']],['Utilities',['pline',...UTIL]],['Civic',['police','firest','clinic','school','library','museum','univ']],
  ['Fun',['PK','restaurant','casino','stadium','zoo','theme']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;
@@ -530,7 +531,11 @@ function tick(){
  for(let pass=0;pass<3;pass++){const nx=trips.slice();for(let i=0;i<N;i++)if(kind[i]===1){let sm=0,n=0;const x=i%COLS,y=(i/COLS)|0;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=T(x+dx,y+dy);if(j>=0&&kind[j]===1){sm+=trips[j];n++}}if(n)nx[i]=trips[i]*.5+sm/n*.5}trips.set(nx)}
  M.traf.fill(0);let jam=0;
- for(let i=0;i<N;i++){const cap=kind[i]===1&&den[i]?60:30;M.cong[i]=kind[i]===1?Math.min(100,trips[i]/cap*50):0;const cg=trips[i]/cap;
+ {const hw=[],dh=new Int16Array(N).fill(99),src=new Int32Array(N).fill(-1);for(let i=0;i<N;i++)if(kind[i]===1&&den[i]===2){hw.push(i);dh[i]=0;src[i]=i}
+  if(hw.length){const q=hw.slice();for(let h=0;h<q.length;h++){const j=q[h];if(dh[j]>=8)continue;const x=j%COLS,y=(j/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&kind[k]===1&&dh[k]>dh[j]+1){dh[k]=dh[j]+1;src[k]=src[j];q.push(k)}}}
+   for(let i=0;i<N;i++)if(dh[i]>0&&dh[i]<=8){const mv=trips[i]*.6*(1-dh[i]/9);trips[i]-=mv;trips[src[i]]+=mv} // drivers head for the nearest highway
+   for(let p=0;p<8;p++){const nx=trips.slice();for(const i of hw){const x=i%COLS,y=(i/COLS)|0;let sm=0,n=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&kind[k]===1&&den[k]===2){sm+=trips[k];n++}}if(n)nx[i]=trips[i]*.4+sm/n*.6}trips.set(nx)}}}
+ for(let i=0;i<N;i++){const cap=kind[i]===1?(den[i]===2?300:den[i]?60:30):30;M.cong[i]=kind[i]===1?Math.min(100,trips[i]/cap*50):0;const cg=trips[i]/cap;
   if(kind[i]===1&&cg>.8){stamp(M.traf,i%COLS+.5,((i/COLS)|0)+.5,2,(cg-.8)*40);if(cg>1)jam++}}
  for(let i=0;i<N;i++)M.traf[i]=Math.min(M.traf[i],60);
  let abN=0,crumN=0,collapsed=0,eduCap=0;
@@ -571,7 +576,7 @@ function tick(){
   else if(kind[i]===3&&lv[i]&&Math.random()<.00018*lv[i]*(zt[i]===3?(den[i]?2.2:1.6):1)*(1-M.fire[i]/100)){fire[i]=1;if(!M.fire[i])news('Fire! A building is burning.')}}
  // money
  let up=0,roads=0;for(const b of blds)if(b)up+=B[b.t].up;
- for(let i=0;i<N;i++){if(kind[i]===1)roads+=(ter[i]?2:.6)*(den[i]?1.6:1);if(kind[i]===2)roads+=ter[i]?2:.8}
+ for(let i=0;i<N;i++){if(kind[i]===1)roads+=(ter[i]?2:.6)*(den[i]===2?4:den[i]?1.6:1);if(kind[i]===2)roads+=ter[i]?2:.8}
  const avgLv=pop?lvW/pop:0; // pricier homes attract richer residents who pay more tax
   // where the money comes from: every resident and business pays tax, plus tourism, exports and side income
  const k=st.tax/100*4.5,svcUp=blds.reduce((a,b)=>a+(b&&B[b.t].up>0?B[b.t].up:0),0),biz=blds.reduce((a,b)=>a+(b&&B[b.t].up<0?-B[b.t].up:0),0);
@@ -736,23 +741,28 @@ function can(cost){if(st.money>=cost)return true;toast('Not enough money!');retu
 function clearTile(i){tree[i]=0}
 function lineCost(i){if(i>=0&&elev[i]>=4)return -1;const c0=lineCost0(i);return c0>0&&!ter[i]&&!FLAT[i]?Math.round(c0*1.5):c0}
 function lineCost0(i){if(i<0)return -1;
+ if(tool==='highway'){if(kind[i]===1)return den[i]===2?0:80;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?400:120}
  if(tool==='pline')return pline[i]||(kind[i]&&kind[i]!==1)?-1:(ter[i]?40:15);
  if(tool==='avenue'){if(kind[i]===1)return den[i]?0:ter[i]?100:35;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?-1:60}
  if(tool==='road'&&ter[i]&&kind[i]!==1)return -1;
  const k=tool==='road'||tool==='bridge'?1:2;if(kind[i]===k)return 0;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;
  return ter[i]?(k===1?150:200):k===1?MISC.road.cost:MISC[tool].cost}
+function hwPath(a,b){const L=linePath(a,b),out=new Set,on=new Set(L);
+ for(const i of L){const x=i%COLS,y=(i/COLS)|0,hH=on.has(T(x-1,y))||on.has(T(x+1,y)),hV=on.has(T(x,y-1))||on.has(T(x,y+1)),h=hH||!hV&&Math.abs(b.x-a.x)>=Math.abs(b.y-a.y),v=hV;
+  out.add(i);if(h&&y+1<ROWS)out.add(T(x,y+1));if(v&&x+1<COLS)out.add(T(x+1,y));if(h&&v&&x+1<COLS&&y+1<ROWS)out.add(T(x+1,y+1))}return [...out]}
+const pathFor=(a,b)=>tool==='highway'?hwPath(a,b):linePath(a,b);
 function linePath(a,b){const cl=p=>({x:clamp(p.x,0,COLS-1),y:clamp(p.y,0,ROWS-1)});a=cl(a);b=cl(b);const out=[];let {x,y}=a;
  const xf=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y);out.push(T(x,y));
  for(const leg of xf?['x','y']:['y','x'])if(leg==='x')while(x!==b.x){x+=Math.sign(b.x-x);out.push(T(x,y))}else while(y!==b.y){y+=Math.sign(b.y-y);out.push(T(x,y))}
  return out}
-function buildLine(a,b){const path=linePath(a,b);let cost=0;
+function buildLine(a,b){const path=pathFor(a,b);let cost=0;
  if((tool==='road'||tool==='avenue')&&path.some(i=>i>=0&&ter[i]&&kind[i]!==1))toast(tool==='road'?'Roads stop at water. Use the Bridge tool to cross ($150 a tile).':'Avenues stop at water. Build a bridge first, then widen it.');for(const i of path){const c=lineCost(i);if(c>0)cost+=c}
  if(!cost)return;if(st.money<cost){toast(`Not enough money! This costs ${fmt(cost)}.`);return}
  for(const i of path)if(lineCost(i)>0)paint(i)}
 function paint(i){
  if(i<0)return;
  if(tool==='pline'){if(pline[i]||(kind[i]&&kind[i]!==1))return;const c=ter[i]?40:15;if(!can(c))return;st.money-=c;pline[i]=1;if(!kind[i])tree[i]=0;dirty();return}
- if(tool==='avenue'){const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;if(kind[i]!==1){clearTile(i);kind[i]=1;zt[i]=0;lv[i]=0;age[i]=0}den[i]=1;dirty();return}
+ if(tool==='avenue'||tool==='highway'){const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;if(kind[i]!==1){clearTile(i);kind[i]=1;zt[i]=0;lv[i]=0;age[i]=0}den[i]=tool==='highway'?2:1;dirty();return}
  if(tool==='road'||tool==='bridge'||tool==='rail'){const k=tool==='rail'?2:1;if(kind[i]===k)return;if(tool==='road'&&ter[i])return;
   if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return;
   const c=ter[i]?(k===1?150:200):k===1?MISC.road.cost:MISC[tool].cost;if(!can(c))return;st.money-=c;clearTile(i);kind[i]=k;zt[i]=0;lv[i]=0;age[i]=0;den[i]=0;dirty()}
@@ -848,7 +858,7 @@ addEventListener('keydown',e=>{if(e.key==='Control'||e.key==='Meta')setCtrl(true
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const t=tileAt(e);hover=t;const look=e.ctrlKey||e.metaKey;setCtrl(look);
  if(e.button===1||e.button===2||tool==='inspect'||look&&e.button===0){drag={m:'pan',x:e.clientX,y:e.clientY,mv:0,t,look};if(look)cv.style.cursor='grabbing';return}
  if(e.button!==0)return;
- if(tool==='road'||tool==='bridge'||tool==='avenue'||tool==='rail'||tool==='pline')drag={m:'line',a:t,b:t};
+ if(tool==='road'||tool==='bridge'||tool==='avenue'||tool==='highway'||tool==='rail'||tool==='pline')drag={m:'line',a:t,b:t};
  else if(tool==='bulldoze')drag={m:'rect',a:t,b:t};
  else if(Z[tool])drag={m:!Z[tool].port&&!Z[tool].park&&kind[T(t.x,t.y)]===1?'along':'rect',a:t,b:t};
  else if(B[tool]){const s=B[tool].s;beginAction();place(tool,t.x-((s-1)>>1),t.y-((s-1)>>1));endAction()}});
@@ -887,7 +897,7 @@ function showInspect(i){insp=i;const el=$('#inspect');el.hidden=false;const z=zt
   if(z===2&&lv[i]&&!aban[i]&&M.edu[i]<(den[i]?55:15))sub+=' Needs more education nearby to grow (build a school).'}
  else if(kind[i]===6){title='Park zone';sub=M.rd[i]>3?'Too far from a road. Parks need a road within 3 tiles.':'The parks department will build something fun here when the city can afford it.'}
  else if(kind[i]===5){const C=PCOMP[PCI[i]];title=(PNAME[pz[i]][C?C.stage:0]);sub=C?portHint(C):''}
- else title=kind[i]===1?(ter[i]?'Bridge':'Road'):kind[i]===2?(ter[i]?'Rail bridge':'Railway'):ter[i]?'River':tree[i]?'Woods':'Open land';
+ else title=kind[i]===1?(den[i]===2?(ter[i]?'Highway bridge':'Highway'):den[i]?(ter[i]?'Avenue bridge':'Avenue'):ter[i]?'Bridge':'Road'):kind[i]===2?(ter[i]?'Rail bridge':'Railway'):ter[i]?'River':tree[i]?'Woods':'Open land';
  if(!ter[i]&&age[i]>=12)sub+=` Undisturbed for ${Math.floor(age[i]/12)} year${age[i]>=24?'s':''}.`;
  el.innerHTML=`<button class="x" aria-label="Close">×</button><canvas class="ipic" width="520" height="280" aria-hidden="true"></canvas><h3></h3><p class="hint" style="margin:0 0 6px"></p>`+
   (kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]?meter('Happiness',M.hap[i],'#f5c518',Math.round(M.hap[i])+'/100'):'')+(prot[i]?'<p class="hint" style="color:var(--bad)">Protest on this street!</p>':'')+(litter[i]>1?'<p class="hint" style="color:var(--bad)">Litter on the ground.</p>':'')+(graf[i]?'<p class="hint" style="color:var(--bad)">Graffiti on the walls.</p>':'')+
@@ -2262,20 +2272,31 @@ function drawBridge(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,k=kind[i],nb=[[0,-1
 // suspension bridge: each straight run over water gets two towers, main cables that sag between them and
 // run down to the banks, and hangers to the deck. Drawn square by square so boats and depth order still work.
 function suspension(c,i,hz){const x=i%COLS,y=(i/COLS)|0,k=kind[i],ok=j=>j>=0&&kind[j]===k&&ter[j];
- let a=hz?x:y,b=a;const at=u=>hz?T(u,y):T(x,u);while(ok(at(a-1)))a--;while(ok(at(b+1)))b++;const L=b-a+1;if(L<3)return;
+ let a=hz?x:y,b=a;const at=u=>hz?T(u,y):T(x,u);while(ok(at(a-1)))a--;while(ok(at(b+1)))b++;
+ // a highway's two lanes share one bridge: span both rows, towers reach across, cables only on the outer edges
+ const hw=k===1&&den[i]===2,isH=j=>j>=0&&kind[j]===1&&den[j]===2,pv=!hw?0:isH(hz?T(x,y-1):T(x-1,y))?-1:isH(hz?T(x,y+1):T(x+1,y))?1:0;
+ if(pv){const at2=u=>hz?T(u,y+pv):T(x+pv,u);let a2=a,b2=b;while(ok(at2(a2-1))||ok(at(a2-1)))a2--;while(ok(at2(b2+1))||ok(at(b2+1)))b2++;
+  for(let u=a;u>=a2;u--)if(ok(at2(u)))a=Math.min(a,u);for(let u=b;u<=b2;u++)if(ok(at2(u)))b=Math.max(b,u);a=Math.min(a,a2);b=Math.max(b,b2)}
+ const L=b-a+1;if(L<3)return;const legV=pv<0?[.84]:pv>0?[.06]:[.06,.84],cabV=pv<0?[.89]:pv>0?[.11]:[.11,.89],bv0=pv<0?0:.06,bvl=pv?.94:.88;
  const me=hz?x:y,zd=S*.32,inset=Math.max(.7,Math.min(2.5,L*.2)),t1=a+inset,t2=b+1-inset,H=S*(1.05+Math.min(L,14)*.07),low=zd+S*.14;
  const cz=u=>u<=t1?zd*.55+(H-zd*.55)*(u-a)/(t1-a):u>=t2?zd*.55+(H-zd*.55)*(b+1-u)/(b+1-t2):low+(H-low)*((2*(u-(t1+t2)/2)/(t2-t1))**2);
  const W=(u,v,z)=>hz?P(u*S,(y+v)*S,z):P((x+v)*S,u*S,z);setG(VG);setM(c,SCR);
  // towers stand on the square that holds them: two legs, a beam under the deck and two up top
- for(const tu of [t1,t2])if(Math.floor(tu)===me){const lw=S*.1;for(const v of [.06,.84]){if(hz)box3(c,tu*S-lw/2,(y+v)*S,lw,S*.1,0,H,'#e4e7eb','#b9c0c8');else box3(c,(x+v)*S,tu*S-lw/2,S*.1,lw,0,H,'#e4e7eb','#b9c0c8')}
-  for(const z of [H*.72,H*.93]){if(hz)box3(c,tu*S-lw*.4,(y+.06)*S,lw*.8,S*.88,z,S*.06,'#d5dae0','#aab2bb');else box3(c,(x+.06)*S,tu*S-lw*.4,S*.88,lw*.8,z,S*.06,'#d5dae0','#aab2bb')}setM(c,SCR)}
+ for(const tu of [t1,t2])if(Math.floor(tu)===me){const lw=S*.1;for(const v of legV){if(hz)box3(c,tu*S-lw/2,(y+v)*S,lw,S*.1,0,H,'#e4e7eb','#b9c0c8');else box3(c,(x+v)*S,tu*S-lw/2,S*.1,lw,0,H,'#e4e7eb','#b9c0c8')}
+  for(const z of [H*.72,H*.93]){if(hz)box3(c,tu*S-lw*.4,(y+bv0)*S,lw*.8,S*bvl,z,S*.06,'#d5dae0','#aab2bb');else box3(c,(x+bv0)*S,tu*S-lw*.4,S*bvl,lw*.8,z,S*.06,'#d5dae0','#aab2bb')}setM(c,SCR)}
  c.lineCap='round';
- for(const v of [.11,.89]){c.strokeStyle='#59636e';c.lineWidth=Math.max(.6,S*.022);c.beginPath();
+ for(const v of cabV){c.strokeStyle='#59636e';c.lineWidth=Math.max(.6,S*.022);c.beginPath();
   for(let q=0;q<=6;q++){const u=me+q/6,p=W(u,v,cz(u));q?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
   c.strokeStyle='rgba(89,99,110,.75)';c.lineWidth=Math.max(.5,S*.012);c.beginPath();
   for(const u of [me+.25,me+.75]){if(u<=a+.1||u>=b+.9)continue;const top=cz(u);if(top<zd+S*.05)continue;const p0=W(u,v,zd+S*.08),p1=W(u,v,top);c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1])}c.stroke()}
  c.lineCap='butt'}
-function drawRoad(c,i,x,y,S,k){const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
+function drawHwy(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,H=(a,b)=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1&&den[j]===2},run=(a,b)=>{let n=0;for(let q=1;q<=3&&H(a*q,b*q);q++)n++;return n};
+ const ax=run(1,0)+run(-1,0)>=run(0,1)+run(0,-1);Rc(c,x,y,S+.3,S+.3,'#4a5058');const w=Math.max(.8,S*.035);
+ const side=(med,horiz,lo)=>{if(horiz){const yy2=lo?y:y+S;if(med){Rc(c,x,lo?y:y+S-S*.07,S,S*.07,'#c9ccd1');Rc(c,x,lo?y+S*.08:y+S*.92-w,S,w,'#f1d36b')}else Rc(c,x,lo?y+S*.06:y+S*.94-w,S,w,'#f4f4f4')}
+  else{if(med){Rc(c,lo?x:x+S-S*.07,y,S*.07,S,'#c9ccd1');Rc(c,lo?x+S*.08:x+S*.92-w,y,w,S,'#f1d36b')}else Rc(c,lo?x+S*.06:x+S*.94-w,y,w,S,'#f4f4f4')}};
+ if(ax){side(H(0,-1),1,1);side(H(0,1),1,0);for(let q=0;q<2;q++)Rc(c,x+S*(.1+q*.5),y+S*.5-w/2,S*.28,w,'#f4f4f4')}
+ else{side(H(-1,0),0,1);side(H(1,0),0,0);for(let q=0;q<2;q++)Rc(c,x+S*.5-w/2,y+S*(.1+q*.5),w,S*.28,'#f4f4f4')}}
+function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
  if(k===1&&den[i]){Rc(c,x,y,S,S,'#4f555d');const sw=ter[i]?'#b9bdc3':'#d4d6da',e=S*.07;
   if(!nb[0])Rc(c,x,y,S,e,sw);if(!nb[2])Rc(c,x,y+S-e,S,e,sw);if(!nb[3])Rc(c,x,y,e,S,sw);if(!nb[1])Rc(c,x+S-e,y,e,S,sw);
   const w=Math.max(.8,S*.035),cx=x+S/2,cy=y+S/2,o=S*.035,hz=nb[1]||nb[3],vt=nb[0]||nb[2],X=nb.filter(Boolean).length>2;
@@ -2389,7 +2410,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
   else if(drag?.m==='rect'){const a=drag.a,b=drag.b,x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x)+1,h=Math.abs(a.y-b.y)+1;
    c.fillStyle={PK:'rgba(95,194,74,.45)',AP:'rgba(122,92,214,.38)',SP:'rgba(20,163,163,.38)',R:'rgba(63,184,92,.35)',RH:'rgba(20,128,74,.4)',C:'rgba(61,139,253,.35)',CH:'rgba(31,79,168,.42)',I:'rgba(232,169,28,.4)',IH:'rgba(154,106,8,.45)'}[tool];let n=0;for(const i of rectCells(a,b)){if(i<0||ter[i])continue;atT(c,i);if(kind[i]||!FLAT[i]){const f=c.fillStyle;c.fillStyle='rgba(229,72,77,.3)';c.fillRect((i%COLS)*S,((i/COLS)|0)*S,S,S);c.fillStyle=f}else{n++;c.fillRect((i%COLS)*S,((i/COLS)|0)*S,S,S)}}
    c.strokeStyle='rgba(255,255,255,.8)';c.strokeRect(x*S,y*S,w*S,h*S);const q=P((x+w)*S,y*S);scr(c,()=>{c.fillStyle='#fff';c.font='700 14px Fredoka';c.textAlign='left';c.fillText(fmt(n*Z[tool].cost),q[0]+6,q[1]+14)})}
-  else if(drag?.m==='line'){let cost=0,last=null;for(const i of linePath(drag.a,drag.b)){const k=lineCost(i),x=i%COLS,y=(i/COLS)|0;atT(c,i);if(k>0)cost+=k;last=[x,y];
+  else if(drag?.m==='line'){let cost=0,last=null;for(const i of pathFor(drag.a,drag.b)){const k=lineCost(i),x=i%COLS,y=(i/COLS)|0;atT(c,i);if(k>0)cost+=k;last=[x,y];
     c.fillStyle=k<0?'rgba(229,72,77,.45)':k===0?'rgba(255,255,255,.18)':tool==='pline'?'rgba(255,214,90,.5)':'rgba(60,60,72,.55)';c.fillRect(x*S,y*S,S,S);c.strokeStyle=k<0?'#e5484d':'#fff';c.lineWidth=1.5;c.strokeRect(x*S+1,y*S+1,S-2,S-2)}
    if(cost&&last){const q=P((last[0]+1)*S,last[1]*S);scr(c,()=>{c.font='700 14px Fredoka';c.textAlign='left';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(fmt(cost),q[0]+6,q[1]+14);c.fillStyle=st.money>=cost?'#fff':'#ff8a8d';c.fillText(fmt(cost),q[0]+6,q[1]+14)})}}
   else if(B[tool]){const s=B[tool].s,x=hover.x-((s-1)>>1),y=hover.y-((s-1)>>1),ok=fits(tool,x,y);
@@ -2437,6 +2458,7 @@ function icon(cv2,k){const c=cv2.getContext('2d'),S=80,t=1,sv=[DPR,GM,LIT];DPR=1
  if(B[k]||Z[k]){const Wd=B[k]&&B[k].s>1?50:44,co=Math.cos(Math.PI/6),si=Math.sin(Math.PI/6);setG([co,TILT*si,-si,TILT*co,0,0]);const p=P(Wd/2,Wd/2);GM[4]=40-p[0];GM[5]=(Z[k]?62:56)-p[1];setM(c,GM);
   if(B[k])bld(c,k,0,0,Wd/B[k].s,t);else if(Z[k].park){Rc(c,0,0,Wd,Wd,'#86cf62');bld(c,'park',0,0,Wd/2,t);bld(c,'playground',Wd/2,Wd/2,Wd/2,t)}else if(Z[k].port){const bk=Z[k].port===1?'airport':'seaport';bld(c,bk,0,0,Wd/B[bk].s,t)}else{const dn=Z[k].den||0;Rc(c,0,0,Wd,Wd,ZG[Z[k].z][dn]);zoneB(c,Z[k].z,dn?3:2,dn,0,0,0,0,Wd,3,t)}
   BOXES=[];BBM=null;setG(SCR);setM(c,SCR)}
+ else if(k==='highway'){Rc(c,0,10,S,60,'#4a5058');Rc(c,0,38,S,5,'#c9ccd1');Rc(c,0,35,S,2,'#f1d36b');Rc(c,0,44,S,2,'#f1d36b');Rc(c,0,14,S,2,'#fff');Rc(c,0,64,S,2,'#fff');for(let q=0;q<4;q++){Rc(c,q*22+4,24,12,2,'#fff');Rc(c,q*22+4,54,12,2,'#fff')}}
  else if(k==='avenue'){Rc(c,0,16,S,48,'#4f555d');Rc(c,0,16,S,4,'#d4d6da');Rc(c,0,60,S,4,'#d4d6da');Rc(c,0,37,S,2,'#f1d36b');Rc(c,0,41,S,2,'#f1d36b');for(let q=0;q<4;q++){Rc(c,q*22+4,27,12,2,'#fff');Rc(c,q*22+4,51,12,2,'#fff')}}
  else if(k==='road'){Rc(c,0,24,S,32,'#5f6670');Rc(c,0,24,S,5,'#c9ccd1');Rc(c,0,51,S,5,'#c9ccd1');for(let q=0;q<4;q++)Rc(c,q*22+4,38,12,4,'#f1d36b')}
  else if(k==='bridge'){Rc(c,0,50,S,30,'#4d9fdc');Rc(c,0,58,S,3,'#8cc7ee');Rc(c,10,68,22,3,'#8cc7ee');for(const px of [14,40,66])Rc(c,px-4,34,8,40,'#9aa0a8');Rc(c,0,24,S,14,'#5f6670');Rc(c,0,22,S,4,'#c9ccd1');Rc(c,0,36,S,3,'#7d848d');for(let q=0;q<4;q++)Rc(c,q*22+4,29,12,3,'#f1d36b')}
