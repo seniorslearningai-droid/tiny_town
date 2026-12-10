@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10c</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10e</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -240,10 +240,11 @@ const LSZ=[[1,2],[2,1],[2,2],[4,4]],HSZ=[[1,2],[2,1],[2,2],[2,3],[3,2],[3,3],[4,
 const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and water. Roads, zones and buildings already pass power along, so you only need lines to reach places with no road. Over water $40.'},
  inspect:{n:'Look',d:'Shortcut: L or Esc. Click a tile to see how it is doing. Drag to move the map. Touchpad: swipe with two fingers to move, pinch to zoom. Keys: arrows or W A S D move, + and − zoom, 0 fits the whole map, Q and E turn it. Hold Ctrl with any tool to look and drag.'},
  bulldoze:{n:'Bulldozer',cost:10,d:'Shortcut: B. Drag a square to clear roads, zones, trees and buildings. Land must be cleared before it can be zoned again.'},
- avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). Over water it becomes a wide bridge ($250).'},
- road:{n:'Road',cost:25,d:'Zones only grow within 4 tiles of a road. Too few roads cause traffic jams. Over water it becomes a bridge ($150). Drag to plan a route; it is built when you let go. Esc cancels.'},
+ avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). To cross water, build a bridge first, then widen it ($100 a tile).'},
+ road:{n:'Road',cost:25,d:'Zones only grow within 4 tiles of a road. Too few roads cause traffic jams. Roads stop at water: use the Bridge tool to cross. Drag to plan a route; it is built when you let go. Esc cancels.'},
+ bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
  rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take cars off the roads. Over water it becomes a rail bridge ($200). Drag to plan, let go to build.'}};
-const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','avenue','bulldoze']],['Utilities',['pline',...UTIL]],['Civic',['police','firest','clinic','school','library','museum','univ']],
+const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','bulldoze']],['Utilities',['pline',...UTIL]],['Civic',['police','firest','clinic','school','library','museum','univ']],
  ['Fun',['PK','restaurant','casino','stadium','zoo','theme']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;
@@ -346,12 +347,12 @@ function hillsPrep(){CORN=new Uint8Array((COLS+1)*(ROWS+1));FLAT=new Uint8Array(
   FLAT[i]=e<4&&CORN[y*C1+x]===e&&CORN[y*C1+x+1]===e&&CORN[(y+1)*C1+x]===e&&CORN[(y+1)*C1+x+1]===e?1:0}}
 function genElev(){const R=Math.random,f=new Float32Array(N);elev.fill(0);
  const add=(cx,cy,r,amp)=>{for(let y=Math.max(0,cy-r*2|0);y<Math.min(ROWS,cy+r*2);y++)for(let x=Math.max(0,cx-r*2|0);x<Math.min(COLS,cx+r*2);x++){const d=Math.hypot(x+.5-cx,y+.5-cy)/r;f[y*COLS+x]+=amp*Math.exp(-d*d)}};
- const nh=2+Math.round(N/650);for(let k=0;k<nh;k++)add(4+R()*(COLS-8),4+R()*(ROWS-8),5+R()*9,1.1+R()*1.7);
- const np=1+(R()*3|0);for(let k=0;k<np;k++){const side=R()*4|0,u=R(),m=6+R()*6;const [cx,cy]=side===0?[8+u*(COLS-16),m]:side===1?[COLS-m,8+u*(ROWS-16)]:side===2?[8+u*(COLS-16),ROWS-m]:[m,8+u*(ROWS-16)];add(cx,cy,1.6+R()*1.1,4.1+R()*.9)}
- // distance to water and to the map edge keeps valleys low and the board's sides flat
+ const nh=2+Math.round(N/650);for(let k=0;k<nh;k++)add(-6+R()*(COLS+12),-6+R()*(ROWS+12),5+R()*9,1.1+R()*1.7);
+ const np=1+(R()*3|0);for(let k=0;k<np;k++){const side=R()*4|0,u=R(),m=-4+R()*10;const [cx,cy]=side===0?[8+u*(COLS-16),m]:side===1?[COLS-m,8+u*(ROWS-16)]:side===2?[8+u*(COLS-16),ROWS-m]:[m,8+u*(ROWS-16)];add(cx,cy,1.6+R()*1.1,4.1+R()*.9)}
+ // distance to water keeps valleys low
  const dw=new Int16Array(N).fill(999),q=[];for(let i=0;i<N;i++)if(ter[i]){dw[i]=0;q.push(i)}
  for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&dw[k]>dw[j]+1){dw[k]=dw[j]+1;q.push(k)}}}
- for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0,ed=Math.min(x,y,COLS-1-x,ROWS-1-y);elev[i]=ter[i]?0:Math.max(0,Math.min(5,Math.floor(f[i]),dw[i]-2,ed))}
+ for(let i=0;i<N;i++){elev[i]=ter[i]?0:Math.max(0,Math.min(5,Math.floor(f[i]),dw[i]-2))}
  for(let ch=1,g=0;ch&&g<12;g++){ch=0;for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=T(x+a,y+b);if(k>=0&&elev[i]>elev[k]+1){elev[i]=elev[k]+1;ch=1}}}}
  hillsPrep();for(let i=0;i<N;i++){if(ter[i])continue;if(elev[i]>=4)tree[i]=0;else if(!FLAT[i]&&R()<.4)tree[i]=1}}
 const LVC=['#b9c46b','#b1c066','#a8b963','#9fb064','#a9a48f','#c9c7bb'];
@@ -362,6 +363,10 @@ function tileG(i){if(i<0||!elev||!FLAT||!elev[i]&&FLAT[i])return VG;const V=VG;
  const gx=((h10-h00)+(h11-h01))/(2*S),gy=((h01-h00)+(h11-h10))/(2*S),zm=(h00+h10+h01+h11)/4,cx=(x+.5)*S,cy=(y+.5)*S;
  return [V[0],V[1]-ZK*gx,V[2],V[3]-ZK*gy,V[4],V[5]-ZK*(zm-gx*cx-gy*cy)]}
 const atT=(c,i)=>{setG(tileG(i));setM(c,GM)};
+function edgeWall(c,i){const x=i%COLS,y=(i/COLS)|0,C1=COLS+1,E=S*EHK;setG(VG);setM(c,SCR);
+ for(const [on,x1,y1,x2,y2,nx,ny] of [[y===0,x,y,x+1,y,0,-1],[x===COLS-1,x+1,y,x+1,y+1,1,0],[y===ROWS-1,x+1,y+1,x,y+1,0,1],[x===0,x,y+1,x,y,-1,0]]){
+  if(!on||VG[1]*nx+VG[3]*ny<=.001)continue;const h1=CORN[y1*C1+x1]*E,h2=CORN[y2*C1+x2]*E;if(!h1&&!h2)continue;
+  poly(c,[P(x1*S,y1*S,0),P(x2*S,y2*S,0),P(x2*S,y2*S,h2),P(x1*S,y1*S,h1)],shade('#a07a52',nx+ny>0?-.06:.04))}}
 function slopeGround(c,i){const x=i%COLS,y=(i/COLS)|0,C1=COLS+1,E=S*EHK,px=x*S,py=y*S,a=CORN[y*C1+x],b=CORN[y*C1+x+1],d=CORN[(y+1)*C1+x],e=CORN[(y+1)*C1+x+1];
  setG(VG);setM(c,SCR);const top=Math.max(a,b,d,e),col=tc_(LVC[Math.min(5,top>=4?top:elev[i])]),dzx=(b+e-a-d)/2,dzy=(d+e-a-b)/2;
  const A=P(px,py,a*E),B2=P(px+S,py,b*E),D2=P(px,py+S,d*E),E2=P(px+S,py+S,e*E);
@@ -706,23 +711,25 @@ function clearTile(i){tree[i]=0}
 function lineCost(i){if(i>=0&&elev[i]>=4)return -1;const c0=lineCost0(i);return c0>0&&!ter[i]&&!FLAT[i]?Math.round(c0*1.5):c0}
 function lineCost0(i){if(i<0)return -1;
  if(tool==='pline')return pline[i]||(kind[i]&&kind[i]!==1)?-1:(ter[i]?40:15);
- if(tool==='avenue'){if(kind[i]===1)return den[i]?0:ter[i]?100:35;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?250:60}
- const k=tool==='road'?1:2;if(kind[i]===k)return 0;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;
- return ter[i]?(k===1?150:200):MISC[tool].cost}
+ if(tool==='avenue'){if(kind[i]===1)return den[i]?0:ter[i]?100:35;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?-1:60}
+ if(tool==='road'&&ter[i]&&kind[i]!==1)return -1;
+ const k=tool==='road'||tool==='bridge'?1:2;if(kind[i]===k)return 0;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;
+ return ter[i]?(k===1?150:200):k===1?MISC.road.cost:MISC[tool].cost}
 function linePath(a,b){const cl=p=>({x:clamp(p.x,0,COLS-1),y:clamp(p.y,0,ROWS-1)});a=cl(a);b=cl(b);const out=[];let {x,y}=a;
  const xf=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y);out.push(T(x,y));
  for(const leg of xf?['x','y']:['y','x'])if(leg==='x')while(x!==b.x){x+=Math.sign(b.x-x);out.push(T(x,y))}else while(y!==b.y){y+=Math.sign(b.y-y);out.push(T(x,y))}
  return out}
-function buildLine(a,b){const path=linePath(a,b);let cost=0;for(const i of path){const c=lineCost(i);if(c>0)cost+=c}
+function buildLine(a,b){const path=linePath(a,b);let cost=0;
+ if((tool==='road'||tool==='avenue')&&path.some(i=>i>=0&&ter[i]&&kind[i]!==1))toast(tool==='road'?'Roads stop at water. Use the Bridge tool to cross ($150 a tile).':'Avenues stop at water. Build a bridge first, then widen it.');for(const i of path){const c=lineCost(i);if(c>0)cost+=c}
  if(!cost)return;if(st.money<cost){toast(`Not enough money! This costs ${fmt(cost)}.`);return}
  for(const i of path)if(lineCost(i)>0)paint(i)}
 function paint(i){
  if(i<0)return;
  if(tool==='pline'){if(pline[i]||(kind[i]&&kind[i]!==1))return;const c=ter[i]?40:15;if(!can(c))return;st.money-=c;pline[i]=1;if(!kind[i])tree[i]=0;dirty();return}
  if(tool==='avenue'){const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;if(kind[i]!==1){clearTile(i);kind[i]=1;zt[i]=0;lv[i]=0;age[i]=0}den[i]=1;dirty();return}
- if(tool==='road'||tool==='rail'){const k=tool==='road'?1:2;if(kind[i]===k)return;
+ if(tool==='road'||tool==='bridge'||tool==='rail'){const k=tool==='rail'?2:1;if(kind[i]===k)return;if(tool==='road'&&ter[i])return;
   if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return;
-  const c=ter[i]?(k===1?150:200):MISC[tool].cost;if(!can(c))return;st.money-=c;clearTile(i);kind[i]=k;zt[i]=0;lv[i]=0;age[i]=0;den[i]=0;dirty()}
+  const c=ter[i]?(k===1?150:200):k===1?MISC.road.cost:MISC[tool].cost;if(!can(c))return;st.money-=c;clearTile(i);kind[i]=k;zt[i]=0;lv[i]=0;age[i]=0;den[i]=0;dirty()}
  else if(tool==='bulldoze'){
   if(kind[i]===4){removeB(bid[i]);return}
   if(!kind[i]&&!tree[i]&&!pline[i])return;if(!can(MISC.bulldoze.cost))return;st.money-=MISC.bulldoze.cost;
@@ -815,7 +822,7 @@ addEventListener('keydown',e=>{if(e.key==='Control'||e.key==='Meta')setCtrl(true
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const t=tileAt(e);hover=t;const look=e.ctrlKey||e.metaKey;setCtrl(look);
  if(e.button===1||e.button===2||tool==='inspect'||look&&e.button===0){drag={m:'pan',x:e.clientX,y:e.clientY,mv:0,t,look};if(look)cv.style.cursor='grabbing';return}
  if(e.button!==0)return;
- if(tool==='road'||tool==='avenue'||tool==='rail'||tool==='pline')drag={m:'line',a:t,b:t};
+ if(tool==='road'||tool==='bridge'||tool==='avenue'||tool==='rail'||tool==='pline')drag={m:'line',a:t,b:t};
  else if(tool==='bulldoze')drag={m:'rect',a:t,b:t};
  else if(Z[tool])drag={m:!Z[tool].port&&!Z[tool].park&&kind[T(t.x,t.y)]===1?'along':'rect',a:t,b:t};
  else if(B[tool]){const s=B[tool].s;beginAction();place(tool,t.x-((s-1)>>1),t.y-((s-1)>>1));endAction()}});
@@ -2252,7 +2259,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
  for(let i=0;i<N;i++){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);VIS[i]=p[0]>-S*4&&p[0]<W+S*4&&p[1]>-S*3&&p[1]<H+S*8?1:0}
  const ord=order();VG=GM;
  for(const i of ord){if(!VIS[i])continue;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
-  if(!ter[i]&&!FLAT[i])slopeGround(c,i);atT(c,i);if(!ter[i]&&FLAT[i]&&elev[i])Rc(c,px,py,S+.5,S+.5,LVC[elev[i]]);
+  if(elev[i]&&(!x||!y||x===COLS-1||y===ROWS-1))edgeWall(c,i);if(!ter[i]&&!FLAT[i])slopeGround(c,i);atT(c,i);if(!ter[i]&&FLAT[i]&&elev[i])Rc(c,px,py,S+.5,S+.5,LVC[elev[i]]);
   if(ter[i]){Rc(c,px,py,S+.5,S+.5,'#3a9ad9');const w=Math.sin(t*1.5+x*1.3+y*.7);if(w>.3)Rc(c,px+S*.2,py+S*(.3+w*.2),S*.3,Math.max(1,S*.05),'#7cc4f0');
    for(const [a,b,rx,ry,rw,rh] of [[0,-1,0,0,1,.1],[0,1,0,.9,1,.1],[-1,0,0,0,.1,1],[1,0,.9,0,.1,1]]){const j=T(x+a,y+b);if(j>=0&&!ter[j])Rc(c,px+rx*S,py+ry*S,rw*S,rh*S,'#e8d9a0')}}
   else if(!kind[i]&&FLAT[i]){const v=hh(i,5);if(v>.62)Rc(c,px,py,S+.5,S+.5,'#aebb62');else if(v<.12)Rc(c,px,py,S+.5,S+.5,'#c6c779');if(S>10&&hh(i,6)>.55){for(let k=0;k<3;k++)Rc(c,px+S*hh(i,k+7)*.85,py+S*hh(i,k+11)*.9,S*.12,Math.max(1,S*.03),'#d2c98a')}}
@@ -2379,6 +2386,7 @@ function icon(cv2,k){const c=cv2.getContext('2d'),S=80,t=1,sv=[DPR,GM,LIT];DPR=1
   BOXES=[];BBM=null;setG(SCR);setM(c,SCR)}
  else if(k==='avenue'){Rc(c,0,16,S,48,'#4f555d');Rc(c,0,16,S,4,'#d4d6da');Rc(c,0,60,S,4,'#d4d6da');Rc(c,0,37,S,2,'#f1d36b');Rc(c,0,41,S,2,'#f1d36b');for(let q=0;q<4;q++){Rc(c,q*22+4,27,12,2,'#fff');Rc(c,q*22+4,51,12,2,'#fff')}}
  else if(k==='road'){Rc(c,0,24,S,32,'#5f6670');Rc(c,0,24,S,5,'#c9ccd1');Rc(c,0,51,S,5,'#c9ccd1');for(let q=0;q<4;q++)Rc(c,q*22+4,38,12,4,'#f1d36b')}
+ else if(k==='bridge'){Rc(c,0,50,S,30,'#4d9fdc');Rc(c,0,58,S,3,'#8cc7ee');Rc(c,10,68,22,3,'#8cc7ee');for(const px of [14,40,66])Rc(c,px-4,34,8,40,'#9aa0a8');Rc(c,0,24,S,14,'#5f6670');Rc(c,0,22,S,4,'#c9ccd1');Rc(c,0,36,S,3,'#7d848d');for(let q=0;q<4;q++)Rc(c,q*22+4,29,12,3,'#f1d36b')}
  else if(k==='rail'){Rc(c,0,26,S,28,'#b9a68e');for(let q=0;q<8;q++)Rc(c,q*10+3,26,4,28,'#6d4c33');Rc(c,0,31,S,4,'#555');Rc(c,0,45,S,4,'#555')}
  else if(k==='bulldoze'){RR(c,14,30,44,22,4,'#f5b400');Rc(c,40,20,14,14,'#f5b400');Rc(c,43,23,8,8,'#bfe0ff');Rc(c,6,26,8,30,'#7a7a7a');Ci(c,24,58,8,'#333');Ci(c,48,58,8,'#333')}
  else if(k==='pline'){c.strokeStyle='#333';c.lineWidth=3;c.beginPath();c.moveTo(18,22);c.quadraticCurveTo(40,34,62,22);c.stroke();for(const px of [18,62]){Rc(c,px-3,20,6,48,'#7a5238');Rc(c,px-11,20,22,5,'#5a3d28')}bolt(c,40,52,12)}
