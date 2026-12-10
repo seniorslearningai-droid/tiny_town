@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11r</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11s</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -201,6 +201,7 @@ const B={
  coal:{n:'Coal plant',s:2,cost:3000,up:40,r:7,fx:{pol:70,ugly:60},pw:800,d:'Lots of cheap power, lots of smog. Keep it far from homes.'},
  wind:{n:'Wind turbine',s:1,cost:700,up:6,pw:100,d:'Clean power. Small, so build a row of them.'},
  solar:{n:'Solar farm',s:4,cost:20000,up:100,pw:6000,un:800,d:'Clean and strong, but pricey.'},
+ nuclear:{n:'Nuclear plant',s:6,cost:400000,up:600,pw:60000,un:2000,r:5,fx:{ugly:30},d:'Huge, clean power: 10 times a solar farm, with no smog. Its scientists raise education across the whole city (+12), and factories turn into clean tech far more easily. Costs 20 times a solar farm and needs a 6x6 space.'},
  pump:{n:'Water plant',s:4,cost:8000,up:70,wa:14000,d:'Pumps and cleans fresh water for the whole city. Works best down in the valleys, near rivers and lakes.'},
  sewage:{n:'Sewage plant',s:4,cost:6000,up:60,r:6,fx:{pol:20,ugly:45},sw:2000,un:300,d:'Treats wastewater. Villages need one or health drops.'},
  dump:{n:'Landfill',s:2,cost:800,up:10,r:5,fx:{pol:40,ugly:60},gb:500,d:'Takes the trash. Smelly, so keep it away from homes.'},
@@ -236,7 +237,7 @@ const B={
 };
 // prices: buildings cost 2.5x their listed base and upkeep doubles (earnings stay as listed)
 for(const k in B){B[k].cost=Math.round(B[k].cost*2.5/50)*50;if(B[k].up>0)B[k].up*=2;if(B[k].pw)B[k].pw*=4;if(B[k].wa)B[k].wa*=2}
-const UTIL=['coal','wind','solar','pump','sewage','dump','recycle'];
+const UTIL=['coal','wind','solar','nuclear','pump','sewage','dump','recycle'];
 const Z={R:{n:'Light residential',z:1,cost:12,d:'Low density: single-family houses. Over the years neighbours combine lots into bigger homes (1x2, then 2x2 estates). Families love them. Tip: start your drag on a road to zone both sides of it.'},
  RH:{n:'Heavy residential',z:1,den:1,cost:20,d:'High density: apartments that grow from small blocks into tower complexes up to 4x4. Lots of people, but more power, water and crime. Tip: start your drag on a road to zone both sides of it.'},
  C:{n:'Light commercial',z:2,cost:15,d:'Low density: corner stores that grow into strip malls and supermarkets (up to 2x2). Commerce needs educated workers. Pays sales and property tax. Tip: start your drag on a road to zone both sides of it.'},
@@ -469,7 +470,7 @@ function maps(){
  for(let i=0;i<N;i++)if(aban[i])stamp(M.ab,i%COLS+.5,((i/COLS)|0)+.5,2.5,aban[i]>=24?22:14);
  for(let i=0;i<N;i++)if(litter[i])stamp(M.lit,i%COLS+.5,((i/COLS)|0)+.5,1.6,litter[i]*5);
  for(let i=0;i<N;i++)M.lit[i]=Math.min(M.lit[i],60);
- const eduAll=blds.some(b=>b&&b.t==='univ')?10:0;
+ NUKE=blds.some(b=>b&&b.t==='nuclear');const eduAll=(blds.some(b=>b&&b.t==='univ')?10:0)+(NUKE?12:0);
  for(const b of blds){if(!b)continue;const d=B[b.t],c=b.s/2;
   if(b.t==='park'){b.stage=Math.min(3,Math.floor((st.month-(b.born??-999))/36));stamp(M.fun,b.x+c,b.y+c,d.r,b.stage*10);stamp(M.lv,b.x+c,b.y+c,d.r,b.stage*5)}
   if(d.fx&&b.pow!==false)for(const k in d.fx)(k==='police'||d.soft?stampSoft:stamp)(M[k],b.x+c,b.y+c,d.r,d.fx[k]);
@@ -492,9 +493,11 @@ function maps(){
  for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0,d=M.rd[j];if(d>=5)continue;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&M.rd[k]>d+1){M.rd[k]=d+1;q.push(k)}}}
 }
+let NUKE=false;
 function tick(){
  for(let i=0;i<N;i++)if(cons[i])cons[i]--;
  fixLots();utilities();const act=railNet();maps();portsScan();
+ if(NUKE)for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===3&&lv[i]&&!tech[i]&&!aban[i]&&anc[i]===i&&M.edu[i]>25&&Math.random()<.04){for(const j of lotT(i))tech[j]=1;dirty()}
  let hInc=0,cS=0,cO=0,cPv=0,pop=0,jc=0,ji=0,nR=0,famN=0,eduW=0,lvW=0,hap=0,crimeS=0,crimeN=0,polS=0,fires=0;
  for(let i=0;i<N;i++)if(kind[i]===3&&lv[i]&&!aban[i]){const z=zt[i];
   if(z===1){const p=popOf(i),re=resEdu(i);pop+=p;eduW+=re*p;lvW+=M.lval[i]*p;hInc+=p*(.5+re/130+Math.pow(wealth(i),1.5)*1.3);nR++;if(fam[i])famN++}
@@ -577,7 +580,7 @@ function tick(){
   if(z!==3&&cap===3&&age[i]>=(d>.5?30:96)&&M.lval[i]>(d>.5?50:58))cap=4; // strong demand pushes buildings taller sooner
   if(lv[i]>cap||(d<-.3&&Math.random()<-d*.15)){if(lv[i])lv[i]--}
   else if(d>0&&lv[i]<cap&&Math.random()<d*.6*(den[i]?.45:1)){let g=i;if(!lv[i]&&(den[i]||z===3)&&lw[i]*lh[i]===1){const A=bigStart(i,d);if(A>=0)g=A}
-   lv[g]++;startCons(g);if(z===3)tech[g]=M.edu[i]>45?1:0;else if(den[i]){const tb=d>.6?3:d>.35?2:d>.15?1:0;for(const j of lotT(g))tech[j]=tech[j]>=4?tech[j]:tb}
+   lv[g]++;startCons(g);if(z===3)tech[g]=M.edu[i]>(NUKE?25:45)?1:0;else if(den[i]){const tb=d>.6?3:d>.35?2:d>.15?1:0;for(const j of lotT(g))tech[j]=tech[j]>=4?tech[j]:tb}
    if(lv[i]===4&&!st.seen.lv4){st.seen.lv4=1;news('A grand new building rises in an established neighbourhood!')}}
   if(den[i]&&z!==3&&lv[i]>=3&&!cons[i]&&!ULT(i)&&(st.hiD?.[z]||0)>=120&&st.pop>=2000&&d>.2&&M.lval[i]>55&&Math.random()<.12){for(const j of lotT(i))tech[j]=4;startCons(i);
    if(!st.seen.ultra){st.seen.ultra=1;news('Our first ultra-dense supertall tower is going up!')}}
@@ -708,7 +711,7 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  const home=i=>kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i];
  const util=(k,name,bk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=B[bk].pw||B[bk].wa||B[bk].sw||B[bk].gb||1,need=Math.max(0,Math.ceil((us*1.1-sp)/per));
   F.push(`Your city makes <b>${nf(sp)}</b> ${name} and uses <b>${nf(us)}</b>.`+(need?` One ${B[bk].n.toLowerCase()} adds ${nf(per)}, so you need about <b>${need}</b> more (${fmt(need*B[bk].cost)}).`:' You have enough right now, with a little to spare.'))};
- if(/power/i.test(m)){util('pw','power','solar');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}tool('solar');tool('wind');tool('pline','Draw power lines')}
+ if(/power/i.test(m)){util('pw','power','solar');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}tool('solar');tool('nuclear');tool('wind');tool('pline','Draw power lines')}
  else if(/water|Taps/i.test(m)){util('wa','water','pump');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');tool('pump')}
  else if(/sewage|Pipes/i.test(m)){util('sw','sewage','sewage');tool('sewage')}
  else if(/Trash|litter/i.test(m)){util('gb','trash','dump');tool('dump');tool('recycle')}
@@ -2152,6 +2155,26 @@ function coneAt(c,cx,cy,r,z,h,cols){const n=10,pts=[];for(let k=0;k<n;k++){const
  for(let k=0;k<n;k++){const p=pts[k],q=pts[(k+1)%n];F.push([(p[1]+q[1])/2,p,q,k])}F.sort((a,b)=>a[0]-b[0]);scr(c,()=>{for(const [,p,q,k] of F)poly(c,[p,q,ap],shade(cols[k%cols.length],k<n/2?-.08:.05))})}
 const CROWD=['#e5484d','#f5c518','#ffffff','#3d8bfd','#f0c8a0','#3fb85c','#7a5cd6'];
 /* stadium: an oval bowl of seating full of fans, a roof over the far stands, floodlights, a scoreboard and a match on the pitch */
+/* nuclear plant: two curved cooling towers with steam, a domed reactor, turbine hall, switchyard, offices and car park, all inside a fence */
+function nuke3d(c,x,y,W,S,t){lot(c,x,y,W,'#c9c6bc');const lw=Math.max(.8,S*.015),D=DS(),X=f=>x+W*f,Y=f=>y+W*f;
+ Rc(c,X(.02),Y(.02),W*.96,W*.96,'#bdb9ae');Rc(c,X(.02),Y(.5),W*.96,W*.04,'#9c978b');Rc(c,X(.5),Y(.54),W*.04,W*.44,'#9c978b');
+ Rc(c,X(.62),Y(.78),W*.34,W*.18,'#8a8f96');for(let k=0;k<7;k++)Rc(c,X(.63+k*.047),Y(.79),W*.003,W*.16,'#e6e6e6');
+ const tower=(fx,fy,r,h,ph)=>{const cx=X(fx),cy=Y(fy),n=10;D.add(cx,cy,()=>{for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n,f=u=>1-.38*Math.sin(Math.PI*Math.pow(u,.8));const rr=r*(f(a)+f(b))/2;
+    cyl(c,cx,cy,rr,h/n+.5,k%5===4?'#d3d0c8':'#e4e1d9',0,h*a)}
+   cyl(c,cx,cy,r*.7,S*.01,'#8f8c85',0,h);const q=P(cx,cy,h);scr(c,()=>{for(let k=0;k<3;k++)smoke(c,q[0]+(k-1)*r*.4,q[1],S*1.6,t+ph+k*.7,'#ffffff',2.2)})})};
+ tower(.2,.22,W*.14,W*.42,0);tower(.48,.18,W*.13,W*.38,1.7);
+ D.add(X(.78),Y(.27),()=>{const cx=X(.78),cy=Y(.27),r=W*.11;cyl(c,cx,cy,r,W*.16,'#eef0f2',0);cyl(c,cx,cy,r,W*.08,'#f6f7f8',1,W*.16);
+   cyl(c,cx,cy,r*1.02,W*.012,'#e5484d',0,W*.12);box3(c,cx+r*.9,cy-r*.2,W*.06,W*.06,0,W*.07,'#d9dde1','#b8bec6',0)});
+ D.add(X(.62),Y(.42),()=>{box3(c,X(.66),Y(.38),W*.06,W*.06,0,W*.32,'#d9dde1','#aab3bd',0);box3(c,X(.66),Y(.38),W*.06,W*.06,W*.32,W*.02,'#e5484d','#c33a3f',0)});
+ D.add(X(.3),Y(.68),()=>{box3(c,X(.06),Y(.58),W*.42,W*.18,0,W*.12,'#d9d4c8','#5f7f9a',1);owins(c,X(.06),Y(.58),W*.42,W*.18,0,W*.12,0,'#a9cbe6');
+   box3(c,X(.08),Y(.6),W*.38,W*.14,W*.12,W*.015,'#c3c9d0','#9aa3ab',0)});
+ for(let r=0;r<2;r++)for(let k=0;k<3;k++){const px=X(.62+k*.11),py=Y(.58+r*.09);D.add(px,py,()=>{box3(c,px,py,W*.05,W*.05,0,W*.05,'#8a939c','#6f777f',0);seg(c,P(px+W*.025,py+W*.025,W*.05),P(px+W*.025,py+W*.025,W*.08),'#d9dde1',lw)})}
+ D.add(X(.95),Y(.62),()=>{const px=X(.95),py=Y(.62),h=W*.3;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])seg(c,P(px+a*W*.02,py+b*W*.02,0),P(px,py,h),'#7d868f',lw);seg(c,P(px-W*.04,py,h*.8),P(px+W*.04,py,h*.8),'#7d868f',lw)});
+ D.add(X(.2),Y(.88),()=>{box3(c,X(.06),Y(.82),W*.3,W*.12,0,W*.07,'#f2efe8','#cfc8b8',1);owins(c,X(.06),Y(.82),W*.3,W*.12,0,W*.07,1,'#9fd3f0');cbFlag(c,X(.4),Y(.9),W*.12,'#f5c518',t,S)});
+ for(let k=0;k<6;k++)D.add(X(.62+k*.05),Y(.86),()=>miniCar(c,X(.62+k*.05),Y(.82),S*.1,S*.06,CARC[(k*3)%CARC.length],1));
+ D.add(X(.5),Y(.99),()=>{for(let k=0;k<=24;k++){const f=k/24;for(const [ax,ay] of [[f,.02],[f,.98],[.02,f],[.98,f]])seg(c,P(X(ax),Y(ay),0),P(X(ax),Y(ay),S*.08),'#9aa3ab',lw*.7)}
+   for(const [a,b,e,g] of [[.02,.02,.98,.02],[.02,.98,.98,.98],[.02,.02,.02,.98],[.98,.02,.98,.98]])seg(c,P(X(a),Y(b),S*.08),P(X(e),Y(g),S*.08),'#9aa3ab',lw*.7)});
+ D.run()}
 function stadium3d(c,x,y,W,S,t){lot(c,x,y,W,'#b9bdc2');const cx=x+W*.5,cy=y+W*.5,ro=[W*.46,W*.4],ri=[W*.29,W*.23],rm=[W*.38,W*.32],zT=W*.17,z1=W*.03,n=36,lw=Math.max(.8,S*.015);
  for(const [a,b] of [[.02,.02],[.8,.02],[.02,.86],[.8,.86]])for(let k=0;k<3;k++)miniCar(c,x+W*(a+k*.06),y+W*(b+.02),W*.04,W*.025,CONT[(k+a*10|0)%8],0);
  const pt=(r,a,z)=>P(cx+Math.cos(a)*r[0],cy+Math.sin(a)*r[1],z),cy0=P(cx,cy,0)[1],segs=[];
@@ -2546,7 +2569,8 @@ function bld(c,k,x,y,S,t,id=-1){const W=S*((id>=0&&blds[id]?.t===k&&blds[id].s)|
   D.add(x+W*.75,y+W*.78,()=>cyl(c,x+W*.75,y+W*.78,W*.14,W*.4,'#cfd5db'));D.run();break}
  case 'wind':lot(c,x,y,W,'#86c463');withBB(c,x+W*.5,y+W*.92,()=>{Rc(c,x+W*.47,y+W*.3,W*.06,W*.62,'#f1f3f5');Ci(c,x+W*.5,y+W*.92,W*.1,'#d0d4d8');
   c.save();c.translate(x+W*.5,y+W*.3);c.rotate(t*2.4);for(let b=0;b<3;b++){c.rotate(2.094);RR(c,-W*.035,-W*.42,W*.07,W*.42,W*.03,'#fff')}c.restore();Ci(c,x+W*.5,y+W*.3,W*.06,'#c9ced3')});break;
- case 'solar':{if(W<S*3){lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q<2;q++)RR(c,x+W*(.06+q*.47),y+W*(.06+r*.31),W*.41,W*.25,2,'#2b4c86');break}
+ case 'nuclear':nuke3d(c,x,y,W,S,t);break;
+case 'solar':{if(W<S*3){lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q<2;q++)RR(c,x+W*(.06+q*.47),y+W*(.06+r*.31),W*.41,W*.25,2,'#2b4c86');break}
   /* a big solar farm: gravel, an access track, rows of tilted panels on legs, inverters and a control hut */
   lot(c,x,y,W,'#c9c3ad');Rc(c,x+W*.03,y+W*.03,W*.94,W*.94,'#bdb69c');Rc(c,x,y+W*.47,W,W*.06,'#a39c84');
   const nr=10,rowD=W*.085,pz=Math.max(.6,S*.012);
