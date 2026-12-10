@@ -59,6 +59,7 @@ aside{background:var(--panel);overflow-y:auto;padding:12px}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .ticker{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(20,26,34,.86);color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;pointer-events:none}
 .ticker{cursor:pointer;pointer-events:auto}.ticker:hover{background:rgba(20,26,34,.95)}.advbtn{flex:none;border:0;border-radius:10px;padding:6px 12px;background:var(--accent);color:#fff;font:600 13px Fredoka,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}.advbtn:hover{filter:brightness(1.1)}.advbtn:active{transform:translateY(1px);box-shadow:none}.advbtn.ghost{margin-left:auto;background:rgba(255,255,255,.14);box-shadow:none}.advf{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.12);font-size:13px;line-height:1.45}.advf:empty{display:none}.advf b{color:var(--accent)}.advacts{flex-wrap:wrap;justify-content:flex-start;margin-top:8px}.advacts:empty{display:none}.advacts button{font-size:13px}
+.hrow{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:8px;font-size:13px;margin:3px 0}.hrow i{display:block;height:8px;border-radius:4px}.hrow span{text-align:right;font-weight:700}.advf .hrow b{color:inherit;font-weight:600}.hgood{color:#2f9a4a}.hbad{color:var(--bad)}.stclick{cursor:pointer;border-radius:8px;padding:0 4px}.stclick:hover{background:rgba(255,255,255,.12)}
 .advh ol{margin:8px 0 0;padding-left:20px;line-height:1.45}.advh li{margin:4px 0}
 .ticker i{font-style:normal;background:var(--accent);border-radius:8px;padding:1px 8px;font:600 12px Fredoka,sans-serif;flex:none}
 .zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
@@ -118,13 +119,13 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11o</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11p</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
   <div class="st"><span>People</span><b id="sPop">0</b></div>
   <div class="st" title="Reach the next rank for a cash grant and new buildings"><span>Next goal</span><b id="sGoal">Village at 300</b><i class="hbar"><i id="gFill" style="background:#ffd23f"></i></i></div>
-  <div class="st"><span>Happiness</span><b id="sHappy">–</b><i class="hbar"><i id="hFill"></i></i></div>
+  <div class="st stclick" id="happyBox" title="Click to see what makes people happy or unhappy" role="button" tabindex="0"><span>Happiness ›</span><b id="sHappy">–</b><i class="hbar"><i id="hFill"></i></i></div>
  </div>
  <div class="speed" role="group" aria-label="Game speed">
   <button data-sp="0">Pause</button><button data-sp="1">1×</button><button data-sp="2">3×</button><button data-sp="3">10×</button><button data-sp="4">30×</button>
@@ -732,7 +733,38 @@ function openAdvice(){const h=ADVHELP.find(h=>h[0].test(ADVM));$('#aT').textCont
  $('#aL').innerHTML='';(h?h[2]:['Nothing urgent right now. Keep growing your town!']).forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#aL').appendChild(li)});
  const X=advX(ADVM);$('#aF').innerHTML=X.F.join('<br>');$('#aActs').innerHTML='';for(const [lab,fn] of X.A){const b=document.createElement('button');b.className='go';b.textContent=lab;b.onclick=fn;$('#aActs').appendChild(b)}
  const mp=h&&h[3];$('#aMap').hidden=!mp||X.A.length>0;$('#aMap').onclick=()=>{$('#advH').hidden=true;$('#ovl').querySelector(`[data-ov="${mp}"]`)?.click()};$('#advH').hidden=false;$('#aNo').focus()}
-$('#tickBox').onclick=openAdvice;$('#aNo').onclick=()=>$('#advH').hidden=true;
+$('#tickBox').onclick=openAdvice;
+/* happiness breakdown: what pushes it up and down across all homes, and the biggest ways to raise it */
+function openHappy(){let w=0;const A={fun:0,police:0,health:0,edu:0,pol:0,crime:0,lit:0,traf:0,nopow:0,nowat:0,graf:0};
+ for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]){const p=popOf(i);w+=p;A.fun+=p*M.fun[i];A.police+=p*M.police[i];A.health+=p*M.health[i];A.edu+=p*M.edu[i];A.pol+=p*M.pol[i];A.crime+=p*M.crime[i];A.lit+=p*M.lit[i];A.traf+=p*M.traf[i];if(!pow[i])A.nopow+=p;if(!wat[i])A.nowat+=p;if(graf[i])A.graf+=p}
+ if(w)for(const k in A)A[k]/=w;const un=stats.unemp||0,tx=st.tax<=TOK?(TOK-st.tax)*2:-(st.tax-TOK)*4;
+ /* [name, effect now, most it could add, tool, tool label, map view, advice] */
+ const R=[['Fun and parks',A.fun*.22,(100-A.fun)*.22,'PK','Paint park zones','fun','Build parks, playgrounds, a zoo, stadium or theme park near homes.'],
+  ['Health care',A.health*.12,(100-A.health)*.12,'clinic','Build a hospital','health','Build hospitals so every neighbourhood is covered.'],
+  ['Schools',A.edu*.1,(100-A.edu)*.1,'school','Build a school','edu','Build schools and libraries near homes.'],
+  ['Police',A.police*.08,(100-A.police)*.08,'police','Build a police station','police','Build police stations: people feel safer and crime drops.'],
+  ['Pollution',-A.pol*.35,A.pol*.35,'PK','Paint park zones','pol','Keep industry and busy roads away from homes; parks and trees clean the air; swap coal for wind or solar.'],
+  ['Crime',-A.crime*.25,A.crime*.25,'police','Build a police station','crime','Add police stations where crime is high; jobs and schools also cut crime.'],
+  ['Traffic',-A.traf*.25,A.traf*.25,'avenue','Widen roads to avenues','cong','Add roads, avenues, highways or trains so streets near homes are calmer.'],
+  ['Litter',-A.lit*.15,A.lit*.15,'dump','Build a landfill',null,'Make sure trash is collected: build landfills or recycling.'],
+  ['No power',-A.nopow*25,A.nopow*25,'pline','Draw power lines','util','Connect every home to a power plant with power lines.'],
+  ['No water',-A.nowat*25,A.nowat*25,'pump','Build a water plant','util','Build more water plants so every home has water.'],
+  ['Graffiti',-A.graf*4,A.graf*4,'police','Build a police station','crime','Police clean up graffiti; happier, busier neighbourhoods get less of it.'],
+  ['Taxes',tx,st.tax>TOK?(st.tax-TOK)*4:0,null,null,null,st.tax>TOK?`Tax is ${st.tax}%, above the ${TOK}% people accept with your services. Lower it, or add police, schools, hospitals and fire stations so people accept more.`:`Tax is ${st.tax}%, within the ${TOK}% people accept. Lower taxes would add a little more happiness.`],
+  ['Jobs',-un*40,un*40,'I','Zone industry',null,'Zone more industry, shops and offices so everyone has a job.'],
+  ['City in debt',st.money<0?-10:0,st.money<0?10:0,null,null,null,'Get back above $0: raise taxes a little, cut costly buildings or take a loan.'],
+  ['Trash piling up',U.gbShort?-8:0,U.gbShort?8:0,'dump','Build a landfill',null,'Build more landfills or recycling centres.'],
+  ['Sewage backing up',U.swShort?-8:0,U.swShort?8:0,'sewage','Build a sewage plant',null,'Build more sewage plants.']];
+ const tot=62+R.reduce((a,r)=>a+r[1],0),mx=Math.max(10,...R.map(r=>Math.abs(r[1])));
+ $('#aT').textContent='Happiness';$('#aP').textContent=w?`Happiness is ${Math.round(st.happy)} out of 100. Every home starts at 62, then these push it up or down (averaged over all residents):`:'Nobody lives here yet. Once people move in, this shows what makes them happy or unhappy.';
+ $('#aF').innerHTML=w?R.filter(r=>Math.abs(r[1])>=.5).sort((a,b)=>b[1]-a[1]).map(r=>`<div class="hrow"><b>${r[0]}</b><i style="width:${Math.round(Math.abs(r[1])/mx*100)}%;background:${r[1]>0?'#3fb85c':'#e5484d'}"></i><span class="${r[1]>0?'hgood':'hbad'}">${r[1]>0?'+':'−'}${Math.abs(r[1]).toFixed(1)}</span></div>`).join(''):'';
+ const top=R.filter(r=>r[2]>=1).sort((a,b)=>b[2]-a[2]).slice(0,3);$('#aL').innerHTML='';
+ if(w)(top.length?top:[[0,0,0,0,0,0,'People are about as happy as they can be. Keep it up!']]).forEach(r=>{const li=document.createElement('li');li.innerHTML=(r[0]?`<b>${r[0]}</b> (up to +${Math.round(r[2])}): `:'')+r[6];$('#aL').appendChild(li)});
+ $('#aActs').innerHTML='';const seen=new Set();for(const r of top){if(r[3]&&!seen.has(r[3])){seen.add(r[3]);const b=document.createElement('button');b.className='go';b.textContent=r[4];b.onclick=()=>{selectTool(r[3]);$('#advH').hidden=true};$('#aActs').appendChild(b)}
+  if(r[5]){const b=document.createElement('button');b.textContent='Show '+r[0].toLowerCase()+' on map';b.onclick=()=>{$('#advH').hidden=true;$('#ovl').querySelector(`[data-ov="${r[5]}"]`)?.click()};$('#aActs').appendChild(b)}
+  if(r[0]==='Taxes'&&st.tax>0){const b=document.createElement('button');b.className='go';b.textContent='Lower tax by 1%';b.onclick=()=>{st.tax=Math.max(0,st.tax-1);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';taxHint();openHappy()};$('#aActs').appendChild(b)}}
+ $('#aMap').hidden=true;$('#advH').hidden=false;$('#aNo').focus()}
+$('#happyBox').onclick=openHappy;$('#happyBox').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHappy()}};$('#aNo').onclick=()=>$('#advH').hidden=true;
 $('#advH').onclick=e=>{if(e.target.id==='advH')$('#advH').hidden=true};
 function news(m){st.news.unshift([st.month||0,m]);st.news.length=Math.min(st.news.length,6);if(st.month!==undefined)renderNews()}
 function renderNews(){$('#news').innerHTML='';for(const [mo,m] of st.news){const li=document.createElement('li'),s=document.createElement('small');
