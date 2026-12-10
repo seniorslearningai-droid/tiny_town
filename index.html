@@ -117,7 +117,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11a</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11b</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -152,7 +152,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
    </div></section>
   <section class="util"><h2>Utilities</h2><div id="util"></div></section>
   <section><h2>Taxes</h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
-   <p class="hint">Low taxes attract people but bring in little money: at 0% you go broke. Above 9% people and firms start leaving; at 20% almost everyone goes.</p></section>
+   <p class="hint">Low taxes attract people but bring in little money: at 0% you go broke. Above what people accept, they and firms start leaving.</p><p class="hint" id="taxOk"></p></section>
   <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $20,000</button><p class="hint" id="loanHint">Pay back $220 a month for 10 years.</p></section>
   <section><h2>City</h2><dl class="kv" id="kv"></dl></section>
   <section><h2>Map view</h2><div class="ovl" id="ovl"></div></section>
@@ -494,8 +494,11 @@ function tick(){
  const svc=blds.reduce((a,b)=>a+(b?(B[b.t].jobs??(['park','playground','fountain'].includes(b.t)?0:8)):0),0)+PCOMP.reduce((a,C)=>a+C.stage*(C.type===1?30:25)*(1+C.tiles.length/16),0);
  const jobs=jc+ji+svc,workers=pop*.55,unemp=workers>0?Math.max(0,(workers-jobs)/workers):0;
  const avgEdu=pop?eduW/pop:0;
+ // how much tax people put up with depends on the services they get: police, schools, health care and fire stations near their homes
+ {let sw=0,ss=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]){const w=popOf(i);sw+=w;ss+=w*(Math.min(100,M.police[i])+Math.min(100,M.edu[i])+Math.min(100,M.health[i])+Math.min(100,M.fire[i]))/400}
+  SVC=sw?ss/sw:.33;TOK=Math.round(6+9*SVC)} /* no homes yet: the usual 9% */
  // happiness
- let hw=0;M.hap.fill(0);const broke=st.money<0,g=(st.tax<=9?(9-st.tax)*2:-(st.tax-9)*4)-(broke?10:0)-unemp*40-(U.gbShort?8:0)-(U.swShort?8:0);
+ let hw=0;M.hap.fill(0);const broke=st.money<0,g=(st.tax<=TOK?(TOK-st.tax)*2:-(st.tax-TOK)*4)-(broke?10:0)-unemp*40-(U.gbShort?8:0)-(U.swShort?8:0);
  for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]){const w=popOf(i),
   h=62+M.fun[i]*.22+M.police[i]*.08+M.health[i]*.12+M.edu[i]*.1-M.pol[i]*.35-M.crime[i]*.25-(pow[i]?0:25)-(wat[i]?0:25)-M.lit[i]*.15-M.traf[i]*.25-(graf[i]?4:0);
   M.hap[i]=clamp(h+g,0,100);hap+=w*h;hw+=w}
@@ -522,7 +525,7 @@ function tick(){
  if(litN>12&&st.month-(st.lastLit??-99)>18){st.lastLit=st.month;news(U.gbShort?'Trash is overflowing onto the sidewalks!':'Grumpy residents are dropping litter in the streets.')}
  if(grafN>8&&st.month-(st.lastGraf??-99)>18){st.lastGraf=st.month;news('Graffiti is spreading across rough neighbourhoods.')}
  const pc=new Float32Array(N);for(let i=0;i<N;i++)if(prot[i])stamp(pc,i%COLS+.5,((i/COLS)|0)+.5,3,14);
- const tx=(st.tax<=9?(9-st.tax)*.05:-Math.pow(st.tax-9,1.4)*.07)-(broke?.3:0),trains=Math.min(.3,act*.08),airB=blds.some(b=>b&&b.t==='airport'),seaB=blds.some(b=>b&&b.t==='seaport'),airS=PCOMP.reduce((a,C)=>a+(C.type===1?C.stage:0),0),seaS=PCOMP.reduce((a,C)=>a+(C.type===2?C.stage:0),0),
+ const tx=(st.tax<=TOK?(TOK-st.tax)*.05:-Math.pow(st.tax-TOK,1.4)*.07)-(broke?.3:0),trains=Math.min(.3,act*.08),airB=blds.some(b=>b&&b.t==='airport'),seaB=blds.some(b=>b&&b.t==='seaport'),airS=PCOMP.reduce((a,C)=>a+(C.type===1?C.stage:0),0),seaS=PCOMP.reduce((a,C)=>a+(C.type===2?C.stage:0),0),
   air=(airB?.15:0)+Math.min(.3,airS*.06),sea=(seaB?.2:0)+Math.min(.35,seaS*.08);portGrow(pop,ji);
  D.R=clamp((jobs*1.1+40-workers)/(workers*.3+40)+(happy-50)/80+tx,-1,1);
  D.C=clamp((pop*.22+10-jc)/(pop*.1+15)+tx+trains+air+unemp+(avgEdu-30)/90,-1,1); // shops and offices want educated workers
@@ -624,7 +627,7 @@ const WHY={road:'Not growing: too far from a road. Zones need a road within 4 ti
  crime:'Not growing: too much crime here. Build a police station nearby.',smog:'Not growing: the air is too dirty for homes. Move industry away or plant parks.',
  demand:'Not growing: nobody wants this kind of zone right now (see "What people want"). It will fill in as the town grows.'};
 function complaint(i,unemp){return !pow[i]?'power':!wat[i]?'water':M.crime[i]>35?'safe streets':M.pol[i]>35?'clean air':
- M.traf[i]>25?'less traffic':M.edu[i]<25?'schools':st.tax>11?'lower taxes':unemp>.12?'jobs':M.fun[i]<20?'parks':U.swShort?'working sewers':U.gbShort?'trash pickup':'a better town'}
+ M.traf[i]>25?'less traffic':M.edu[i]<25?'schools':st.tax>TOK+2?'lower taxes':unemp>.12?'jobs':M.fun[i]<20?'parks':U.swShort?'working sewers':U.gbShort?'trash pickup':'a better town'}
 let FW=[],FWEND=0;
 function celebrate(name,cash,un){FWEND=performance.now()+7000;const el=$('#cele');el.innerHTML=`<b>${name}!</b><span>+${fmt(cash)} grant</span>${un.length?`<small>Unlocked: ${un.join(', ')}</small>`:''}`;el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>el.hidden=true,6000)}
 function drawFW(c,now){if(now<FWEND&&Math.random()<.12){const x=W*(.2+Math.random()*.6),y=H*(.12+Math.random()*.3),col=['#ff5d73','#ffd23f','#5fd3ff','#7cf29c','#c38bff','#ffffff'][Math.random()*6|0];
@@ -635,7 +638,9 @@ const rankOf=p=>{let r=0;RANKS.forEach(([v],i)=>{if(p>=v)r=i});return r};
 /* ---------- advisor & news ---------- */
 const FUN=['Local cat elected honorary mayor of Elm Street.','Bakery reports record croissant sales.','Kids petition for a bigger slide.',
  'Retired teacher wins the town pie contest.','Mysterious garden gnome appears in the park.','Mayor spotted eating ice cream. Approval soars.','Pigeons demand more benches.'];
-function advise(){
+var TOK=9,SVC=.33;
+function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services (${Math.round(SVC*100)}% coverage), people accept up to ${TOK}% tax. Build police, schools, clinics and fire stations near homes to raise this (up to 15%).`;$('#tax').style.setProperty('--ok',TOK/20*100+'%')}
+function advise(){taxHint();
  const any=t=>blds.some(b=>b&&b.t===t),zones=kind.some(k=>k===3),roads=kind.some(k=>k===1);let m;
  if(!roads)m='Draw a road first. Zones only grow near roads.';
  else if(!zones)m='Zone some homes (green) next to your road.';
@@ -678,7 +683,7 @@ const ADVHELP=[
  [/abandoned/,'Abandoned buildings',['Click an abandoned building with Look to see why people left.','Usual causes: crime, no power or water, no road, or no jobs.','Fix the cause and people move back in.'],'crime'],
  [/Trash|litter/i,'Trash',['Build a landfill or a recycling center (Utilities menu).','Keep spare space so crews can clean the streets.','Happier people drop less litter: parks and fun help.']],
  [/Graffiti/,'Graffiti',['Build police stations near the graffiti.','Parks and fun places make residents happier, and graffiti fades.'],'police'],
- [/in the red/,'Money',['Raise the tax slider a little (around 7–9% is safe).','Check Budget per month on the right: find big costs and cut back.','Bulldoze services that cover nobody.','You can borrow money, but you must pay it back each month.']],
+ [/in the red/,'Money',['Raise the tax slider a little, up to the rate shown under it. Good police, schools, health care and fire coverage near homes lets you charge more.','Check Budget per month on the right: find big costs and cut back.','Bulldoze services that cover nobody.','You can borrow money, but you must pay it back each month.']],
  [/^Fire!/,'Fire',['Build a fire station (Civic menu) near the fire.','Fire stations cover the area around them: check the Fire safety map for gaps.'],'fire'],
  [/sewage/i,'Sewage',['Build a sewage plant from the Utilities menu.','Keep the Sewage bar below full as the town grows.']],
  [/No schools|educated workers/,'Schools',['Build schools (Civic menu) near homes.','Shops need some schooling and offices need a lot: libraries and universities help.','Check the Schools map for areas with little education.'],'edu'],
