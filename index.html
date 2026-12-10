@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10e</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10f</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -318,18 +318,24 @@ function genTerrain(){const R=Math.random,W=(x,y)=>{const i=T(x,y);if(i>=0)ter[i
   if(side>=0)for(let k=0;k<L;k++)for(let j=0;j<dep[k];j++){if(side===0)W(k,j);else if(side===1)W(COLS-1-j,k);else if(side===2)W(k,ROWS-1-j);else W(j,k)}
   // bays and inlets along the coast
   if(side>=0)for(let b=0;b<2+(R()*2|0);b++){const k=4+R()*(L-8),r=1.5+R()*2.5,d=dep[k|0]+r*.6;const [cx,cy]=side===0?[k,d]:side===1?[COLS-d,k]:side===2?[k,ROWS-d]:[d,k];disc(cx,cy,r)}
-  // river: from a far edge, winding toward the coast (or across the map)
-  const rivers=1+(R()<.15);for(let rv=0;rv<rivers;rv++){
+  // river: one main channel from a far edge to the coast (or across the map), wider as it goes downstream.
+  // A narrower tributary may join it upstream, and near the sea it may split into a small delta.
+  {const out=(x,y)=>x<-2||y<-2||x>COLS+1||y>ROWS+1;
    const from=side<0?(R()*4|0):(side+2)%4,t0=.2+R()*.6;let x,y;
    if(from===0){x=COLS*t0;y=-1}else if(from===1){x=COLS;y=ROWS*t0}else if(from===2){x=COLS*t0;y=ROWS}else{x=-1;y=ROWS*t0}
    const tx=side===0||(side<0&&from===2)?COLS*(.2+R()*.6):side===2||(side<0&&from===0)?COLS*(.2+R()*.6):from===1?-2:COLS+1,
     ty=side===0?-2:side===2?ROWS+1:side<0&&from===0?ROWS+1:side<0&&from===2?-2:ROWS*(.2+R()*.6),
     TX=side===1?COLS+1:side===3?-2:tx,TY=side===1||side===3?ROWS*(.2+R()*.6):ty;
-   let a=Math.atan2(TY-y,TX-x),wob=0,w=2.3+R()*.6,branched=rv>0||R()<.6;
-   for(let st2=0;st2<1200;st2++){const want=Math.atan2(TY-y,TX-x);wob+=(R()-.5)*.35;wob*=.94;a+=((want-a+Math.PI*3)%(Math.PI*2)-Math.PI)*.06+wob*.12;
-    x+=Math.cos(a)*.35;y+=Math.sin(a)*.35;disc(x,y,w);w=Math.min(3.4,w+.004);
-    if(!branched&&st2>60&&R()<.006){branched=true;let bx=x,by=y,ba=a+(R()<.5?1:-1)*(.8+R()*.5),bw=1.6;for(let k=0;k<180;k++){ba+=(R()-.5)*.2;bx+=Math.cos(ba)*.35;by+=Math.sin(ba)*.35;disc(bx,by,bw);if(bx<-1||by<-1||bx>COLS||by>ROWS)break}}
-    if(x<-2||y<-2||x>COLS+1||y>ROWS+1)break}}
+   const pts=[];let a=Math.atan2(TY-y,TX-x),wob=0;
+   for(let k=0;k<1400&&!out(x,y);k++){const want=Math.atan2(TY-y,TX-x);wob+=(R()-.5)*.35;wob*=.94;a+=((want-a+Math.PI*3)%(Math.PI*2)-Math.PI)*.06+wob*.12;x+=Math.cos(a)*.35;y+=Math.sin(a)*.35;pts.push([x,y,a])}
+   const n=pts.length,w0=1.6+R()*.4,w1=3+R()*.5,wAt=f=>w0+(w1-w0)*f,delta=side>=0&&n>80&&R()<.45?Math.floor(n*(.68+R()*.08)):-1;
+   pts.forEach(([px,py],k)=>disc(px,py,delta>=0&&k>delta?wAt(k/n)*.72:wAt(k/n)));
+   // tributary: starts at a point in the upper half and is traced upstream, away from the main river, to the map's edge
+   if(n>60&&R()<.55){const j=Math.floor(n*(.22+R()*.3)),[jx,jy,ja]=pts[j];let bx=jx,by=jy,ba=ja+Math.PI+(R()<.5?1:-1)*(.55+R()*.45),bw=wAt(j/n)*.62,bwob=0;
+    for(let k=0;k<900&&!out(bx,by);k++){bwob+=(R()-.5)*.3;bwob*=.93;ba+=bwob*.1;bx+=Math.cos(ba)*.35;by+=Math.sin(ba)*.35;disc(bx,by,bw);bw=Math.max(1.05,bw-.0025)}}
+   // delta: a second channel peels off near the mouth and reaches the sea on its own
+   if(delta>=0){const [dx0,dy0,da]=pts[delta],sg=R()<.5?1:-1;let bx=dx0,by=dy0,ba=da+sg*.8,bw=wAt(delta/n)*.62;
+    for(let k=0;k<600&&!out(bx,by);k++){ba+=((da+sg*.5-ba))*.025+(R()-.5)*.06;bx+=Math.cos(ba)*.35;by+=Math.sin(ba)*.35;disc(bx,by,bw)}}}
   // lakes made of a few overlapping blobs, plus small ponds
   const lakes=1+(R()*2|0);for(let l=0;l<lakes;l++){const cx=4+R()*(COLS-8),cy=4+R()*(ROWS-8);for(let b=0;b<4;b++){const ex=cx+(R()-.5)*5,ey=cy+(R()-.5)*4,rx=1.5+R()*2.5,ry=1.3+R()*2;
    for(let y=Math.floor(ey-ry);y<=ey+ry;y++)for(let x=Math.floor(ex-rx);x<=ex+rx;x++)if(((x+.5-ex)/rx)**2+((y+.5-ey)/ry)**2<1)W(x,y)}}
