@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.12s</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.12u</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -269,8 +269,8 @@ const POP=[0,8,16,26,36],POPH=[0,28,65,120,200],JC=[0,4,12,30,55],JI=[0,6,16,36,
 // tiles that share one big building: anc = top-left tile, lw x lh = lot size (stored on the top-left tile)
 const rectT=a=>{const ax=a%COLS,ay=(a/COLS)|0,r=[];for(let dy=0;dy<lh[a];dy++)for(let dx=0;dx<lw[a];dx++)r.push(T(ax+dx,ay+dy));return r};
 const lotT=i=>rectT(anc[i]),lotA=i=>lw[anc[i]]*lh[anc[i]],lotMul=i=>1+.05*(lotA(i)-1);
-const ULT=i=>den[i]&&zt[i]!==3&&tech[i]>=4,resEdu=i=>clamp(M.edu[i]*.75+M.lval[i]*.45-10,0,100),wealth=i=>M.lval[i]/100,HMIX=i=>{const v=hh(anc[i],733);return v<.3?.5:v<.6?.75:v<.88?1:1.3}, /* dense blocks mix low-rise, mid-rise and towers */
-LVH=i=>{if(!hv[i])hv[i]=Math.max(1,Math.min(255,M.lval[i]|0));return (1+Math.max(0,hv[i]-55)/90)*HMIX(i)},
+const ULT=i=>den[i]&&zt[i]!==3&&tech[i]>=4,resEdu=i=>clamp(M.edu[i]*.75+M.lval[i]*.45-10,0,100),wealth=i=>M.lval[i]/100,HMIX=i=>{const a=anc[i],v=hh(a,733),ax=a%COLS,ay=(a/COLS)|0,sky=hh(((ax/6)|0)*977+((ay/6)|0)*131,734);return v<.35?.4:v<.6?.6:v<.82?.85:sky>.55?1.3:.85}, /* dense blocks mix low-rise, mid-rise and towers; towers only in some 6x6 districts so they stand apart */
+LVH=i=>{if(!hv[i])hv[i]=Math.max(1,Math.min(255,M.lval[i]|0));return (1+Math.min(1.1,Math.max(0,hv[i]-55)/110))*HMIX(i)},
 popOf=i=>aban[i]?0:(den[i]?POPH[lv[i]]*(ULT(i)?2.5:1):POP[lv[i]]*(fam[i]?1.25:1))*lotMul(i);
 const jobsOf=i=>aban[i]?0:(zt[i]===2?(den[i]?JCH:JC):(den[i]?JIH:JI))[lv[i]]*lotMul(i)*(ULT(i)?2.5:1);
 function breakLot(i){const a=anc[i];if(a<0||a>=N)return;for(const j of rectT(a))if(j>=0&&anc[j]===a){anc[j]=j;lw[j]=1;lh[j]=1}lw[a]=1;lh[a]=1;anc[a]=a;anc[i]=i;lw[i]=1;lh[i]=1}
@@ -2015,12 +2015,14 @@ function apTower(c,cx,cy,s,t,k){const m=k===2?1.75:1,th=S*(s===1?.55:.75+s*.2)*(
  const top=th+S*.17*m;box3(c,cx-cw*1.05,cy-cw*1.05,cw*2.1,cw*2.1,top,S*.025,'#4a5560','#4a5560',0);seg(c,P(cx,cy,top),P(cx,cy,top+S*.22*m),'#5d6670',Math.max(1,S*.02*m));
  if(s>=3){const a=t*2,rx=Math.cos(a)*S*.1*m,ry=Math.sin(a)*S*.1*m;seg(c,P(cx-rx,cy-ry,top+S*.08*m),P(cx+rx,cy+ry,top+S*.08*m),'#e6e8ea',Math.max(1.2,S*.035*m))}
  if((t*2|0)%2){const q=P(cx,cy,top+S*.22*m);scr(c,()=>{c.fillStyle='#e5484d';c.fillRect(q[0]-2,q[1]-2,4,4)})}}
+function apPiers(C,y){const top=y.top,v0=Math.max(top-4,3);if(top-1<v0)return null;const cols=[];for(let k=0;;k++){const cu=y.t0+1+k*4;if(cu+1>=y.t0+y.span||cu+1>=C.L-1)break;cols.push(cu)}if(!cols.length&&y.span>=3)cols.push(y.t0+1);return cols.length?{cols,v0}:null}
 function apRole(C,u,v){const s=C.stage,L=C.L,W=C.W;if(v===0)return 'run';const y=apLay(C);if(y.rw2&&v===W-1)return 'run';if(W>=3&&s>=2&&(v===1||y.rw2&&v===W-2))return 'taxi';
  const tr=y.tr,top=y.top,inB=v>=top&&v<=tr;
  if(inB&&u>=y.tu&&u<y.tu+y.tw)return 'tower';
  if(s===1){if(v!==tr)return 'grass';const k=u-y.t0;return k===0?'term':k===1?'hangar':k===2?'sock':k>2&&u<y.e?'plane':'grass'}
  const span=y.span,t0=y.t0;if(inB&&u>=t0&&u<t0+span)return 'term';if(y.heli.some(h=>h[0]===u&&h[1]===v))return 'heli';
  if(v===tr){if(u>=L-2)return 'hangar';if(s===4&&u===0)return 'garage';if(s>=3&&u===t0+span)return 'fuel'}
+ if(s>=3){const pc=apPiers(C,y);if(pc&&v>=pc.v0&&v<top){if(pc.cols.includes(u))return 'pier';if(pc.cols.includes(u-1)||pc.cols.includes(u+1))return 'pgate'}}
  if(v===top-1&&top-1>=2&&u>=t0&&u<t0+span)return (u-t0)%2?'apron':'gate';if(s>=3&&v===tr&&u>=L-4)return 'cargo';if(v===top-2)return 'lane';return (top-1-v)%2===0?(hh(C.k*7+u*3+v,5)<.45?'plane':'stand'):'lane'}
 function portGround(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;const s=C.stage;let [u,v]=pUV(C,i),bd=false;if(C.type===1&&s)[C,u,v,bd]=apIn(C,i);
  if(C.type===1){if(!s){Rc(c,px,py,S+.5,S+.5,'#d9d4ea');c.strokeStyle='#7a5cd6';c.lineWidth=Math.max(1,S*.06);c.setLineDash([S*.15,S*.1]);setM(c,GM);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([]);CURM=null;return}
@@ -2038,6 +2040,7 @@ function portGround(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;const s=C.st
    for(const [a,b,w2,h2] of [[-.13,-.15,.06,.3],[.07,-.15,.06,.3],[-.13,-.03,.26,.06]])Rc(c,mx+S*a,my+S*b,S*w2,S*h2,'#ffffff');
    if((t*1.5|0)%2)for(const [a,b] of [[-.42,0],[.42,0],[0,-.42],[0,.42]])Ci(c,mx+S*a,my+S*b,S*.035,'#7fff8a')}
   else if(s>=2&&r!=='grass'&&r!=='sock'){Rc(c,px,py,S+.5,S+.5,r==='lane'?'#a9adb2':r==='term'||r==='tower'?'#c9ccd0':'#bfc2c6');if((u+v)%3===0){const [a5,b5,w5,h5]=pRect(C,u,v,0,0,1,.012);Rc(c,a5,b5,w5,h5,'rgba(0,0,0,.05)')}if(r==='gate'){const [a,b,ww,hh2]=pRect(C,u,v,.49,.05,.025,.9);Rc(c,a,b,ww,hh2,'#f5c518');const [a2,b2,w2,h2]=pRect(C,u,v,.35,.82,.3,.03);Rc(c,a2,b2,w2,h2,'#f5c518')}
+   else if(r==='pgate'){const [a,b,ww,hh2]=pRect(C,u,v,.05,.49,.9,.025);Rc(c,a,b,ww,hh2,'#f5c518')}
    else if(r==='plane'||r==='stand'){const [a,b,ww,hh2]=pRect(C,u,v,.08,.5,.84,.025);Rc(c,a,b,ww,hh2,'#f5c518');const [a2,b2,w2,h2]=pRect(C,u,v,.86,.3,.03,.4);Rc(c,a2,b2,w2,h2,'#ffffff');for(const fv of [.06,.92]){const [a3,b3,w3,h3]=pRect(C,u,v,0,fv,1,.02);Rc(c,a3,b3,w3,h3,'rgba(255,255,255,.55)')}}
    else if(r==='lane'){const [a,b,ww,hh2]=pRect(C,u,v,0,.49,1.02,.03);Rc(c,a,b,ww,hh2,'#f5c518');if(u%3===0){const [a2,b2,w2,h2]=pRect(C,u,v,.45,.1,.1,.08);Rc(c,a2,b2,w2,h2,'#2b2f36')}}
    else if(r==='cargo'){const [a,b,ww,hh2]=pRect(C,u,v,.08,.5,.84,.025);Rc(c,a,b,ww,hh2,'#f5c518')}}
@@ -2077,6 +2080,13 @@ function portObj(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;const s=C.stage
    const [bx,by,bw,bd]=pRect(C,u,v,.6,.62,.1,.4);for(const [fu,fv] of [[.63,.66]]){const [lx,ly]=pRect(C,u,v,fu,fv,0,0);seg(c,P(lx,ly,0),P(lx,ly,S*.12),'#7d868f',Math.max(1,S*.03))}
    box3(c,bx,by,bw,bd,S*.12,S*.08,'#dfe3e7','#b9c1c9',0);const [rx,ry,rw,rh]=pRect(C,u,v,.56,.58,.18,.1);box3(c,rx,ry,rw,rh,S*.11,S*.1,'#c9d2da','#9aa3ab',0);
    if(hh(C.k+u,21)<.6){const [tx,ty]=pRect(C,u,v,.25,.55,0,0);box3(c,tx-S*.05,ty-S*.04,S*.1,S*.08,0,S*.06,'#f5c518','#d9a800',0);const [fx,fy]=pRect(C,u,v,.78,.3,0,0);box3(c,fx-S*.06,fy-S*.04,S*.12,S*.08,0,S*.08,'#e5484d','#b8363a',0)}}
+  else if(r==='pier'){const y0=apLay(C),pc=apPiers(C,y0),end=v===pc.v0,ph=S*.3,[x,y,w,h]=pRect(C,u,v,.26,end?.12:0,.48,end?.88:1.02);box3(c,x,y,w,h,S*.08,ph,'#e9eef2','#9cc8e8',0);
+   for(const fv of [.3,.75]){const [lx,ly]=pRect(C,u,v,.5,fv,0,0);seg(c,P(lx,ly,0),P(lx,ly,S*.08),'#8a939c',Math.max(1,S*.03))}owins(c,x,y,w,h,S*.08,ph,1,'#dff0fb');
+   const [sx,sy,sw,sh]=pRect(C,u,v,.42,end?.12:0,.16,end?.88:1.02);box3(c,sx,sy,sw,sh,S*.38,S*.02,'#9cd3f2','#7fc0ea',0);
+   if(end){const [rx,ry]=pRect(C,u,v,.5,.3,0,0);cyl(c,rx,ry,S*.36,S*.34,'#e9eef2',0,S*.06);cyl(c,rx,ry,S*.3,S*.05,'#9cd3f2',1,S*.4)}}
+  else if(r==='pgate'){const y0=apLay(C),pc=apPiers(C,y0),sg=pc.cols.includes(u+1)?1:-1,nx=C.horiz?sg:0,ny=C.horiz?0:sg,[px2,py2]=pRect(C,u,v,.5-sg*.06,.5,0,0);
+   plane(c,px2,py2,S*.82,nx,ny,0,cl,0);const [bx,by,bw,bd]=pRect(C,u,v,sg>0?.72:.08,.56,.2,.1);box3(c,bx,by,bw,bd,S*.12,S*.08,'#dfe3e7','#b9c1c9',0);
+   if(hh(C.k+u*3+v,26)<.6){const [tx,ty]=pRect(C,u,v,.5,.18,0,0);box3(c,tx-S*.05,ty-S*.04,S*.1,S*.08,0,S*.06,'#f5c518','#d9a800',0)}}
   else if(r==='cargo'){const [x,y]=pRect(C,u,v,.5,.5,0,0);if(hh(C.k+u*5,22)<.6){plane(c,x,y,S*.95,dirx,diry,0,'#6b4f37',0)}else{for(let k=0;k<4;k++){const [cx,cy]=pRect(C,u,v,.15+k*.2,.25,0,0);box3(c,cx,cy,S*.14,S*.12,0,S*.1,['#8a6a4c','#c9a227','#5d6670','#e5484d'][(k+u)%4],'#555',0)}}}
   else if((r==='lane'||r==='stand')&&u%4===2&&hh(C.k+u*3+v,25)<.5){const [mx,my]=pRect(C,u,v,.9,.05,0,0);seg(c,P(mx,my,0),P(mx,my,S*.9),'#8a939c',Math.max(1,S*.025));box3(c,mx-S*.06,my-S*.03,S*.12,S*.06,S*.9,S*.04,'#d9dde2','#9aa3ab',0);if(NIGHT){const q=P(mx,my,S*.88);scr(c,()=>{c.fillStyle='rgba(255,246,194,.5)';c.beginPath();c.arc(q[0],q[1]+S*.15,S*.25,0,7);c.fill()})}}
   else if(r==='lane'&&hh(C.k*5+u*7+v,23)<.12){const [x,y]=pXY(C,u,v),m=((t*.15+u*.37)%1);const cx=C.horiz?x+m*S:x+.5*S,cy=C.horiz?y+.5*S:y+m*S;box3(c,cx-S*.07,cy-S*.05,S*.14,S*.1,0,S*.08,'#f5c518','#d9a800',0)}
