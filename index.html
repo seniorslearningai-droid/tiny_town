@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10r</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10s</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2258,7 +2258,23 @@ function drawBridge(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,k=kind[i],nb=[[0,-1
   box3(c,x,y,S,S,Bg.zc-S*.08,S*.08,'#9aa0a8','#7b8189')}
  setG(Bg.m);setM(c,GM);if(k===2)Rc(c,x,y,S,S,'#8d939b');drawRoad(c,i,x,y,S,k);
  for(const [d,rx,ry,rw,rh] of [[0,0,0,1,.05],[1,.95,0,.05,1],[2,0,.95,1,.05],[3,0,0,.05,1]])if(!nb[d])box3(c,x+rx*S,y+ry*S,rw*S,rh*S,0,S*.09,'#eef0f2','#b4b9bf');
- setM(c,GM)}
+ suspension(c,i,hz);setG(VG);setM(c,GM)}
+// suspension bridge: each straight run over water gets two towers, main cables that sag between them and
+// run down to the banks, and hangers to the deck. Drawn square by square so boats and depth order still work.
+function suspension(c,i,hz){const x=i%COLS,y=(i/COLS)|0,k=kind[i],ok=j=>j>=0&&kind[j]===k&&ter[j];
+ let a=hz?x:y,b=a;const at=u=>hz?T(u,y):T(x,u);while(ok(at(a-1)))a--;while(ok(at(b+1)))b++;const L=b-a+1;if(L<3)return;
+ const me=hz?x:y,zd=S*.32,inset=Math.max(.7,Math.min(2.5,L*.2)),t1=a+inset,t2=b+1-inset,H=S*(1.05+Math.min(L,14)*.07),low=zd+S*.14;
+ const cz=u=>u<=t1?zd*.55+(H-zd*.55)*(u-a)/(t1-a):u>=t2?zd*.55+(H-zd*.55)*(b+1-u)/(b+1-t2):low+(H-low)*((2*(u-(t1+t2)/2)/(t2-t1))**2);
+ const W=(u,v,z)=>hz?P(u*S,(y+v)*S,z):P((x+v)*S,u*S,z);setG(VG);setM(c,SCR);
+ // towers stand on the square that holds them: two legs, a beam under the deck and two up top
+ for(const tu of [t1,t2])if(Math.floor(tu)===me){const lw=S*.1;for(const v of [.06,.84]){if(hz)box3(c,tu*S-lw/2,(y+v)*S,lw,S*.1,0,H,'#e4e7eb','#b9c0c8');else box3(c,(x+v)*S,tu*S-lw/2,S*.1,lw,0,H,'#e4e7eb','#b9c0c8')}
+  for(const z of [H*.72,H*.93]){if(hz)box3(c,tu*S-lw*.4,(y+.06)*S,lw*.8,S*.88,z,S*.06,'#d5dae0','#aab2bb');else box3(c,(x+.06)*S,tu*S-lw*.4,S*.88,lw*.8,z,S*.06,'#d5dae0','#aab2bb')}setM(c,SCR)}
+ c.lineCap='round';
+ for(const v of [.11,.89]){c.strokeStyle='#59636e';c.lineWidth=Math.max(.6,S*.022);c.beginPath();
+  for(let q=0;q<=6;q++){const u=me+q/6,p=W(u,v,cz(u));q?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
+  c.strokeStyle='rgba(89,99,110,.75)';c.lineWidth=Math.max(.5,S*.012);c.beginPath();
+  for(const u of [me+.25,me+.75]){if(u<=a+.1||u>=b+.9)continue;const top=cz(u);if(top<zd+S*.05)continue;const p0=W(u,v,zd+S*.08),p1=W(u,v,top);c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1])}c.stroke()}
+ c.lineCap='butt'}
 function drawRoad(c,i,x,y,S,k){const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
  if(k===1&&den[i]){Rc(c,x,y,S,S,'#4f555d');const sw=ter[i]?'#b9bdc3':'#d4d6da',e=S*.07;
   if(!nb[0])Rc(c,x,y,S,e,sw);if(!nb[2])Rc(c,x,y+S-e,S,e,sw);if(!nb[3])Rc(c,x,y,e,S,sw);if(!nb[1])Rc(c,x+S-e,y,e,S,sw);
