@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10p</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10q</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2250,8 +2250,17 @@ function prot0(c,x,y,S,t,i){const shirts=['#e5484d','#7a5cd6','#3d8bfd','#e8a91c
   Ci(c,bx+S*.04,y+S*.86,S*.08,'rgba(0,0,0,.2)');RR(c,bx-S*.07,by-S*.1,S*.14,S*.2,S*.05,shirts[(k+i)%4]);Ci(c,bx,by-S*.16,S*.065,'#f0c8a0');
   Rc(c,bx+S*.07,by-S*.42-up,Math.max(1,S*.025),S*.34,'#7a5238');Rc(c,bx-S*.02,by-S*.52-up,S*.2,S*.13,'#fff');Rc(c,bx+S*.01,by-S*.47-up,S*.14,Math.max(1,S*.03),'#e5484d')}}
 /* ---------- world drawing ---------- */
+function brG(i){const x=i%COLS,y=(i/COLS)|0,zb=S*.32,D=[[0,-1],[1,0],[0,1],[-1,0]],land=D.map(([a,b])=>{const j=T(x+a,y+b);return j>=0&&!ter[j]&&kind[j]===1});
+ const nL=land.filter(Boolean).length;let gx=0,gy=0,zc=zb;if(nL===1){const [a,b]=D[land.indexOf(true)];gx=-a*zb/S;gy=-b*zb/S;zc=zb/2}else if(nL>1)zc=S*.14;
+ const V=VG,cx=(x+.5)*S,cy=(y+.5)*S;return {m:[V[0],V[1]-ZK*gx,V[2],V[3]-ZK*gy,V[4],V[5]-ZK*(zc-gx*cx-gy*cy)],flat:nL===0,zc}}
+function drawBridge(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1}),Bg=brG(i),hz=nb[1]||nb[3];
+ if(Bg.flat){const pw=S*.16;if(hz)box3(c,x+S*.42,y+S*.18,pw,S*.64,0,Bg.zc-S*.07,'#a7acb3','#878c93');else box3(c,x+S*.18,y+S*.42,S*.64,pw,0,Bg.zc-S*.07,'#a7acb3','#878c93');
+  box3(c,x,y,S,S,Bg.zc-S*.08,S*.08,'#9aa0a8','#7b8189')}
+ setG(Bg.m);setM(c,GM);drawRoad(c,i,x,y,S,1);
+ for(const [d,rx,ry,rw,rh] of [[0,0,0,1,.05],[1,.95,0,.05,1],[2,0,.95,1,.05],[3,0,0,.05,1]])if(!nb[d])box3(c,x+rx*S,y+ry*S,rw*S,rh*S,0,S*.09,'#eef0f2','#b4b9bf');
+ setM(c,GM)}
 function drawRoad(c,i,x,y,S,k){const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
- if(k===1&&den[i]){Rc(c,x,y,S,S,ter[i]?'#6d5848':'#4f555d');const sw=ter[i]?'#5a4636':'#d4d6da',e=S*.07;
+ if(k===1&&den[i]){Rc(c,x,y,S,S,'#4f555d');const sw=ter[i]?'#b9bdc3':'#d4d6da',e=S*.07;
   if(!nb[0])Rc(c,x,y,S,e,sw);if(!nb[2])Rc(c,x,y+S-e,S,e,sw);if(!nb[3])Rc(c,x,y,e,S,sw);if(!nb[1])Rc(c,x+S-e,y,e,S,sw);
   const w=Math.max(.8,S*.035),cx=x+S/2,cy=y+S/2,o=S*.035,hz=nb[1]||nb[3],vt=nb[0]||nb[2],X=nb.filter(Boolean).length>2;
   if(!X){if(vt&&!hz||!hz&&!vt){for(const s2 of [-1,1])Rc(c,cx+s2*o-w/2,y,w,S,'#f1d36b');for(const lx of [.3,.7])for(let q=0;q<2;q++)Rc(c,x+S*lx-w/2,y+S*(.1+q*.5),w,S*.25,'#f4f4f4')}
@@ -2259,7 +2268,7 @@ function drawRoad(c,i,x,y,S,k){const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0
    else{for(const s2 of [-1,1]){if(nb[0])Rc(c,cx+s2*o-w/2,y,w,S*.5,'#f1d36b');if(nb[2])Rc(c,cx+s2*o-w/2,cy,w,S*.5,'#f1d36b');if(nb[3])Rc(c,x,cy+s2*o-w/2,S*.5,w,'#f1d36b');if(nb[1])Rc(c,cx,cy+s2*o-w/2,S*.5,w,'#f1d36b')}}}
   else for(let q=0;q<5;q++){Rc(c,x+S*(.12+q*.16),y+S*.04,S*.08,S*.1,'#f4f4f4');Rc(c,x+S*(.12+q*.16),y+S*.86,S*.08,S*.1,'#f4f4f4')}}
  else if(k===1){ // two-lane road: a narrow roadway between wide sidewalks (street trees are drawn with the objects)
-  const sw=ter[i]?'#8a7560':'#d4d6da',asp=ter[i]?'#7d6650':'#5f6670',a0=.27,aw=.46;Rc(c,x,y,S,S,sw);Rc(c,x+S*a0,y+S*a0,S*aw,S*aw,asp);
+  const sw=ter[i]?'#b9bdc3':'#d4d6da',asp='#5f6670',a0=.27,aw=.46;Rc(c,x,y,S,S,sw);Rc(c,x+S*a0,y+S*a0,S*aw,S*aw,asp);
   if(nb[0])Rc(c,x+S*a0,y,S*aw,S*a0+.5,asp);if(nb[2])Rc(c,x+S*a0,y+S*(a0+aw)-.5,S*aw,S*(1-a0-aw)+.5,asp);if(nb[3])Rc(c,x,y+S*a0,S*a0+.5,S*aw,asp);if(nb[1])Rc(c,x+S*(a0+aw)-.5,y+S*a0,S*(1-a0-aw)+.5,S*aw,asp);
   if(!ter[i]&&S>6){c.fillStyle='rgba(0,0,0,.08)';for(let q=1;q<4;q++){c.fillRect(x+S*q/4,y,Math.max(.5,S*.01),S*a0);c.fillRect(x+S*q/4,y+S*(a0+aw),Math.max(.5,S*.01),S*a0)}}
   const lc='#f1d36b',w=Math.max(1,S*.06),cx=x+S/2,cy=y+S/2;c.fillStyle=lc;
@@ -2290,7 +2299,8 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
    for(const [a,b,rx,ry,rw,rh] of [[0,-1,0,0,1,.1],[0,1,0,.9,1,.1],[-1,0,0,0,.1,1],[1,0,.9,0,.1,1]]){const j=T(x+a,y+b);if(j>=0&&!ter[j])Rc(c,px+rx*S,py+ry*S,rw*S,rh*S,'#e8d9a0')}}
   else if(!kind[i]&&FLAT[i]){const v=hh(i,5);if(v>.62)Rc(c,px,py,S+.5,S+.5,'#aebb62');else if(v<.12)Rc(c,px,py,S+.5,S+.5,'#c6c779');if(S>10&&hh(i,6)>.55){for(let k=0;k<3;k++)Rc(c,px+S*hh(i,k+7)*.85,py+S*hh(i,k+11)*.9,S*.12,Math.max(1,S*.03),'#d2c98a')}}
   if(ter[i])for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const j=T(x+dx,y+dy);if(j>=0&&kind[j]===4&&blds[bid[j]]?.t==='park'&&!kind[i]){setM(c,GM);pier(c,px,py,S,dx,dy)}}
-  if(kind[i]===1||kind[i]===2){setM(c,GM);drawRoad(c,i,px,py,S,kind[i])}
+  if(kind[i]===1&&ter[i])Rc(c,px+S*.06,py+S*.06,S,S,'rgba(15,45,80,.28)');
+  else if(kind[i]===1||kind[i]===2){setM(c,GM);drawRoad(c,i,px,py,S,kind[i])}
   else if(kind[i]===5)portGround(c,i,px,py,S,t);
   else if(kind[i]===6){Rc(c,px,py,S+.5,S+.5,hh(i,5)>.5?'#86cf62':'#7dc85a');c.strokeStyle='#2f8a3f';c.lineWidth=Math.max(1,S*.07);c.setLineDash([S*.15,S*.1]);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([]);if(S>10)Ci(c,px+S*.5,py+S*.5,S*.12,'#3fa860')}
   else if(kind[i]===3){const z=zt[i],dn=den[i]?1:0;Rc(c,px,py,S+.5,S+.5,ZG[z][dn]);
@@ -2301,6 +2311,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
  for(const i of ord){if(!VIS[i])continue;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
   {const di=VG[1]*(px+S/2)+VG[3]*(py+S/2);while(PQ.length&&PQ[0].d<=di)runQ(c,PQ.shift())}
   atT(c,i);
+  if(kind[i]===1&&ter[i]){drawBridge(c,i,px,py,S);atT(c,i)}
   AGEF=1+Math.min(age[i],180)/180*.8;
   if(kind[i]===5){spr(c,()=>portObj(c,i,px,py,S,t));continue}
   if(ter[i]&&SHIPAT.has(i))spr(c,()=>shipAt(c,i,px,py,S,t));
@@ -2324,7 +2335,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
   if(pline[i])poleAt(c,i,px,py,S);
   if(graf[i]&&kind[i]===3&&lv[i]&&S>7)tag(c,px,py,S,i);
   if(kind[i]===1&&!den[i]&&!ter[i]&&S>6)streetTrees(c,i,px,py,S,0);
-  if(kind[i]===1&&M.cong[i]>.3&&S>7){setM(c,GM);cars(c,px,py,S,t,i)}
+  if(kind[i]===1&&M.cong[i]>.3&&S>7){if(ter[i])setG(brG(i).m);setM(c,GM);cars(c,px,py,S,t,i);if(ter[i])atT(c,i)}
   if(kind[i]===1&&!den[i]&&!ter[i]&&S>6)streetTrees(c,i,px,py,S,1);
   if(prot[i]&&kind[i]===1&&S>7)protesters(c,px,py,S,t,i)}
  while(PQ.length)runQ(c,PQ.shift());DEFD.clear();setG(VG);setM(c,GM);
