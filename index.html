@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11q</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11r</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -181,7 +181,7 @@ function fixWater(ter,kind,C,R){const T2=(x,y)=>x<0||y<0||x>=C||y>=R?-1:y*C+x,fr
  for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=T2(x,y);if(!free(i))continue;const w=(a,b)=>{const j=T2(a,b);return j<0||ter[j]};if((w(x-1,y)&&w(x+1,y)&&ter[T2(x-1,y)]&&ter[T2(x+1,y)])||(ter[T2(x,y-1)]&&ter[T2(x,y+1)]&&T2(x,y-1)>=0&&T2(x,y+1)>=0))ter[i]=1}}
 function growSave(d){if(!d||!d.kind)return d;const oc=d.cols||44,or=d.rows||30;
  if(oc<MAPW||or<MAPH){const nc=Math.max(MAPW,oc),nr=Math.max(MAPH,or),ox=(nc-oc)>>1,oy=(nr-or)>>1,NN=nc*nr,re=a=>(((a/oc)|0)+oy)*nc+(a%oc)+ox;
-  const keys=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz'],out={};
+  const keys=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr'],out={};
   for(const k of keys){if(!d[k])continue;const a=new Array(NN);for(let Y=0;Y<nr;Y++)for(let X=0;X<nc;X++){const n=Y*nc+X,sx=X-ox,sy=Y-oy,inside=sx>=0&&sy>=0&&sx<oc&&sy<or,src=Math.min(or-1,Math.max(0,sy))*oc+Math.min(oc-1,Math.max(0,sx));
     a[n]=inside?(k==='anc'?re(d.anc[src]):d[k][src]):k==='ter'||k==='el'?d[k][src]:k==='bid'?-1:k==='anc'?n:k==='lw'||k==='lh'?1:k==='tree'?(!d.ter[src]&&Math.random()<.18?1:0):0}out[k]=a}
   if(d.st&&Array.isArray(d.st.origTree)&&d.st.origTree.length===oc*or){const a=new Array(NN);for(let n=0;n<NN;n++){const X=n%nc,Y=(n/nc)|0,sx=X-ox,sy=Y-oy;a[n]=sx>=0&&sy>=0&&sx<oc&&sy<or?d.st.origTree[sy*oc+sx]:out.tree[n]}d.st.origTree=a}
@@ -257,7 +257,7 @@ const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and
  highway:{n:'Highway',cost:120,un:1500,d:'Two squares wide, with a barrier down the middle. Carries ten times the cars of a road, and nearby roads send their traffic onto it. Drag to build ($120 a square, $400 over water). Dragging over a road upgrades it.'},
  road:{n:'Road',cost:25,d:'Zones only grow within 5 tiles of a road. Too few roads cause traffic jams. Roads stop at water: use the Bridge tool to cross. Drag to plan a route; it is built when you let go. Esc cancels.'},
  bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
- rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take cars off the roads. Over water it becomes a rail bridge ($200). Drag to plan, let go to build.'}};
+ rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take cars off the roads. Over water it becomes a rail bridge ($200). It can cross streets and avenues (a level crossing), but not highways. Drag to plan, let go to build.'}};
 const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','highway','bulldoze']],['Utilities',['pline',...UTIL]],['Civic',['police','firest','clinic','school','library','museum','univ']],
  ['Fun',['PK','restaurant','casino','stadium','zoo','theme']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
@@ -311,13 +311,13 @@ function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
 const FXN={police:'Police',fire:'Fire safety',edu:'Education',health:'Health',fun:'Fun',lv:'Land value',pol:'Pollution',crim:'Crime',ugly:'Eyesore (lowers land value)'};
 
 /* ---------- state ---------- */
-let pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
+let xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
 let st={};
 const M={work:0,shop:0,police:0,fire:0,edu:0,health:0,fun:0,lv:0,pol:0,lval:0,crime:0,rd:0,wnear:0,hap:0,ugly:0,nat:0,lit:0,ab:0,traf:0,cong:0,crim:0};
 for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
- tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);blds=[];
+ tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);blds=[];
  st={money:40000,month:0,tax:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
@@ -421,10 +421,11 @@ function stamp(m,cx,cy,r,v){
 // a softer spread: strongest at the centre, fading gently far beyond the main circle
 function stampSoft(m,cx,cy,r,v){const R=r*1.8,s2=r*.7;for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){const i=T(x,y);if(i<0)continue;
   const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<=R)m[i]+=v*1.15/(1+(d/s2)*(d/s2))*(1-Math.max(0,d-r)/(R-r)*.5)}}
+function isRail(i){return kind[i]===2||kind[i]===1&&xr[i]===1}
 function railNet(){ // which stations share a railway
  const comp=new Int16Array(N).fill(-1);let c=0;
- for(let i=0;i<N;i++)if(kind[i]===2&&comp[i]<0){const q=[i];comp[i]=c;while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;
-  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&kind[k]===2&&comp[k]<0){comp[k]=c;q.push(k)}}}c++}
+ for(let i=0;i<N;i++)if(isRail(i)&&comp[i]<0){const q=[i];comp[i]=c;while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&isRail(k)&&comp[k]<0){comp[k]=c;q.push(k)}}}c++}
  const sc=new Map();
  blds.forEach((b,id)=>{if(!b||b.t!=='station')return;b.comps=new Set();
   for(let k=-1;k<=2;k++)for(const [x,y] of [[b.x+k,b.y-1],[b.x+k,b.y+2],[b.x-1,b.y+k],[b.x+2,b.y+k]]){const i=T(x,y);if(i>=0&&comp[i]>=0)b.comps.add(comp[i])}
@@ -597,7 +598,7 @@ function tick(){
   else if(kind[i]===3&&lv[i]&&Math.random()<.00018*lv[i]*(zt[i]===3?(den[i]?2.2:1.6):1)*(1-M.fire[i]/100)){fire[i]=1;if(!M.fire[i])news('Fire! A building is burning.')}}
  // money
  let up=0,roads=0;for(const b of blds)if(b)up+=B[b.t].up;
- for(let i=0;i<N;i++){if(kind[i]===1)roads+=(ter[i]?2:.6)*(den[i]===2?4:den[i]?1.6:1);if(kind[i]===2)roads+=ter[i]?2:.8}
+ for(let i=0;i<N;i++){if(kind[i]===1)roads+=(ter[i]?2:.6)*(den[i]===2?4:den[i]?1.6:1);if(kind[i]===2)roads+=ter[i]?2:.8;if(kind[i]===1&&xr[i])roads+=.8}
  const avgLv=pop?lvW/pop:0; // pricier homes attract richer residents who pay more tax
   // where the money comes from: every resident and business pays tax, plus tourism, exports and side income
  const k=st.tax/100*4.5,svcUp=blds.reduce((a,b)=>a+(b&&B[b.t].up>0?B[b.t].up:0),0),biz=blds.reduce((a,b)=>a+(b&&B[b.t].up<0?-B[b.t].up:0),0);
@@ -852,10 +853,12 @@ function can(cost){if(st.money>=cost)return true;toast('Not enough money!');retu
 function clearTile(i){tree[i]=0}
 function lineCost(i){if(i>=0&&elev[i]>=4)return -1;const c0=lineCost0(i);return c0>0&&!ter[i]&&!FLAT[i]?Math.round(c0*1.5):c0}
 function lineCost0(i){if(i<0)return -1;
- if(tool==='highway'){if(kind[i]===1)return den[i]===2?0:80;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?400:120}
+ if(tool==='highway'){if(kind[i]===1)return den[i]===2?0:xr[i]?-1:80;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?400:120}
  if(tool==='pline')return pline[i]||(kind[i]&&kind[i]!==1)?-1:(ter[i]?40:15);
- if(tool==='avenue'){if(kind[i]===1)return den[i]?0:ter[i]?100:35;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?-1:60}
+ if(tool==='avenue'){if(kind[i]===1)return den[i]?0:ter[i]?100:35;if(kind[i]===2&&!ter[i])return 60;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?-1:60}
  if(tool==='road'&&ter[i]&&kind[i]!==1)return -1;
+ if(tool==='rail'&&kind[i]===1)return ter[i]||den[i]===2?-1:xr[i]?0:MISC.rail.cost;
+ if((tool==='road'||tool==='bridge')&&kind[i]===2&&!ter[i])return MISC.road.cost;
  const k=tool==='road'||tool==='bridge'?1:2;if(kind[i]===k)return 0;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;
  return ter[i]?(k===1?150:200):k===1?MISC.road.cost:MISC[tool].cost}
 function hwPath(a,b){const L=linePath(a,b),out=new Set,on=new Set(L);
@@ -868,19 +871,22 @@ function linePath(a,b){const cl=p=>({x:clamp(p.x,0,COLS-1),y:clamp(p.y,0,ROWS-1)
  return out}
 function buildLine(a,b){const path=pathFor(a,b);let cost=0;
  if((tool==='road'||tool==='avenue')&&path.some(i=>i>=0&&ter[i]&&kind[i]!==1))toast(tool==='road'?'Roads stop at water. Use the Bridge tool to cross ($150 a tile).':'Avenues stop at water. Build a bridge first, then widen it.');for(const i of path){const c=lineCost(i);if(c>0)cost+=c}
+ if(tool==='rail'&&path.some(i=>i>=0&&kind[i]===1&&den[i]===2))toast('Railways can\'t cross a highway. Plan the line around it, or cross a street or avenue instead.');
  if(!cost)return;if(st.money<cost){toast(`Not enough money! This costs ${fmt(cost)}.`);return}
  for(const i of path)if(lineCost(i)>0)paint(i)}
 function paint(i){
  if(i<0)return;
  if(tool==='pline'){if(pline[i]||(kind[i]&&kind[i]!==1))return;const c=ter[i]?40:15;if(!can(c))return;st.money-=c;pline[i]=1;if(!kind[i])tree[i]=0;dirty();return}
- if(tool==='avenue'||tool==='highway'){const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;if(kind[i]!==1){clearTile(i);kind[i]=1;zt[i]=0;lv[i]=0;age[i]=0}den[i]=tool==='highway'?2:1;dirty();return}
+ if(tool==='avenue'||tool==='highway'){const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;if(kind[i]===2){kind[i]=1;xr[i]=1}else if(kind[i]!==1){clearTile(i);kind[i]=1;zt[i]=0;lv[i]=0;age[i]=0}den[i]=tool==='highway'?2:1;dirty();return}
+ if(tool==='rail'&&kind[i]===1&&!ter[i]){if(xr[i]||den[i]===2)return;const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;xr[i]=1;dirty();return}
+ if((tool==='road'||tool==='bridge')&&kind[i]===2&&!ter[i]){const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;kind[i]=1;xr[i]=1;den[i]=0;dirty();return}
  if(tool==='road'||tool==='bridge'||tool==='rail'){const k=tool==='rail'?2:1;if(kind[i]===k)return;if(tool==='road'&&ter[i])return;
   if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return;
   const c=ter[i]?(k===1?150:200):k===1?MISC.road.cost:MISC[tool].cost;if(!can(c))return;st.money-=c;clearTile(i);kind[i]=k;zt[i]=0;lv[i]=0;age[i]=0;den[i]=0;dirty()}
  else if(tool==='bulldoze'){
   if(kind[i]===4){removeB(bid[i]);if(kind[i]!==6)return} /* a park comes down and its park zone goes with it */
   if(!kind[i]&&!tree[i]&&!pline[i])return;if(!can(MISC.bulldoze.cost))return;st.money-=MISC.bulldoze.cost;
-  breakLot(i);kind[i]=0;zt[i]=0;lv[i]=0;tech[i]=0;fam[i]=0;fire[i]=0;tree[i]=0;age[i]=0;aban[i]=0;graf[i]=0;pline[i]=0;pz[i]=0;dirty()}
+  breakLot(i);kind[i]=0;zt[i]=0;lv[i]=0;tech[i]=0;fam[i]=0;fire[i]=0;tree[i]=0;age[i]=0;aban[i]=0;graf[i]=0;pline[i]=0;pz[i]=0;xr[i]=0;dirty()}
 }
 function rectCells(a,b){const L=[];for(let y=Math.min(a.y,b.y);y<=Math.max(a.y,b.y);y++)for(let x=Math.min(a.x,b.x);x<=Math.max(a.x,b.x);x++)L.push(T(x,y));return L}
 const dozeable=i=>i>=0&&(kind[i]||tree[i]||pline[i]);
@@ -940,7 +946,7 @@ function fits(t,x,y){const s=B[t].s;
  for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}
  const touches=f=>{for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&f(i))return true}return false};
  if(t==='seaport')return touches(i=>ter[i]===1);
- if(t==='station'){let r=false;for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&kind[i]===2)r=true}return r}
+ if(t==='station'){let r=false;for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&isRail(i))r=true}return r}
  return true}
 function place(t,x,y){const d=B[t];
  if(!fits(t,x,y)){toast(steepAt(t,x,y)?'Too steep here: buildings need flat ground.':!fitsIgnoringRail(t,x,y)?'No room here.':t==='station'?'Stations go right next to a railway.':t==='seaport'?'Seaports must touch the water.':'No room here.');return}
@@ -1023,7 +1029,7 @@ function showInspect(i){insp=i;const el=$('#inspect');el.hidden=false;const z=zt
   if(z===2&&lv[i]&&!aban[i]&&M.edu[i]<(den[i]?55:15))sub+=' Needs more education nearby to grow (build a school).'}
  else if(kind[i]===6){title='Park zone';sub=M.rd[i]>3?'Too far from a road. Parks need a road within 3 tiles.':'The parks department will build something fun here when the city can afford it.'}
  else if(kind[i]===5){const C=PCOMP[PCI[i]];title=(PNAME[pz[i]][C?C.stage:0]);sub=C?portHint(C):''}
- else title=kind[i]===1?(den[i]===2?(ter[i]?'Highway bridge':'Highway'):den[i]?(ter[i]?'Avenue bridge':'Avenue'):ter[i]?'Bridge':'Road'):kind[i]===2?(ter[i]?'Rail bridge':'Railway'):ter[i]?'River':tree[i]?'Woods':'Open land';
+ else title=kind[i]===1&&xr[i]?(den[i]?'Avenue level crossing':'Level crossing'):kind[i]===1?(den[i]===2?(ter[i]?'Highway bridge':'Highway'):den[i]?(ter[i]?'Avenue bridge':'Avenue'):ter[i]?'Bridge':'Road'):kind[i]===2?(ter[i]?'Rail bridge':'Railway'):ter[i]?'River':tree[i]?'Woods':'Open land';
  if(!ter[i]&&age[i]>=12)sub+=` Undisturbed for ${Math.floor(age[i]/12)} year${age[i]>=24?'s':''}.`;
  el.innerHTML=`<button class="x" aria-label="Close">×</button><canvas class="ipic" width="520" height="280" aria-hidden="true"></canvas><h3></h3><p class="hint" style="margin:0 0 6px"></p>`+
   (kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]?meter('Happiness',M.hap[i],'#f5c518',Math.round(M.hap[i])+'/100')+resLine(i):'')+(prot[i]?'<p class="hint" style="color:var(--bad)">Protest on this street!</p>':'')+(litter[i]>1?'<p class="hint" style="color:var(--bad)">Litter on the ground.</p>':'')+(graf[i]?'<p class="hint" style="color:var(--bad)">Graffiti on the walls.</p>':'')+
@@ -2814,10 +2820,10 @@ function prot0(c,x,y,S,t,i){const shirts=['#e5484d','#7a5cd6','#3d8bfd','#e8a91c
   Ci(c,bx+S*.04,y+S*.86,S*.08,'rgba(0,0,0,.2)');RR(c,bx-S*.07,by-S*.1,S*.14,S*.2,S*.05,shirts[(k+i)%4]);Ci(c,bx,by-S*.16,S*.065,'#f0c8a0');
   Rc(c,bx+S*.07,by-S*.42-up,Math.max(1,S*.025),S*.34,'#7a5238');Rc(c,bx-S*.02,by-S*.52-up,S*.2,S*.13,'#fff');Rc(c,bx+S*.01,by-S*.47-up,S*.14,Math.max(1,S*.03),'#e5484d')}}
 /* ---------- world drawing ---------- */
-function brG(i){const x=i%COLS,y=(i/COLS)|0,zb=S*.32,D=[[0,-1],[1,0],[0,1],[-1,0]],k=kind[i],same=j=>kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'),land=D.map(([a,b])=>{const j=T(x+a,y+b);return j>=0&&!ter[j]&&same(j)});
+function brG(i){const x=i%COLS,y=(i/COLS)|0,zb=S*.32,D=[[0,-1],[1,0],[0,1],[-1,0]],k=kind[i],same=j=>kind[j]===k||(k===2&&kind[j]===1&&xr[j])||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'),land=D.map(([a,b])=>{const j=T(x+a,y+b);return j>=0&&!ter[j]&&same(j)});
  const nL=land.filter(Boolean).length;let gx=0,gy=0,zc=zb;if(nL===1){const [a,b]=D[land.indexOf(true)];gx=-a*zb/S;gy=-b*zb/S;zc=zb/2}else if(nL>1)zc=S*.14;
  const V=VG,cx=(x+.5)*S,cy=(y+.5)*S;return {m:[V[0],V[1]-ZK*gx,V[2],V[3]-ZK*gy,V[4],V[5]-ZK*(zc-gx*cx-gy*cy)],flat:nL===0,zc}}
-function drawBridge(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,k=kind[i],nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))}),Bg=brG(i),hz=nb[1]||nb[3];
+function drawBridge(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,k=kind[i],nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===1&&xr[j])||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))}),Bg=brG(i),hz=nb[1]||nb[3];
  if(Bg.flat){const pw=S*.16;if(hz)box3(c,x+S*.42,y+S*.18,pw,S*.64,0,Bg.zc-S*.07,'#a7acb3','#878c93');else box3(c,x+S*.18,y+S*.42,S*.64,pw,0,Bg.zc-S*.07,'#a7acb3','#878c93');
   box3(c,x,y,S,S,Bg.zc-S*.08,S*.08,'#9aa0a8','#7b8189')}
  setG(Bg.m);setM(c,GM);if(k===2)Rc(c,x,y,S,S,'#8d939b');drawRoad(c,i,x,y,S,k);
@@ -2854,7 +2860,19 @@ function drawHwy(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,H=(a,b)=>{const j=T(xx
   else{if(med){Rc(c,lo?x:x+S-S*.07,y,S*.07,S,'#c9ccd1');Rc(c,lo?x+S*.08:x+S*.92-w,y,w,S,'#f1d36b')}else if(!rd(lo?-1:1,0))Rc(c,lo?x+S*.06:x+S*.94-w,y,w,S,'#f4f4f4')}};
  if(ax){side(H(0,-1),1,1);side(H(0,1),1,0);for(let q=0;q<2;q++)Rc(c,x+S*(.1+q*.5),y+S*.5-w/2,S*.28,w,'#f4f4f4')}
  else{side(H(-1,0),0,1);side(H(1,0),0,0);for(let q=0;q<2;q++)Rc(c,x+S*.5-w/2,y+S*(.1+q*.5),w,S*.28,'#f4f4f4')}}
-function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
+/* level crossing: track set into the road, white stop lines, and red lights that blink */
+function drawXing(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,D4=[[0,-1],[1,0],[0,1],[-1,0]],J=D4.map(([a,b])=>T(xx+a,yy+b)),
+ arms=J.map(j=>j>=0&&(isRail(j)||kind[j]===4&&blds[bid[j]]?.t==='station'));
+ if(!arms.some(Boolean)){const rv=[0,2].some(d=>J[d]>=0&&kind[J[d]]===1);arms[rv?1:0]=arms[rv?3:2]=true}
+ for(let d=0;d<4;d++)if(arms[d]&&!arms[(d+1)%4]&&!arms[(d+2)%4]&&!arms[(d+3)%4])arms[(d+2)%4]=true;
+ const cx=x+S/2,cy=y+S/2,g=S*.42,rw=Math.max(1,S*.05),on=((TT*2)|0)%2,av=den[i]?.5:.24;
+ /* u runs along direction d from the centre, v runs across it; both turned into a world rectangle or point */
+ const R=(d,u0,u1,v0,v1,f)=>{const [a2,b2]=D4[d];if(a2){const p=cx+a2*u0,q=cx+a2*u1;Rc(c,Math.min(p,q),cy+v0,Math.abs(q-p),v1-v0,f)}else{const p=cy+b2*u0,q=cy+b2*u1;Rc(c,cx+v0,Math.min(p,q),v1-v0,Math.abs(q-p),f)}},
+  Pt=(d,u,v,r,f)=>{const [a2,b2]=D4[d];Ci(c,a2?cx+a2*u:cx+v,a2?cy+v:cy+b2*u,r,f)};
+ for(let d=0;d<4;d++)if(arms[d]){R(d,-g/2,S/2+.5,-g/2,g/2,'#585d64');for(let q=0;q<3;q++)R(d,q*S/6+S*.03,q*S/6+S*.07,-g/2,g/2,'#4a4038');R(d,-g/2,S/2+.5,-g*.3,-g*.3+rw,'#c3c9d0');R(d,-g/2,S/2+.5,g*.25,g*.25+rw,'#c3c9d0')}
+ for(let d=0;d<4;d++)if(!arms[d]&&J[d]>=0&&kind[J[d]]===1){R(d,g*.62,g*.62+S*.04,-S*av,S*av,'#f4f4f4');for(let q=0;q<4;q++)R(d,g*.78,g*.78+S*.03,-S*av-S*.02+q*S*av*.5,-S*av-S*.02+(q+.5)*S*av*.5,q%2?'#f4f4f4':'#e5484d');
+  Pt(d,g*.95,-S*av-S*.06,S*.05,on?'#ff3b30':'#5a1a16');Pt(d,g*.95,S*av+S*.06,S*.05,on?'#5a1a16':'#ff3b30')}}
+function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===1&&xr[j])||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
  if(k===1&&den[i]){Rc(c,x,y,S,S,'#4f555d');const sw=ter[i]?'#b9bdc3':'#d4d6da',e=S*.07;
   if(!nb[0])Rc(c,x,y,S,e,sw);if(!nb[2])Rc(c,x,y+S-e,S,e,sw);if(!nb[3])Rc(c,x,y,e,S,sw);if(!nb[1])Rc(c,x+S-e,y,e,S,sw);
   const w=Math.max(.8,S*.035),cx=x+S/2,cy=y+S/2,o=S*.035,hz=nb[1]||nb[3],vt=nb[0]||nb[2],X=nb.filter(Boolean).length>2;
@@ -2895,7 +2913,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
   else if(!kind[i]&&FLAT[i]){const v=hh(i,5);if(v>.62)Rc(c,px,py,S+.5,S+.5,'#aebb62');else if(v<.12)Rc(c,px,py,S+.5,S+.5,'#c6c779');if(S>10&&hh(i,6)>.55){for(let k=0;k<3;k++)Rc(c,px+S*hh(i,k+7)*.85,py+S*hh(i,k+11)*.9,S*.12,Math.max(1,S*.03),'#d2c98a')}}
   if(ter[i])for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const j=T(x+dx,y+dy);if(j>=0&&kind[j]===4&&blds[bid[j]]?.t==='park'&&!kind[i]){setM(c,GM);pier(c,px,py,S,dx,dy)}}
   if((kind[i]===1||kind[i]===2)&&ter[i])Rc(c,px+S*.06,py+S*.06,S,S,'rgba(15,45,80,.28)');
-  else if(kind[i]===1||kind[i]===2){setM(c,GM);drawRoad(c,i,px,py,S,kind[i])}
+  else if(kind[i]===1||kind[i]===2){setM(c,GM);drawRoad(c,i,px,py,S,kind[i]);if(kind[i]===1&&xr[i])drawXing(c,i,px,py,S)}
   else if(kind[i]===5)portGround(c,i,px,py,S,t);
   else if(kind[i]===6){Rc(c,px,py,S+.5,S+.5,hh(i,5)>.5?'#86cf62':'#7dc85a');c.strokeStyle='#2f8a3f';c.lineWidth=Math.max(1,S*.07);c.setLineDash([S*.15,S*.1]);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([]);if(S>10)Ci(c,px+S*.5,py+S*.5,S*.12,'#3fa860')}
   else if(kind[i]===3){const z=zt[i],dn=den[i]?1:0;Rc(c,px,py,S+.5,S+.5,ZG[z][dn]);
@@ -2929,9 +2947,9 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
   AGEF=1;
   if(pline[i])poleAt(c,i,px,py,S);
   if(graf[i]&&kind[i]===3&&lv[i]&&S>7)tag(c,px,py,S,i);
-  if(kind[i]===1&&!den[i]&&!ter[i]&&S>6)streetTrees(c,i,px,py,S,0);
+  if(kind[i]===1&&!den[i]&&!ter[i]&&!xr[i]&&S>6)streetTrees(c,i,px,py,S,0);
   if(kind[i]===1&&M.cong[i]>.3&&S>7){if(ter[i])setG(brG(i).m);setM(c,GM);cars(c,px,py,S,t,i);if(ter[i])atT(c,i)}
-  if(kind[i]===1&&!den[i]&&!ter[i]&&S>6)streetTrees(c,i,px,py,S,1);
+  if(kind[i]===1&&!den[i]&&!ter[i]&&!xr[i]&&S>6)streetTrees(c,i,px,py,S,1);
   if(prot[i]&&kind[i]===1&&S>7)protesters(c,px,py,S,t,i)}
  while(PQ.length)runQ(c,PQ.shift());DEFD.clear();setG(VG);setM(c,GM);
  portMovers(c,t);setG(VG);setM(c,GM);
@@ -3030,11 +3048,11 @@ function icon(cv2,k){const c=cv2.getContext('2d'),S=80,t=1,sv=[DPR,GM,LIT];DPR=1
 function setSpeed(v){st.speed=v;document.querySelectorAll('.speed button[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp===v))}
 document.querySelector('.speed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.sp)};
 const KEY='tinytown-v1';
-function snap(){return JSON.stringify({cols:COLS,rows:ROWS,st,ter:[...ter],tree:[...tree],kind:[...kind],zt:[...zt],lv:[...lv],tech:[...tech],bid:[...bid],fam:[...fam],aban:[...aban],pline:[...pline],den:[...den],age:[...age],anc:[...anc],lw:[...lw],lh:[...lh],cons:[...cons],pz:[...pz],el:[...elev],blds})}
+function snap(){return JSON.stringify({cols:COLS,rows:ROWS,st,ter:[...ter],tree:[...tree],kind:[...kind],zt:[...zt],lv:[...lv],tech:[...tech],bid:[...bid],fam:[...fam],aban:[...aban],pline:[...pline],den:[...den],age:[...age],anc:[...anc],lw:[...lw],lh:[...lh],cons:[...cons],pz:[...pz],xr:[...xr],el:[...elev],blds})}
 function save(){if(NOSAVE)return;try{localStorage.setItem(KEY,snap())}catch(e){}}
 function load(){try{const d=growSave(JSON.parse(localStorage.getItem(KEY)));if(!d)return false;fresh();st=Object.assign(st,d.st);
  ter.set(d.ter);elev.fill(0);if(d.el)elev.set(d.el);hillsPrep();tree.set(d.tree);kind.set(d.kind);zt.set(d.zt);lv.set(d.lv);tech.set(d.tech);bid.set(d.bid);fam.set(d.fam);if(d.den)den.set(d.den);if(d.aban)aban.set(d.aban);if(d.pline)pline.set(d.pline);else for(let i=0;i<N;i++)if(kind[i]===1)pline[i]=1; // older saves: lines along every road
-if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz)pz.set(d.pz);blds=d.blds;return true}catch(e){return false}}
+if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz)pz.set(d.pz);if(d.xr)xr.set(d.xr);blds=d.blds;return true}catch(e){return false}}
 setInterval(save,10000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 // ---- named saves (kept in this browser) and save files ----
 const SLOTS='tinytown-cities';
