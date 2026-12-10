@@ -1,3 +1,7 @@
 ﻿# old hand-made backups (git history replaces them)
 index.bak*.html
 
+
+# cities you build and save are yours, not part of the game
+*.json
+saves/
