@@ -117,7 +117,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10z</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.11a</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2379,8 +2379,12 @@ function suspension(c,i,hz){const x=i%COLS,y=(i/COLS)|0,k=kind[i],ok=j=>j>=0&&ki
  c.lineCap='butt'}
 function drawHwy(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,H=(a,b)=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1&&den[j]===2},run=(a,b)=>{let n=0;for(let q=1;q<=3&&H(a*q,b*q);q++)n++;return n};
  const ax=run(1,0)+run(-1,0)>=run(0,1)+run(0,-1);Rc(c,x,y,S+.3,S+.3,'#4a5058');const w=Math.max(.8,S*.035);
- const side=(med,horiz,lo)=>{if(horiz){const yy2=lo?y:y+S;if(med){Rc(c,x,lo?y:y+S-S*.07,S,S*.07,'#c9ccd1');Rc(c,x,lo?y+S*.08:y+S*.92-w,S,w,'#f1d36b')}else Rc(c,x,lo?y+S*.06:y+S*.94-w,S,w,'#f4f4f4')}
-  else{if(med){Rc(c,lo?x:x+S-S*.07,y,S*.07,S,'#c9ccd1');Rc(c,lo?x+S*.08:x+S*.92-w,y,w,S,'#f1d36b')}else Rc(c,lo?x+S*.06:x+S*.94-w,y,w,S,'#f4f4f4')}};
+ /* where highways cross or meet, leave the junction open: no barrier or lane lines */
+ const J=(a,b)=>H(a,b)&&H(a+1,b)&&H(a-1,b)&&H(a,b+1)&&H(a,b-1);
+ if(J(0,0)||(ax?J(0,1)||J(0,-1):J(1,0)||J(-1,0))){const R=(a,b)=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1};if(!R(0,-1))Rc(c,x,y+S*.06,S,w,'#f4f4f4');if(!R(0,1))Rc(c,x,y+S*.94-w,S,w,'#f4f4f4');if(!R(-1,0))Rc(c,x+S*.06,y,w,S,'#f4f4f4');if(!R(1,0))Rc(c,x+S*.94-w,y,w,S,'#f4f4f4');return}
+ const rd=(a,b)=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1&&den[j]!==2}; /* a road joining from the side breaks the edge line */
+ const side=(med,horiz,lo)=>{if(horiz){const yy2=lo?y:y+S;if(med){Rc(c,x,lo?y:y+S-S*.07,S,S*.07,'#c9ccd1');Rc(c,x,lo?y+S*.08:y+S*.92-w,S,w,'#f1d36b')}else if(!rd(0,lo?-1:1))Rc(c,x,lo?y+S*.06:y+S*.94-w,S,w,'#f4f4f4')}
+  else{if(med){Rc(c,lo?x:x+S-S*.07,y,S*.07,S,'#c9ccd1');Rc(c,lo?x+S*.08:x+S*.92-w,y,w,S,'#f1d36b')}else if(!rd(lo?-1:1,0))Rc(c,lo?x+S*.06:x+S*.94-w,y,w,S,'#f4f4f4')}};
  if(ax){side(H(0,-1),1,1);side(H(0,1),1,0);for(let q=0;q<2;q++)Rc(c,x+S*(.1+q*.5),y+S*.5-w/2,S*.28,w,'#f4f4f4')}
  else{side(H(-1,0),0,1);side(H(1,0),0,0);for(let q=0;q<2;q++)Rc(c,x+S*.5-w/2,y+S*(.1+q*.5),w,S*.28,'#f4f4f4')}}
 function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
