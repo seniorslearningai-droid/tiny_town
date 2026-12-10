@@ -116,7 +116,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10l</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.10m</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -350,8 +350,10 @@ function hillsPrep(){CORN=new Uint8Array((COLS+1)*(ROWS+1));FLAT=new Uint8Array(
   FLAT[i]=e<4&&CORN[y*C1+x]===e&&CORN[y*C1+x+1]===e&&CORN[(y+1)*C1+x]===e&&CORN[(y+1)*C1+x+1]===e?1:0}}
 function genElev(){const R=Math.random,f=new Float32Array(N);elev.fill(0);
  const add=(cx,cy,r,amp)=>{for(let y=Math.max(0,cy-r*2|0);y<Math.min(ROWS,cy+r*2);y++)for(let x=Math.max(0,cx-r*2|0);x<Math.min(COLS,cx+r*2);x++){const d=Math.hypot(x+.5-cx,y+.5-cy)/r;f[y*COLS+x]+=amp*Math.exp(-d*d)}};
- const nh=2+Math.round(N/650);for(let k=0;k<nh;k++)add(-6+R()*(COLS+12),-6+R()*(ROWS+12),5+R()*9,1.1+R()*1.7);
- const np=1+(R()*3|0);for(let k=0;k<np;k++){const side=R()*4|0,u=R(),m=-4+R()*10;const [cx,cy]=side===0?[8+u*(COLS-16),m]:side===1?[COLS-m,8+u*(ROWS-16)]:side===2?[8+u*(COLS-16),ROWS-m]:[m,8+u*(ROWS-16)];add(cx,cy,1.6+R()*1.1,4.1+R()*.9)}
+ const nh=1+Math.round(N/1400);for(let k=0;k<nh;k++)add(-6+R()*(COLS+12),-6+R()*(ROWS+12),10+R()*10,.9+R()*1.1);
+ // blur the field: smooth terrace edges mean fewer slope squares
+ for(let p=0;p<3;p++){const g=Float32Array.from(f);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){let t=0,n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=T(x+a,y+b);if(k>=0){t+=g[k];n++}}f[y*COLS+x]=t/n}}
+ const np=1+(R()*3|0);for(let k=0;k<np;k++){const side=R()*4|0,u=R(),m=-2+R()*10;const [cx,cy]=side===0?[8+u*(COLS-16),m]:side===1?[COLS-m,8+u*(ROWS-16)]:side===2?[8+u*(COLS-16),ROWS-m]:[m,8+u*(ROWS-16)];add(cx,cy,2.8+R()*1.4,4.9+R()*.9)}
  // distance to water keeps valleys low
  const dw=new Int16Array(N).fill(999),q=[];for(let i=0;i<N;i++)if(ter[i]){dw[i]=0;q.push(i)}
  for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&dw[k]>dw[j]+1){dw[k]=dw[j]+1;q.push(k)}}}
