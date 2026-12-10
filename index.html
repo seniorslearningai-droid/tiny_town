@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13b</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13c</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1330,7 +1330,7 @@ function lhouse(c,x,y,w,d,h,wall,r0,r1,i,l,t){const sty=(hh(i,96)*34)|0,S2=S;
 // apartments: slab, balconies, townhouses, terraces, twin towers, courtyard block
 const ABR=['#9c6644','#7f5539','#b08968','#e6ccb2','#a3b18a','#588157','#457b9d','#a8dadc','#e63946','#f1faee','#ffb703','#8338ec','#3a86ff','#fb5607','#ff006e','#606c38','#dda15e','#bc6c25','#cdb4db','#264653','#e06666','#6fa8dc','#ffd966','#8e7cc3','#45818e','#bf9000','#a64d79','#38761d','#f4cccc','#cfe2f3','#fff2cc','#d9d2e9','#ead1dc','#c27ba0','#93c47d','#76a5af','#e69138','#6fa8dc','#c9785a','#d9b48f','#9fb0c2','#e3d6c4','#b9a0c9','#a8c29a','#d6a2a2','#e8d7b0','#8fa8a0','#cf9f7a','#f0e6d2','#b5c7d3'];
 const ARF=['#8a6e5c','#6d7a86','#5e6b5a','#7a6a8a','#4a4e69','#9a8c98','#5e503f','#3d405b','#6b705c','#a5a58d','#7f5539','#2b2d42','#b08968','#585123'];
-function apt(c,bx,by,bw,bd,th,seed,l,t){const sty=(hh(seed,95)*33)|0;if(sty>=25){aptZ(c,bx,by,bw,bd,th,seed,l,t,sty);return}if(sty>=6){aptX(c,bx,by,bw,bd,th,seed,l,t,sty);return}const br=ABR[(hh(seed,94)*ABR.length)|0],rf=ARF[(hh(seed,93)*ARF.length)|0],S2=S,ws=hh(seed,92)<.5?0:2;
+function apt(c,bx,by,bw,bd,th,seed,l,t){th=Math.min(th,CAPH);const sty=(hh(seed,95)*33)|0;if(sty>=25){aptZ(c,bx,by,bw,bd,th,seed,l,t,sty);return}if(sty>=6){aptX(c,bx,by,bw,bd,th,seed,l,t,sty);return}const br=ABR[(hh(seed,94)*ABR.length)|0],rf=ARF[(hh(seed,93)*ARF.length)|0],S2=S,ws=hh(seed,92)<.5?0:2;
  const roofTop=(px,py,z)=>{const rt=(hh(seed,91)*4)|0;if(rt===0)cyl(c,px,py,Math.min(bw,bd)*.14,S2*.14,'#9c7a5a',0,z);else if(rt===1){setM(c,roofM(z));c.fillStyle='#7cc36a';c.fillRect(px-bw*.3,py-bd*.3,bw*.6,bd*.6);CURM=null;treeAt(c,px,py,S2*.08)}
   else if(rt===2)for(let k=0;k<2;k++)box3(c,px-bw*.2+k*bw*.25,py-bd*.1,bw*.14,bd*.14,z,S2*.05,'#dfe3e8','#aab3bd',0)};
  const blink=(px,py,z)=>{if(l>=3&&(t*1.5+seed|0)%2){const q=P(px,py,z);scr(c,()=>{c.fillStyle='#ff3b30';c.fillRect(q[0]-1.5,q[1]-1.5,3,3)})}};
@@ -2286,7 +2286,7 @@ function owins(c,x,y,w,d,z0,h,ws,col){const S2=S,rows=Math.max(1,Math.round(h/S2
   if(z0===0&&h>S2*.35&&w>S2*.25){const dw=Math.min(w*.22,S2*.18);c.fillStyle='#2d3440';c.fillRect(x+w/2-dw/2,fy-gh*.85,dw,gh*.85);c.fillStyle='rgba(255,255,255,.85)';c.fillRect(x+w/2-dw*.7,fy-gh*.95,dw*1.4,Math.max(.6,gh*.1))}}
  CURM=null}
 const roofM=z=>[GM[0],GM[1],GM[2],GM[3],GM[4],GM[5]-z*ZK];
-function otower(c,bx,by,bw,bd,th,seed,l,t){const sty=(hh(seed,51)*28)|0;if(sty>=22){otowerZ(c,bx,by,bw,bd,th,seed,l,t,sty);return}if(sty>=9){otowerX(c,bx,by,bw,bd,th,seed,l,t,sty);return}const gl=OGL[(hh(seed,52)*OGL.length)|0],gl2=OGL[(hh(seed,56)*OGL.length)|0],fr=OFR[(hh(seed,54)*OFR.length)|0],
+function otower(c,bx,by,bw,bd,th,seed,l,t){th=Math.min(th,CAPH);const sty=(hh(seed,51)*28)|0;if(sty>=22){otowerZ(c,bx,by,bw,bd,th,seed,l,t,sty);return}if(sty>=9){otowerX(c,bx,by,bw,bd,th,seed,l,t,sty);return}const gl=OGL[(hh(seed,52)*OGL.length)|0],gl2=OGL[(hh(seed,56)*OGL.length)|0],fr=OFR[(hh(seed,54)*OFR.length)|0],
   ws=(hh(seed,53)*3)|0,wc=['#cfe8f8','#e8f4fc','#a9d2ee','#bfe0f5'][(hh(seed,55)*4)|0],S2=S;
  const parts=[];let peak=[bx+bw/2,by+bd/2,th];
  const tier=(x,y,w,d,z0,h,top,side,w2=ws,wcol=wc)=>{parts.push([GM[1]*(x+w/2)+GM[3]*(y+d/2),z0,()=>{box3(c,x,y,w,d,z0,h,top,side,z0?0:1);owins(c,x,y,w,d,z0,h,w2,wcol)}]);if(z0+h>peak[2]||parts.length===1)peak=[x+w/2,y+d/2,z0+h]};
@@ -2550,7 +2550,7 @@ function flame(c,x,y,r,t){A(c,x,y);const f=1+Math.sin(t*20+x)*.12;c.fillStyle='#
 const ROOF=[['#d9a441','#b5852a'],['#9b5de5','#7a3fc4'],['#2a9d8f','#1f7a6f'],['#e76f51','#c0533a'],['#6d597a','#52425c'],['#b56576','#8f4d5c'],['#7f8c3a','#626d2b'],['#355070','#263a52'],['#a3423c','#7d302b'],['#d4a373','#b0845a'],['#e0603f','#b9472c'],['#e58a3c','#bf6a26'],['#8d7bc4','#6d5ca3'],['#5e8fc9','#4571a8'],['#c75a5a','#a04343'],['#4f8a5b','#3b6b45'],['#5b5f66','#43474d'],['#7a5638','#5e4029'],['#3c8c8c','#2c6b6b'],['#3a3a3a','#262626'],['#c4622d','#9c4a1f'],['#56708f','#415670'],['#b58d3a','#8f6d25'],['#9b4f7a','#7a3b5f']];
 const HWALL=['#ffb4a2','#cdb4db','#bde0fe','#a2d2ff','#ffc8dd','#caffbf','#fdffb6','#9bf6ff','#ffadad','#ffd6a5','#e9c46a','#f4a261','#84a59d','#f28482','#b5838d','#6d9dc5','#c9ada7','#a5a58d','#ddbea9','#ffe8d6','#b7e4c7','#ffcad4','#d0f4de','#fcf6bd','#6fa8dc','#e06666','#f6b26b','#93c47d','#8e7cc3','#c27ba0','#ffd966','#76a5af','#ea9999','#b4a7d6','#f6eedd','#f0dcc8','#eef3f7','#fbf3e4','#ffffff','#ffe0e6','#e0f0ff','#e6f5d9','#fff1c1','#e8def8','#ffd9c2','#d7efe9','#c9d8e8','#f4cccc','#fde9b8','#b6d7a8','#a4c2f4','#e6b8af','#7d9bb5','#c9a27e','#9fc5a8','#f9cb9c'];
 // The game picks a random look for every building, and a new one each time it grows a level.
-function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];const v=hh(i,1),q=(hh(i*3+l,2)*3)|0;
+function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1),q=(hh(i*3+l,2)*3)|0;
  const r=ROOF[(v*ROOF.length)|0],r2=ROOF[(((v*ROOF.length)|0)+5)%ROOF.length],r3=ROOF[(((v*ROOF.length)|0)+9)%ROOF.length];
  const sideWins=(bx,by,w,d,h,cols,rows)=>wins(c,bx+w*.06,by+d-h+h*.08,w*.88,h*.84,cols,rows);
  if(l===4&&z===1&&!dn){ // landmark mansion; other landmarks use the normal tower designs at full height so a valuable district is not all one building
@@ -2624,10 +2624,11 @@ const TL2={'2x3':[[[.1,.06,.5,.28,1.2],[.5,.64,.4,.28,1.5]],[[.25,.36,.5,.3,1.7]
  '3x3':[[[.08,.08,.28,.28,1.1],[.6,.56,.3,.3,1.7]],[[.36,.36,.3,.3,2]],[[.08,.56,.26,.34,1.2],[.56,.08,.34,.26,1.4],[.64,.64,.24,.24,.9]]],
  '4x4':[[[.08,.08,.24,.24,1.2],[.66,.1,.24,.22,1],[.38,.56,.26,.3,2.3]],[[.08,.6,.22,.3,1.3],[.6,.6,.3,.3,1.8],[.4,.1,.22,.22,1.4]],[[.38,.38,.24,.24,2.6]]]};
 /* keeps towers from getting absurdly tall: anything above 2 squares high grows only half as fast, so the tallest are about 40% lower */
-function tallK(h,S){const k=S*2;return h<=k?h:k+(h-k)*.5}
+function tallK(h,S){const k=S*2;return Math.min(h<=k?h:k+(h-k)*.5,CAPH)}
+let CAPH=Infinity;const HCAP=area=>1.3+(Math.sqrt(area)-1)*1.6,capLot=(area,S)=>{CAPH=S*HCAP(area)}; /* the taller the building, the bigger the lot it needs */
 function plazaLot(c,a,x,y,W,H,S,t){const theme=zt[a]===2?(hh(a,140)*5)|0:-1;const w=lw[a],h=lh[a],z=zt[a],l=lv[a],key=w+'x'+h,LS=TL2[key]||TL2['3x3'],lay=LS[(hh(a,70)*LS.length)|0],area=w*h;
  const hb=S*(.35+l*.28)*(1+area*.03)*LVH(a)*(1+tech[a]*.22),pave=z===1?'#e7dcc0':'#e4e1da';
- const fp=lay.map(([fx,fy,fw,fd,m])=>[x+W*fx,y+H*fy,W*fw,H*fd,m]);
+ capLot(area,S);const fp=lay.map(([fx,fy,fw,fd,m])=>{const est=tallK(hb*m,S),k=Math.max(.6,Math.min(1,1-(est/S-1.5)*.07)),cx=fx+fw/2,cy=fy+fd/2;return [x+W*(cx-fw*k/2),y+H*(cy-fd*k/2),W*fw*k,H*fd*k,m]});
  // ground: lawn, paths, paved aprons around each tower
  Rc(c,x+S*.03,y+S*.03,W-S*.06,H-S*.06,theme===1?'#e4e1da':'#62c44a');
  if(theme===1){c.strokeStyle='rgba(0,0,0,.07)';c.lineWidth=1;setM(c,GM);c.beginPath();for(let gx=x;gx<x+W;gx+=S*.25){c.moveTo(gx,y+S*.03);c.lineTo(gx,y+H-S*.03)}for(let gy=y;gy<y+H;gy+=S*.25){c.moveTo(x+S*.03,gy);c.lineTo(x+W-S*.03,gy)}c.stroke();CURM=null}
@@ -2672,7 +2673,7 @@ function plazaLot(c,a,x,y,W,H,S,t){const theme=zt[a]===2?(hh(a,140)*5)|0:-1;cons
  if(com)for(let k=0;k<Math.round(W/S*3);k++){const px=x+S*.2+k*S*.33,py=y+H*.5+S*.12;if(free(px,py,S*.05))add(px,py,()=>shrub(c,px,py,S*.035))}
  // the towers themselves
  const brick=['#c9785a','#d9b48f','#9fb0c2','#e3d6c4','#b9a0c9','#a8c29a','#d6a2a2'][(hh(a,77)*7)|0];
- fp.forEach(([bx,by,bw,bd,m],k)=>add(bx+bw/2,by+bd/2,()=>{const th=tallK(hb*m,S)*(.9+hh(a,60+k)*.25);
+ fp.forEach(([bx,by,bw,bd,m],k)=>add(bx+bw/2,by+bd/2,()=>{capLot(area,S);const th=tallK(hb*m,S)*(.9+hh(a,60+k)*.25);
   if(z===2)otower(c,bx,by,bw,bd,th,a*13+k*5,l,t);
   else apt(c,bx,by,bw,bd,th,a*13+k*5,l,t)}));
  // people strolling along the paths
@@ -2680,7 +2681,7 @@ function plazaLot(c,a,x,y,W,H,S,t){const theme=zt[a]===2?(hh(a,140)*5)|0:-1;cons
   add(px,py,()=>withBB(c,px,py,()=>{const r=S*.04,bob=Math.abs(Math.sin(t*5+k))*r*.3;Rc(c,px-r*.5,py-r*2.2-bob,r,r*1.5,['#e5484d','#3d8bfd','#3fb85c','#7a5cd6','#e8a91c','#14a3a3'][(a+k)%6]);Ci(c,px,py-r*2.6-bob,r*.45,'#f3c79a')}))}
  items.sort((u,v)=>u[0]-v[0]);for(const [,fn] of items)fn();TINT=null}
 /* mega blocks (20-30 squares): a perimeter apartment block, a cul-de-sac village, a mall with office towers, a retail park, a steelworks or a logistics hub */
-function megaBlock(c,a,x,y,W,H,S,t,z,dn,l){const D=DS(),X=f=>x+W*f,Y=f=>y+H*f,pc=(k,A)=>A[(hh(a,k)*A.length)|0],lw2=Math.max(.8,S*.015),m=Math.min(W,H);
+function megaBlock(c,a,x,y,W,H,S,t,z,dn,l){capLot(lw[a]*lh[a],S);const D=DS(),X=f=>x+W*f,Y=f=>y+H*f,pc=(k,A)=>A[(hh(a,k)*A.length)|0],lw2=Math.max(.8,S*.015),m=Math.min(W,H);
  const BR=['#c9785a','#d9b48f','#9fb0c2','#e3d6c4','#b9a0c9','#a8c49a','#e8c39e','#8fa9c9'],br=pc(301,BR),gl=pc(302,TGLASS),ac=pc(303,IACC),rf=pc(304,IROOF2),wl=pc(305,IWALL);
  const bx=(fx,fy,fw,fd,h,top,side,win)=>D.add(X(fx+fw/2),Y(fy+fd/2),()=>{box3(c,X(fx),Y(fy),W*fw,H*fd,0,h,top,side,1);if(win)owins(c,X(fx),Y(fy),W*fw,H*fd,0,h,1,win)});
  if(z===1&&dn){/* perimeter block: four apartment wings round a garden courtyard, two corner towers */
@@ -2722,7 +2723,7 @@ function megaBlock(c,a,x,y,W,H,S,t,z,dn,l){const D=DS(),X=f=>x+W*f,Y=f=>y+H*f,pc
   for(let r=0;r<3;r++)for(let q=0;q<3;q++){const px=X(.72+q*.08),py=Y(.08+r*.15),n=1+((hh(a,440+q+r*3)*3)|0);D.add(px,py,()=>{for(let k=0;k<n;k++)box3(c,px,py,W*.07,H*.12,k*S*.1,S*.1,pc(450+q+r*3+k,CONT),shade(pc(450+q+r*3+k,CONT),-.2),0)})}
   D.add(X(.85),Y(.88),()=>{box3(c,X(.78),Y(.82),W*.1,H*.08,0,S*.18,'#f2efe8','#cfc8b8',1);seg(c,P(X(.7),Y(.86),S*.12),P(X(.78),Y(.86),S*.12),'#e5484d',lw2*1.5)})}
  D.run()}
-function drawBig(c,a,x,y,S,t){TINT=ZTN[zt[a]];
+function drawBig(c,a,x,y,S,t){TINT=ZTN[zt[a]];capLot(lw[a]*lh[a],S);
  const w=lw[a],h=lh[a],W=w*S,H=h*S,z=zt[a],dn=den[a],l=lv[a],v=hh(a,11),q=(hh(a,12)*3)|0,area=w*h,key=w+'x'+h,r=ROOF[(v*ROOF.length)|0];
  const tw=(fx,fy,fw,fd,th,top,side)=>{const bx=x+W*fx,by=y+H*fy,bw=W*fw,bd=H*fd;block(c,bx,by,bw,bd,th,top,side);
   wins(c,bx+bw*.06,by+bd-th+th*.06,bw*.88,th*.86,Math.max(1,Math.round(bw/S*3)),Math.max(1,Math.round(th/S*4)))};
@@ -2740,8 +2741,8 @@ function drawBig(c,a,x,y,S,t){TINT=ZTN[zt[a]];
   else if(z===1&&area>=4)treeAt(c,x+W*.85,y+H*.25,S*.16);
   const brick=['#c9785a','#d9b48f','#9fb0c2','#e3d6c4','#b9a0c9'][(v*5)|0],glass=['#5aa2e6','#2bb3a3','#7f98b3','#3f78b8'][(v*4)|0];
   let top=L[0];for(const p of L)if(p[4]>top[4])top=p;
-  if(z===1){const D=DS();L.forEach(([fx,fy,fw,fd,m],k)=>D.add(x+W*(fx+fw/2),y+H*(fy+fd/2),()=>apt(c,x+W*fx,y+H*fy,W*fw,H*fd,tallK(hb*m,S)*(.9+hh(a,60+k)*.25),a*17+k*3,l,t)));D.run();return}
-  if(z===2){const D=DS();L.forEach(([fx,fy,fw,fd,m],k)=>D.add(x+W*(fx+fw/2),y+H*(fy+fd/2),()=>otower(c,x+W*fx,y+H*fy,W*fw,H*fd,tallK(hb*m,S)*(.9+hh(a,60+k)*.25),a*13+k*5,l,t)));D.run();return}
+  if(z===1){const D=DS();L.forEach(([fx,fy,fw,fd,m],k)=>D.add(x+W*(fx+fw/2),y+H*(fy+fd/2),()=>(capLot(area,S),apt(c,x+W*fx,y+H*fy,W*fw,H*fd,tallK(hb*m,S)*(.9+hh(a,60+k)*.25),a*17+k*3,l,t))));D.run();return}
+  if(z===2){const D=DS();L.forEach(([fx,fy,fw,fd,m],k)=>D.add(x+W*(fx+fw/2),y+H*(fy+fd/2),()=>(capLot(area,S),otower(c,x+W*fx,y+H*fy,W*fw,H*fd,tallK(hb*m,S)*(.9+hh(a,60+k)*.25),a*13+k*5,l,t))));D.run();return}
   for(const [fx,fy,fw,fd,m] of L){tw(fx,fy,fw,fd,tallK(hb*m,S),z===1?'#8a6e5c':'#c9d6e3',z===1?brick:(m===top[4]&&l===4?'#e8c35a':glass));
    if(l>=2&&(t*1.5|0)%2)Ci(c,x+W*(fx+fw*.5),y+H*fy-tallK(hb*m,S)+H*fd*.3,Math.max(1.5,S*.035),'#ff3b30');
    if(fx===top[0]&&fy===top[1]&&l>=3){const cx=x+W*(fx+fw/2),ty=y+H*fy-tallK(hb*m,S);
