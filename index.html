@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13m</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13n</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -431,6 +431,10 @@ const FLATC={1:'#7fcf6a',2:'#6fa8e8',3:'#e8c35a'};
 function flatTile(c,i,px,py,S){const a=anc[i],z=zt[i],col=cons[a]?'#d9b46a':z===3&&tech[a]?'#5fc9b8':shade(FLATC[z]||'#ccc',-.09*(lv[a]-1)-(den[a]?.06:0));
  Rc(c,px,py,S,S,col);if(her[a])Ci(c,px+S*.5,py+S*.5,S*.12,'#e8b81c');
  if(i===a){const w=lw[a]*S,h=lh[a]*S;c.strokeStyle='rgba(30,40,50,.55)';c.lineWidth=Math.max(1,S*.05);c.strokeRect(px+S*.04,py+S*.04,w-S*.08,h-S*.08)}}
+function parkReach(){const seen=new Uint8Array(N);PARKS=[];for(let i=0;i<N;i++){if(seen[i]||!isPark(i))continue;const q=[i];seen[i]=1;let n=0,sx=0,sy=0;
+  for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0;n++;sx+=x+.5;sy+=y+.5;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){if(x+dx<0||x+dx>=COLS||y+dy<0||y+dy>=ROWS)continue;const k=T(x+dx,y+dy);if(!seen[k]&&isPark(k)){seen[k]=1;q.push(k)}}}
+  const r=3+Math.sqrt(n)*1.6,v=Math.min(35,4+Math.sqrt(n)*3);PARKS.push({n,r:Math.round(r)});stampFade(M.fun,sx/n,sy/n,r+Math.sqrt(n)/2,v)}} /* 1 square: reach 4.6, fun +7; 16 squares: reach 9.4, +16; 64 squares: reach 16, +28; 100+ squares: reach 19+, +34 */
+let PARKS=[];
 function stampFade(m,cx,cy,r,v){for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<r)m[i]+=v*Math.min(1,1.1*Math.pow(1-d/r,.9))}}
 function stamp(m,cx,cy,r,v){
  for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;
@@ -493,6 +497,7 @@ function maps(){
  for(let i=0;i<N;i++)if(litter[i])stamp(M.lit,i%COLS+.5,((i/COLS)|0)+.5,1.6,litter[i]*5);
  for(let i=0;i<N;i++)M.lit[i]=Math.min(M.lit[i],60);
  NUKE=blds.some(b=>b&&b.t==='nuclear');const eduAll=(blds.some(b=>b&&b.t==='univ')?10:0)+(NUKE?12:0);
+ parkReach(); /* whole park areas: the bigger the park, the further its fun reaches */
  for(const b of blds){if(!b)continue;const d=B[b.t],c=b.s/2;
   if(b.t==='park'){b.stage=Math.min(3,Math.floor((st.month-(b.born??-999))/36));stamp(M.fun,b.x+c,b.y+c,d.r,b.stage*10);stamp(M.lv,b.x+c,b.y+c,d.r,b.stage*5)}
   if(d.fx&&b.pow!==false)for(const k in d.fx)(k==='police'||d.soft?stampSoft:stamp)(M[k],b.x+c,b.y+c,d.r,d.fx[k]);
