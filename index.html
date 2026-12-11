@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.15c</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.15d</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2972,12 +2972,26 @@ function grandBlock(c,a,x,y,W,H,S,t,z,dn,l){const T0=TINT;TINT=null;const D=DS()
 function megaBlock(c,a,x,y,W,H,S,t,z,dn,l){capLot(lw[a]*lh[a],S);if(lw[a]*lh[a]>=30&&z!==3){grandBlock(c,a,x,y,W,H,S,t,z,dn,l);return}const D=DS(),X=f=>x+W*f,Y=f=>y+H*f,pc=(k,A)=>A[(hh(a,k)*A.length)|0],lw2=Math.max(.8,S*.015),m=Math.min(W,H);
  const BR=['#c9785a','#d9b48f','#9fb0c2','#e3d6c4','#b9a0c9','#a8c49a','#e8c39e','#8fa9c9'],br=pc(301,BR),gl=pc(302,TGLASS),ac=pc(303,IACC),rf=pc(304,IROOF2),wl=pc(305,IWALL);
  const bx=(fx,fy,fw,fd,h,top,side,win)=>D.add(X(fx+fw/2),Y(fy+fd/2),()=>{box3(c,X(fx),Y(fy),W*fw,H*fd,0,h,top,side,1);if(win)owins(c,X(fx),Y(fy),W*fw,H*fd,0,h,1,win)});
- if(z===1&&dn){/* perimeter block: four apartment wings round a garden courtyard, two corner towers */
-  const hw=tallK(S*(.8+l*.3)*LVH(a),S);Rc(c,X(.03),Y(.03),W*.94,H*.94,'#d9d4c8');Rc(c,X(.24),Y(.24),W*.52,H*.52,'#7fcf5f');Ci(c,X(.5),Y(.5),m*.07,'#64b8ec');
-  for(const [fx,fy] of [[.32,.32],[.68,.34],[.34,.66],[.66,.68],[.5,.36]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.13));
-  bx(.05,.05,.9,.18,hw,rf,br,'#bfe0f5');bx(.05,.77,.9,.18,hw,rf,br,'#bfe0f5');bx(.05,.23,.18,.54,hw,rf,br,'#bfe0f5');bx(.77,.23,.18,.54,hw,rf,br,'#bfe0f5');
-  const th=tallK(hw*2.3,S);for(const [fx,fy] of [[.05,.05],[.77,.77]])D.add(X(fx+.09),Y(fy+.09),()=>{box3(c,X(fx),Y(fy),W*.18,H*.18,hw,th-hw,rf,shade(br,-.08),0);owins(c,X(fx),Y(fy),W*.18,H*.18,hw,th-hw,1,'#bfe0f5');box3(c,X(fx)+S*.05,Y(fy)+S*.05,W*.18-S*.1,H*.18-S*.1,th,S*.05,ac,ac,0)})}
- else if(z===1){/* cul-de-sac village: houses round a loop lane with a green and a pond in the middle */
+ if(z===1&&dn){/* perimeter block: four wings of different heights round a courtyard garden with a pool and playground, shops with awnings at street level, balconies, roof gardens, solar panels and two corner towers with lit crowns */
+  const T0=TINT;TINT=null;const hw=tallK(S*(.8+l*.3)*LVH(a),S),acc=pc(306,['#e5484d','#f28c28','#3d8bfd','#1fb5b0','#7a5cd6','#3fb85c']),wall=pc(307,['#f3ead8','#e8dcc8','#dfe7ef','#f2e2e2','#e6eee0','#d9c3a5']),wall2=shade(wall,-.08);
+  Rc(c,X(.02),Y(.02),W*.96,H*.96,'#d9d4c8');Rc(c,X(.24),Y(.24),W*.52,H*.52,'#7fcf5f');RR(c,X(.32),Y(.3),W*.2,H*.14,S*.05,'#cfd6dc');RR(c,X(.335),Y(.315),W*.17,H*.11,S*.04,'#47b3ea');
+  Rc(c,X(.56),Y(.56),W*.16,H*.14,'#e8c39e');for(const [fx,fy,col] of [[.6,.6,'#e5484d'],[.66,.64,'#f5c518']])D.add(X(fx),Y(fy),()=>box3(c,X(fx),Y(fy),S*.12,S*.08,0,S*.1,col,shade(col,-.2),0));
+  D.add(X(.6),Y(.62),()=>{seg(c,P(X(.58),Y(.66),0),P(X(.58),Y(.66),S*.2),'#888',lw2);seg(c,P(X(.7),Y(.66),0),P(X(.7),Y(.66),S*.2),'#888',lw2);seg(c,P(X(.58),Y(.66),S*.2),P(X(.7),Y(.66),S*.2),'#888',lw2)});
+  for(const [fx,fy] of [[.3,.5],[.45,.66],[.68,.32],[.3,.68],[.56,.46]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.14));
+  for(let q=0;q<4;q++)D.add(X(.38+q*.06),Y(.48),()=>{zUmb(c,X(.38+q*.06),Y(.48),S*.5,pc(330+q,IACC),t)});
+  const wing=(fx,fy,fw,fd,k,side)=>{const h=hw*(.75+hh(a,360+k)*.6);D.add(X(fx+fw/2),Y(fy+fd/2),()=>{const sh2=S*.28;box3(c,X(fx),Y(fy),W*fw,H*fd,0,sh2,'#c9c3b8','#b9b2a6',1);
+    faceDo(c,X(fx),Y(fy),W*fw,H*fd,()=>{const by=Y(fy)+H*fd,n=Math.max(2,Math.round(W*fw/(S*.4)));for(let q=0;q<n;q++){const sx=X(fx)+W*fw*(q+.1)/n,sw=W*fw*.8/n;c.fillStyle='#bfe0f5';c.fillRect(sx,by-sh2*.75,sw,sh2*.55);c.fillStyle=pc(370+q+k*5,IACC);c.fillRect(sx-sw*.05,by-sh2*.88,sw*1.1,sh2*.13)}});
+    box3(c,X(fx),Y(fy),W*fw,H*fd,sh2,h-sh2,wall,wall2,0);owins(c,X(fx),Y(fy),W*fw,H*fd,sh2,h-sh2,1,'#bfe0f5');
+    faceDo(c,X(fx),Y(fy),W*fw,H*fd,()=>{const by=Y(fy)+H*fd,fl=Math.max(2,Math.round((h-sh2)/(S*.16)));for(let r=1;r<fl;r++){c.fillStyle='rgba(255,255,255,.75)';c.fillRect(X(fx),by-sh2-(h-sh2)*r/fl,W*fw,Math.max(1,S*.025))}c.fillStyle=acc;for(let q=0;q<3;q++)c.fillRect(X(fx)+W*fw*(.15+q*.3),by-h,Math.max(2,S*.05),h-sh2)});
+    box3(c,X(fx),Y(fy),W*fw,H*fd,h,S*.03,shade(wall,-.15),shade(wall,-.2),0);box3(c,X(fx)+S*.06,Y(fy)+S*.06,W*fw-S*.12,H*fd-S*.12,h+S*.03,S*.015,side?'#7fcf5f':'#2a3b52',side?'#5fae4a':'#1f2b3d',0);
+    if(side){for(let q=0;q<3;q++)cyl(c,X(fx)+W*fw*(.2+q*.3),Y(fy)+H*fd*.5,S*.05,S*.06,'#4f9a3f',1,h+S*.045)}else box3(c,X(fx)+W*fw*.75,Y(fy)+H*fd*.3,S*.1,S*.1,h+S*.03,S*.12,'#9aa0a8','#7d868f',0)})};
+  wing(.04,.04,.92,.18,0,1);wing(.04,.78,.92,.18,1,0);wing(.04,.22,.18,.56,2,0);wing(.78,.22,.18,.56,3,1);
+  const th=tallK(hw*2.4,S);for(const [fx,fy,k] of [[.04,.04,0],[.78,.78,1]])D.add(X(fx+.09),Y(fy+.09),()=>{const z0=hw*1.1,hh3=th-z0;box3(c,X(fx),Y(fy),W*.18,H*.18,z0,hh3,'#eef1f4',pc(310+k,TGLASS),0);owins(c,X(fx),Y(fy),W*.18,H*.18,z0,hh3,1,shade(pc(310+k,TGLASS),-.2));
+   faceDo(c,X(fx),Y(fy),W*.18,H*.18,()=>{c.fillStyle=acc;c.fillRect(X(fx),Y(fy)+H*.18-th,W*.18,Math.max(2,S*.05))});box3(c,X(fx)+S*.06,Y(fy)+S*.06,W*.18-S*.12,H*.18-S*.12,th,S*.14,acc,shade(acc,-.2),0);
+   const p=P(X(fx+.09),Y(fy+.09),th+S*.3);seg(c,P(X(fx+.09),Y(fy+.09),th+S*.14),p,'#c9d1d8',Math.max(1,S*.025));sdot(c,p,Math.max(1.2,S*.035),(t*2|0)%2?'#ff4d4d':'#7a1f1f')});
+  for(const [fx,fy] of [[.5,.98],[.98,.5]])D.add(X(fx),Y(fy),()=>{box3(c,X(fx)-S*.12,Y(fy)-S*.04,S*.24,S*.02,0,S*.3,acc,shade(acc,-.2),0)});
+  for(let q=0;q<5;q++)D.add(X(.1+q*.2),Y(.99),()=>treeAt(c,X(.1+q*.2),Y(.99),S*.1));D.run();TINT=T0;return}
+ if(z===1&&!dn){/* cul-de-sac village: houses round a loop lane with a green and a pond in the middle */
   Rc(c,X(.03),Y(.03),W*.94,H*.94,'#8fd16a');Rc(c,X(.2),Y(.2),W*.6,H*.6,'#c9ccd1');Rc(c,X(.27),Y(.27),W*.46,H*.46,'#7fcf5f');Rc(c,X(.46),Y(.8),W*.08,H*.17,'#c9ccd1');
   Ci(c,X(.5),Y(.5),m*.08,'#64b8ec');D.add(X(.4),Y(.4),()=>treeAt(c,X(.4),Y(.42),S*.14));D.add(X(.6),Y(.6),()=>treeAt(c,X(.62),Y(.6),S*.12));
   const nx=Math.max(3,Math.round(W/S*1.1)),ny=Math.max(3,Math.round(H/S*1.1)),house=(px,py,k)=>{const hs=S*.46,col=pc(320+k,BR);D.add(px+hs/2,py+hs/2,()=>{yardFence(c,px-S*.06,py-S*.06,hs+S*.12,hs*.8+S*.2,S,fenceType(a*31+k,l>=3)||2,px+hs*.38,px+hs*.62);box3(c,px,py,hs,hs*.8,0,S*.2,col,col,1);gable(c,px,py,hs,hs*.8,S*.2,S*.16,pc(340+k,ROOF),shade(pc(340+k,ROOF),-.15),col)})};
