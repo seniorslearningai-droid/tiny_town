@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.15g</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.15h</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -305,7 +305,7 @@ const BRK=new Set();
 function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
  // 4x4 mega developments only grow slowly out of an established big lot (3x3 heavy, 2x2 light) that has stood 2 years
  const cap=dn?99:LCAP[Math.min(LCAP.length-1,((hh(a,171)*LCAP.length)|0)+((age[a]/240)|0)+(M.lval[a]>80?7:M.lval[a]>70?5:M.lval[a]>60?2:0))]; /* low density lots settle at a size of their own; very old ones slowly reach for more */
- if(FPT[z]>20&&(FPC[z][fpk(cw,ch)]||0)<FPT[z]/FPS.length*.9&&Math.random()<.85)return;
+ if(!(z===1&&!dn&&M.lval[a]>40&&age[a]>=36)&&FPT[z]>20&&(FPC[z][fpk(cw,ch)]||0)<FPT[z]/FPS.length*.9&&Math.random()<.85)return;
  const sz=(dn?HSZ:LSZ).filter(([w,h])=>w*h>cw*ch&&w*h<=cap&&w>=cw&&h>=ch&&(w*h<16||cw*ch>=(dn?9:4)&&age[a]>=24&&lv[a]>=3)&&(w*h<20||cw*ch>=12&&age[a]>=48&&lv[a]>=3)&&(w*h<36||cw*ch>=20&&age[a]>=96&&lv[a]>=3&&Math.random()<.15));if(!sz.length)return;
  const mA=Math.min(...sz.map(([w,h])=>w*h));if(age[a]<Math.min(10,2+mA*.5)*(1-dm*.6)||(mA>=16&&lv[a]<2))return; // bigger buildings take a little longer
  const pool=sz.filter(([w,h])=>age[a]>=Math.min(10,2+w*h*.4)*(1-dm*.6)&&(dn||Math.max(w,h)<=2*Math.min(w,h)||Math.random()<.2)),sc=new Map(pool.map(p=>[p,(Math.random()+.3)*fpW(z,p[0],p[1])/(1+(p[0]*p[1]-cw*ch)*.04*(1-Math.min(.8,age[a]/300+(M.lval[a]>70?.3:0))))])),order=pool.sort((p,q)=>sc.get(q)-sc.get(p)),ax=a%COLS,ay=(a/COLS)|0;
@@ -315,7 +315,7 @@ function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
  for(const [x,y] of pl){const A=T(x,y),L=[];let ok=true;
   for(let dy=0;dy<h&&ok;dy++)for(let dx=0;dx<w;dx++){const j=T(x+dx,y+dy);
    if(kind[j]!==3||zt[j]!==z||den[j]!==dn||fire[j]||aban[j]||her[j]||(lv[j]&&age[j]<3)){ok=false;break}
-   const b=anc[j],bx=b%COLS,by=(b/COLS)|0;if(bx<x||by<y||bx+lw[b]>x+w||by+lh[b]>y+h){if((dn?lw[b]*lh[b]<=Math.max(1,w*h>=16?cw*ch-1:cw*ch/2):lw[b]*lh[b]<=(M.lval[a]>60?Math.max(1,Math.floor(cw*ch/2)):1))&&b!==a&&(lw[b]*lh[b]===1||st.month-bt[b]>=60))BRK.add(b);else{ok=false;break}}L.push(j)}
+   const b=anc[j],bx=b%COLS,by=(b/COLS)|0;if(bx<x||by<y||bx+lw[b]>x+w||by+lh[b]>y+h){if((dn?lw[b]*lh[b]<=Math.max(1,w*h>=16?cw*ch-1:cw*ch/2):lw[b]*lh[b]<=(M.lval[a]>40?Math.max(1,Math.floor(cw*ch/2)):1))&&b!==a&&(lw[b]*lh[b]===1||st.month-bt[b]>=60))BRK.add(b);else{ok=false;break}}L.push(j)}
   if(!ok){BRK.clear();continue}for(const b of BRK)breakLot(b);BRK.clear();const nl=Math.max(...L.map(j=>lv[j]));
   for(const j of L){anc[j]=A;lw[j]=1;lh[j]=1;lv[j]=nl;tech[j]=tech[a];fam[j]=fam[a];aban[j]=0}lw[A]=w;lh[A]=h;for(const j of L)cons[j]=0;if(z!==3){const tb=Math.max(tech[a],dm>.6?3:dm>.35?2:dm>.15?1:0);for(const j of L)tech[j]=tb}startCons(A);
   if(!st.seen.merge){st.seen.merge=1;news('Neighbours combined their lots. Bigger buildings are going up!')}
@@ -607,7 +607,7 @@ function tick(){INDC.clear();countFP();
    if(aban[i]>=48){for(const j of L){aban[j]=0;lv[j]=0;fam[j]=0;graf[j]=0;age[j]=0;litter[j]=Math.min(10,litter[j]+4)}breakLot(i);collapsed++;return}
    if(aban[i]){abN+=L.length;if(aban[i]>=24)crumN+=L.length;return}}
   const eNeed=den[i]?35:15;if(z===2&&lv[i]&&M.edu[i]<eNeed)eduCap+=L.length;
-  const rich=z===1&&!den[i]&&M.lval[i]>60;if(ok&&!cons[i]&&(d>-.2||rich)&&lv[i]>=1&&Math.random()<.3+Math.max(0,d)*.7+(rich?.3:0)&&tryMerge(i,Math.max(0,d)))return; // settled neighbours combine lots into bigger buildings
+  const rich=z===1&&!den[i]&&M.lval[i]>40&&age[i]>=36;if(ok&&!cons[i]&&(d>-.2||rich)&&lv[i]>=1&&Math.random()<.3+Math.max(0,d)*.7+(rich?.3:0)&&tryMerge(i,Math.max(0,d)))return; // settled neighbours combine lots into bigger buildings
   if(Math.random()>.35)return;
   if(!ok)return;
   let cap=z===3?3:M.lval[i]<30?1:M.lval[i]<55?2:3;if(z===1&&M.crime[i]>65)cap=1;
@@ -626,7 +626,7 @@ function tick(){INDC.clear();countFP();
  for(let i=0;i<N;i++){if(kind[i]!==3||anc[i]!==i||!lv[i]||cons[i]||aban[i]||her[i]||fire[i])continue;const z=zt[i],yrs=(st.month-bt[i])/12;
   if(yrs<lifeY(i)*(1-clamp(dz[z],0,1)*.3)||Math.random()>.04)continue;
   if(yrs>=30&&Math.random()<.03+(M.lval[i]>70?.06:0)+(lv[i]>=3?.04:0)){for(const j of lotT(i))her[j]=1;if(st.month-(st.lastHer??-99)>24){st.lastHer=st.month;news(`A ${Math.round(yrs)}-year-old building is now a heritage landmark. The city will look after it for good.`)}}
-  else{const L=lotT(i);if(lw[i]*lh[i]>1&&(den[i]||z===3)){if(dz[z]>.3&&lv[i]<4)lv[i]++;startCons(i);syncLot(i)}else{breakLot(i);for(const j of L)if(lv[j])startCons(j)}
+  else{const L=lotT(i);if(lw[i]*lh[i]>1&&(den[i]||z===3||M.lval[i]>40)){if(dz[z]>.3&&lv[i]<4)lv[i]++;startCons(i);syncLot(i)}else{breakLot(i);for(const j of L)if(lv[j])startCons(j)}
    if(st.month-(st.lastRe??-99)>36){st.lastRe=st.month;news('An old building is being torn down and rebuilt.')}}}
  if(collapsed&&st.month-(st.lastCol??-99)>12){st.lastCol=st.month;news('An abandoned building collapsed into rubble.')}
  else if(abN>4&&st.month-(st.lastAb??-99)>24){st.lastAb=st.month;news('People are moving out of rough areas. Buildings stand empty.')}
@@ -2119,7 +2119,7 @@ function zLayout(C){const set=new Set(C.tiles),used=new Set(),B2=[];const fit=(x
  for(const k of [3,2])for(const j of ord){const x=j%COLS,y=(j/COLS)|0;if(fit(x,y,k)&&(k===2||hh(j,77)<.5))take(x,y,k)}
  B2.forEach((b,n)=>{b.main=n===0;b.v=(hh(b.x*31+b.y*17,78)*6)|0});const mods=B2.slice(1);mods.forEach((b,n)=>b.v=(n+((hh(C.tiles[0],79)*6)|0))%6);
  const built=C.stage?1+Math.ceil(mods.length*(C.stage-1)/3):0;C.blocks=B2;C.bAt=new Map();B2.forEach((b,n)=>{b.on=n<built;for(const j of b.tiles)C.bAt.set(j,b)})}
-const ZGR={3:['#7fcf5f','#e9dcc0'],4:['#7cc85a','#d9c49a'],5:['#8bd46a','#e8d5b0']},ZEM={3:['#dde8f6','#3d6fb8'],4:['#e3f0d4','#4f8a2c'],5:['#fbe3ef','#d6457a']};
+const ZGR={3:['#7fcf5f','#e9dcc0'],4:['#d8bd68','#b9773f'],5:['#8bd46a','#e8d5b0']},ZEM={3:['#dde8f6','#3d6fb8'],4:['#f6e7bf','#b9773f'],5:['#fbe3ef','#d6457a']};
 function zGround(c,C,i,px,py,S){if(!C.stage){const [f,s2]=ZEM[C.type];Rc(c,px,py,S+.5,S+.5,f);c.strokeStyle=s2;c.lineWidth=Math.max(1,S*.06);c.setLineDash([S*.15,S*.1]);setM(c,GM);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([]);CURM=null;return}
  const [g,p]=ZGR[C.type];Rc(c,px,py,S+.5,S+.5,g);const b=C.bAt.get(i);if(b&&b.on)return;const x=i%COLS,y=(i/COLS)|0,inn=(dx,dy)=>{const j=T(x+dx,y+dy);return j>=0&&PCI[j]===PCI[i]};
  Rc(c,px+S*.38,py+S*.38,S*.24,S*.24,p);if(inn(1,0))Rc(c,px+S*.5,py+S*.38,S*.5+.5,S*.24,p);if(inn(-1,0))Rc(c,px,py+S*.38,S*.5,S*.24,p);if(inn(0,1))Rc(c,px+S*.38,py+S*.5,S*.24,S*.5+.5,p);if(inn(0,-1))Rc(c,px+S*.38,py,S*.24,S*.5,p)}
@@ -2170,7 +2170,7 @@ function zMod(c,tp,v,x,y,W,S,t,sd){const D=DS(),X=f=>x+W*f,Y=f=>y+W*f,lw2=Math.m
    D.add(X(.5),Y(.12),()=>range(.06,.06,.88,.18,W*.22));D.add(X(.14),Y(.5),()=>range(.06,.24,.18,.52,W*.2));D.add(X(.86),Y(.5),()=>range(.76,.24,.18,.52,W*.2));
    D.add(X(.5),Y(.5),()=>{cyl(c,X(.5),Y(.5),W*.08,W*.04,'#cfd6dc');cyl(c,X(.5),Y(.5),W*.06,W*.01,'#64b8ec',0,W*.04);cyl(c,X(.5),Y(.5),W*.012,W*.08,'#e8eef2',0,W*.04)});
    D.add(X(.5),Y(.88),()=>{for(let k=0;k<6;k++){cyl(c,X(.1+k*.16),Y(.9),W*.02,W*.12,stone)}box3(c,X(.06),Y(.86),W*.88,W*.08,W*.12,W*.04,brick,brick,0);gable(c,X(.06),Y(.86),W*.88,W*.08,W*.16,W*.04,slate,slate2,brick)});kids(3,.15)}}
- else if(tp===4){Rc(c,X(.03),Y(.03),W*.94,W*.94,'#7cc85a');yardFence(c,x,y,W,W,S,5,X(.4),X(.6));const ani=(fx,fy,col,sz,hgt,neck)=>{const ph=Math.sin(t*.4+sd+fx*9)*W*.04,ax=X(fx)+ph,ay=Y(fy);D.add(ax,ay,()=>{box3(c,ax-sz/2,ay-sz*.3,sz,sz*.6,sz*.4,sz*.5,col,shade(col,-.15),0);for(const [lx,ly] of [[-.35,-.2],[.35,.2]])seg(c,P(ax+sz*lx,ay+sz*ly,0),P(ax+sz*lx,ay+sz*ly,sz*.4),shade(col,-.25),Math.max(1,sz*.15));if(neck)seg(c,P(ax+sz*.4,ay,sz*.8),P(ax+sz*.55,ay,sz*.8+neck),col,Math.max(1.2,sz*.18))})};
+ else if(tp===4){Rc(c,X(.03),Y(.03),W*.94,W*.94,'#cfae55');yardFence(c,x,y,W,W,S,5,X(.4),X(.6));const ani=(fx,fy,col,sz,hgt,neck)=>{const ph=Math.sin(t*.4+sd+fx*9)*W*.04,ax=X(fx)+ph,ay=Y(fy);D.add(ax,ay,()=>{box3(c,ax-sz/2,ay-sz*.3,sz,sz*.6,sz*.4,sz*.5,col,shade(col,-.15),0);for(const [lx,ly] of [[-.35,-.2],[.35,.2]])seg(c,P(ax+sz*lx,ay+sz*ly,0),P(ax+sz*lx,ay+sz*ly,sz*.4),shade(col,-.25),Math.max(1,sz*.15));if(neck)seg(c,P(ax+sz*.4,ay,sz*.8),P(ax+sz*.55,ay,sz*.8+neck),col,Math.max(1.2,sz*.18))})};
   if(v===0){/* elephants with a bathing pond */Rc(c,X(.08),Y(.08),W*.84,W*.84,'#c9b07a');Ci(c,X(.3),Y(.3),W*.16,'#5aa8de');for(const [fx,fy] of [[.6,.4],[.7,.65],[.45,.7]])ani(fx,fy,'#9aa0a8',W*.14,0,0);D.add(X(.85),Y(.2),()=>treeAt(c,X(.85),Y(.2),S*.18))}
   else if(v===1){/* giraffes and zebras */Rc(c,X(.08),Y(.08),W*.84,W*.84,'#d9c77a');for(const [fx,fy] of [[.35,.35],[.6,.55]])ani(fx,fy,'#e8b84a',W*.1,W*.3,1);for(const [fx,fy] of [[.3,.7],[.72,.3]])ani(fx,fy,'#f2f2f2',W*.09,0,0);D.add(X(.15),Y(.15),()=>treeAt(c,X(.15),Y(.15),S*.2,4))}
   else if(v===2){/* penguin pool with ice rocks */Rc(c,X(.1),Y(.1),W*.8,W*.8,'#eef4f8');RR(c,X(.18),Y(.3),W*.64,W*.5,S*.1,'#4fa8de');D.add(X(.3),Y(.25),()=>{box3(c,X(.2),Y(.12),W*.25,W*.15,0,W*.1,'#ffffff','#d6e4ee',0);box3(c,X(.55),Y(.14),W*.2,W*.12,0,W*.14,'#ffffff','#d6e4ee',0)});
