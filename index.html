@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13r</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13s</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1325,7 +1325,7 @@ function indLot(c,a,x,y,W,H,S,t){const w=lw[a],h=lh[a],dn=den[a],l=lv[a],area=w*
  if(!dn)for(const [px,py] of [[x+S*.15,y+H-S*.12],[x+W-S*.15,y+S*.15]])D.add(px,py,()=>treeAt(c,px,py,S*.12));
  const zk0=ZK;if(dn)ZK*=INDZK[l]||1;try{D.run()}finally{ZK=zk0}}
 // light residential houses: five styles plus bushes, path and mailbox
-function lhouse(c,x,y,w,d,h,wall,r0,r1,i,l,t){const sty=(hh(i,96)*34)|0,S2=S;
+function lhouse(c,x,y,w,d,h,wall,r0,r1,i,l,t){const sty=i>=0&&i<N?nVar(i,96,34):(hh(i,96)*34)|0,S2=S;
  Rc(c,x+w*.42,y+d,w*.16,S2*.3,'#e3dccb'); // front path
  const bush=()=>{const n=Math.max(2,Math.round(w/S2*5));for(let k=0;k<n;k++){const bx2=x+(k+.5)*w/n,by2=y+d+S2*.04;if(Math.abs(bx2-(x+w/2))<w*.1)continue;withBB(c,bx2,by2,()=>Ci(c,bx2,by2-S2*.03,S2*.04,k%3?'#3fa860':'#2f8a3f'))}};
  const mail=()=>{const mx=x-S2*.06,my=y+d+S2*.22;withBB(c,mx,my,()=>{Rc(c,mx-S2*.008,my-S2*.08,S2*.016,S2*.08,'#6b4a30');Rc(c,mx-S2*.03,my-S2*.11,S2*.06,S2*.035,['#3d8bfd','#e5484d','#333'][i%3])})};
@@ -2640,18 +2640,22 @@ function flame(c,x,y,r,t){A(c,x,y);const f=1+Math.sin(t*20+x)*.12;c.fillStyle='#
 const ROOF=[['#d9a441','#b5852a'],['#9b5de5','#7a3fc4'],['#2a9d8f','#1f7a6f'],['#e76f51','#c0533a'],['#6d597a','#52425c'],['#b56576','#8f4d5c'],['#7f8c3a','#626d2b'],['#355070','#263a52'],['#a3423c','#7d302b'],['#d4a373','#b0845a'],['#e0603f','#b9472c'],['#e58a3c','#bf6a26'],['#8d7bc4','#6d5ca3'],['#5e8fc9','#4571a8'],['#c75a5a','#a04343'],['#4f8a5b','#3b6b45'],['#5b5f66','#43474d'],['#7a5638','#5e4029'],['#3c8c8c','#2c6b6b'],['#3a3a3a','#262626'],['#c4622d','#9c4a1f'],['#56708f','#415670'],['#b58d3a','#8f6d25'],['#9b4f7a','#7a3b5f']];
 const HWALL=['#ffb4a2','#cdb4db','#bde0fe','#a2d2ff','#ffc8dd','#caffbf','#fdffb6','#9bf6ff','#ffadad','#ffd6a5','#e9c46a','#f4a261','#84a59d','#f28482','#b5838d','#6d9dc5','#c9ada7','#a5a58d','#ddbea9','#ffe8d6','#b7e4c7','#ffcad4','#d0f4de','#fcf6bd','#6fa8dc','#e06666','#f6b26b','#93c47d','#8e7cc3','#c27ba0','#ffd966','#76a5af','#ea9999','#b4a7d6','#f6eedd','#f0dcc8','#eef3f7','#fbf3e4','#ffffff','#ffe0e6','#e0f0ff','#e6f5d9','#fff1c1','#e8def8','#ffd9c2','#d7efe9','#c9d8e8','#f4cccc','#fde9b8','#b6d7a8','#a4c2f4','#e6b8af','#7d9bb5','#c9a27e','#9fc5a8','#f9cb9c'];
 // The game picks a random look for every building, and a new one each time it grows a level.
-function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1),q=(hh(i*3+l,2)*3)|0;
- const r=ROOF[(v*ROOF.length)|0],r2=ROOF[(((v*ROOF.length)|0)+5)%ROOF.length],r3=ROOF[(((v*ROOF.length)|0)+9)%ROOF.length];
+/* neighbour-aware variety: each square takes its random pick unless a neighbour already has it, then moves on to the next unused one */
+const NVAR=new Map();function nVar(i,k,n){const key=k*1000+n;let A=NVAR.get(key);if(!A||A.length!==N){A=new Int16Array(N);const raw=j=>(hh(j,k)*n)|0;
+  for(let j=0;j<N;j++){const x=j%COLS,y=(j/COLS)|0,used=new Set();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=COLS||yy>=ROWS)continue;const m=yy*COLS+xx;used.add(m<j?A[m]:raw(m))}
+   let v=raw(j);for(let q=0;q<n&&used.has(v);q++)v=(v+1+((hh(j,k+7)*3)|0))%n;A[j]=v}NVAR.set(key,A)}return A[i]}
+function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1),q=(hh(i*3+l,2)*3)|0,ri=z===1&&!dn?nVar(i,1,ROOF.length):(v*ROOF.length)|0;
+ const r=ROOF[ri],r2=ROOF[(ri+5)%ROOF.length],r3=ROOF[(ri+9)%ROOF.length];
  const sideWins=(bx,by,w,d,h,cols,rows)=>wins(c,bx+w*.06,by+d-h+h*.08,w*.88,h*.84,cols,rows);
  if(l===4&&z===1&&!dn){ // landmark mansion; other landmarks use the normal tower designs at full height so a valuable district is not all one building
   {Rc(c,x,y,S,S,'#6fcf55');c.strokeStyle='#2f8a3f';c.lineWidth=Math.max(1,S*.06);c.strokeRect(x+S*.04,y+S*.04,S*.92,S*.92);
    {const my=(hh(i,605)*3)|0;if(my===0)RR(c,x+S*.1,y+S*.08,S*.36,S*.18,S*.05,'#47b3ea');else if(my===1){Rc(c,x+S*.08,y+S*.07,S*.4,S*.2,'#4f9a3f');Rc(c,x+S*.1,y+S*.09,S*.36,S*.16,'#e8dcc0');for(let k=0;k<4;k++)shrub(c,x+S*(.13+k*.1),y+S*.17,S*.03,['#ff8fa3','#c38bff','#f5c518','#ffffff'][k])}else for(const [fx,fy] of [[.12,.12],[.26,.1],[.4,.14]])treeAt(c,x+S*fx,y+S*fy,S*.08,2)}Ci(c,x+S*.78,y+S*.18,S*.08,'#bfb6a5');Ci(c,x+S*.78,y+S*.18,S*.05,'#64b8ec');
-   yardFence(c,x,y,S,S,S,3,x+S*.42,x+S*.58);{const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}}house(c,x+S*.3,y+S*.55,S*.38,S*.2,S*.22,'#fffaf0','#7a5cd6','#5d43ad');treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
+   yardFence(c,x,y,S,S,S,3,x+S*.42,x+S*.58);{const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}}{const MW=['#fffaf0','#f3ead8','#e8dcc8','#dfe7ef','#f2e2e2','#e6eee0','#d9c3a5','#c9b8a8'];lhouse(c,x+S*.28,y+S*.52,S*.42,S*.24,S*.2,MW[nVar(i,23,MW.length)],r[0],r[1],i,3,t)}treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
   return}
  if(z===1&&dn){ // high density: apartment buildings in many styles
   Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');zprops(c,'apt',x,y,S,i,t);zmore(c,'apt',x,y,S,i,t,l);treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
  else if(z===1){ // low density: a house with a yard, a driveway and maybe a pool, playground or dog
-  const wall=HWALL[(hh(i,23)*HWALL.length)|0],k2=hh(i,21);
+  const wall=HWALL[nVar(i,23,HWALL.length)],k2=hh(i,21);
   const k3=hh(i,604),yard=l>=2&&k3<(M.lval[i]>70?.3:.12)?'pool':fm&&k2>.5?'play':['veg','flowers','trees','garden','play','tramp','veg','flowers','trees'][(k2*9)|0]; /* not everyone wants a pool: vegetable plots, flower beds or just trees */
   Rc(c,x+S*.02,y+S*.02,S*.96,S*.96,LAWNC[(hh(i,600)*LAWNC.length)|0]);if(hh(i,603)<.35)for(let k=1;k<4;k+=2)Rc(c,x+S*.03,y+S*k*.24,S*.94,S*.24,'rgba(255,255,255,.07)');
   Rc(c,x+S*.74,y+S*.6,S*.12,S*.4,'#c4c6c9'); // driveway
