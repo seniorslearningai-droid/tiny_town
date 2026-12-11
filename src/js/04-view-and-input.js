@@ -1,4 +1,5 @@
-let dirtyT=0;function dirty(){INDC.clear();fixLots();utilities();railNet();maps();portsScan();ui()}
+/* during a month step the heavy recount (power, rail, maps, zones, panels) runs once at the end instead of after every change; lots still merge straight away */
+let dirtyT=0,INTICK=0,DIRTYQ=0;function dirty(){WV++;INDC.clear();fixLots();if(INTICK){DIRTYQ=1;return}if(typeof UV==='number')UV++;utilities();railNet();maps();portsScan();ui()}
 
 /* ---------- camera & input ---------- */
 let W=0,H=0,dpr=1,S=20,ox=0,oy=0,hover=null,drag=null,insp=-1;
@@ -111,11 +112,11 @@ const Rc=(c,x,y,w,h,f)=>{c.fillStyle=f;prim(c,x+w/2,y+h/2,()=>c.fillRect(x,y,w,h
 const Ci=(c,x,y,r,f)=>{c.fillStyle=f;prim(c,x,y,()=>{c.beginPath();c.arc(x,y,Math.max(.5,r),0,7);c.fill()})};
 const RR=(c,x,y,w,h,r,f)=>{c.fillStyle=f;prim(c,x+w/2,y+h/2,()=>{c.beginPath();c.roundRect(x,y,w,h,Math.max(0,r));c.fill()})};
 const SHD=new Map();function shade(col,k){if(col[0]!=="#")return col;const key=col+k;let r=SHD.get(key);if(r)return r;let h=col.slice(1);if(h.length===3)h=[...h].map(q=>q+q).join('');
- const n=parseInt(h,16),f=v=>Math.round(clamp(k<0?v*(1+k):v+(255-v)*k,0,255));r=`rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`;SHD.set(key,r);return r}
+ const n=parseInt(h,16),f=v=>Math.round(clamp(k<0?v*(1+k):v+(255-v)*k,0,255));r=`rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`;if(SHD.size>20000)SHD.clear();SHD.set(key,r);return r}
 let TINT=null;const ZTN=[null,'#2fae55','#2f7df0','#e8b81c'],MIXC=new Map();
 function mix(col,tc,a){if(!tc||!col||col[0]!=='#')return col||'#999999';const k=col+tc+a;let r=MIXC.get(k);if(r)return r;
  const hx=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(q=>q+q).join('');const n=parseInt(h,16);return [n>>16,(n>>8)&255,n&255]},A=hx(col),B2=hx(tc);
- r='#'+A.map((v,i)=>Math.round(v*(1-a)+B2[i]*a).toString(16).padStart(2,'0')).join('');MIXC.set(k,r);return r}
+ r='#'+A.map((v,i)=>Math.round(v*(1-a)+B2[i]*a).toString(16).padStart(2,'0')).join('');if(MIXC.size>20000)MIXC.clear();MIXC.set(k,r);return r}
 function poly(c,p,f){c.fillStyle=f;c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)c.lineTo(p[k][0],p[k][1]);c.closePath();c.fill()}
 const SIDES=(x,y,w,d)=>[[x,y,x+w,y,0,-1],[x+w,y,x+w,y+d,1,0],[x+w,y+d,x,y+d,0,1],[x,y+d,x,y,-1,0]];
 /* inside heavy industry, every big box and tank gets dressed up: siding, high windows, hazard stripes, ladders, vents, weld rings and railings */

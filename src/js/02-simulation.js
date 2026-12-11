@@ -10,13 +10,13 @@ function parkReach(){const seen=new Uint8Array(N);PARKS=[];for(let i=0;i<N;i++){
   for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0;n++;sx+=x+.5;sy+=y+.5;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){if(x+dx<0||x+dx>=COLS||y+dy<0||y+dy>=ROWS)continue;const k=T(x+dx,y+dy);if(!seen[k]&&isPark(k)){seen[k]=1;q.push(k)}}}
   const r=3+Math.sqrt(n)*1.6,v=Math.min(35,4+Math.sqrt(n)*3);PARKS.push({n,r:Math.round(r)});stampFade(M.fun,sx/n,sy/n,r+Math.sqrt(n)/2,v)}} /* 1 square: reach 4.6, fun +7; 16 squares: reach 9.4, +16; 64 squares: reach 16, +28; 100+ squares: reach 19+, +34 */
 let PARKS=[];
-function stampFade(m,cx,cy,r,v){for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<r)m[i]+=v*Math.min(1,1.1*Math.pow(1-d/r,.9))}}
+function stampFade(m,cx,cy,r,v){for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;const ex=x+.5-cx,ey=y+.5-cy,d=Math.sqrt(ex*ex+ey*ey);if(d<r)m[i]+=v*Math.min(1,1.1*Math.pow(1-d/r,.9))}}
 function stamp(m,cx,cy,r,v){
  for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){const i=T(x,y);if(i<0)continue;
-  const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<=r)m[i]+=v*Math.min(1,1.3-d/r)}}
+  const ex=x+.5-cx,ey=y+.5-cy,d=Math.sqrt(ex*ex+ey*ey);if(d<=r)m[i]+=v*Math.min(1,1.3-d/r)}}
 // a softer spread: strongest at the centre, fading gently far beyond the main circle
 function stampSoft(m,cx,cy,r,v){const R=r*1.8,s2=r*.7;for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){const i=T(x,y);if(i<0)continue;
-  const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<=R)m[i]+=v*1.15/(1+(d/s2)*(d/s2))*(1-Math.max(0,d-r)/(R-r)*.5)}}
+  const ex=x+.5-cx,ey=y+.5-cy,d=Math.sqrt(ex*ex+ey*ey);if(d<=R)m[i]+=v*1.15/(1+(d/s2)*(d/s2))*(1-Math.max(0,d-r)/(R-r)*.5)}}
 function isRail(i){return kind[i]===2||kind[i]===1&&xr[i]===1}
 /* share of car trips a station takes off the roads (0.5 to 0.85): longer lines carry people farther, so more of them leave the car at home */
 /* a bigger network reaches further: 65 squares with two stations, +25% for each extra connected station, up to three times */
@@ -66,6 +66,8 @@ function utilities(){
 // what makes a tile valuable: each part is [label, points]
 function resLine(i){const rt=isRet(i),w=wealth(i),e=resEdu(i),r=.5+e/130+Math.pow(w,1.5)*1.3+(rt?.6:0);return '<p class="hint" style="margin:2px 0 6px">'+(rt?'<b>Retirement estate.</b> Far from jobs with a fine view, so wealthy retirees live here. They don\'t commute or need jobs, and pay well from savings and pensions. ':'')+'Residents: <b>'+(w>.75?'wealthy':w>.55?'well-off':w>.35?'middle income':'modest income')+'</b>, <b>'+(e>75?'highly educated':e>50?'well educated':e>25?'some schooling':'little schooling')+'</b>. They pay '+(r/0.72).toFixed(1)+'x the tax of a modest household.</p>'}
 function isRet(i){return kind[i]===3&&zt[i]===1&&!den[i]&&M.work[i]<6&&(M.wnear[i]>.3||elev[i]>=2||M.nat[i]>12)}
+/* the same sum as lvParts, in the same order, without building the list (used every month for every square) */
+function lvSum(i){return 0+20+(isRet(i)?24:0)+Math.min(age[i],120)/12+M.wnear[i]*35+elev[i]*6+M.nat[i]+M.lv[i]*.6+M.fun[i]*.2+M.work[i]*.12+M.shop[i]*.08+M.edu[i]*.18+M.health[i]*.06+M.police[i]*.06-M.ugly[i]*.45-M.pol[i]*.4-M.crime[i]*.3-M.lit[i]*.35-M.traf[i]*.3-Math.min(M.ab[i],50)*.25+(graf[i]?-8:0)}
 function lvParts(i){return [['Base',20],['Quiet retreat for retirees',isRet(i)?24:0],['Established neighbourhood',Math.min(age[i],120)/12],['Waterfront',M.wnear[i]*35],['Hilltop view',elev[i]*6],['Nature view',M.nat[i]],['Nice buildings nearby',M.lv[i]*.6],
  ['Fun nearby',M.fun[i]*.2],['Jobs within reach',M.work[i]*.12],['Shops nearby',M.shop[i]*.08],['Good schools',M.edu[i]*.18],['Health care',M.health[i]*.06],['Police',M.police[i]*.06],
  ['Ugly neighbours',-M.ugly[i]*.45],['Pollution',-M.pol[i]*.4],['Crime',-M.crime[i]*.3],['Litter',-M.lit[i]*.35],['Traffic',-M.traf[i]*.3],['Empty buildings nearby',-Math.min(M.ab[i],50)*.25],['Graffiti',graf[i]?-8:0]]}
@@ -90,18 +92,20 @@ function maps(){
  for(let i=0;i<N;i++)if(kind[i]===3&&anc[i]===i&&lv[i]&&!aban[i]&&zt[i]!==1){const x=i%COLS+lw[i]/2,y=((i/COLS)|0)+lh[i]/2,ar=Math.sqrt(lw[i]*lh[i]);
   stamp(M.work,x,y,9,lv[i]*ar*(den[i]?6:3.5));if(zt[i]===2)stamp(M.shop,x,y,6,lv[i]*ar*(den[i]?5:8))}
  const gp=U.gbShort?15:0;
+ const CL6=[M.police,M.fire,M.edu,M.health,M.fun,M.ugly];
  for(let i=0;i<N;i++){
-  for(const k of ['police','fire','edu','health','fun','ugly'])M[k][i]=clamp(M[k][i],0,100);
+  for(const m of CL6)m[i]=clamp(m[i],0,100);
   M.nat[i]=Math.min(M.nat[i],12);M.work[i]=Math.min(M.work[i],100);M.shop[i]=Math.min(M.shop[i],100);M.lv[i]=Math.min(M.lv[i],60);
   M.edu[i]=Math.min(100,M.edu[i]+eduAll);M.pol[i]=clamp(M.pol[i]+gp+M.traf[i]*.6,0,100);
-  M.lval[i]=clamp(lvParts(i).reduce((a,p)=>a+p[1],0),0,100)}
+  M.lval[i]=clamp(lvSum(i),0,100)}
  // road distance
  M.rd.fill(9);const q=[];for(let i=0;i<N;i++)if(kind[i]===1){M.rd[i]=0;q.push(i)}
  for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0,d=M.rd[j];if(d>=5)continue;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&M.rd[k]>d+1){M.rd[k]=d+1;q.push(k)}}}
 }
 let NUKE=false;
-function tick(){INDC.clear();countFP();
+function tick(){INTICK=1;try{tick0()}finally{INTICK=0;if(DIRTYQ){DIRTYQ=0;dirty();UV--}}}
+function tick0(){INDC.clear();countFP();
  for(let i=0;i<N;i++)if(cons[i])cons[i]--;
  fixLots();utilities();const act=railNet();maps();portsScan();
  if(NUKE)for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===3&&lv[i]&&!tech[i]&&!aban[i]&&anc[i]===i&&M.edu[i]>25&&Math.random()<.04){for(const j of lotT(i))tech[j]=1;dirty()}

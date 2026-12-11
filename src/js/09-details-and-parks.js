@@ -121,7 +121,7 @@ function treeImg(R,part,tp){const k=R+'|'+part+'|'+tp+'|'+DPR;let im=TREEC.get(k
  else if(tp===4){ci(cx,by-R*1.55,R*.9,'#f0a3c0');for(let q=0;q<6;q++)ci(cx+Math.cos(q)*R*.5,by-R*1.55+Math.sin(q*2)*R*.4,R*.16,'#fbd3e2')}
  else if(tp===5){ci(cx,by-R*1.55,R*.92,'#d99a33');ci(cx-R*.3,by-R*1.85,R*.42,'#efc15a')}
  else{ci(cx,by-R*1.5,R*.95,'#2f8a3f');ci(cx-R*.3,by-R*1.8,R*.48,'#46a855')}
- im={cv:cv2,sz,by};TREEC.set(k,im);return im}
+ im={cv:cv2,sz,by};if(TREEC.size>400)TREEC.clear(); /* tree pictures for every zoom level would pile up */TREEC.set(k,im);return im}
 const TTP=[0,0,0,1,1,2,3,3,4,5];
 function treeAt(c,x,y,r,tp){const hk=hh(Math.floor(x*.37)+Math.floor(y*.71)*13,7);if(tp==null)tp=TTP[(hk*TTP.length)|0];
  const R=Math.max(1,Math.round(r*AGEF*.85*(.7+hh(hk*97,8)*.45)*2)/2),p=P(x,y),w=Math.sin(TT*1.3+x*.07+y*.05)*R*.1,b=treeImg(R,0,tp),f=treeImg(R,1,tp),x0=p[0]-b.sz/2,y0=p[1]-b.by;

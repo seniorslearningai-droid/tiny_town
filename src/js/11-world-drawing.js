@@ -83,14 +83,9 @@ function order(){if(ORD&&ORDA===ANG)return ORD;ORDA=ANG;const co=Math.cos(ANG),s
  for(let i=0;i<N;i++)DEP[i]=si*(i%COLS+.5)+co*(((i/COLS)|0)+.5);ORD=Array.from({length:N},(_,i)=>i).sort((a,b)=>DEP[a]-DEP[b]);return ORD}
 // a big building is drawn when we reach its front-most tile
 const frontT=(x,y,w,h)=>{let best=-1,bd=-1e9;for(const [a,b] of [[x,y],[x+w-1,y],[x,y+h-1],[x+w-1,y+h-1]]){const j=T(a,b);if(j>=0&&DEP[j]>bd){bd=DEP[j];best=j}}return best};
-function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear();
- if(HELD.size){let mx=0,my=0;for(const k of HELD){mx+=PANK[k][0];my+=PANK[k][1]}const v=Math.min(dt,50)*.75;ox+=mx*v;oy+=my*v}
- const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;while(acc>=iv){acc-=iv;tick()}}
- NIGHT=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
- DPR=dpr;if(W>0&&!(S>1&&isFinite(ox)&&isFinite(oy)))fit();
- if(ANG!==ANGT){setG(viewM());const w=unP(W/2,H/2),d=ANGT-ANG;ANG=Math.abs(d)<.004?ANGT:ANG+d*Math.min(1,dt/120);setG(viewM());const p=P(w[0],w[1]);ox+=W/2-p[0];oy+=H/2-p[1]}
- setG(viewM());
- const c=ctx;BOXES=[];BBM=null;setM(c,SCR);c.fillStyle=NIGHT?'#173a5c':'#2f7fb8';c.fillRect(0,0,W,H);
+/* the city itself, without anything that sits on top (coins, warnings, overlays, the tool preview) */
+function drawWorld(c,t){
+ BOXES=[];BBM=null;setM(c,SCR);c.fillStyle=NIGHT?'#173a5c':'#2f7fb8';c.fillRect(0,0,W,H);
  box3(c,0,0,COLS*S,ROWS*S,-S*.6,S*.6,'#b9c46b','#a07a52',0);setM(c,GM);
  for(let i=0;i<N;i++){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);VIS[i]=p[0]>-S*4&&p[0]<W+S*4&&p[1]>-S*3&&p[1]<H+S*8?1:0}
  const ord=order();VG=GM;
@@ -143,11 +138,38 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear
   if(kind[i]===1&&!den[i]&&!ter[i]&&!xr[i]&&S>6)streetTrees(c,i,px,py,S,1);
   if(kind[i]===1&&xr[i]&&den[i]===2)spr(c,()=>railBridge(c,i,px,py,S));
   if(prot[i]&&kind[i]===1&&S>7)protesters(c,px,py,S,t,i)}
- while(PQ.length)runQ(c,PQ.shift());DEFD.clear();setG(VG);setM(c,GM);
+ while(PQ.length)runQ(c,PQ.shift());DEFD.clear();setG(VG);setM(c,GM);}
+function liveMovers(c,t){const ord=order();
  portMovers(c,t);setG(VG);setM(c,GM);
  for(const i of ord)if(VIS[i]&&fire[i]){const px=(i%COLS)*S,py=((i/COLS)|0)*S;setG(tileG(i));
-  withBB(c,px+S*.5,py+S*.75,()=>{flame(c,px+S*.35,py+S*.55,S*.18,t);flame(c,px+S*.65,py+S*.45,S*.15,t+1);smoke(c,px+S*.5,py+S*.2,S,t,'#555')})}
- if(NIGHT){setM(c,SCR);c.fillStyle='rgba(10,16,48,.5)';c.fillRect(0,0,W,H);c.fillStyle='#ffd66b';for(const [m,a,b,w,h] of LIT){if(m!==CURM)setM(c,m);c.fillRect(a,b,w,h)}}
+  withBB(c,px+S*.5,py+S*.75,()=>{flame(c,px+S*.35,py+S*.55,S*.18,t);flame(c,px+S*.65,py+S*.45,S*.15,t+1);smoke(c,px+S*.5,py+S*.2,S,t,'#555')})}}
+function nightShade(c){
+ if(NIGHT){setM(c,SCR);c.fillStyle='rgba(10,16,48,.5)';c.fillRect(0,0,W,H);c.fillStyle='#ffd66b';for(const [m,a,b,w,h] of LIT){if(m!==CURM)setM(c,m);c.fillRect(a,b,w,h)}}}
+function calcVIS(){for(let i=0;i<N;i++){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);VIS[i]=p[0]>-S*4&&p[0]<W+S*4&&p[1]>-S*3&&p[1]<H+S*8?1:0}}
+/* zoomed out, the whole city is drawn once into a picture and that picture is shown each frame, so a wide view stays smooth.
+   It is redrawn straight away when the player changes the city, and at most a few times a second as the city grows by itself.
+   Planes and fires still move on top. Zoomed in, the city is drawn live as before. */
+let WV=0,UV=0;const WC={cv:null,key:'',dx:0,dy:0,at:0,wv:-1,uv:-1},WCMAX=16;
+function wcDrop(){if(WC.cv){WC.cv.width=WC.cv.height=0;WC.cv=null}WC.key=''}
+function worldCache(c,t,now){if(!(S<=WCMAX&&ANG===ANGT&&!FLATV&&W>0)){wcDrop();return false}
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [a,b] of [[0,0],[COLS*S,0],[0,ROWS*S],[COLS*S,ROWS*S]]){const p=P(a,b);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+ x0-=S*4;x1+=S*4;y0-=S*18;y1+=S*4;const bw=Math.ceil(x1-x0),bh=Math.ceil(y1-y0);if(bw*DPR>8192||bh*DPR>8192||bw*bh*DPR*DPR>16e6){wcDrop();return false} /* keep the picture under about 64 MB */
+ const key=[S,ANG,NIGHT,DPR,bw,bh].join();
+ if(key!==WC.key||WC.uv!==UV||WC.wv!==WV&&now-WC.at>400){if(!WC.cv)WC.cv=document.createElement('canvas');const cc=WC.cv,cw=Math.ceil(bw*DPR),ch=Math.ceil(bh*DPR);if(cc.width!==cw||cc.height!==ch){cc.width=cw;cc.height=ch}const g=cc.getContext('2d');
+  const sv=[ox,oy,W,H];ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());try{drawWorld(g,t);nightShade(g)}finally{[ox,oy,W,H]=sv;setG(viewM())}
+  WC.key=key;WC.uv=UV;WC.wv=WV;WC.at=now;WC.dx=x0-ox;WC.dy=y0-oy}
+ setM(c,SCR);c.fillStyle=NIGHT?'#173a5c':'#2f7fb8';c.fillRect(0,0,W,H);c.setTransform(1,0,0,1,0,0);c.drawImage(WC.cv,Math.round((ox+WC.dx)*DPR),Math.round((oy+WC.dy)*DPR));
+ BOXES=[];BBM=null;VG=GM;setM(c,GM);return true}
+
+function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear();
+ if(HELD.size){let mx=0,my=0;for(const k of HELD){mx+=PANK[k][0];my+=PANK[k][1]}const v=Math.min(dt,50)*.75;ox+=mx*v;oy+=my*v}
+ const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;while(acc>=iv){acc-=iv;tick();WV++}}
+ NIGHT=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
+ DPR=dpr;if(W>0&&!(S>1&&isFinite(ox)&&isFinite(oy)))fit();
+ if(ANG!==ANGT){setG(viewM());const w=unP(W/2,H/2),d=ANGT-ANG;ANG=Math.abs(d)<.004?ANGT:ANG+d*Math.min(1,dt/120);setG(viewM());const p=P(w[0],w[1]);ox+=W/2-p[0];oy+=H/2-p[1]}
+ setG(viewM());
+ const c=ctx;
+ if(worldCache(c,t,now)){calcVIS();liveMovers(c,t)}else{drawWorld(c,t);liveMovers(c,t);nightShade(c)}
  scr(c,()=>drawCoins(c,S));
  LIT=null;
  if(FW.length||now<FWEND)scr(c,()=>drawFW(c,now));
