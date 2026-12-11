@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13n</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13o</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2578,7 +2578,9 @@ const PARKG='#62b956';
 /* park boundary: one wall round the whole park area (no walls between neighbouring park squares). Each park area is either a stone wall
    with coping and piers, or wrought-iron railings with spear tips on a stone plinth. Gates with grand piers sit where the wall meets a road. */
 const PKS=new Set(PKOPT.map(o=>o[0])),isPark=j=>j>=0&&(kind[j]===6||kind[j]===4&&PKS.has(blds[bid[j]]?.t)),isRoad=j=>j>=0&&kind[j]===1;
-function parkStyle(tx,ty){let mx=tx,my=ty;for(let k=0;k<30;k++){if(isPark(T(mx-1,my)))mx--;else if(isPark(T(mx,my-1)))my--;else break}return [hh(mx*31+my*17,88)<.45,mx*31+my*17]} /* walk to a corner so the whole park shares one style */
+const PSC=new Map();function parkStyle(tx,ty){const j0=T(tx,ty);let root=PSC.get(j0);if(root==null){const q=[j0],seen=new Set([j0]);root=j0; /* the whole connected park shares one style, keyed on its lowest square */
+ for(let h=0;h<q.length;h++){const j=q[h];if(j<root)root=j;const x=j%COLS,y=(j/COLS)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){if(x+dx<0||x+dx>=COLS||y+dy<0||y+dy>=ROWS)continue;const k=T(x+dx,y+dy);if(!seen.has(k)&&isPark(k)){seen.add(k);q.push(k)}}}
+ for(const j of seen)PSC.set(j,root)}const mx=root%COLS,my=(root/COLS)|0;return [hh(mx*31+my*17,88)<.45,mx*31+my*17]}
 function parkGate(tx,ty,dx,dy){const ex=dy?1:0,ey=dx?1:0,ok=(px,py)=>isPark(T(px,py))&&isRoad(T(px+dx,py+dy));let s0=0,s1=0;
  while(s0<12&&ok(tx-ex*(s0+1),ty-ey*(s0+1)))s0++;while(s1<12&&ok(tx+ex*(s1+1),ty+ey*(s1+1)))s1++;const n=s0+s1+1,mid=(n-1)>>1;return ((s0-mid)%4+4)%4===0}
 function parkFence(c,b,front,W){const [stone,sd]=parkStyle(b.x,b.y),bs=b.s||B[b.t].s,iron='#1f2a26',gold='#c9a227',lw=Math.max(1,W*.02),
@@ -3368,7 +3370,7 @@ function order(){if(ORD&&ORDA===ANG)return ORD;ORDA=ANG;const co=Math.cos(ANG),s
  for(let i=0;i<N;i++)DEP[i]=si*(i%COLS+.5)+co*(((i/COLS)|0)+.5);ORD=Array.from({length:N},(_,i)=>i).sort((a,b)=>DEP[a]-DEP[b]);return ORD}
 // a big building is drawn when we reach its front-most tile
 const frontT=(x,y,w,h)=>{let best=-1,bd=-1e9;for(const [a,b] of [[x,y],[x+w-1,y],[x,y+h-1],[x+w-1,y+h-1]]){const j=T(a,b);if(j>=0&&DEP[j]>bd){bd=DEP[j];best=j}}return best};
-function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;
+function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear();
  if(HELD.size){let mx=0,my=0;for(const k of HELD){mx+=PANK[k][0];my+=PANK[k][1]}const v=Math.min(dt,50)*.75;ox+=mx*v;oy+=my*v}
  const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;while(acc>=iv){acc-=iv;tick()}}
  NIGHT=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
