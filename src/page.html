@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinytown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*@STYLE@*/
+</style></head><body>
+<header class="top">
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16m</small></div>
+ <div class="stats">
+  <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
+  <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
+  <div class="st"><span>People</span><b id="sPop">0</b></div>
+  <div class="st" title="Reach the next rank for a cash grant and new buildings"><span>Next goal</span><b id="sGoal">Village at 300</b><i class="hbar"><i id="gFill" style="background:#ffd23f"></i></i></div>
+  <div class="st stclick" id="happyBox" title="Click to see what makes people happy or unhappy" role="button" tabindex="0"><span>Happiness ›</span><b id="sHappy">–</b><i class="hbar"><i id="hFill"></i></i></div>
+ </div>
+ <div class="speed" role="group" aria-label="Game speed">
+  <button data-sp="0">Pause</button><button data-sp="1">1×</button><button data-sp="2">3×</button><button data-sp="3">10×</button><button data-sp="4">30×</button>
+ </div>
+ <div class="speed"><button id="citiesBtn" class="hot" title="Save, load and download cities">💾 Save</button><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="restartBtn">Restart</button><button id="newBtn">New city</button><button id="fsBtn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">⛶</button></div>
+</header>
+<main class="game">
+ <aside class="tools">
+  <div class="tabs" id="tabs"></div>
+  <div class="tlist" id="tlist"></div>
+  <div class="tinfo" id="tinfo"></div>
+ </aside>
+ <section class="mapwrap" id="wrap">
+  <canvas id="map" aria-label="City map"></canvas>
+  <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" class="sm">Fit</button><button id="zFlat" class="sm" title="Flat view: zoned buildings lie flat so you can see under them (F)">Flat</button><button id="rL" aria-label="Rotate view left" title="Rotate left (Q)">⟲</button><button id="rR" aria-label="Rotate view right" title="Rotate right (E)">⟳</button></div>
+  <div class="inspect" id="inspect" hidden></div>
+  <div class="ticker" id="tickBox"><button type="button" class="advbtn" id="advBtn" title="Get help with this">💡 Advisor</button><span id="ticker">Draw a road, then zone some homes next to it.</span><button type="button" class="advbtn ghost" id="advMore">How to fix ›</button></div>
+  <div id="cele" hidden></div><div id="toast" role="status"></div>
+ </section>
+ <aside class="side">
+  <section><h2>What people want</h2>
+   <div class="demand">
+    <div class="dcol"><div class="dbar"><b id="dR"></b></div><span>Residential</span></div>
+    <div class="dcol"><div class="dbar"><b id="dC"></b></div><span>Commercial</span></div>
+    <div class="dcol"><div class="dbar"><b id="dI"></b></div><span>Industrial</span></div>
+   </div></section>
+  <section class="util"><h2>Utilities</h2><div id="util"></div></section>
+  <section><h2>Taxes</h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
+   <p class="hint">Raising taxes brings in more money right away, but over the next year or two people and firms drift away and income falls. Cutting taxes costs money at first, then the city grows and earns it back.</p><p class="hint" id="taxOk"></p></section>
+  <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $20,000</button><p class="hint" id="loanHint">Pay back $220 a month for 10 years.</p></section>
+  <section><h2>City</h2><dl class="kv" id="kv"></dl></section>
+  <section><h2>Map view</h2><div class="ovl" id="ovl"></div></section>
+  <section><h2>News</h2><ul class="news" id="news"></ul></section>
+ </aside>
+</main>
+<div class="modal" id="cities" hidden><div class="card cities" role="dialog" aria-modal="true" aria-labelledby="cT"><h2 id="cT">Save and load cities</h2>
+ <div class="row sv"><input id="cName" maxlength="40" placeholder="Name this city" aria-label="City name"><button class="go" id="cSave">Save</button></div>
+ <p class="hint" id="cLast"></p>
+ <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser, and your current city saves itself automatically. Use <b>Download file</b> now and then to keep a copy on your computer.</p>
+ <div class="row"><button id="cExport">Download file</button><button id="cImport">Open file</button><input type="file" id="cFile" accept=".json,application/json" hidden></div>
+ <div class="row"><button id="cClose">Close</button></div></div></div>
+<div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT"><h2 id="aT"></h2><p id="aP"></p><div id="aF" class="advf"></div><ol id="aL"></ol>
+ <div class="row advacts" id="aActs"></div><div class="row"><button id="aNo">Close</button><button class="go" id="aMap" hidden>Show on map</button></div></div></div>
+<div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT"></h2><p id="mP"></p>
+ <div class="row"><button id="mNo">Keep playing</button><button class="go" id="mYes"></button></div></div></div>
+<script>
+/*@SCRIPT@*/
+</script>
+</body></html>
