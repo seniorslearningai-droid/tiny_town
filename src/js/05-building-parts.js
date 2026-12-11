@@ -44,7 +44,8 @@ function saw(c,x,y,w,d,h,n,roof,glass,wall){roof=tc_(roof);box3(c,x,y,w,d,0,h,wa
   if(GM[1]>0){sl();gl()}else{gl();sl()}
   const ey=GM[3]>0?y+d:y;poly(c,[P(x0,ey,h),P(x1,ey,h),P(x1,ey,h+r)],shade(wall[0]==='#'?wall:'#c8bfae',-.15))}}
 // big doors on the visible walls of a box
-function doors(c,x,y,w,d,h,n,col){for(const m of faceMs({x,y,w,d})){setM(c,m);c.fillStyle=col;for(let k=0;k<n;k++){const a=x+(k+.2)*w/n;c.fillRect(a,y+d-h*.62,w/n*.6,h*.62)}}CURM=null}
+function doors(c,x,y,w,d,h,n,col){for(const m of faceMs({x,y,w,d})){setM(c,m);c.fillStyle=col;for(let k=0;k<n;k++){const a=x+(k+.2)*w/n;c.fillRect(a,y+d-h*.62,w/n*.6,h*.62)}
+ if(S>=18){const tn=Math.max(.5,S*.008);for(let k=0;k<n;k++){const a=x+(k+.2)*w/n,dw=w/n*.6,top=y+d-h*.62;c.fillStyle='rgba(0,0,0,.16)';for(let s=1;s<6;s++)c.fillRect(a,top+s*h*.62/6,dw,tn);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(a-tn*2,top-tn*2,dw+tn*4,tn*2);c.fillRect(a-tn*2,top,tn*2,h*.62);c.fillRect(a+dw,top,tn*2,h*.62)}c.fillStyle=col}}CURM=null}
 const CONT=['#f15bb5','#00bbf9','#fee440','#9b2226','#6a994e','#bc4749','#5e548e','#ffffff','#e5484d','#3d8bfd','#3fb85c','#e8a91c','#7a5cd6','#14a3a3','#ff6b4a','#2f4f8f'];
 function truck(c,x,y,S,col,vert){if(vert){box3(c,x,y,S*.13,S*.34,0,S*.12,'#f2f2f2',col,1);box3(c,x,y+S*.36,S*.13,S*.1,0,S*.1,col,shade(col,-.2),0)}
  else{box3(c,x,y,S*.34,S*.13,0,S*.12,'#f2f2f2',col,1);box3(c,x+S*.36,y,S*.1,S*.13,0,S*.1,col,shade(col,-.2),0)}}
@@ -316,7 +317,9 @@ function shopLot0(c,a,x,y,W,H,S,t){const sty=(hh(a,94)*5)|0;if(sty>=3){shopLotX(
 function gable(c,x,y,w,d,z,rh,roof,roof2,wall){if(TINT){roof=mix(roof,TINT,.28);roof2=mix(roof2,TINT,.28)}const e=w*.05,ym=y+d/2,z2=z+rh,x0=x-e,x1=x+w+e,y0=y-e*.7,y1=y+d+e*.7;
  const Fs=[[[x0,y0,z],[x1,y0,z],[x1,ym,z2],[x0,ym,z2],0,-1],[[x0,y1,z],[x1,y1,z],[x1,ym,z2],[x0,ym,z2],0,1],[[x,y,z],[x,y+d,z],[x,ym,z2],null,-1,0],[[x+w,y,z],[x+w,y+d,z],[x+w,ym,z2],null,1,0]];
  const dp=q=>{let t2=0,n=0;for(let k=0;k<4;k++)if(q[k]){t2+=GM[1]*q[k][0]+GM[3]*q[k][1];n++}return t2/n};Fs.sort((a,b)=>dp(a)-dp(b));
- for(const q of Fs){const pts=q.slice(0,4).filter(Boolean).map(p=>P(p[0],p[1],p[2])),front=GM[1]*q[4]+GM[3]*q[5]>0,sx=GM[0]*q[4]+GM[2]*q[5];poly(c,pts,q[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx))}}
+ for(const q of Fs){const pts=q.slice(0,4).filter(Boolean).map(p=>P(p[0],p[1],p[2])),front=GM[1]*q[4]+GM[3]*q[5]>0,sx=GM[0]*q[4]+GM[2]*q[5];poly(c,pts,q[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx));
+  if(q[3]&&S>=16){const L=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],n=Math.max(3,Math.min(7,Math.round(rh/S*12)));c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=Math.max(.6,S*.01);c.beginPath();for(let k=1;k<n;k++){const f=k/n,p=L(pts[0],pts[3],f),r=L(pts[1],pts[2],f);c.moveTo(p[0],p[1]);c.lineTo(r[0],r[1])}c.stroke();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=Math.max(.8,S*.018);c.beginPath();c.moveTo(pts[0][0],pts[0][1]);c.lineTo(pts[1][0],pts[1][1]);c.stroke()}}
+ if(S>=16){const a=P(x0,ym,z2),b=P(x1,ym,z2);c.strokeStyle=shade(roof,.12);c.lineWidth=Math.max(1,S*.025);c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.lineCap='butt'}}
 // coloured fill rectangles on the visible faces of a box (panels, bands, logs, bracing)
 function faceDo(c,x,y,w,d,fn){for(const m of faceMs({x,y,w,d})){setM(c,m);fn(m)}setM(c,SCR)} /* back to screen space so roofs drawn next land in the right place */
 

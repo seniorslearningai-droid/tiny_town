@@ -121,7 +121,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @keyframes mflash{50%{opacity:.25}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16w</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16x</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1293,7 +1293,8 @@ function saw(c,x,y,w,d,h,n,roof,glass,wall){roof=tc_(roof);box3(c,x,y,w,d,0,h,wa
   if(GM[1]>0){sl();gl()}else{gl();sl()}
   const ey=GM[3]>0?y+d:y;poly(c,[P(x0,ey,h),P(x1,ey,h),P(x1,ey,h+r)],shade(wall[0]==='#'?wall:'#c8bfae',-.15))}}
 // big doors on the visible walls of a box
-function doors(c,x,y,w,d,h,n,col){for(const m of faceMs({x,y,w,d})){setM(c,m);c.fillStyle=col;for(let k=0;k<n;k++){const a=x+(k+.2)*w/n;c.fillRect(a,y+d-h*.62,w/n*.6,h*.62)}}CURM=null}
+function doors(c,x,y,w,d,h,n,col){for(const m of faceMs({x,y,w,d})){setM(c,m);c.fillStyle=col;for(let k=0;k<n;k++){const a=x+(k+.2)*w/n;c.fillRect(a,y+d-h*.62,w/n*.6,h*.62)}
+ if(S>=18){const tn=Math.max(.5,S*.008);for(let k=0;k<n;k++){const a=x+(k+.2)*w/n,dw=w/n*.6,top=y+d-h*.62;c.fillStyle='rgba(0,0,0,.16)';for(let s=1;s<6;s++)c.fillRect(a,top+s*h*.62/6,dw,tn);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(a-tn*2,top-tn*2,dw+tn*4,tn*2);c.fillRect(a-tn*2,top,tn*2,h*.62);c.fillRect(a+dw,top,tn*2,h*.62)}c.fillStyle=col}}CURM=null}
 const CONT=['#f15bb5','#00bbf9','#fee440','#9b2226','#6a994e','#bc4749','#5e548e','#ffffff','#e5484d','#3d8bfd','#3fb85c','#e8a91c','#7a5cd6','#14a3a3','#ff6b4a','#2f4f8f'];
 function truck(c,x,y,S,col,vert){if(vert){box3(c,x,y,S*.13,S*.34,0,S*.12,'#f2f2f2',col,1);box3(c,x,y+S*.36,S*.13,S*.1,0,S*.1,col,shade(col,-.2),0)}
  else{box3(c,x,y,S*.34,S*.13,0,S*.12,'#f2f2f2',col,1);box3(c,x+S*.36,y,S*.1,S*.13,0,S*.1,col,shade(col,-.2),0)}}
@@ -1565,7 +1566,9 @@ function shopLot0(c,a,x,y,W,H,S,t){const sty=(hh(a,94)*5)|0;if(sty>=3){shopLotX(
 function gable(c,x,y,w,d,z,rh,roof,roof2,wall){if(TINT){roof=mix(roof,TINT,.28);roof2=mix(roof2,TINT,.28)}const e=w*.05,ym=y+d/2,z2=z+rh,x0=x-e,x1=x+w+e,y0=y-e*.7,y1=y+d+e*.7;
  const Fs=[[[x0,y0,z],[x1,y0,z],[x1,ym,z2],[x0,ym,z2],0,-1],[[x0,y1,z],[x1,y1,z],[x1,ym,z2],[x0,ym,z2],0,1],[[x,y,z],[x,y+d,z],[x,ym,z2],null,-1,0],[[x+w,y,z],[x+w,y+d,z],[x+w,ym,z2],null,1,0]];
  const dp=q=>{let t2=0,n=0;for(let k=0;k<4;k++)if(q[k]){t2+=GM[1]*q[k][0]+GM[3]*q[k][1];n++}return t2/n};Fs.sort((a,b)=>dp(a)-dp(b));
- for(const q of Fs){const pts=q.slice(0,4).filter(Boolean).map(p=>P(p[0],p[1],p[2])),front=GM[1]*q[4]+GM[3]*q[5]>0,sx=GM[0]*q[4]+GM[2]*q[5];poly(c,pts,q[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx))}}
+ for(const q of Fs){const pts=q.slice(0,4).filter(Boolean).map(p=>P(p[0],p[1],p[2])),front=GM[1]*q[4]+GM[3]*q[5]>0,sx=GM[0]*q[4]+GM[2]*q[5];poly(c,pts,q[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx));
+  if(q[3]&&S>=16){const L=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],n=Math.max(3,Math.min(7,Math.round(rh/S*12)));c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=Math.max(.6,S*.01);c.beginPath();for(let k=1;k<n;k++){const f=k/n,p=L(pts[0],pts[3],f),r=L(pts[1],pts[2],f);c.moveTo(p[0],p[1]);c.lineTo(r[0],r[1])}c.stroke();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=Math.max(.8,S*.018);c.beginPath();c.moveTo(pts[0][0],pts[0][1]);c.lineTo(pts[1][0],pts[1][1]);c.stroke()}}
+ if(S>=16){const a=P(x0,ym,z2),b=P(x1,ym,z2);c.strokeStyle=shade(roof,.12);c.lineWidth=Math.max(1,S*.025);c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.lineCap='butt'}}
 // coloured fill rectangles on the visible faces of a box (panels, bands, logs, bracing)
 function faceDo(c,x,y,w,d,fn){for(const m of faceMs({x,y,w,d})){setM(c,m);fn(m)}setM(c,SCR)} /* back to screen space so roofs drawn next land in the right place */
 
@@ -2480,7 +2483,7 @@ function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
   D.add(X(.5),Y(.25),()=>{for(const [fx,fy] of [[.4,.15],[.6,.15],[.4,.32],[.6,.32]])seg(c,P(X(fx),Y(fy),0),P(X(fx),Y(fy),W*.18),'#c0392b',Math.max(1,S*.03));box3(c,X(.37),Y(.12),W*.26,W*.23,W*.18,W*.03,'#c0392b','#a93226',0);box3(c,X(.4),Y(.15),W*.2,W*.17,W*.21,W*.06,'#2f6b4a','#24553a',0)});
   still('panda',.4,.55,1,.85,0);still('panda',.62,.62,-1,.7,2);wander('panda',.55,.45,.06,.03,.05,1,.6);walk();sign('PANDAS')}}
 /* ---------- utility zones: power, water, sewage and waste grow in stages; bigger zones give more, and a more educated city builds cleaner ---------- */
-let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:675,wa:495,sw:443,gb:216},UCOST={8:.03,9:.004,10:.01,11:.05};
+let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:675,wa:495,sw:509,gb:216},UCOST={8:.03,9:.004,10:.01,11:.05};
 function utilZones(sup){let es=0,en=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]){es+=M.edu[i];en++}EDUAVG=en?es/en:0;ETIER=EDUAVG<35?0:EDUAVG<60?1:2;
  for(const C of PCOMP){if(C.type<8)continue;C.out=utilOut(C);sup[UKEY[C.type]]+=C.out}}
 function utilOut(C){const st2=C.stage-(C.cons?1:0);if(st2<=0)return 0;const n=C.tiles.length,r=URATE[UKEY[C.type]]*(C.type===11&&ETIER?1.35:1);return n*r*st2/4*(1+Math.min(.5,n/200))}
@@ -3136,6 +3139,14 @@ function owins(c,x,y,w,d,z0,h,ws,col){const S2=S,rows=Math.max(1,Math.round(h/S2
   if(ws===1)for(let r=0;r<rows;r++){const a=x+w*.03,b=y0+r*gh+gh*.3,ww=w*.94,hh2=gh*.42;c.fillRect(a,b,ww,hh2);if(LIT&&hh(b*3+m[4])>.25)LIT.push([m,a,b,ww,hh2])}
   else if(ws===2)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.3,b=y0+h*.03,ww=gw*.4,hh2=h*.94;c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*5+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
   else for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y0+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6;c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*7+b+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
+  if(S2>=22){const tn=Math.max(.6,S2*.01);
+   if(ws===1){c.fillStyle='rgba(40,50,60,.35)';for(let r=0;r<rows;r++){const b=y0+r*gh+gh*.3;for(let k=1;k<cols;k++)c.fillRect(x+k*gw,b,tn,gh*.42)}}
+   else if(ws===2){c.fillStyle='rgba(40,50,60,.3)';for(let k=0;k<cols;k++)for(let r=1;r<rows;r++)c.fillRect(x+k*gw+gw*.3,y0+r*gh,gw*.4,tn)}
+   else{const ac=hh(x*1.7+y*3.1,640)<.45;for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y0+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6,q=hh(a*3.3+b*5.1,641);
+    c.fillStyle='rgba(255,255,255,.5)';c.fillRect(a-gw*.04,b+hh2,ww+gw*.08,Math.max(.6,gh*.06));
+    if(q<.2){c.fillStyle='rgba(250,244,228,.9)';c.fillRect(a,b,ww,hh2*(.25+q*2.5))}else if(q>.9){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(a+ww*.55,b,ww*.12,hh2)}
+    if(ac&&q>.45&&q<.55){c.fillStyle='#d3d7dc';c.fillRect(a+ww*.2,b+hh2+gh*.08,ww*.55,gh*.14);c.fillStyle='#8a929a';c.fillRect(a+ww*.25,b+hh2+gh*.11,ww*.2,gh*.08)}}}
+   if(z0===0&&h>S2*.35&&w>S2*.25){const dw=Math.min(w*.22,S2*.18);c.fillStyle='#ffd66b';for(const sx of [-1,1]){const lx=x+w/2+sx*dw*.85-S2*.012,ly=fy-gh*.7;c.fillRect(lx,ly,S2*.024,S2*.03);if(LIT)LIT.push([m,lx-S2*.01,ly-S2*.01,S2*.045,S2*.05])}}}
   if(ws!==1&&rows>1){c.fillStyle='rgba(0,0,0,.11)';for(let r=1;r<rows;r++)c.fillRect(x,y0+r*gh-gh*.05,w,Math.max(.5,gh*.07))}
   if(z0===0&&h>S2*.35&&w>S2*.25){const dw=Math.min(w*.22,S2*.18);c.fillStyle='#2d3440';c.fillRect(x+w/2-dw/2,fy-gh*.85,dw,gh*.85);c.fillStyle='rgba(255,255,255,.85)';c.fillRect(x+w/2-dw*.7,fy-gh*.95,dw*1.4,Math.max(.6,gh*.1))}}
  CURM=null}
@@ -3249,6 +3260,8 @@ function wins(c,x,y,w,h,cols,rows){const gw=w/cols,gh=h/rows;
  for(const m of auto(x+w/2,y+h/2)){setM(c,m);c.fillStyle='#8fc3e8';
   for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6;
    c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*7+b+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
+  if(S>=18){const st=hh(x*2.3+y*1.7,650);if(st>.55){c.fillStyle=['#2f6b4a','#2f4f8a','#7a3b2e','#4a4f58','#8a6a2a'][(st*97|0)%5];for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw,b=y+r*gh+gh*.2;c.fillRect(a+gw*.07,b,gw*.1,gh*.6);c.fillRect(a+gw*.83,b,gw*.1,gh*.6)}}
+   else if(st<.3){for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.16,b=y+r*gh+gh*.8;c.fillStyle='#8a5a3c';c.fillRect(a,b,gw*.68,gh*.09);for(let f=0;f<4;f++){c.fillStyle=['#e5484d','#ff8fd0','#f5c518','#ffffff'][(f+r+k)%4];c.fillRect(a+gw*(.06+f*.16),b-gh*.05,gw*.08,gh*.06)}}}}
   if(S>9){c.fillStyle='rgba(255,255,255,.6)';for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)c.fillRect(x+k*gw+gw*.14,y+r*gh+gh*.8,gw*.72,gh*.07);c.fillStyle='rgba(255,255,255,.28)';for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)c.fillRect(x+k*gw+gw*.18,y+r*gh+gh*.2,gw*.22,gh*.6);c.fillStyle='#8fc3e8'}}}
 function smoke(c,x,y,S,t,col,big=1){for(let k=0;k<3;k++){const p=(t*.5+k/3)%1;c.globalAlpha=(1-p)*.55;Ci(c,x+p*S*.4*big,y-p*S*.8*big,S*(.08+p*.14)*big,col)}c.globalAlpha=1}
 // trees are pre-drawn once per size (circles are slow to draw thousands of times), canopy sways in the breeze

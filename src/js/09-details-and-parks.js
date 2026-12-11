@@ -108,6 +108,8 @@ function wins(c,x,y,w,h,cols,rows){const gw=w/cols,gh=h/rows;
  for(const m of auto(x+w/2,y+h/2)){setM(c,m);c.fillStyle='#8fc3e8';
   for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6;
    c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*7+b+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
+  if(S>=18){const st=hh(x*2.3+y*1.7,650);if(st>.55){c.fillStyle=['#2f6b4a','#2f4f8a','#7a3b2e','#4a4f58','#8a6a2a'][(st*97|0)%5];for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw,b=y+r*gh+gh*.2;c.fillRect(a+gw*.07,b,gw*.1,gh*.6);c.fillRect(a+gw*.83,b,gw*.1,gh*.6)}}
+   else if(st<.3){for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.16,b=y+r*gh+gh*.8;c.fillStyle='#8a5a3c';c.fillRect(a,b,gw*.68,gh*.09);for(let f=0;f<4;f++){c.fillStyle=['#e5484d','#ff8fd0','#f5c518','#ffffff'][(f+r+k)%4];c.fillRect(a+gw*(.06+f*.16),b-gh*.05,gw*.08,gh*.06)}}}}
   if(S>9){c.fillStyle='rgba(255,255,255,.6)';for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)c.fillRect(x+k*gw+gw*.14,y+r*gh+gh*.8,gw*.72,gh*.07);c.fillStyle='rgba(255,255,255,.28)';for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)c.fillRect(x+k*gw+gw*.18,y+r*gh+gh*.2,gw*.22,gh*.6);c.fillStyle='#8fc3e8'}}}
 function smoke(c,x,y,S,t,col,big=1){for(let k=0;k<3;k++){const p=(t*.5+k/3)%1;c.globalAlpha=(1-p)*.55;Ci(c,x+p*S*.4*big,y-p*S*.8*big,S*(.08+p*.14)*big,col)}c.globalAlpha=1}
 // trees are pre-drawn once per size (circles are slow to draw thousands of times), canopy sways in the breeze

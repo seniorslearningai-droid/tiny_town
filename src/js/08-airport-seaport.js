@@ -364,6 +364,14 @@ function owins(c,x,y,w,d,z0,h,ws,col){const S2=S,rows=Math.max(1,Math.round(h/S2
   if(ws===1)for(let r=0;r<rows;r++){const a=x+w*.03,b=y0+r*gh+gh*.3,ww=w*.94,hh2=gh*.42;c.fillRect(a,b,ww,hh2);if(LIT&&hh(b*3+m[4])>.25)LIT.push([m,a,b,ww,hh2])}
   else if(ws===2)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.3,b=y0+h*.03,ww=gw*.4,hh2=h*.94;c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*5+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
   else for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y0+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6;c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*7+b+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
+  if(S2>=22){const tn=Math.max(.6,S2*.01);
+   if(ws===1){c.fillStyle='rgba(40,50,60,.35)';for(let r=0;r<rows;r++){const b=y0+r*gh+gh*.3;for(let k=1;k<cols;k++)c.fillRect(x+k*gw,b,tn,gh*.42)}}
+   else if(ws===2){c.fillStyle='rgba(40,50,60,.3)';for(let k=0;k<cols;k++)for(let r=1;r<rows;r++)c.fillRect(x+k*gw+gw*.3,y0+r*gh,gw*.4,tn)}
+   else{const ac=hh(x*1.7+y*3.1,640)<.45;for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y0+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6,q=hh(a*3.3+b*5.1,641);
+    c.fillStyle='rgba(255,255,255,.5)';c.fillRect(a-gw*.04,b+hh2,ww+gw*.08,Math.max(.6,gh*.06));
+    if(q<.2){c.fillStyle='rgba(250,244,228,.9)';c.fillRect(a,b,ww,hh2*(.25+q*2.5))}else if(q>.9){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(a+ww*.55,b,ww*.12,hh2)}
+    if(ac&&q>.45&&q<.55){c.fillStyle='#d3d7dc';c.fillRect(a+ww*.2,b+hh2+gh*.08,ww*.55,gh*.14);c.fillStyle='#8a929a';c.fillRect(a+ww*.25,b+hh2+gh*.11,ww*.2,gh*.08)}}}
+   if(z0===0&&h>S2*.35&&w>S2*.25){const dw=Math.min(w*.22,S2*.18);c.fillStyle='#ffd66b';for(const sx of [-1,1]){const lx=x+w/2+sx*dw*.85-S2*.012,ly=fy-gh*.7;c.fillRect(lx,ly,S2*.024,S2*.03);if(LIT)LIT.push([m,lx-S2*.01,ly-S2*.01,S2*.045,S2*.05])}}}
   if(ws!==1&&rows>1){c.fillStyle='rgba(0,0,0,.11)';for(let r=1;r<rows;r++)c.fillRect(x,y0+r*gh-gh*.05,w,Math.max(.5,gh*.07))}
   if(z0===0&&h>S2*.35&&w>S2*.25){const dw=Math.min(w*.22,S2*.18);c.fillStyle='#2d3440';c.fillRect(x+w/2-dw/2,fy-gh*.85,dw,gh*.85);c.fillStyle='rgba(255,255,255,.85)';c.fillRect(x+w/2-dw*.7,fy-gh*.95,dw*1.4,Math.max(.6,gh*.1))}}
  CURM=null}
