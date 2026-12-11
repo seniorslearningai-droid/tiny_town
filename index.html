@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16b</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16c</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -194,7 +194,8 @@ const cv=$('#map'),ctx=cv.getContext('2d'),wrap=$('#wrap');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmt=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const hh=(i,k=0)=>{const s=Math.sin(i*127.1+k*311.7)*43758.5453;return s-Math.floor(s)};
+/* HSALT is set while a lot is drawn: it holds how many times the lot was rebuilt, so a rebuilt lot rolls a fresh design instead of the same one */
+let HSALT=0;const hh=(i,k=0)=>{const s=Math.sin((i+HSALT)*127.1+k*311.7)*43758.5453;return s-Math.floor(s)};
 
 /* ---------- definitions ---------- */
 const B={
@@ -303,6 +304,8 @@ function bigStart(i,dm=0){const z0=zt[i],C2=[[1,1],[1,2],[2,1],[1,3],[3,1],[2,2]
   if(w*h>=9&&!st.seen.bigNew){st.seen.bigNew=1;news('Developers broke ground on a big new project on empty land!')}
   return A}
  return -1}
+/* a negative radius makes the browser throw and the whole frame stops, which freezes the game; turned views can flip a radius, so always draw with its size */
+{const CP=CanvasRenderingContext2D.prototype,el=CP.ellipse,ar=CP.arc;CP.ellipse=function(x,y,rx,ry,...r){return el.call(this,x,y,Math.abs(rx),Math.abs(ry),...r)};CP.arc=function(x,y,r,...q){return ar.call(this,x,y,Math.abs(r),...q)}}
 const BRK=new Set();
 function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
  // 4x4 mega developments only grow slowly out of an established big lot (3x3 heavy, 2x2 light) that has stood 2 years
@@ -326,13 +329,13 @@ function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
 const FXN={police:'Police',fire:'Fire safety',edu:'Education',health:'Health',fun:'Fun',lv:'Land value',pol:'Pollution',crim:'Crime',ugly:'Eyesore (lowers land value)'};
 
 /* ---------- state ---------- */
-let hv,bt,her,xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
+let rbn,hv,bt,her,xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
 let st={};
 const M={work:0,shop:0,police:0,fire:0,edu:0,health:0,fun:0,lv:0,pol:0,lval:0,crime:0,rd:0,wnear:0,hap:0,ugly:0,nat:0,lit:0,ab:0,traf:0,cong:0,crim:0};
 for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
- tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
+ tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
  st={money:40000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
@@ -638,7 +641,7 @@ function tick(){INDC.clear();countFP();
  for(let i=0;i<N;i++){if(kind[i]!==3||anc[i]!==i||!lv[i]||cons[i]||aban[i]||her[i]||fire[i])continue;const z=zt[i],yrs=(st.month-bt[i])/12;
   if(yrs<lifeY(i)*(1-clamp(dz[z],0,1)*.3)||Math.random()>.04)continue;
   if(yrs>=30&&!(z===1&&!den[i]&&lw[i]*lh[i]<4)&&HERN<HERMAX&&(HKC.get(HKEY(i))||0)<HKMAX&&Math.random()<(.03+(M.lval[i]>70?.06:0)+(lv[i]>=3?.04:0))*(HKC.get(HKEY(i))?1:3)){HERN++;HKC.set(HKEY(i),(HKC.get(HKEY(i))||0)+1);for(const j of lotT(i))her[j]=1;if(st.month-(st.lastHer??-99)>24){st.lastHer=st.month;news(`A ${Math.round(yrs)}-year-old building is now a heritage landmark. The city will look after it for good.`)}}
-  else{const L=lotT(i);if(lw[i]*lh[i]>1&&(den[i]||z===3||M.lval[i]>40)){if(dz[z]>.3&&lv[i]<4)lv[i]++;startCons(i);syncLot(i)}else{breakLot(i);for(const j of L)if(lv[j])startCons(j)}
+  else{const L=lotT(i);for(const j of L)rbn[j]=(rbn[j]%250)+1+((Math.random()*3)|0);if(lw[i]*lh[i]>1&&(den[i]||z===3||M.lval[i]>40)){if(dz[z]>.3&&lv[i]<4)lv[i]++;startCons(i);syncLot(i)}else{breakLot(i);for(const j of L)if(lv[j])startCons(j)}
    if(st.month-(st.lastRe??-99)>36){st.lastRe=st.month;news('An old building is being torn down and rebuilt.')}}}
  if(collapsed&&st.month-(st.lastCol??-99)>12){st.lastCol=st.month;news('An abandoned building collapsed into rubble.')}
  else if(abN>4&&st.month-(st.lastAb??-99)>24){st.lastAb=st.month;news('People are moving out of rough areas. Buildings stand empty.')}
@@ -3189,7 +3192,8 @@ const HWALL=['#ffb4a2','#cdb4db','#bde0fe','#a2d2ff','#ffc8dd','#caffbf','#fdffb
 const NVAR=new Map();function nVar(i,k,n){const key=k*1000+n;let A=NVAR.get(key);if(!A||A.length!==N){A=new Int16Array(N);const raw=j=>(hh(j,k)*n)|0;
   for(let j=0;j<N;j++){const x=j%COLS,y=(j/COLS)|0,used=new Set();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=COLS||yy>=ROWS)continue;const m=yy*COLS+xx;used.add(m<j?A[m]:raw(m))}
    let v=raw(j);for(let q=0;q<n&&used.has(v);q++)v=(v+1+((hh(j,k+7)*3)|0))%n;A[j]=v}NVAR.set(key,A)}return A[i]}
-function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1),q=(hh(i*3+l,2)*3)|0,ri=z===1&&!dn?nVar(i,1,ROOF.length):(v*ROOF.length)|0;
+function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){const h0=HSALT;HSALT=(rbn[i]||0)*1013.7;try{return zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t)}finally{HSALT=h0}}
+function zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1),q=(hh(i*3+l,2)*3)|0,ri=z===1&&!dn?nVar(i,1,ROOF.length):(v*ROOF.length)|0;
  const r=ROOF[ri],r2=ROOF[(ri+5)%ROOF.length],r3=ROOF[(ri+9)%ROOF.length];
  const sideWins=(bx,by,w,d,h,cols,rows)=>wins(c,bx+w*.06,by+d-h+h*.08,w*.88,h*.84,cols,rows);
  if(l===4&&z===1&&!dn){ // landmark mansion; other landmarks use the normal tower designs at full height so a valuable district is not all one building
@@ -3480,7 +3484,8 @@ function megaBlock(c,a,x,y,W,H,S,t,z,dn,l){capLot(lw[a]*lh[a],S);if(lw[a]*lh[a]>
   for(let r=0;r<3;r++)for(let q=0;q<3;q++){const px=X(.72+q*.08),py=Y(.08+r*.15),n=1+((hh(a,440+q+r*3)*3)|0);D.add(px,py,()=>{for(let k=0;k<n;k++)box3(c,px,py,W*.07,H*.12,k*S*.1,S*.1,pc(450+q+r*3+k,CONT),shade(pc(450+q+r*3+k,CONT),-.2),0)})}
   D.add(X(.85),Y(.88),()=>{box3(c,X(.78),Y(.82),W*.1,H*.08,0,S*.18,'#f2efe8','#cfc8b8',1);seg(c,P(X(.7),Y(.86),S*.12),P(X(.78),Y(.86),S*.12),'#e5484d',lw2*1.5)})}
  D.run()}
-function drawBig(c,a,x,y,S,t){TINT=ZTN[zt[a]];capLot(lw[a]*lh[a],S);
+function drawBig(c,a,x,y,S,t){const h0=HSALT;HSALT=(rbn[a]||0)*1013.7;try{return drawBig0(c,a,x,y,S,t)}finally{HSALT=h0}}
+function drawBig0(c,a,x,y,S,t){TINT=ZTN[zt[a]];capLot(lw[a]*lh[a],S);
  const w=lw[a],h=lh[a],W=w*S,H=h*S,z=zt[a],dn=den[a],l=lv[a],v=hh(a,11),q=(hh(a,12)*3)|0,area=w*h,key=w+'x'+h,r=ROOF[(v*ROOF.length)|0];
  const tw=(fx,fy,fw,fd,th,top,side)=>{const bx=x+W*fx,by=y+H*fy,bw=W*fw,bd=H*fd;block(c,bx,by,bw,bd,th,top,side);
   wins(c,bx+bw*.06,by+bd-th+th*.06,bw*.88,th*.86,Math.max(1,Math.round(bw/S*3)),Math.max(1,Math.round(th/S*4)))};
@@ -4248,11 +4253,11 @@ function icon(cv2,k){const c=cv2.getContext('2d'),S=80,t=1,sv=[DPR,GM,LIT];DPR=1
 function setSpeed(v){st.speed=v;document.querySelectorAll('.speed button[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp===v))}
 document.querySelector('.speed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.sp)};
 const KEY='tinytown-v1';
-function snap(){return JSON.stringify({cols:COLS,rows:ROWS,st,ter:[...ter],tree:[...tree],kind:[...kind],zt:[...zt],lv:[...lv],tech:[...tech],bid:[...bid],fam:[...fam],aban:[...aban],pline:[...pline],den:[...den],age:[...age],anc:[...anc],lw:[...lw],lh:[...lh],cons:[...cons],pz:[...pz],xr:[...xr],bt:[...bt],her:[...her],hv:[...hv],el:[...elev],blds})}
+function snap(){return JSON.stringify({cols:COLS,rows:ROWS,st,ter:[...ter],tree:[...tree],kind:[...kind],zt:[...zt],lv:[...lv],tech:[...tech],bid:[...bid],fam:[...fam],aban:[...aban],pline:[...pline],den:[...den],age:[...age],anc:[...anc],lw:[...lw],lh:[...lh],cons:[...cons],pz:[...pz],xr:[...xr],bt:[...bt],her:[...her],rbn:[...rbn],hv:[...hv],el:[...elev],blds})}
 function save(){if(NOSAVE)return;try{localStorage.setItem(KEY,snap())}catch(e){}}
 function load(){try{const d=growSave(JSON.parse(localStorage.getItem(KEY)));if(!d)return false;fresh();st=Object.assign(st,d.st);if(d.st.taxF==null)st.taxF=st.tax;
  ter.set(d.ter);elev.fill(0);if(d.el)elev.set(d.el);hillsPrep();tree.set(d.tree);kind.set(d.kind);zt.set(d.zt);lv.set(d.lv);tech.set(d.tech);bid.set(d.bid);fam.set(d.fam);if(d.den)den.set(d.den);if(d.aban)aban.set(d.aban);if(d.pline)pline.set(d.pline);else for(let i=0;i<N;i++)if(kind[i]===1)pline[i]=1; // older saves: lines along every road
-if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz)pz.set(d.pz);if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.hv)hv.set(d.hv);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
+if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz)pz.set(d.pz);if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.hv)hv.set(d.hv);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
 blds=d.blds;for(const b of blds)if(b&&b.t==='restaurant'){b.t='park';b.stage=b.stage||1} /* restaurants are part of commercial zones now */
 return true}catch(e){return false}}
 setInterval(save,10000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
