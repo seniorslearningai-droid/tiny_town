@@ -121,7 +121,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @keyframes mflash{50%{opacity:.25}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16z</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.17a</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -501,6 +501,7 @@ function utilities(){
  pow=new Uint8Array(N);wat=new Uint8Array(N);let unconn=0;
  for(let i=0;i<N;i++){pow[i]=net[i]>=0&&hh(i,7)<nr[net[i]];wat[i]=hh(i,9)<U.rw;if(kind[i]===3&&!aban[i]&&net[i]>=0&&!nS[net[i]])unconn++}
  blds.forEach((b,id)=>{if(b){const n=net[T(b.x,b.y)];b.pow=UTIL.includes(b.t)||B[b.t].use===0||hh(id,3)<nr[n];if(!b.pow&&!nS[n])unconn++}});
+ for(const C of PCOMP)C.pw=C.tiles.some(j=>pow[j])?1:0; /* zones learn straight away whether they have power, so no false lightning bolts after loading */
  U.unconn=unconn;U.netShort=nS.some((sv,k)=>sv&&nU[k]>sv);
 }
 // what makes a tile valuable: each part is [label, points]
@@ -4627,7 +4628,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear
  if(blink)scr(c,()=>{for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]&&(lv[i]||!pow[i])&&(!pow[i]||(lv[i]&&!wat[i]))){setG(tileG(i));const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.7);
    if(!pow[i])bolt(c,p[0],p[1],br);else drop(c,p[0],p[1],br*.8)}
   for(const b of blds)if(b&&b.pow===false){setG(tileG(T(b.x,b.y)));const p=P((b.x+b.s/2)*S,(b.y+b.s/2)*S,S*1.1);bolt(c,p[0],p[1],br*1.3)}
-  for(const C of PCOMP)if(!C.pw)for(const i of C.tiles){setG(tileG(i));const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.7);bolt(c,p[0],p[1],br)}}); // unpowered airports and seaports
+  for(const C of PCOMP)if(!C.pw&&C.type!==8)for(const i of C.tiles){setG(tileG(i));const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.7);bolt(c,p[0],p[1],br)}}); // unpowered airports and seaports
  if(!blink&&S>6)scr(c,()=>{for(let i=0;i<N;i++){if(!VIS[i]||kind[i]!==3||lv[i]||age[i]<8)continue;const w=whyNot(i);if(!w||w==='power'||w==='water')continue;
    if(w==='demand'&&hh(i,9)>.2||w!=='demand'&&(i%COLS+((i/COLS)|0))%2)continue;setG(tileG(i));const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.6);whyIcon(c,p[0],p[1],br*.85,w,zt[i])}});
  setG(VG);

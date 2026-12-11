@@ -178,7 +178,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear
  if(blink)scr(c,()=>{for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]&&(lv[i]||!pow[i])&&(!pow[i]||(lv[i]&&!wat[i]))){setG(tileG(i));const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.7);
    if(!pow[i])bolt(c,p[0],p[1],br);else drop(c,p[0],p[1],br*.8)}
   for(const b of blds)if(b&&b.pow===false){setG(tileG(T(b.x,b.y)));const p=P((b.x+b.s/2)*S,(b.y+b.s/2)*S,S*1.1);bolt(c,p[0],p[1],br*1.3)}
-  for(const C of PCOMP)if(!C.pw)for(const i of C.tiles){setG(tileG(i));const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.7);bolt(c,p[0],p[1],br)}}); // unpowered airports and seaports
+  for(const C of PCOMP)if(!C.pw&&C.type!==8)for(const i of C.tiles){setG(tileG(i));const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.7);bolt(c,p[0],p[1],br)}}); // unpowered airports and seaports
  if(!blink&&S>6)scr(c,()=>{for(let i=0;i<N;i++){if(!VIS[i]||kind[i]!==3||lv[i]||age[i]<8)continue;const w=whyNot(i);if(!w||w==='power'||w==='water')continue;
    if(w==='demand'&&hh(i,9)>.2||w!=='demand'&&(i%COLS+((i/COLS)|0))%2)continue;setG(tileG(i));const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S,S*.6);whyIcon(c,p[0],p[1],br*.85,w,zt[i])}});
  setG(VG);

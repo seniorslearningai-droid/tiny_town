@@ -61,6 +61,7 @@ function utilities(){
  pow=new Uint8Array(N);wat=new Uint8Array(N);let unconn=0;
  for(let i=0;i<N;i++){pow[i]=net[i]>=0&&hh(i,7)<nr[net[i]];wat[i]=hh(i,9)<U.rw;if(kind[i]===3&&!aban[i]&&net[i]>=0&&!nS[net[i]])unconn++}
  blds.forEach((b,id)=>{if(b){const n=net[T(b.x,b.y)];b.pow=UTIL.includes(b.t)||B[b.t].use===0||hh(id,3)<nr[n];if(!b.pow&&!nS[n])unconn++}});
+ for(const C of PCOMP)C.pw=C.tiles.some(j=>pow[j])?1:0; /* zones learn straight away whether they have power, so no false lightning bolts after loading */
  U.unconn=unconn;U.netShort=nS.some((sv,k)=>sv&&nU[k]>sv);
 }
 // what makes a tile valuable: each part is [label, points]
