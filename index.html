@@ -121,7 +121,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @keyframes mflash{50%{opacity:.25}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.17b</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.17c</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -994,10 +994,10 @@ function parkRect(a,b){const cells=[];
  for(const i of cells){breakLot(i);kind[i]=6;zt[i]=0;den[i]=0;lv[i]=0;aban[i]=0;graf[i]=0;tech[i]=0;fam[i]=0;tree[i]=0;pline[i]=0;age[i]=0;cons[i]=0}
  dirty();toast('Park zone painted. Parks will appear here near roads.')}
 const PKOPT=[['lawn',2],['grove',2],['monument',1],['park',5],['meadow',4],['playground',4],['rosegarden',2],['fountain',2],['formal',2],['pool',2],['ballfield',2],['track',2],['rink',1]];
-/* slow redevelopment: now and then a university tears down one of its older buildings and puts up a different one (it takes about 8 months), and the parks department clears a worn-out park so something new can be built there */
+/* slow redevelopment: now and then a university (or, more slowly, a sewage or waste works) tears down one of its older buildings and puts up a different one (it takes about 8 months), and the parks department clears a worn-out park so something new can be built there */
 function zoneRedev(){let ch=0;for(let i=0;i<N;i++)if(rdv[i]){rdv[i]--;if(!rdv[i])ch=1}
- for(const C of PCOMP){if(C.type!==3||C.stage<2||C.cons||!C.blocks||Math.random()>1/90)continue;const mods=C.blocks.filter(b=>b.on&&!b.main&&!b.redo);if(!mods.length)continue;const b=mods[(Math.random()*mods.length)|0];
-  const bump=()=>{for(const j of b.tiles)rbn[j]=(rbn[j]%250)+1};for(const j of b.tiles)rdv[j]=8;bump();const k0=b.x+","+b.y;for(let n=0;n<12;n++){zLayout(C);const nb=C.blocks.find(q=>q.x+","+q.y===k0);if(!nb||!C.blocks.some(q=>q!==nb&&!q.main&&q.v===nb.v))break;bump()}ch=1;if(st.month-(st.lastUR??-99)>36){st.lastUR=st.month;news('The university is replacing one of its old buildings with something new.')}}
+ for(const C of PCOMP){const ut=C.type===10||C.type===11;if(!(C.type===3||ut)||C.stage<2||C.cons||!C.blocks||Math.random()>(ut?1/240:1/90))continue; /* sewage and waste works modernise too, but more slowly (about once every 20 years each) */const mods=C.blocks.filter(b=>b.on&&!b.main&&!b.redo);if(!mods.length)continue;const b=mods[(Math.random()*mods.length)|0];
+  const bump=()=>{for(const j of b.tiles)rbn[j]=(rbn[j]%250)+1};for(const j of b.tiles)rdv[j]=ut?10:8;bump();const k0=b.x+","+b.y;for(let n=0;n<12;n++){zLayout(C);const nb=C.blocks.find(q=>q.x+","+q.y===k0);if(!nb||!C.blocks.some(q=>q!==nb&&!q.main&&q.v===nb.v))break;bump()}ch=1;if(ut){const kk='lastR'+C.type;if(st.month-(st[kk]??-99)>48){st[kk]=st.month;news(C.type===10?'The sewage works is replacing some of its old equipment with something newer.':'The waste works is rebuilding part of its site with newer equipment.')}}else if(st.month-(st.lastUR??-99)>36){st.lastUR=st.month;news('The university is replacing one of its old buildings with something new.')}}
  if(ch)portsScan();
  const old=[];blds.forEach((b,id)=>{if(b&&b.pk&&age[T(b.x,b.y)]>=180)old.push(id)});
  if(old.length&&Math.random()<Math.min(.35,old.length/250)){removeB(old[(Math.random()*old.length)|0]);if(st.month-(st.lastPR??-99)>36){st.lastPR=st.month;news('The parks department is clearing a worn-out old park to build something new.')}}}
