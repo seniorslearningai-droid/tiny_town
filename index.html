@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16q</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16r</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -2476,7 +2476,7 @@ function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
   D.add(X(.5),Y(.25),()=>{for(const [fx,fy] of [[.4,.15],[.6,.15],[.4,.32],[.6,.32]])seg(c,P(X(fx),Y(fy),0),P(X(fx),Y(fy),W*.18),'#c0392b',Math.max(1,S*.03));box3(c,X(.37),Y(.12),W*.26,W*.23,W*.18,W*.03,'#c0392b','#a93226',0);box3(c,X(.4),Y(.15),W*.2,W*.17,W*.21,W*.06,'#2f6b4a','#24553a',0)});
   still('panda',.4,.55,1,.85,0);still('panda',.62,.62,-1,.7,2);wander('panda',.55,.45,.06,.03,.05,1,.6);walk();sign('PANDAS')}}
 /* ---------- utility zones: power, water, sewage and waste grow in stages; bigger zones give more, and a more educated city builds cleaner ---------- */
-let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:450,wa:450,sw:443,gb:173},UCOST={8:.03,9:.004,10:.01,11:.05};
+let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:1350,wa:450,sw:443,gb:173},UCOST={8:.03,9:.004,10:.01,11:.05};
 function utilZones(sup){let es=0,en=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]){es+=M.edu[i];en++}EDUAVG=en?es/en:0;ETIER=EDUAVG<35?0:EDUAVG<60?1:2;
  for(const C of PCOMP){if(C.type<8)continue;C.out=utilOut(C);sup[UKEY[C.type]]+=C.out}}
 function utilOut(C){const st2=C.stage-(C.cons?1:0);if(st2<=0)return 0;const n=C.tiles.length,r=URATE[UKEY[C.type]]*(C.type===11&&ETIER?1.35:1);return n*r*st2/4*(1+Math.min(.5,n/200))}
