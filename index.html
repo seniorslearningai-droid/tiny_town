@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13k</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13l</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -3121,10 +3121,30 @@ case 'solar':{if(W<S*3){lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q
   c.strokeStyle='#fff';c.lineWidth=Math.max(1,W*.008);c.beginPath();c.moveTo(x+W*.5,y+W*.29);c.lineTo(x+W*.5,y+W*.75);c.stroke();c.beginPath();c.arc(x+W*.5,y+W*.52,W*.06,0,7);c.stroke();
   for(let k=0;k<12;k++){const a=k*.524;Ci(c,x+W*.5+Math.cos(a)*W*.36,y+W*.52+Math.sin(a)*W*.3,W*.012,['#fff','#f5c518','#3d8bfd'][(k+Math.floor(t*3))%3])}
   for(const [a,b] of [[.08,.08],[.92,.08],[.08,.94],[.92,.94]]){Rc(c,x+W*a-W*.01,y+W*b-W*.06,W*.02,W*.08,'#666');Rc(c,x+W*a-W*.03,y+W*b-W*.08,W*.06,W*.03,'#fff8c4')}break;
- case 'seaport':lot(c,x,y,W,'#b8bcc0');Rc(c,x,y+W*.05,W,W*.02,'#f5c518');
-  for(let r=0;r<3;r++)for(let k=0;k<4;k++)Rc(c,x+W*(.08+k*.13),y+W*(.5+r*.13),W*.11,W*.1,['#e5484d','#3d8bfd','#f5c518','#3fb85c','#7a5cd6'][(r*4+k)%5]);
-  for(const a of [.72,.88])withBB(c,x+W*(a+.02),y+W*.85,()=>{Rc(c,x+W*a,y+W*.15,W*.04,W*.7,'#e8a91c');Rc(c,x+W*(a-.12),y+W*.15,W*.2,W*.04,'#e8a91c');Rc(c,x+W*(a-.1),y+W*.19,Math.max(1,W*.01),W*(.12+Math.sin(t+a*9)*.05),'#444')})
-  block(c,x+W*.08,y+W*.36,W*.36,W*.14,W*.12,'#8c9aa6','#dfe5ea');break;
+ case 'seaport':{lot(c,x,y,W,'#b8bcc0');const D=DS(),lw2=Math.max(1,S*.025),CC=['#e5484d','#3d8bfd','#f5c518','#3fb85c','#e8762c','#2f8f8a','#8a5cd6','#c9ced3'];
+  /* a working harbour laid out in local coordinates (v=0 is the quay) and turned to face the water: quay with bollards, two gantry cranes, container stacks, straddle carrier, transit shed, office with radar, fuel tanks, lorries */
+  const tx0=Math.round(x/S),ty0=Math.round(y/S),wet=(px,py)=>{const j=T(px,py);return j>=0&&ter[j]===1},side=[0,1,2,3].map(o=>{let n=0;for(let k=0;k<3;k++){if(o===0&&wet(tx0+k,ty0-1))n++;if(o===1&&wet(tx0-1,ty0+k))n++;if(o===2&&wet(tx0+k,ty0+3))n++;if(o===3&&wet(tx0+3,ty0+k))n++}return n}),o=side.indexOf(Math.max(...side));
+  const M2=(u,v,fw=0,fd=0)=>o===0?[u,v,fw,fd]:o===1?[v,u,fd,fw]:o===2?[u,1-v-fd,fw,fd]:[1-v-fd,u,fd,fw];
+  const R=(u,v,fw,fd,col)=>{const [p,q,w,d]=M2(u,v,fw,fd);Rc(c,x+W*p,y+W*q,W*w,W*d,col)},Q=(u,v,z=0)=>{const [p,q]=M2(u,v);return P(x+W*p,y+W*q,z)},XY=(u,v)=>{const [p,q]=M2(u,v);return [x+W*p,y+W*q]},
+   B3=(u,v,fw,fd,z,h,top,side2,sh)=>{const [p,q,w,d]=M2(u,v,fw,fd);box3(c,x+W*p,y+W*q,W*w,W*d,z,h,top,side2,sh)},add=(u,v,fn)=>{const [px,py]=XY(u,v);D.add(px,py,fn)};
+  R(0,0,1,.12,'#7d848b');R(0,.11,1,.015,'#f5c518');for(let k=0;k<8;k++){const [px,py]=XY(.06+k*.125,.04);Ci(c,px,py,Math.max(1,S*.035),'#2b2f36');R(.03+k*.125,.003,.05,.012,'#3a3f45')} // quay, bollards, fenders
+  for(let k=0;k<2;k++)R(0,.15+k*.04,.7,.012,'#5d6670');R(.02,.92,.96,.06,'#9aa0a6'); // crane rails, gate road
+  const crane=(cu,ph)=>add(cu,.2,()=>{const hz=W*.42,mv=Math.sin(t*.5+ph);
+   for(const u of [cu-.08,cu+.08])for(const v of [.13,.27])seg(c,Q(u,v,0),Q(u,v,hz),'#e8762c',Math.max(1.4,S*.04));
+   for(const u of [cu-.08,cu+.08])seg(c,Q(u,.13,hz*.5),Q(u,.27,hz*.5),'#c95f1c',lw2);
+   B3(cu-.09,.12,.18,.03,hz,W*.03,'#e8762c','#c95f1c',0);B3(cu-.09,.26,.18,.03,hz,W*.03,'#e8762c','#c95f1c',0);B3(cu-.03,-.14,.06,.5,hz+W*.03,W*.035,'#e8762c','#c95f1c',0);B3(cu-.035,.3,.07,.06,hz+W*.065,W*.05,'#f2efe8','#cfc8b8',0);seg(c,Q(cu,.2,hz),Q(cu,.2,hz+W*.1),'#c95f1c',lw2);seg(c,Q(cu,.2,hz+W*.1),Q(cu,-.12,hz+W*.03),'#8a939c',Math.max(.6,lw2*.5));seg(c,Q(cu,.2,hz+W*.1),Q(cu,.36,hz+W*.03),'#8a939c',Math.max(.6,lw2*.5));
+   const tv=.02+mv*.12;B3(cu-.04,tv-.02,.08,.04,hz-W*.03,W*.03,'#5d6670','#3f4852',0);
+   const cz=hz*(.45+.35*Math.abs(Math.cos(t*.5+ph)));seg(c,Q(cu,tv,hz-W*.03),Q(cu,tv,cz+W*.04),'#333',Math.max(.6,lw2*.5));B3(cu-.05,tv-.02,.1,.04,cz,W*.04,CC[(Math.floor(t*.16+ph)%8+8)%8],'#4a4f55',0)}); // gantry crane with a moving trolley and container
+  crane(.16,0);crane(.46,2);
+  const a0=tx0*7+ty0*3,stack=(fu,fv,nu,nv,sd)=>{for(let r=0;r<nv;r++)for(let q=0;q<nu;q++){const h=1+((hh(a0+sd+q*7+r*13,9)*3)|0),u=fu+q*.095,v=fv+r*.05;add(u+.04,v+.02,()=>{for(let k=0;k<h;k++){const col=CC[(hh(a0+sd+q+r*5+k*3,11)*8)|0];B3(u,v,.085,.04,k*W*.04,W*.04,shade(col,.08),col,k===0?1:0)}})}};
+  stack(.04,.36,6,4,0);stack(.04,.6,4,3,50); // container stacks
+  {const w=(t*.07)%1,u=.05+.55*(w<.5?w*2:2-w*2);add(u,.555,()=>{for(const du of [0,.07])for(const dv of [0,.05])seg(c,Q(u+du,.555+dv,0),Q(u+du,.555+dv,W*.16),'#f5c518',lw2);B3(u-.005,.55,.08,.06,W*.16,W*.02,'#f5c518','#d9a400',0);B3(u+.01,.56,.05,.04,W*.06,W*.04,CC[2],'#4a4f55',0)})} // straddle carrier
+  add(.84,.45,()=>{B3(.72,.3,.25,.3,0,W*.16,'#b9c0c7','#dfe3e8',1);B3(.73,.31,.23,.28,W*.16,W*.03,'#5d7d96','#4a6a82',0);B3(.76,.36,.17,.18,W*.19,W*.03,'#6d8da6','#4a6a82',0)}); // transit shed with a stepped roof
+  add(.84,.74,()=>{const [p,q,w,d]=M2(.76,.66,.18,.14);box3(c,x+W*p,y+W*q,W*w,W*d,0,W*.22,'#e8ebee','#f4f6f8',1);owins(c,x+W*p,y+W*q,W*w,W*d,0,W*.22,1,'#8fc3e8');seg(c,Q(.85,.73,W*.22),Q(.85,.73,W*.34),'#8a939c',lw2);
+   const an=t*2,pp=Q(.85,.73,W*.34);scr(c,()=>{c.strokeStyle='#e5484d';c.lineWidth=Math.max(1,S*.03);c.beginPath();c.moveTo(pp[0]-Math.cos(an)*S*.1,pp[1]-Math.sin(an)*S*.04);c.lineTo(pp[0]+Math.cos(an)*S*.1,pp[1]+Math.sin(an)*S*.04);c.stroke()})}); // port office with spinning radar
+  for(const [u,v] of [[.58,.74],[.66,.84]])add(u,v,()=>{const [px,py]=XY(u,v);cyl(c,px,py,W*.045,W*.1,'#eef1f4',1)}); // fuel tanks
+  for(let k=0;k<2;k++){const u=.04+((t*.05+k*.5)%1)*.8;add(u,.95,()=>{const [px,py]=XY(u,.925);truck(c,px,py,S*.9,CC[(k*3+1)%8],o===1||o===3)})} // lorries on the gate road
+  D.run();break}
  case 'airport':lot(c,x,y,W,'#5fc24a');Rc(c,x,y+W*.62,W,W*.18,'#555b63');for(let k=0;k<8;k++)Rc(c,x+W*(.06+k*.12),y+W*.705,W*.06,W*.012,'#fff');
   for(let k=0;k<4;k++){Rc(c,x+W*.015,y+W*(.64+k*.04),W*.03,W*.02,'#fff');Rc(c,x+W*.955,y+W*(.64+k*.04),W*.03,W*.02,'#fff')}
   Rc(c,x+W*.2,y+W*.5,W*.08,W*.12,'#6d737b');block(c,x+W*.06,y+W*.46,W*.48,W*.22,W*.12,'#dfe6ee','#b8c4d0');wins(c,x+W*.08,y+W*.46-W*.1,W*.44,W*.08,6,1);
