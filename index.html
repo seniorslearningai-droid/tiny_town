@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13h</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13k</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -653,8 +653,7 @@ function tick(){INDC.clear();countFP();
  else st.debtM=0;
  if(st.speed)spawnCoins(inc);
  // lucky events
- if(Math.random()<.015&&st.pop>150){if(happy>65){const v=Math.round(500+st.pop*.6);st.money+=v;news(`A film crew paid ${fmt(v)} to shoot a movie in our happy town!`);toast('Film crew pays '+fmt(v)+'!')}
-  else if(blds.some(b=>b&&b.t==='school')){st.money+=2000;news('The state sent a $2,000 grant for our schools.');toast('School grant: +$2,000')}}
+ if(Math.random()<.015&&st.pop>150){if(blds.some(b=>b&&b.t==='school')){st.money+=2000;news('The state sent a $2,000 grant for our schools.');toast('School grant: +$2,000')}}
  st.pop=Math.round(pop);st.happy=happy;st.month++;parkGrow();if(st.taxF==null)st.taxF=st.tax;st.taxF+=(st.tax-st.taxF)/18; /* people and firms feel a tax change slowly, over a year or two */
  stats={eduCap,jobs,unemp,fam:nR?famN/nR:0,crime:crimeN?crimeS/crimeN:0,pol:crimeN?polS/crimeN:0,avgEdu,avgLv,fires,act,prot:protN,litN,grafN,abN,crumN,jam};
  // milestones
@@ -1720,7 +1719,7 @@ function shopLotX(c,a,x,y,W,H,S,t,sty){const l=lv[a],aw=SHOPA[(hh(a,62)*SHOPA.le
   for(const [fx,col] of [[.02,aw],[.78,aw2]])box3(c,bx+bw*fx,by+bd*.1,bw*.2,bd*.9,0,h*1.25,shade(col,.1),col,0);
   const n=4;for(let k=0;k<n;k++){const ins=k*.08;box3(c,bx+bw*(.35+ins/2),by+bd*(.25+ins),bw*(.3-ins),bd*(.5-2*ins),h+k*S*.05,S*.05,'#cfe8f8','#9cc8e8',0)}
   for(let r=0;r<Math.max(1,Math.round(H/S));r++)for(let k=0;k<Math.round(W/S*3);k++){const py=y+H*.66+r*S*.25;if(py>y+H-S*.15||hh(a+k,r+9)<.3)continue;miniCar(c,x+W*.06+k*S*.33,py,S*.24,S*.13,CONT[(a+k+r)%8],0)}}
- else{const h=S*(.8+l*.12),bx=x+W*.15,by=y+H*.12,bw=W*.7,bd=H*.36;box3(c,bx,by,bw,bd,0,h,rf,sw,1);owins(c,bx,by,bw,bd,0,h,0,'#8fc3e8');box3(c,bx-S*.04,by-S*.04,bw+S*.08,bd+S*.08,0,S*.12,'#f2efe8',aw,0);
+ else{const h=S*(.8+l*.12),bx=x+W*.15,by=y+H*.12,bw=W*.7,bd=H*.36;box3(c,bx-S*.04,by-S*.04,bw+S*.08,bd+S*.08,0,S*.12,'#f2efe8',aw,1);box3(c,bx,by,bw,bd,S*.12,h-S*.12,rf,sw,0);owins(c,bx,by,bw,bd,S*.12,h-S*.12,0,'#8fc3e8');
   RR(c,x+W*.25,y+H*.62,W*.5,H*.2,S*.05,'#47b3ea');for(let k=0;k<3;k++){const fx=x+W*(.2+k*.3),fy=y+H*.92;withBB(c,fx,fy,()=>{Rc(c,fx-S*.008,fy-S*.4,S*.016,S*.4,'#bbb');const wv=Math.sin(t*3+k)*S*.02;c.fillStyle=[aw,aw2,'#3d8bfd'][k];c.beginPath();c.moveTo(fx,fy-S*.4);c.lineTo(fx+S*.14,fy-S*.36+wv);c.lineTo(fx,fy-S*.31);c.fill()})}}}
 function otowerX(c,bx,by,bw,bd,th,seed,l,t,sty){const gl=OGL[(hh(seed,52)*OGL.length)|0],fr=OFR[(hh(seed,54)*OFR.length)|0],ac=SHOPA[(hh(seed,57)*SHOPA.length)|0],S2=S;
  const blink=(px,py,z)=>{if(l>=3&&(t*1.5+seed|0)%2){const q=P(px,py,z);scr(c,()=>{c.fillStyle='#ff3b30';c.fillRect(q[0]-1.5,q[1]-1.5,3,3)})}};
@@ -2581,14 +2580,14 @@ function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1)
  const sideWins=(bx,by,w,d,h,cols,rows)=>wins(c,bx+w*.06,by+d-h+h*.08,w*.88,h*.84,cols,rows);
  if(l===4&&z===1&&!dn){ // landmark mansion; other landmarks use the normal tower designs at full height so a valuable district is not all one building
   {Rc(c,x,y,S,S,'#6fcf55');c.strokeStyle='#2f8a3f';c.lineWidth=Math.max(1,S*.06);c.strokeRect(x+S*.04,y+S*.04,S*.92,S*.92);
-   RR(c,x+S*.1,y+S*.08,S*.36,S*.18,S*.05,'#47b3ea');Ci(c,x+S*.78,y+S*.18,S*.08,'#bfb6a5');Ci(c,x+S*.78,y+S*.18,S*.05,'#64b8ec');
+   {const my=(hh(i,605)*3)|0;if(my===0)RR(c,x+S*.1,y+S*.08,S*.36,S*.18,S*.05,'#47b3ea');else if(my===1){Rc(c,x+S*.08,y+S*.07,S*.4,S*.2,'#4f9a3f');Rc(c,x+S*.1,y+S*.09,S*.36,S*.16,'#e8dcc0');for(let k=0;k<4;k++)shrub(c,x+S*(.13+k*.1),y+S*.17,S*.03,['#ff8fa3','#c38bff','#f5c518','#ffffff'][k])}else for(const [fx,fy] of [[.12,.12],[.26,.1],[.4,.14]])treeAt(c,x+S*fx,y+S*fy,S*.08,2)}Ci(c,x+S*.78,y+S*.18,S*.08,'#bfb6a5');Ci(c,x+S*.78,y+S*.18,S*.05,'#64b8ec');
    yardFence(c,x,y,S,S,S,3,x+S*.42,x+S*.58);{const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}}house(c,x+S*.3,y+S*.55,S*.38,S*.2,S*.22,'#fffaf0','#7a5cd6','#5d43ad');treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
   return}
  if(z===1&&dn){ // high density: apartment buildings in many styles
   Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');zprops(c,'apt',x,y,S,i,t);zmore(c,'apt',x,y,S,i,t,l);treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
  else if(z===1){ // low density: a house with a yard, a driveway and maybe a pool, playground or dog
   const wall=HWALL[(hh(i,23)*HWALL.length)|0],k2=hh(i,21);
-  const yard=l>=2&&k2<(M.lval[i]>70?.75:.4)?'pool':fm||k2>.72?'play':k2<.58?'garden':'tramp';
+  const k3=hh(i,604),yard=l>=2&&k3<(M.lval[i]>70?.3:.12)?'pool':fm&&k2>.5?'play':['veg','flowers','trees','garden','play','tramp','veg','flowers','trees'][(k2*9)|0]; /* not everyone wants a pool: vegetable plots, flower beds or just trees */
   Rc(c,x+S*.02,y+S*.02,S*.96,S*.96,LAWNC[(hh(i,600)*LAWNC.length)|0]);if(hh(i,603)<.35)for(let k=1;k<4;k+=2)Rc(c,x+S*.03,y+S*k*.24,S*.94,S*.24,'rgba(255,255,255,.07)');
   Rc(c,x+S*.74,y+S*.6,S*.12,S*.4,'#c4c6c9'); // driveway
   yardFence(c,x,y,S,S,S,fenceType(i,M.lval[i]>65||l>=3),x+S*.72,x+S*.88);
@@ -2599,6 +2598,12 @@ function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1)
    c.moveTo(x+S*.1,y+S*.26);c.lineTo(x+S*.16,y+S*.08);c.lineTo(x+S*.22,y+S*.26);c.moveTo(x+S*.16,y+S*.08);c.lineTo(x+S*.36,y+S*.08);c.moveTo(x+S*.3,y+S*.26);c.lineTo(x+S*.36,y+S*.08);c.lineTo(x+S*.42,y+S*.26);c.stroke();
    const sw=Math.sin(t*3+i)*.5;c.strokeStyle='#555';c.lineWidth=1;c.beginPath();c.moveTo(x+S*.26,y+S*.08);c.lineTo(x+S*(.26+sw*.08),y+S*.2);c.stroke();Ci(c,x+S*(.26+sw*.08),y+S*.19,S*.03,'#e5484d');
    Rc(c,x+S*.46,y+S*.08,S*.06,S*.18,'#f5c518');Rc(c,x+S*.45,y+S*.08,S*.02,S*.18,'#999')}
+  else if(yard==='veg'){Rc(c,x+S*.07,y+S*.06,S*.5,S*.24,'#8a6440');for(let r=0;r<4;r++){Rc(c,x+S*.09,y+S*(.08+r*.055),S*.46,S*.035,'#6b4a2e');const cr=['#3fa860','#7fcf5f','#e5484d','#f59a3c'][(hh(i,620+r)*4)|0];for(let m=0;m<7;m++)Ci(c,x+S*(.11+m*.065),y+S*(.095+r*.055),S*.018,m%2&&cr!=='#3fa860'?cr:'#3fa860')}
+   box3(c,x+S*.5,y+S*.08,S*.06,S*.08,0,S*.07,'#7d5530','#5d3f24',0);if(hh(i,625)<.5)box3(c,x+S*.08,y+S*.32,S*.16,S*.1,0,S*.08,'rgba(220,240,245,.7)','rgba(180,215,225,.7)',0)} // raised beds, a water butt and sometimes a little greenhouse
+  else if(yard==='flowers'){const F=['#ff8fa3','#f5c518','#c38bff','#e5484d','#ffffff','#ff9a3c'];Rc(c,x+S*.07,y+S*.06,S*.5,S*.22,'#6ccd52');Ci(c,x+S*.32,y+S*.17,S*.04,'#cfc8ba');
+   for(let k=0;k<16;k++){const an=k/16*6.283,rr=S*(.08+(k%2)*.04);shrub(c,x+S*.32+Math.cos(an)*rr*1.8,y+S*.17+Math.sin(an)*rr*.9,S*.022,F[(k+((hh(i,630)*6)|0))%6])}
+   Rc(c,x+S*.07,y+S*.3,S*.3,S*.03,'#d8cfb8')} // round flower beds with a birdbath in the middle
+  else if(yard==='trees'){for(const [fx,fy,r] of [[.14,.12,.1],[.3,.2,.12],[.48,.1,.09],[.2,.32,.08]])treeAt(c,x+S*fx,y+S*fy,S*r);shrub(c,x+S*.55,y+S*.24,S*.04)} // just a little orchard of trees
   else if(yard==='garden'){Rc(c,x+S*.08,y+S*.07,S*.46,S*.2,'#9b7653');for(let k=0;k<3;k++)for(let m=0;m<5;m++)Ci(c,x+S*(.12+m*.09),y+S*(.11+k*.06),S*.025,['#3fa860','#e5484d','#f5c518'][k])}
   else{const bo=Math.abs(Math.sin(t*4+i))*S*.08;Ci(c,x+S*.3,y+S*.17,S*.11,'#333');Ci(c,x+S*.3,y+S*.17,S*.09,'#3d8bfd');Ci(c,x+S*.3,y+S*.15-bo,S*.03,'#f0c8a0')}
   for(let k=0;k<4;k++)if(k%2)Rc(c,x+S*.05,y+S*(.05+k*.225),S*.62,S*.225,'#6ccd52'); // big mowed lawn
