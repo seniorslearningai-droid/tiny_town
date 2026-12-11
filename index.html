@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13o</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13p</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1819,6 +1819,7 @@ function indModW(c,m,bx,by,bw,bd,S,t,sd,l){const pc=(k,A)=>A[(hh(sd,k)*A.length)
  D.run()}
 const TGLASS=['#5aa2e6','#2bb3a3','#7f98b3','#3f78b8','#6fc3c9','#8a7fd0','#4a90a4','#9fc9e8','#5fb08a','#c98ad0'];
 /* a big clean-tech lot is one campus for one industry, with large connected buildings that fill the lot */
+function sdot(c,p,r,col){scr(c,()=>{c.fillStyle=col;c.beginPath();c.arc(p[0],p[1],r,0,7);c.fill()})}
 function techLot(c,a,x,y,W,H,S,l,t){const pc=(k,A)=>A[(hh(a,k)*A.length)|0],gl=pc(204,TGLASS),wl=pc(205,IWALL),ac=pc(206,IACC),rf=pc(207,IROOF2),lw2=Math.max(.8,S*.015),D=DS(),X=f=>x+W*f,Y=f=>y+H*f,
  m=Math.min(W,H),k=Math.sqrt(W*H)/S,h0=S*(.32+l*.1)*(1+k*.08),th=(hh(a,208)*10)|0;
  Rc(c,x+S*.03,y+S*.03,W-S*.06,H-S*.06,'#cfd8cc');
@@ -1843,17 +1844,30 @@ function techLot(c,a,x,y,W,H,S,l,t){const pc=(k,A)=>A[(hh(a,k)*A.length)|0],gl=p
   for(let r=0;r<2;r++)for(let q=0;q<2;q++)D.add(X(.76+q*.1),Y(.12+r*.14),()=>box3(c,X(.74+q*.1),Y(.1+r*.14),W*.07,H*.08,0,S*.14,'#8a939c','#6f777f',0));
   for(let q=0;q<3;q++)D.add(X(.84),Y(.5+q*.13),()=>box3(c,X(.74),Y(.46+q*.13),W*.2,H*.08,0,S*.1,'#e8c35a','#c9a227',0));
   D.add(X(.5),Y(.99),()=>{for(const [p,q,r2,s2] of [[.03,.03,.97,.03],[.03,.97,.97,.97],[.03,.03,.03,.97],[.97,.03,.97,.97]])seg(c,P(X(p),Y(q),S*.08),P(X(r2),Y(s2),S*.08),'#9aa3ab',lw2*.8)})}
- else if(th===5){/* biotech: two glass towers of different heights, a domed glass atrium, pond and lawn */
-  Rc(c,X(.06),Y(.52),W*.46,H*.42,'#7fcf5f');Ci(c,X(.26),Y(.76),m*.09,'#64b8ec');for(const [fx,fy] of [[.12,.6],[.42,.86],[.1,.88]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.1));
-  D.add(X(.3),Y(.28),()=>{cyl(c,X(.3),Y(.28),m*.2,S*.12,'#dfe9ee',0,0);cyl(c,X(.3),Y(.28),m*.19,S*.16,'rgba(170,220,240,.92)',1,S*.12)});
-  D.add(X(.71),Y(.24),()=>{box3(c,X(.55),Y(.08),W*.32,H*.32,0,h0*2.2,rf,gl,1);owins(c,X(.55),Y(.08),W*.32,H*.32,0,h0*2.2,1,shade(gl,-.18));box3(c,X(.6),Y(.13),W*.22,H*.22,h0*2.2,S*.06,ac,ac,0)});
-  D.add(X(.75),Y(.73),()=>{const g2=shade(gl,.18);box3(c,X(.6),Y(.56),W*.3,H*.34,0,h0*1.3,rf,g2,1);owins(c,X(.6),Y(.56),W*.3,H*.34,0,h0*1.3,1,shade(g2,-.2))})}
- else if(th===6){/* aerospace and drone works: a big gabled hangar, test apron, landing pad with drones hovering */
-  D.add(X(.38),Y(.34),()=>{box3(c,X(.06),Y(.08),W*.64,H*.5,0,h0*.8,wl,shade(wl,-.08),1);gable(c,X(.06),Y(.08),W*.64,H*.5,h0*.8,h0*.5,'#3d6fb0','#2f5a90',wl)});
-  Rc(c,X(.06),Y(.64),W*.64,H*.3,'#9aa0a6');for(let q=0;q<4;q++)Rc(c,X(.1+q*.15),Y(.78),W*.08,Math.max(.6,S*.015),'#f5c518');
-  Ci(c,X(.84),Y(.76),m*.1,'#5d636a');Ci(c,X(.84),Y(.76),m*.07,'#f5c518');Ci(c,X(.84),Y(.76),m*.055,'#5d636a');
-  wing(.76,.08,.18,.4,h0*1.1,1);
-  for(let q=0;q<3;q++){const px=X(.82+.07*Math.cos(t*.7+q*2.1)),py=Y(.62+.12*Math.sin(t*.7+q*2.1)),dz=S*(.55+.12*Math.sin(t*2.3+q*2));D.add(px,py,()=>box3(c,px-S*.04,py-S*.04,S*.08,S*.08,dz,S*.025,'#2f3a45','#3a434d',0))}}
+ else if(th===5){/* biotech campus: a ribbed glass lab tower with rooftop plant, a second lab block with fume stacks, a glass greenhouse dome on a podium, pond, lawn, bike racks and nitrogen tanks */
+  Rc(c,X(.05),Y(.5),W*.46,H*.44,'#7fcf5f');Ci(c,X(.3),Y(.8),m*.08,'#64b8ec');Rc(c,X(.05),Y(.46),W*.9,H*.04,'#e4e1da');Rc(c,X(.5),Y(.05),W*.04,H*.9,'#e4e1da');
+  for(const [fx,fy] of [[.1,.58],[.44,.9],[.12,.9],[.44,.6]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.09));
+  D.add(X(.27),Y(.25),()=>{box3(c,X(.08),Y(.08),W*.38,H*.34,0,S*.14,'#e8ebee','#cfd5db',1);owins(c,X(.08),Y(.08),W*.38,H*.34,0,S*.14,0,'#8fc3e8');
+   cyl(c,X(.27),Y(.25),m*.15,S*.08,'#dfe9ee',0,S*.14);cyl(c,X(.27),Y(.25),m*.14,S*.18,'rgba(170,220,240,.85)',1,S*.22);
+   const p=P(X(.27),Y(.25),S*.22);scr(c,()=>{c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=Math.max(.6,S*.012);for(let k=-2;k<=2;k++){c.beginPath();c.ellipse(p[0]+k*m*.05,p[1],Math.max(1,m*.03*(3-Math.abs(k))),m*.08,0,Math.PI,0);c.stroke()}})}); // greenhouse dome on a podium
+  D.add(X(.73),Y(.24),()=>{const th2=h0*2.2,bx=X(.58),by=Y(.08),bw=W*.3,bd=H*.3;box3(c,bx,by,bw,bd,0,th2,rf,gl,1);owins(c,bx,by,bw,bd,0,th2,1,shade(gl,-.18));
+   faceDo(c,bx,by,bw,bd,()=>{c.fillStyle='rgba(255,255,255,.5)';for(let k=1;k<6;k++)c.fillRect(bx+bw*k/6,by+bd-th2,Math.max(.8,S*.02),th2)}); // vertical fins
+   box3(c,bx+bw*.15,by+bd*.15,bw*.45,bd*.5,th2,S*.1,'#c9ced3','#9aa3ab',0);for(let k=0;k<2;k++)cyl(c,bx+bw*(.75),by+bd*(.3+k*.35),S*.04,S*.12,'#9aa3ab',0,th2);
+   box3(c,bx,by+bd-S*.02,bw,S*.04,th2*.3,S*.03,ac,ac,0)}); // lab tower with fins, roof plant and a coloured band
+  D.add(X(.75),Y(.74),()=>{const bx=X(.6),by=Y(.56),bw=W*.32,bd=H*.34,h2=h0*1.1;box3(c,bx,by,bw,bd,0,h2,'#f4f6f8',shade(gl,.25),1);owins(c,bx,by,bw,bd,0,h2,1,shade(gl,-.1));
+   for(let k=0;k<4;k++){const px=bx+bw*(.15+k*.22),py=by+bd*.3;seg(c,P(px,py,h2),P(px,py,h2+S*.22),'#9aa3ab',Math.max(1,S*.035));sdot(c,P(px,py,h2+S*.22),Math.max(.8,S*.02),'#5d6670')}}); // lab block with fume stacks
+  for(let k=0;k<2;k++)D.add(X(.56+k*.06),Y(.5),()=>cyl(c,X(.56+k*.06),Y(.5),S*.05,S*.22,'#eef1f4',1)); // nitrogen tanks
+  for(let k=0;k<5;k++)D.add(X(.08+k*.04),Y(.47),()=>seg(c,P(X(.08+k*.04),Y(.47),0),P(X(.08+k*.04),Y(.47),S*.06),'#5d6670',Math.max(.6,S*.015)))}
+ else if(th===6){/* aerospace and drone works: a big hangar with open doors and a drone inside, a test apron with markings, a landing pad, a control tower, antenna mast and drones flying circuits */
+  const hh2=h0*.8;D.add(X(.38),Y(.34),()=>{box3(c,X(.06),Y(.08),W*.64,H*.5,0,hh2,wl,shade(wl,-.08),1);gable(c,X(.06),Y(.08),W*.64,H*.5,hh2,h0*.5,'#3d6fb0','#2f5a90',wl);
+   faceDo(c,X(.06),Y(.08),W*.64,H*.5,()=>{const fy=Y(.58);c.fillStyle='#2b2f36';c.fillRect(X(.16),fy-hh2*.85,W*.44,hh2*.85);c.fillStyle='#dfe3e8';c.fillRect(X(.3),fy-hh2*.35,W*.16,hh2*.1);c.fillRect(X(.36),fy-hh2*.45,W*.04,hh2*.3);c.fillStyle=ac;c.fillRect(X(.06),fy-hh2*.98,W*.64,Math.max(1,S*.03))});
+   for(let k=0;k<4;k++)box3(c,X(.12+k*.15),Y(.15),W*.05,H*.05,hh2+h0*.35,S*.04,'#c9ced3','#9aa3ab',0)}); // hangar with open doors, a craft inside and roof vents
+  Rc(c,X(.06),Y(.64),W*.64,H*.3,'#9aa0a6');for(let q=0;q<4;q++)Rc(c,X(.1+q*.15),Y(.78),W*.08,Math.max(.6,S*.015),'#f5c518');Rc(c,X(.06),Y(.64),W*.64,Math.max(.6,S*.015),'#f5c518');
+  for(let k=0;k<3;k++){const px=X(.14+k*.2),py=Y(.86);D.add(px,py,()=>{box3(c,px-S*.06,py-S*.06,S*.12,S*.12,0,S*.03,'#2f3a45','#3a434d',0);for(const [a2,b2] of [[-1,-1],[1,-1],[-1,1],[1,1]])sdot(c,P(px+a2*S*.07,py+b2*S*.07,S*.04),Math.max(1,S*.03),'rgba(40,40,40,.5)')})} // parked drones
+  Ci(c,X(.84),Y(.78),m*.11,'#5d636a');Ci(c,X(.84),Y(.78),m*.08,'#f5c518');Ci(c,X(.84),Y(.78),m*.06,'#5d636a');
+  D.add(X(.85),Y(.28),()=>{box3(c,X(.78),Y(.12),W*.14,H*.14,0,h0*1.6,'#e8ebee','#cfd5db',1);box3(c,X(.76),Y(.1),W*.18,H*.18,h0*1.6,S*.14,'rgba(170,220,240,.9)','rgba(120,190,225,.9)',0);box3(c,X(.76),Y(.1),W*.18,H*.18,h0*1.6+S*.14,S*.03,'#5d6670','#3f4852',0);
+   seg(c,P(X(.85),Y(.19),h0*1.6+S*.17),P(X(.85),Y(.19),h0*1.6+S*.6),'#9aa3ab',Math.max(1,S*.025));if((t*1.5|0)%2){const q=P(X(.85),Y(.19),h0*1.6+S*.6);scr(c,()=>{c.fillStyle='#e5484d';c.fillRect(q[0]-1.5,q[1]-1.5,3,3)})}}); // control tower with a blinking mast
+  for(let q=0;q<4;q++){const an=t*.7+q*1.57,px=X(.5+.32*Math.cos(an)),py=Y(.6+.3*Math.sin(an)),dz=S*(.6+.15*Math.sin(t*2.3+q*2));D.add(px,py,()=>{box3(c,px-S*.04,py-S*.04,S*.08,S*.08,dz,S*.025,'#2f3a45','#3a434d',0);const p=P(px,py,dz+S*.03);scr(c,()=>{c.fillStyle='rgba(60,60,60,.35)';for(const [a2,b2] of [[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.arc(p[0]+a2*S*.06,p[1]+b2*S*.03,Math.max(1,S*.035),0,7);c.fill()}c.fillStyle=(t*3|0)%2?'#3fb85c':'#e5484d';c.fillRect(p[0]-1,p[1]-1,2,2)})})}}
  else if(th===7){/* battery and solar plant: assembly hall with a panelled roof, loading docks and office, battery container yard, substation with transformers, tilted solar field, two wind turbines */
   const hf=h0*.6,pv='#2b4c86',pvl='#9cc3ff';
   Rc(c,X(.04),Y(.42),W*.92,H*.05,'#a9afb5');Rc(c,X(.72),Y(.42),W*.05,H*.54,'#a9afb5'); // service roads
@@ -1880,12 +1894,21 @@ function techLot(c,a,x,y,W,H,S,l,t){const pc=(k,A)=>A[(hh(a,k)*A.length)|0],gl=p
   D.add(X(.41),Y(.38),()=>{for(let q=0;q<3;q++){const f=q*.09,bx2=X(.06+f),by2=Y(.08+f),bw2=W*(.7-2*f),bd2=H*(.6-2*f),z0=h0*.5*q;box3(c,bx2,by2,bw2,bd2,z0,h0*.5,rf,wl,1);owins(c,bx2,by2,bw2,bd2,z0,h0*.5,1,shade(gl,-.1));box3(c,bx2,by2,bw2,bd2,z0+h0*.5,S*.015,'#7fcf5f','#5fae4a',0)}});
   D.add(X(.85),Y(.8),()=>{const bx2=X(.85),by2=Y(.8),a1=t*1.2,ex=bx2+Math.cos(a1)*S*.18,ey=by2+Math.sin(a1)*S*.18,lw3=Math.max(1.5,S*.05);box3(c,bx2-S*.08,by2-S*.08,S*.16,S*.16,0,S*.08,'#f5c518','#d9a800',0);
    seg(c,P(bx2,by2,S*.08),P(bx2,by2,S*.42),'#f08a24',lw3);seg(c,P(bx2,by2,S*.42),P(ex,ey,S*.5+Math.sin(t*2.4)*S*.08),'#f08a24',lw3)});
+  D.add(X(.8),Y(.32),()=>{box3(c,X(.74),Y(.1),W*.2,H*.44,0,h0*1.2,'rgba(200,235,250,.85)','rgba(150,205,235,.85)',1);for(let k=1;k<4;k++)seg(c,P(X(.74),Y(.54),h0*1.2*k/4),P(X(.94),Y(.54),h0*1.2*k/4),'rgba(255,255,255,.6)',Math.max(.6,S*.012))}); // glass atrium
+  for(let k=0;k<5;k++){const u=(t*.08+k*.2)%1,px=X(.06+u*.6),py=Y(.72);D.add(px,py,()=>{box3(c,px,py,S*.07,S*.05,0,S*.05,'#f4f6f8','#cfd5db',1);sdot(c,P(px+S*.035,py+S*.025,S*.065),Math.max(.8,S*.015),'#f5c518')})} // little delivery robots trundling along
+  D.add(X(.7),Y(.9),()=>{const bx2=X(.7),by2=Y(.9),a1=-t*.9+1,ex=bx2+Math.cos(a1)*S*.14,ey=by2+Math.sin(a1)*S*.14,lw3=Math.max(1.2,S*.04);box3(c,bx2-S*.06,by2-S*.06,S*.12,S*.12,0,S*.06,'#3d8bfd','#2a6cd0',0);seg(c,P(bx2,by2,S*.06),P(bx2,by2,S*.32),'#9aa3ab',lw3);seg(c,P(bx2,by2,S*.32),P(ex,ey,S*.38+Math.cos(t*2)*S*.06),'#9aa3ab',lw3)});
   cars(.06,.78,.6,.16)}
  else if(th===9){/* media and games studio: bright cube pavilions of different heights, some with a cube stacked on top, round a plaza */
   Rc(c,X(.04),Y(.04),W*.92,H*.92,'#e4e1da');const CC=['#e5484d','#f5c518','#3d8bfd','#3fb85c','#7a5cd6','#f08a24','#1fb5b0'];
   for(let q=0;q<6;q++){const fx=.07+(q%3)*.3,fy=.08+((q/3)|0)*.46,fw=.24,fd=.32,col=CC[(hh(a,250+q)*CC.length)|0],col2=CC[(hh(a,280+q)*CC.length)|0],hq=h0*(.5+hh(a,260+q)*1.3);
    D.add(X(fx+fw/2),Y(fy+fd/2),()=>{box3(c,X(fx),Y(fy),W*fw,H*fd,0,hq,shade(col,.2),col,1);owins(c,X(fx),Y(fy),W*fw,H*fd,0,hq,1,'#dff0fb');if(hh(a,270+q)<.5){box3(c,X(fx+.03),Y(fy+.06),W*fw*.85,H*fd*.7,hq,h0*.45,shade(col2,.2),col2,0);owins(c,X(fx+.03),Y(fy+.06),W*fw*.85,H*fd*.7,hq,h0*.45,1,'#dff0fb')}})}
-  for(const [fx,fy] of [[.5,.45],[.2,.46],[.8,.46]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.09))}
+  for(const [fx,fy] of [[.5,.45],[.2,.46],[.8,.46]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.09));
+  D.add(X(.95),Y(.46),()=>{const px=X(.95),py=Y(.46),hz=h0*1.4;seg(c,P(px,py-S*.1,0),P(px,py-S*.1,hz),'#5d6670',Math.max(1,S*.03));seg(c,P(px,py+S*.1,0),P(px,py+S*.1,hz),'#5d6670',Math.max(1,S*.03));
+   const p0=P(px,py-S*.3,hz),p1=P(px,py+S*.3,hz),p2=P(px,py+S*.3,hz+S*.4),p3=P(px,py-S*.3,hz+S*.4),hue=(t*40)%360;scr(c,()=>{c.fillStyle='#1f232a';c.beginPath();[p0,p1,p2,p3].forEach((v,j)=>j?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]));c.fill();
+    const g=c.createLinearGradient(p0[0],p0[1],p2[0],p2[1]);g.addColorStop(0,'hsl('+hue+',80%,60%)');g.addColorStop(1,'hsl('+((hue+120)%360)+',80%,55%)');c.fillStyle=g;const k2=.1;c.beginPath();c.moveTo(p0[0]+(p1[0]-p0[0])*k2,p0[1]+(p3[1]-p0[1])*k2+(p1[1]-p0[1])*k2);
+    c.lineTo(p1[0]-(p1[0]-p0[0])*k2,p1[1]+(p2[1]-p1[1])*k2-(p1[1]-p0[1])*k2);c.lineTo(p2[0]-(p1[0]-p0[0])*k2,p2[1]-(p2[1]-p1[1])*k2-(p1[1]-p0[1])*k2);c.lineTo(p3[0]+(p1[0]-p0[0])*k2,p3[1]-(p2[1]-p1[1])*k2+(p1[1]-p0[1])*k2);c.fill()})}); // giant video wall with shifting colours
+  for(let q=0;q<6;q++)if(hh(a,290+q)<.45){const fx=.07+(q%3)*.3+.08,fy=.08+((q/3)|0)*.46+.1,hq=h0*(.5+hh(a,260+q)*1.3)+(hh(a,270+q)<.5?h0*.45:0);D.add(X(fx+.1),Y(fy+.2),()=>{const p=P(X(fx),Y(fy),hq+S*.08);seg(c,P(X(fx),Y(fy),hq),P(X(fx),Y(fy),hq+S*.08),'#9aa3ab',Math.max(.8,S*.02));scr(c,()=>{c.fillStyle='#eef1f4';c.strokeStyle='#9aa3ab';c.lineWidth=Math.max(.6,S*.012);c.beginPath();c.ellipse(p[0],p[1]-S*.04,S*.1,S*.06,-.5,0,7);c.fill();c.stroke()})})} // rooftop satellite dishes
+  for(let q=0;q<6;q++)if(hh(a,300+q)<.5){const fx=.07+(q%3)*.3,fy=.08+((q/3)|0)*.46;D.add(X(fx+.12),Y(fy+.33),()=>faceDo(c,X(fx),Y(fy),W*.24,H*.32,()=>{c.fillStyle='rgba(255,255,255,.9)';c.fillRect(X(fx)+W*.04,Y(fy)+H*.32-h0*.42,W*.16,h0*.08)}))}}
  else{/* research park: three lab buildings joined by glass sky-bridges round a green, with a tall research tower */
   Rc(c,X(.3),Y(.3),W*.4,H*.4,'#7fcf5f');for(const [fx,fy] of [[.4,.45],[.58,.55]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.1));
   wing(.06,.06,.4,.22,h0*.8,0);wing(.56,.06,.38,.22,h0*.8,1);wing(.06,.72,.4,.22,h0*.8,1);
