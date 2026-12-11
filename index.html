@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.14f</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.14g</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -470,9 +470,9 @@ function utilities(){
  use.sw=st.peak>=300?Math.round(use.wa*.8):0;if(st.peak<150)use.gb=0;
  const ratio=k=>use[k]?sup[k]/use[k]:sup[k]?9:0;
  U={sup,use,rp:ratio('pw'),rw:ratio('wa'),swShort:use.sw>sup.sw,gbShort:use.gb>sup.gb};
- // power travels through connected zones, buildings, roads and power lines; each network shares only its own plants
+ // power travels through connected zones, buildings, roads, railways and power lines; each network shares only its own plants
  const net=new Int32Array(N).fill(-1),nS=[],nU=[];let nn=0;
- const cond=i=>kind[i]===1||kind[i]===3||kind[i]===4||kind[i]===5||kind[i]===6||pline[i];
+ const cond=i=>kind[i]===1||kind[i]===2||kind[i]===3||kind[i]===4||kind[i]===5||kind[i]===6||pline[i];
  for(let i=0;i<N;i++)if(cond(i)&&net[i]<0){const q=[i];net[i]=nn;nS.push(0);nU.push(0);
   while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&net[k]<0&&cond(k)){net[k]=nn;q.push(k)}}}nn++}
  blds.forEach(b=>{if(!b)return;const d=B[b.t],n=net[T(b.x,b.y)];if(d.pw)nS[n]+=d.pw*hillMul(b,'pw');else if(!UTIL.includes(b.t))nU[n]+=d.use??5});
