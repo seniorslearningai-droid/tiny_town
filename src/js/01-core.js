@@ -79,7 +79,7 @@ Z.ZZ={n:'Zoo zone',port:4,cost:40,un:1500,d:'Paint a zoo zone (at least 3x3). It
 Z.TZ={n:'Theme park zone',port:5,cost:60,un:3000,d:'Paint a theme park zone (at least 3x3). It opens with its first rides and grows in four stages: roller coasters, a big wheel, a drop tower, a log flume, bumper cars and a castle. Bigger parks bring more fun and many more tourists. Needs a road and power.'};
 Z.EZ={n:'Power zone',port:8,cost:30,d:'Paint a power zone (at least 3x3). It starts up quickly and grows in stages: bigger zones make much more power. What gets built depends on how educated the city is: with little schooling it burns coal (cheap but smoky); a well educated city builds solar farms and wind turbines, and a highly educated one adds a clean nuclear plant on big zones.'};
 Z.WZ={n:'Water zone',port:9,cost:30,d:'Paint a water zone (at least 3x3). It grows in stages into a waterworks with pumps, water towers, reservoirs and filter beds. The bigger the zone, the more water it supplies.'};
-Z.XZ={n:'Sewage zone',port:10,cost:30,d:'Paint a sewage zone (at least 3x3). It grows into a treatment works with settling tanks, reed beds and digesters. The bigger the zone, the more sewage it treats. A bit smelly, so keep it away from homes.'};
+Z.XZ={n:'Sewage zone',port:10,cost:60,d:'Paint a sewage zone (at least 3x3). It grows into a treatment works with settling tanks, reed beds and digesters. The bigger the zone, the more sewage it treats. A bit smelly, so keep it away from homes.'};
 Z.GZ={n:'Waste zone',port:11,cost:25,d:'Paint a waste zone (at least 3x3) for landfill, recycling and compost. The bigger the zone, the more trash it takes. A well educated city recycles more, so the zone is cleaner and takes more trash per square.'};
 Z.CZ={n:'Casino zone',port:6,cost:50,un:800,d:'Paint a casino zone (at least 3x3). It opens as a card club and grows into a casino, a casino resort and finally a casino strip as the town grows. The bigger the zone, the bigger the main casino: a 3x3 zone gets a small casino, 4x4 a resort, 6x6 or more a giant one, and the rest fills with hotel towers, pools, a show theatre, a wedding chapel, a fountain lake, a nightclub, a buffet hall and a parking garage. Earns money every month but brings crime nearby: put police close by. Needs a road and power.'};
 Z.SZ={n:'Stadium zone',port:7,cost:60,un:1500,d:'Paint a stadium zone (at least 3x3). It opens as a sports ground and grows into a stadium, a sports park and a mega stadium complex as the town grows. The bigger the zone, the bigger the main ground: a 3x3 zone gets a small ground, 4x4 a full stadium, 6x6 or more a giant bowl, and the rest fills with car parks, a parking garage, tailgate parties, vendor stalls, a team store and ticket office, a shuttle bus terminal, a fan zone with a big screen and an indoor arena. Game days bring fans and tourists; loud crowds nearby. Needs a road and power.'};
@@ -97,7 +97,7 @@ const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and
  road:{n:'Road',cost:25,d:'Zones only grow within 5 tiles of a road. Too few roads cause traffic jams. Roads stop at water: use the Bridge tool to cross. Drag to plan a route; it is built when you let go. Esc cancels.'},
  bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
  rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take lots of cars off the roads: up to 85% of trips near each station, more on longer lines. Over water it becomes a rail bridge ($200). It can cross streets and avenues (a level crossing), but not highways. Drag to plan, let go to build.'}};
-const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','highway','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ',...UTIL]],['Civic',['police','firest','clinic','school','library','museum','UZ']],
+const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','highway','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ']],['Civic',['police','firest','clinic','school','library','museum','UZ']],
  ['Fun',['PK','CZ','SZ','ZZ','TZ']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;
@@ -172,7 +172,7 @@ function fresh(){
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
   for(let y=Math.max(0,cy-r|0);y<=Math.min(ROWS-1,cy+r);y++)for(let x2=Math.max(0,cx-r|0);x2<=Math.min(COLS-1,cx+r);x2++){const i=y*COLS+x2;if(!ter[i]&&Math.hypot(x2-cx,y-cy)<r&&Math.random()<.75)tree[i]=1}}
  st.origTree=[...tree];
- news('Welcome to Tinytown! Start with a road, some homes and a power plant.');
+ news('Welcome to Tinytown! Start with a road, some homes and a power zone.');
 }
 const T=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS?-1:y*COLS+x;
 // water: a sea coast on one side, a winding river (sometimes with a branch), lakes and ponds; every map is different

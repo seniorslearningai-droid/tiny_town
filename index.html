@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16n</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16o</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -253,7 +253,7 @@ Z.ZZ={n:'Zoo zone',port:4,cost:40,un:1500,d:'Paint a zoo zone (at least 3x3). It
 Z.TZ={n:'Theme park zone',port:5,cost:60,un:3000,d:'Paint a theme park zone (at least 3x3). It opens with its first rides and grows in four stages: roller coasters, a big wheel, a drop tower, a log flume, bumper cars and a castle. Bigger parks bring more fun and many more tourists. Needs a road and power.'};
 Z.EZ={n:'Power zone',port:8,cost:30,d:'Paint a power zone (at least 3x3). It starts up quickly and grows in stages: bigger zones make much more power. What gets built depends on how educated the city is: with little schooling it burns coal (cheap but smoky); a well educated city builds solar farms and wind turbines, and a highly educated one adds a clean nuclear plant on big zones.'};
 Z.WZ={n:'Water zone',port:9,cost:30,d:'Paint a water zone (at least 3x3). It grows in stages into a waterworks with pumps, water towers, reservoirs and filter beds. The bigger the zone, the more water it supplies.'};
-Z.XZ={n:'Sewage zone',port:10,cost:30,d:'Paint a sewage zone (at least 3x3). It grows into a treatment works with settling tanks, reed beds and digesters. The bigger the zone, the more sewage it treats. A bit smelly, so keep it away from homes.'};
+Z.XZ={n:'Sewage zone',port:10,cost:60,d:'Paint a sewage zone (at least 3x3). It grows into a treatment works with settling tanks, reed beds and digesters. The bigger the zone, the more sewage it treats. A bit smelly, so keep it away from homes.'};
 Z.GZ={n:'Waste zone',port:11,cost:25,d:'Paint a waste zone (at least 3x3) for landfill, recycling and compost. The bigger the zone, the more trash it takes. A well educated city recycles more, so the zone is cleaner and takes more trash per square.'};
 Z.CZ={n:'Casino zone',port:6,cost:50,un:800,d:'Paint a casino zone (at least 3x3). It opens as a card club and grows into a casino, a casino resort and finally a casino strip as the town grows. The bigger the zone, the bigger the main casino: a 3x3 zone gets a small casino, 4x4 a resort, 6x6 or more a giant one, and the rest fills with hotel towers, pools, a show theatre, a wedding chapel, a fountain lake, a nightclub, a buffet hall and a parking garage. Earns money every month but brings crime nearby: put police close by. Needs a road and power.'};
 Z.SZ={n:'Stadium zone',port:7,cost:60,un:1500,d:'Paint a stadium zone (at least 3x3). It opens as a sports ground and grows into a stadium, a sports park and a mega stadium complex as the town grows. The bigger the zone, the bigger the main ground: a 3x3 zone gets a small ground, 4x4 a full stadium, 6x6 or more a giant bowl, and the rest fills with car parks, a parking garage, tailgate parties, vendor stalls, a team store and ticket office, a shuttle bus terminal, a fan zone with a big screen and an indoor arena. Game days bring fans and tourists; loud crowds nearby. Needs a road and power.'};
@@ -271,7 +271,7 @@ const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and
  road:{n:'Road',cost:25,d:'Zones only grow within 5 tiles of a road. Too few roads cause traffic jams. Roads stop at water: use the Bridge tool to cross. Drag to plan a route; it is built when you let go. Esc cancels.'},
  bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
  rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take lots of cars off the roads: up to 85% of trips near each station, more on longer lines. Over water it becomes a rail bridge ($200). It can cross streets and avenues (a level crossing), but not highways. Drag to plan, let go to build.'}};
-const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','highway','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ',...UTIL]],['Civic',['police','firest','clinic','school','library','museum','UZ']],
+const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','highway','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ']],['Civic',['police','firest','clinic','school','library','museum','UZ']],
  ['Fun',['PK','CZ','SZ','ZZ','TZ']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;
@@ -346,7 +346,7 @@ function fresh(){
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
   for(let y=Math.max(0,cy-r|0);y<=Math.min(ROWS-1,cy+r);y++)for(let x2=Math.max(0,cx-r|0);x2<=Math.min(COLS-1,cx+r);x2++){const i=y*COLS+x2;if(!ter[i]&&Math.hypot(x2-cx,y-cy)<r&&Math.random()<.75)tree[i]=1}}
  st.origTree=[...tree];
- news('Welcome to Tinytown! Start with a road, some homes and a power plant.');
+ news('Welcome to Tinytown! Start with a road, some homes and a power zone.');
 }
 const T=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS?-1:y*COLS+x;
 // water: a sea coast on one side, a winding river (sometimes with a branch), lakes and ponds; every map is different
@@ -702,7 +702,7 @@ function tick0(){INDC.clear();countFP();
 function whyNot(i){if(kind[i]!==3||lv[i]||aban[i]||cons[i]||fire[i])return null;const z=zt[i],d=D[['','R','C','I'][z]];
  if(lotT(i).every(j=>M.rd[j]>5))return 'road';if(!pow[i])return 'power';if(!wat[i])return 'water';
  if(M.crime[i]>(z===3?75:62))return 'crime';if(z===1&&M.pol[i]>60)return 'smog';if(d<=0)return 'demand';return null}
-const WHY={road:'Not growing: too far from a road. Zones need a road within 5 tiles.',power:'Not growing: no power. Connect a power plant with power lines.',water:'Not growing: no water. Build a water plant.',
+const WHY={road:'Not growing: too far from a road. Zones need a road within 5 tiles.',power:'Not growing: no power. Connect it to a power zone with power lines.',water:'Not growing: no water. Paint a water zone.',
  crime:'Not growing: too much crime here. Build a police station nearby.',smog:'Not growing: the air is too dirty for homes. Move industry away or plant parks.',
  demand:'Not growing: nobody wants this kind of zone right now (see "What people want"). It will fill in as the town grows.'};
 function complaint(i,unemp){return !pow[i]?'power':!wat[i]?'water':M.crime[i]>35?'safe streets':M.pol[i]>35?'clean air':
@@ -719,24 +719,25 @@ const FUN=['Local cat elected honorary mayor of Elm Street.','Bakery reports rec
  'Retired teacher wins the town pie contest.','Mysterious garden gnome appears in the park.','Mayor spotted eating ice cream. Approval soars.','Pigeons demand more benches.'];
 var TOK=9,SVC=.33;
 function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services (${Math.round(SVC*100)}% coverage), people accept up to ${TOK}% tax. Build police, schools, clinics and fire stations near homes to raise this (up to 15%).`+(st.taxF!=null&&Math.abs(st.taxF-st.tax)>.5?` People still feel it as about ${Math.round(st.taxF)}%; that catches up over the coming months.`:'');$('#tax').style.setProperty('--ok',TOK/20*100+'%')}
-/* shortage messages say how much is missing and how many plants would cover it */
-function swMsg(){const n=Math.ceil((U.use.sw-U.sup.sw)/B.sewage.sw);return 'Pipes are backing up: sewage needs '+Math.round(U.use.sw).toLocaleString('en-US')+' but plants treat '+Math.round(U.sup.sw).toLocaleString('en-US')+'. Build '+n+' more sewage plant'+(n>1?'s':'')+', or paint a sewage zone (bigger zones treat much more).'}
-function gbMsg(){const n=Math.ceil((U.use.gb-U.sup.gb)/B.recycle.gb),d=Math.ceil((U.use.gb-U.sup.gb)/B.dump.gb);return 'Trash is piling up: the city makes '+Math.round(U.use.gb).toLocaleString('en-US')+' but can only take '+Math.round(U.sup.gb).toLocaleString('en-US')+'. Build '+n+' more recycling center'+(n>1?'s':'')+' or '+d+' landfill'+(d>1?'s':'')+', or paint a waste zone (bigger zones take much more).'}
+/* shortage messages say how much is missing and roughly how many more squares of fully grown zone would cover it */
+const zSq=k=>Math.max(1,Math.ceil(((U.use[k]||0)*1.1-(U.sup[k]||0))/(URATE[k]*(k==='gb'&&ETIER?1.35:1))));
+function swMsg(){const n=zSq('sw');return 'Pipes are backing up: sewage needs '+Math.round(U.use.sw).toLocaleString('en-US')+' but the city treats '+Math.round(U.sup.sw).toLocaleString('en-US')+'. Paint about '+n+' more square'+(n>1?'s':'')+' of sewage zone next to a road (zones treat more as they grow).'}
+function gbMsg(){const n=zSq('gb');return 'Trash is piling up: the city makes '+Math.round(U.use.gb).toLocaleString('en-US')+' but can only take '+Math.round(U.sup.gb).toLocaleString('en-US')+'. Paint about '+n+' more square'+(n>1?'s':'')+' of waste zone next to a road (zones take more as they grow).'}
 function advise(){taxHint();
  const any=t=>blds.some(b=>b&&b.t===t),zones=kind.some(k=>k===3),roads=kind.some(k=>k===1);let m;
  if(!roads)m='Draw a road first. Zones only grow near roads.';
  else if(!zones)m='Zone some homes (green) next to your road.';
- else if(!U.sup.pw)m='Nothing grows without power. Build a coal plant or a few wind turbines.';
- else if(!U.sup.wa)m='People need water. Build a water plant.';
- else if(U.unconn)m='Some buildings are not connected to power. Draw power lines from a power plant to them (look for the flashing bolts).';
- else if(U.netShort||U.rp<1)m='Brownouts! Some buildings have no power. Add more power plants.';
- else if(U.rw<1)m='Taps are running dry. Build another water plant.';
+ else if(!U.sup.pw)m='Nothing grows without power. Open Utilities and paint a power zone (at least 3x3) next to a road.';
+ else if(!U.sup.wa)m='People need water. Paint a water zone (at least 3x3) next to a road.';
+ else if(U.unconn)m='Some buildings are not connected to power. Draw power lines from a power zone to them (look for the flashing bolts).';
+ else if(U.netShort||U.rp<1)m='Brownouts! Some buildings have no power. Make your power zone bigger or paint another one.';
+ else if(U.rw<1)m='Taps are running dry. Make your water zone bigger or paint another one.';
  else if(U.use.sw>U.sup.sw*1.5)m=swMsg();
  else if(U.use.gb>U.sup.gb*1.5)m=gbMsg();
  else if(stats.prot)m=`Protestors are on the streets! They want ${st.why||'a better town'}. Protests bring crime, and police calm them down.`;
  else if(stats.jam>4)m='Traffic jams! Too few roads for all these cars. Add more roads so traffic spreads out, or connect train stations.';
  else if(stats.abN>4)m='Buildings are being abandoned in rough areas. Fix crime, power, water, roads or jobs and people will move back.';
- else if(stats.litN>15)m=U.gbShort?'Trash is everywhere! Build a landfill or recycling center.':'Unhappy people are dropping litter. Cheer them up, and keep spare landfill space so crews can clean.';
+ else if(stats.litN>15)m=U.gbShort?'Trash is everywhere! Paint a waste zone or make yours bigger.':'Unhappy people are dropping litter. Cheer them up, and keep spare waste space so crews can clean.';
  else if(stats.grafN>10)m='Graffiti is popping up in rough areas. Police and happier residents make it go away.';
  else if(st.money<0)m='We are in the red! Raise taxes a little or cut back on buildings.';
  else if(stats.fires&&!any('firest'))m='Fire! Fire stations put out fires and stop them spreading.';
@@ -745,7 +746,7 @@ function advise(){taxHint();
  else if(st.pop>150&&!any('school'))m='No schools: kids hang around, crime goes up and wages go down.';
  else if(stats.eduCap>3)m='Shops and offices need educated workers to grow. Build schools near them (offices need even more schooling).';
  else if(stats.crime>40)m='Crime is rising. Police stations help, and so do schools and parks.';
- else if(stats.pol>40)m='Smog alert! Paint park zones, or switch to wind and solar.';
+ else if(stats.pol>40)m='Smog alert! Paint park zones, and build schools: an educated city runs cleaner power zones.';
  else if(st.pop>200&&stats.fam<.2)m='Few families here. Park zones near homes bring them in.';
  else if(stats.unemp>.15)m='Lots of people need work. Zone more industry or shops.';
  else if(D.R>.5)m='People want to move here. Zone more homes!';
@@ -760,19 +761,19 @@ let ADVM='';
 const ADVHELP=[
  [/^Draw a road/,'Getting started',['Pick Road in the Build menu.','Drag across the map to draw a road.','Zones only grow within 5 squares of a road.']],
  [/^Zone some homes/,'Zone homes',['Pick Light residential (green).','Drag beside your road to paint a zone. Dragging along a road zones both sides of it.','Homes need power and water before they grow.']],
- [/^Nothing grows without power|^Brownouts|not connected to power/,'Power',['Open the Utilities menu and build a power plant: coal is cheap, wind and solar are clean.','Power reaches buildings through anything that touches: zones, roads and buildings pass it on. Draw power lines across gaps.','Buildings with a flashing lightning bolt have no power.','The Power bar on the right shows what you make and what you use; build more before it fills up.'],'util'],
- [/water|Taps/i,'Water',['Build a water plant from the Utilities menu. Plants beside rivers, lakes or in valleys pump more.','Pumps need power to run.','Buildings with a flashing water drop have no water.','Keep the Water bar on the right below full.'],'util'],
+ [/^Nothing grows without power|^Brownouts|not connected to power/,'Power',['Open the Utilities menu and paint a power zone (at least 3x3) next to a road. Bigger zones make much more power.','The better educated the city, the cleaner the power: coal at first, then wind and solar, then nuclear.','Power reaches buildings through anything that touches: zones, roads and buildings pass it on. Draw power lines across gaps.','Buildings with a flashing lightning bolt have no power.','The Power bar on the right shows what you make and what you use; build more before it fills up.'],'util'],
+ [/water|Taps/i,'Water',['Paint a water zone from the Utilities menu (at least 3x3, next to a road). Bigger zones pump much more.','Water zones need power to grow.','Buildings with a flashing water drop have no water.','Keep the Water bar on the right below full.'],'util'],
  [/^Protestors/,'Protests',['The message above says what people want.','Fix that complaint: often jobs, taxes, safety, clean air or fun.','Police stations calm protests down and stop crime spreading.'],'crime'],
  [/^Traffic jams/,'Traffic',['Open the Traffic map: red roads are jammed.','Add more roads beside busy ones so cars can spread out.','Widen busy roads to an Avenue (2x the cars) or build a Highway (10x the cars). Nearby roads send their traffic onto a highway.','Train stations and railways take cars off the roads.','Mix homes, shops and jobs close together so trips are short.'],'cong'],
  [/abandoned/,'Abandoned buildings',['Click an abandoned building with Look to see why people left.','Usual causes: crime, no power or water, no road, or no jobs.','Fix the cause and people move back in.'],'crime'],
- [/Trash|litter/i,'Trash',['Build a landfill or a recycling center (Utilities menu).','Keep spare space so crews can clean the streets.','Happier people drop less litter: parks and fun help.']],
+ [/Trash|litter/i,'Trash',['Paint a waste zone from the Utilities menu (at least 3x3, next to a road). An educated city recycles, so the zone takes more.','Keep spare space so crews can clean the streets.','Happier people drop less litter: parks and fun help.']],
  [/Graffiti/,'Graffiti',['Build police stations near the graffiti.','Parks and fun places make residents happier, and graffiti fades.'],'police'],
  [/in the red/,'Money',['Raise the tax slider a little, up to the rate shown under it. Good police, schools, health care and fire coverage near homes lets you charge more.','Check Budget per month on the right: find big costs and cut back.','Bulldoze services that cover nobody.','You can borrow money, but you must pay it back each month.']],
  [/^Fire!/,'Fire',['Build a fire station (Civic menu) near the fire.','Fire stations cover the area around them: check the Fire safety map for gaps.'],'fire'],
- [/sewage/i,'Sewage',['Build a sewage plant from the Utilities menu.','Keep the Sewage bar below full as the town grows.']],
+ [/sewage/i,'Sewage',['Paint a sewage zone from the Utilities menu (at least 3x3, next to a road). Bigger zones treat much more.','Keep the Sewage bar below full as the town grows.']],
  [/No schools|educated workers/,'Schools',['Build schools (Civic menu) near homes.','Shops need some schooling and offices need a lot: libraries and universities help.','Check the Schools map for areas with little education.'],'edu'],
  [/^Crime/,'Crime',['Build police stations where the Crime map is red.','Schools, parks and jobs also bring crime down.'],'crime'],
- [/^Smog/,'Pollution',['Keep industry away from homes.','Paint park zones near homes: they clean the air.','Switch coal plants for wind or solar.'],'pol'],
+ [/^Smog/,'Pollution',['Keep industry away from homes.','Paint park zones near homes: they clean the air.','Build schools: a better-educated city swaps coal for wind, solar and nuclear in its power zones.'],'pol'],
  [/Few families/,'Families',['Paint park zones near homes: families want parks, playgrounds and gardens.','Good schools and low crime also attract families.'],'fun'],
  [/need work|want jobs/,'Jobs',['Zone more industry (yellow) or commercial (blue).','Look at "What people want" on the right to see which zone is in demand.']],
  [/move here|somewhere to shop/,'Demand',['Look at "What people want" on the right.','Zone more of whatever has the tallest bar.','Yellow arrow markers on zones mean nobody wants that kind of zone right now.']],
@@ -782,12 +783,13 @@ function worst(f){let b=-1,bv=-1e9;for(let i=0;i<N;i++){const v=f(i);if(v!=null&
 const nf=n=>Math.round(n).toLocaleString('en-US');
 function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLowerCase()+' ('+fmt(B[k].cost)+')',()=>{selectTool(k);$('#advH').hidden=true}]),go=(i,lab,ovk)=>{if(i>=0)A.push([lab,()=>{$('#advH').hidden=true;if(ovk)$('#ovl').querySelector(`[data-ov="${ovk}"]`)?.click();goTile(i);showInspect(i)}])};
  const home=i=>kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i];
- const util=(k,name,bk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=B[bk].pw||B[bk].wa||B[bk].sw||B[bk].gb||1,need=Math.max(0,Math.ceil((us*1.1-sp)/per));
-  F.push(`Your city makes <b>${nf(sp)}</b> ${name} and uses <b>${nf(us)}</b>.`+(need?` One ${B[bk].n.toLowerCase()} adds ${nf(per)}, so you need about <b>${need}</b> more (${fmt(need*B[bk].cost)}).`:' You have enough right now, with a little to spare.'))};
- if(/power/i.test(m)){util('pw','power','solar');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}tool('solar');tool('nuclear');tool('wind');tool('pline','Draw power lines')}
- else if(/water|Taps/i.test(m)){util('wa','water','pump');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');tool('pump')}
- else if(/sewage|Pipes/i.test(m)){util('sw','sewage','sewage');tool('sewage')}
- else if(/Trash|litter/i.test(m)){util('gb','trash','dump');tool('dump');tool('recycle')}
+ const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
+  F.push(`Your city makes <b>${nf(sp)}</b> ${name} and uses <b>${nf(us)}</b>.`+(need?` A fully grown ${Z[zk].n.toLowerCase()} gives about ${nf(per)} per square, so paint about <b>${need}</b> more squares of it (${fmt(need*Z[zk].cost)}). Zones take a few years to grow fully.`:' You have enough right now, with a little to spare.'))},
+  ztool=(k,lab)=>A.push([lab,()=>{selectTool(k);$('#advH').hidden=true}]);
+ if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines')}
+ else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone')}
+ else if(/sewage|Pipes/i.test(m)){util('sw','sewage','XZ');ztool('XZ','Paint a sewage zone')}
+ else if(/Trash|litter/i.test(m)){util('gb','trash','GZ');ztool('GZ','Paint a waste zone')}
  else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('avenue','Widen roads to avenues');tool('highway','Build a highway');tool('station','Build a train station')}
  else if(/abandoned/.test(m)){const i=worst(j=>aban[j]?1+M.crime[j]:null);F.push(`<b>${stats.abN}</b> buildings stand empty. Click one with Look to see why people left.`);go(i,'Show an empty building')}
  else if(/in the red/.test(m)){F.push(`Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${TOK}%</b> with your services.`+(st.tax<TOK?' You can raise taxes a little without people leaving.':' Raising taxes further will make people leave, so cut costs or add services first.'));
@@ -820,18 +822,18 @@ function openHappy(){let w=0;const A={fun:0,police:0,health:0,edu:0,pol:0,crime:
   ['Health care',A.health*.12,(100-A.health)*.12,'clinic','Build a hospital','health','Build hospitals so every neighbourhood is covered.'],
   ['Schools',A.edu*.1,(100-A.edu)*.1,'school','Build a school','edu','Build schools and libraries near homes.'],
   ['Police',A.police*.08,(100-A.police)*.08,'police','Build a police station','police','Build police stations: people feel safer and crime drops.'],
-  ['Pollution',-A.pol*.35,A.pol*.35,'PK','Paint park zones','pol','Keep industry and busy roads away from homes; parks and trees clean the air; swap coal for wind or solar.'],
+  ['Pollution',-A.pol*.35,A.pol*.35,'PK','Paint park zones','pol','Keep industry and busy roads away from homes; parks and trees clean the air; better schools make power zones cleaner.'],
   ['Crime',-A.crime*.25,A.crime*.25,'police','Build a police station','crime','Add police stations where crime is high; jobs and schools also cut crime.'],
   ['Traffic',-A.traf*.25,A.traf*.25,'avenue','Widen roads to avenues','cong','Add roads, avenues, highways or trains so streets near homes are calmer.'],
-  ['Litter',-A.lit*.15,A.lit*.15,'dump','Build a landfill',null,'Make sure trash is collected: build landfills or recycling.'],
-  ['No power',-A.nopow*25,A.nopow*25,'pline','Draw power lines','util','Connect every home to a power plant with power lines.'],
-  ['No water',-A.nowat*25,A.nowat*25,'pump','Build a water plant','util','Build more water plants so every home has water.'],
+  ['Litter',-A.lit*.15,A.lit*.15,'GZ','Paint a waste zone',null,'Make sure trash is collected: paint a waste zone, or make yours bigger.'],
+  ['No power',-A.nopow*25,A.nopow*25,'pline','Draw power lines','util','Connect every home to a power zone with power lines.'],
+  ['No water',-A.nowat*25,A.nowat*25,'WZ','Paint a water zone','util','Make your water zone bigger so every home has water.'],
   ['Graffiti',-A.graf*4,A.graf*4,'police','Build a police station','crime','Police clean up graffiti; happier, busier neighbourhoods get less of it.'],
   ['Taxes',tx,st.tax>TOK?(st.tax-TOK)*4:0,null,null,null,st.tax>TOK?`Tax is ${st.tax}%, above the ${TOK}% people accept with your services. Lower it, or add police, schools, hospitals and fire stations so people accept more.`:`Tax is ${st.tax}%, within the ${TOK}% people accept. Lower taxes would add a little more happiness.`],
   ['Jobs',-un*40,un*40,'I','Zone industry',null,'Zone more industry, shops and offices so everyone has a job.'],
   ['City in debt',st.money<0?-10:0,st.money<0?10:0,null,null,null,'Get back above $0: raise taxes a little, cut costly buildings or take a loan.'],
-  ['Trash piling up',U.gbShort?-8:0,U.gbShort?8:0,'dump','Build a landfill',null,'Build more landfills or recycling centres.'],
-  ['Sewage backing up',U.swShort?-8:0,U.swShort?8:0,'sewage','Build a sewage plant',null,'Build more sewage plants.']];
+  ['Trash piling up',U.gbShort?-8:0,U.gbShort?8:0,'GZ','Paint a waste zone',null,'Make your waste zone bigger, or paint another one.'],
+  ['Sewage backing up',U.swShort?-8:0,U.swShort?8:0,'XZ','Paint a sewage zone',null,'Make your sewage zone bigger, or paint another one.']];
  const tot=62+R.reduce((a,r)=>a+r[1],0),mx=Math.max(10,...R.map(r=>Math.abs(r[1])));
  $('#aT').textContent='Happiness';$('#aP').textContent=w?`Happiness is ${Math.round(st.happy)} out of 100. Every home starts at 62, then these push it up or down (averaged over all residents):`:'Nobody lives here yet. Once people move in, this shows what makes them happy or unhappy.';
  $('#aF').innerHTML=w?R.filter(r=>Math.abs(r[1])>=.5).sort((a,b)=>b[1]-a[1]).map(r=>`<div class="hrow"><b>${r[0]}</b><i style="width:${Math.round(Math.abs(r[1])/mx*100)}%;background:${r[1]>0?'#3fb85c':'#e5484d'}"></i><span class="${r[1]>0?'hgood':'hbad'}">${r[1]>0?'+':'−'}${Math.abs(r[1]).toFixed(1)}</span></div>`).join(''):'';
@@ -2474,7 +2476,7 @@ function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
   D.add(X(.5),Y(.25),()=>{for(const [fx,fy] of [[.4,.15],[.6,.15],[.4,.32],[.6,.32]])seg(c,P(X(fx),Y(fy),0),P(X(fx),Y(fy),W*.18),'#c0392b',Math.max(1,S*.03));box3(c,X(.37),Y(.12),W*.26,W*.23,W*.18,W*.03,'#c0392b','#a93226',0);box3(c,X(.4),Y(.15),W*.2,W*.17,W*.21,W*.06,'#2f6b4a','#24553a',0)});
   still('panda',.4,.55,1,.85,0);still('panda',.62,.62,-1,.7,2);wander('panda',.55,.45,.06,.03,.05,1,.6);walk();sign('PANDAS')}}
 /* ---------- utility zones: power, water, sewage and waste grow in stages; bigger zones give more, and a more educated city builds cleaner ---------- */
-let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:450,wa:450,sw:350,gb:150},UCOST={8:.03,9:.004,10:.01,11:.05};
+let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:450,wa:450,sw:385,gb:150},UCOST={8:.03,9:.004,10:.01,11:.05};
 function utilZones(sup){let es=0,en=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]){es+=M.edu[i];en++}EDUAVG=en?es/en:0;ETIER=EDUAVG<35?0:EDUAVG<60?1:2;
  for(const C of PCOMP){if(C.type<8)continue;C.out=utilOut(C);sup[UKEY[C.type]]+=C.out}}
 function utilOut(C){const st2=C.stage-(C.cons?1:0);if(st2<=0)return 0;const n=C.tiles.length,r=URATE[UKEY[C.type]]*(C.type===11&&ETIER?1.35:1);return n*r*st2/4*(1+Math.min(.5,n/200))}
@@ -2485,8 +2487,39 @@ function utilFill(c,C,i,px,py,S,t,v){const tp=C.type,X=f=>px+S*f,Y=f=>py+S*f,lw2
  if(tp===8){if(v<.5){const h=S*.7;for(const [a,b] of [[.35,.35],[.65,.35],[.35,.65],[.65,.65]])seg(c,P(X(a),Y(b),0),P(X(.5),Y(.5),h),'#8a929a',lw2);seg(c,P(X(.25),Y(.5),h*.8),P(X(.75),Y(.5),h*.8),'#8a929a',lw2);for(const f of [.25,.75])seg(c,P(X(f),Y(.5),h*.8),P(X(f+(f<.5?-.3:.3)),Y(.5),h*.7),'#3a3f45',1)}
   else{for(let k=0;k<2;k++){box3(c,X(.15+k*.4),Y(.3),S*.3,S*.3,0,S*.22,'#8a9a8a','#6f7f6f',0);for(let q=0;q<3;q++)seg(c,P(X(.2+k*.4+q*.1),Y(.45),S*.22),P(X(.2+k*.4+q*.1),Y(.45),S*.34),'#c9a96a',Math.max(1,S*.03))}if(ETIER&&Math.sin(t*3+i)>0)sdot(c,P(X(.5),Y(.8),S*.05),Math.max(1,S*.03),'#3fb85c')}}
  else if(tp===9){if(v<.5){cyl(c,X(.5),Y(.5),S*.25,S*.3,'#d9e6ee',0,0);cyl(c,X(.5),Y(.5),S*.26,S*.02,'#2a8fd0',0,S*.3)}else{for(let k=0;k<2;k++)box3(c,X(.1),Y(.3+k*.25),S*.8,S*.08,S*.05,S*.08,'#2a8fd0','#1f6fa8',0);box3(c,X(.4),Y(.25),S*.2,S*.5,0,S*.18,'#9aa0a8','#7d868f',0)}}
- else if(tp===10){if(v<.5){Ci(c,X(.5),Y(.5),S*.32,'#9aa0a8');Ci(c,X(.5),Y(.5),S*.27,'#7a8a5a');const an=t*.6+i;seg(c,P(X(.5),Y(.5),S*.03),P(X(.5)+Math.cos(an)*S*.27,Y(.5)+Math.sin(an)*S*.27,S*.03),'#e8e8e8',lw2)}else{Rc(c,X(.12),Y(.12),S*.76,S*.76,'#6fa64a');for(let k=0;k<12;k++){const fx=.18+(k%4)*.2,fy=.2+((k/4)|0)*.25;seg(c,P(X(fx),Y(fy),0),P(X(fx)+S*.02,Y(fy),S*.15),'#4f8a3a',1)}}}
+ else if(tp===10){if(v>=.5&&v<.7){/* pipe gallery: pipes on low supports with red valve wheels */for(let q=0;q<3;q++){seg(c,P(X(.1),Y(.3+q*.2),S*.08),P(X(.9),Y(.3+q*.2),S*.08),['#8a929a','#3d8bfd','#7a8a5a'][q],Math.max(1.5,S*.05));for(const f of [.2,.8])seg(c,P(X(f),Y(.3+q*.2),0),P(X(f),Y(.3+q*.2),S*.08),'#5d6670',Math.max(1,S*.02))}for(let q=0;q<2;q++)sdot(c,P(X(.5),Y(.3+q*.4),S*.13),Math.max(1.2,S*.035),'#e5484d')}
+  else if(v>=.85){/* pump hut with a tanker backed up to it */box3(c,X(.12),Y(.15),S*.35,S*.3,0,S*.22,'#d9dde1','#b9bfc6',1);box3(c,X(.12),Y(.15),S*.35,S*.3,S*.22,S*.02,'#2f8a8a','#256f6f',0);box3(c,X(.55),Y(.55),S*.32,S*.12,S*.02,S*.08,'#9aa0a8','#7d868f',0);cyl(c,X(.67),Y(.61),S*.06,S*.22,'#e8ebee',0,S*.06);box3(c,X(.55),Y(.55),S*.08,S*.12,S*.02,S*.12,'#f5c518','#c9a00f',0)}
+  else if(v<.5){Ci(c,X(.5),Y(.5),S*.32,'#9aa0a8');Ci(c,X(.5),Y(.5),S*.27,'#7a8a5a');const an=t*.6+i;seg(c,P(X(.5),Y(.5),S*.03),P(X(.5)+Math.cos(an)*S*.27,Y(.5)+Math.sin(an)*S*.27,S*.03),'#e8e8e8',lw2)}else{Rc(c,X(.12),Y(.12),S*.76,S*.76,'#6fa64a');for(let k=0;k<12;k++){const fx=.18+(k%4)*.2,fy=.2+((k/4)|0)*.25;seg(c,P(X(fx),Y(fy),0),P(X(fx)+S*.02,Y(fy),S*.15),'#4f8a3a',1)}}}
  else{if(v<.4){for(let k=0;k<4;k++){const col=['#3d8bfd','#3fb85c','#f5c518','#e5484d'][k];box3(c,X(.1+k*.2),Y(.35),S*.17,S*.3,0,S*.16,col,shade(col,-.2),0)}}else if(v<.7){cyl(c,X(.5),Y(.5),S*.32,S*.16,'#8a6a40',1,0)}else{for(let k=0;k<3;k++)box3(c,X(.15+k*.25),Y(.3),S*.2,S*.2,0,S*.2,'#c9b48a','#a8946a',0)}}}
+/* more sewage works blocks: aeration lanes with bubbles, a control building with a lab, sludge drying beds with a loader, and a clean outfall with UV huts and a pond */
+function sewMod(c,k8,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),rail=(x0,y0,x1,y1,z)=>seg(c,P(x0,y0,z),P(x1,y1,z),'#f5c518',Math.max(.8,S*.012));
+ if(k8===4){/* aeration lanes: long concrete basins, the water churned by air with bubbles rising, walkways with yellow rails and a blower house */
+  const n=W>=S*2.5?4:3;for(let q=0;q<n;q++){const ly=.1+q*(.62/n);Rc(c,X(.08),Y(ly),W*.62,W*(.62/n-.03),'#9aa0a8');Rc(c,X(.1),Y(ly+.015),W*.58,W*(.62/n-.06),'#7d9a7a');
+   for(let b=0;b<9;b++){const fx=.12+b*.062,ph=(t*1.5+b*.37+q)%1;D.add(X(fx),Y(ly+.04),()=>sdot(c,P(X(fx)+Math.sin(b+q)*S*.02,Y(ly+.035),S*(.01+ph*.05)),Math.max(.8,S*.018*(1-ph*.5)),'rgba(235,245,240,'+(1-ph).toFixed(2)+')'))}
+   D.add(X(.4),Y(ly+.62/n-.02),()=>rail(X(.08),Y(ly+.62/n-.025),X(.7),Y(ly+.62/n-.025),S*.06))}
+  D.add(X(.84),Y(.35),()=>{box3(c,X(.74),Y(.1),W*.2,W*.5,0,W*.2,'#d9dde1','#b9bfc6',1);box3(c,X(.74),Y(.1),W*.2,W*.5,W*.2,W*.02,'#3d8bfd','#2f6fd0',0);for(let q=0;q<3;q++)seg(c,P(X(.84),Y(.18+q*.14),W*.22),P(X(.84),Y(.18+q*.14),W*.3),'#8a929a',Math.max(1,S*.03))});
+  D.add(X(.4),Y(.88),()=>{for(let q=0;q<2;q++)zPpl(c,X(.25+q*.3)+Math.sin(t*.3+q)*S*.1,Y(.86),S*.8,'#f28c28')});return}
+ if(k8===5){/* control building and lab: a two storey block with a sign, a sample bench outside, a car park and a tanker at the intake */
+  Rc(c,X(.05),Y(.55),W*.9,W*.4,'#8f969d');for(let q=1;q<5;q++)Rc(c,X(.05+q*.17),Y(.6),Math.max(.6,S*.01),W*.14,'#e8ebee');
+  for(let q=0;q<3;q++)if(hh(sd+q,860)<.7)miniCar(c,X(.1+q*.17),Y(.6),W*.12,W*.07,CARC[(sd+q)%CARC.length],0);
+  D.add(X(.35),Y(.3),()=>{const bx=X(.08),by=Y(.1),bw=W*.55,bd=W*.36,h=W*.3;box3(c,bx,by,bw,bd,0,h,'#e8ebee','#d3d8dd',1);owins(c,bx,by,bw,bd,0,h,1,'#9fc8ea');box3(c,bx,by,bw,bd,h,W*.025,'#2f8a8a','#256f6f',0);
+   faceDo(c,bx,by,bw,bd,()=>{const fy=by+bd;c.fillStyle='#2f8a8a';c.fillRect(bx,fy-h*.95,bw,h*.14);c.fillStyle='#ffffff';c.font='700 '+Math.max(5,W*.05)+'px Fredoka';c.textAlign='center';c.fillText('TREATMENT WORKS',bx+bw/2,fy-h*.85);c.fillStyle='#4a5560';c.fillRect(bx+bw*.44,fy-h*.42,bw*.12,h*.42)});
+   seg(c,P(bx+bw*.85,by+bd*.3,h),P(bx+bw*.85,by+bd*.3,h+W*.2),'#9aa0a8',Math.max(1,S*.02));sdot(c,P(bx+bw*.85,by+bd*.3,h+W*.2),Math.max(1,S*.025),(t*2|0)%2?'#e5484d':'#ffd23f')});
+  D.add(X(.82),Y(.3),()=>{cyl(c,X(.82),Y(.25),W*.08,W*.18,'#d9dde1',0,0);box3(c,X(.72),Y(.42),W*.18,W*.06,0,W*.07,'#ffffff','#e3e8ee',0);zPpl(c,X(.8),Y(.5),S*.8,'#ffffff')});
+  const ph=(Math.sin(t*.15+sd)+1)/2;D.add(X(.15+ph*.6),Y(.9),()=>{box3(c,X(.1+ph*.6),Y(.86),W*.24,W*.08,S*.02,W*.07,'#9aa0a8','#7d868f',0);cyl(c,X(.18+ph*.6),Y(.9),W*.04,W*.16,'#e8ebee',0,S*.05);box3(c,X(.28+ph*.6),Y(.86),W*.07,W*.08,S*.02,W*.1,'#f5c518','#c9a00f',0)});return}
+ if(k8===6){/* sludge drying beds: rows of brown beds at different stages, a front loader turning the cake, a covered store and gulls overhead */
+  for(let q=0;q<4;q++){const dry=(q+((t*.02+sd)|0))%4;Rc(c,X(.06),Y(.06+q*.16),W*.6,W*.13,'#8a8f94');Rc(c,X(.08),Y(.075+q*.16),W*.56,W*.1,['#5a4632','#6e5a40','#8a7454','#a8916a'][dry]);if(dry===3)for(let r=0;r<6;r++)Rc(c,X(.1+r*.09),Y(.09+q*.16),W*.05,Math.max(.6,S*.01),'#7a6648')}
+  const u=(Math.sin(t*.35+sd)+1)/2;D.add(X(.1+u*.5),Y(.2),()=>{box3(c,X(.08+u*.5),Y(.17),W*.1,W*.07,S*.04,W*.06,'#f5c518','#c9a00f',0);box3(c,X(.06+u*.5),Y(.16),W*.03,W*.09,0,W*.04,'#4a5560','#3a3f45',0)});
+  D.add(X(.82),Y(.5),()=>{box3(c,X(.72),Y(.1),W*.22,W*.78,0,W*.18,'#b9c0c7','#9aa3ab',0);box3(c,X(.71),Y(.09),W*.24,W*.8,W*.18,W*.03,'#5d6670','#4a5560',0)});
+  D.add(X(.5),Y(.9),()=>{for(let g=0;g<3;g++){const an=t*(.8+g*.15)+g*2,q=P(X(.35)+Math.cos(an)*W*.25,Y(.4)+Math.sin(an)*W*.2,W*(.5+.1*Math.sin(an*2)));scr(c,()=>{c.strokeStyle='#ffffff';c.lineWidth=Math.max(1,S*.012);const f=Math.sin(t*9+g)*S*.02;c.beginPath();c.moveTo(q[0]-S*.04,q[1]-f);c.quadraticCurveTo(q[0]-S*.015,q[1]-S*.015,q[0],q[1]);c.quadraticCurveTo(q[0]+S*.015,q[1]-S*.015,q[0]+S*.04,q[1]-f);c.stroke()})}});return}
+ /* k8===7: clean outfall: a channel of treated water through UV huts, a cascade into a pond with ducks and reeds, and a sampling hut */
+ Rc(c,X(.06),Y(.06),W*.88,W*.88,'#8fcf6a');Rc(c,X(.1),Y(.12),W*.14,W*.5,'#9aa0a8');Rc(c,X(.12),Y(.12),W*.1,W*.5,'#7ec4ee');
+ for(let q=0;q<2;q++)D.add(X(.17),Y(.2+q*.2),()=>{box3(c,X(.08),Y(.16+q*.2),W*.18,W*.1,W*.02,W*.08,'#e8ebee','#c9ccd1',0);sdot(c,P(X(.17),Y(.21+q*.2),W*.11),Math.max(1,S*.02),(t*3+q|0)%2?'#7a5cd6':'#c38bff')});
+ setM(c,GM);c.fillStyle='#4aa3dc';c.beginPath();c.ellipse(X(.58),Y(.62),W*.32,W*.24,0,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;for(let q=0;q<3;q++){const r=((t*.4+q/3)%1);c.beginPath();c.ellipse(X(.3),Y(.62),W*.05+r*W*.15,W*.04+r*W*.1,0,-1,1);c.stroke()}CURM=null;
+ Rc(c,X(.17),Y(.6),W*.14,W*.05,'#9aa0a8');
+ for(let q=0;q<3;q++){const an=t*.25+q*2.1+sd,dx=X(.6)+Math.cos(an)*W*.16,dy=Y(.64)+Math.sin(an)*W*.1;D.add(dx,dy,()=>{sdot(c,P(dx,dy,S*.02),Math.max(1,S*.03),q?'#8a6a40':'#2f7a3f');sdot(c,P(dx+S*.025,dy,S*.04),Math.max(.8,S*.018),q?'#8a6a40':'#2f7a3f')})}
+ for(let q=0;q<10;q++){const fx=.82+(q%2)*.06,fy=.4+((q/2)|0)*.1;D.add(X(fx),Y(fy),()=>seg(c,P(X(fx),Y(fy),0),P(X(fx)+S*.015*Math.sin(t+q),Y(fy),S*.16),'#4f8a3a',Math.max(1,S*.018)))}
+ D.add(X(.75),Y(.18),()=>{box3(c,X(.66),Y(.1),W*.18,W*.14,0,W*.14,'#e8ebee','#d3d8dd',1);gable(c,X(.66),Y(.1),W*.18,W*.14,W*.14,W*.05,'#2f8a8a','#256f6f','#e8ebee')});return}
 /* the smaller blocks round the main plant */
 function utilMod(c,tp,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),k=v%4;Rc(c,X(.03),Y(.03),W*.94,W*.94,['#c9c6bd','#cdd7d9','#c3c9b2','#c9bda4'][tp-8]);
  const wf=()=>{const n=Math.round(W/S);for(let a=0;a<n;a++)for(let b=0;b<n;b++)if((a+b)%2===0||n<3)bld(c,'wind',x+a*S,y+b*S,S,t+sd*.1+a)};
@@ -2499,7 +2532,7 @@ function utilMod(c,tp,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),k=v%4;
   if(k===1){/* water tower */D.add(X(.5),Y(.5),()=>{const h=W*.55;for(const [a,b] of [[.35,.35],[.65,.35],[.35,.65],[.65,.65]])seg(c,P(X(a),Y(b),0),P(X(.5)+(a-.5)*.5*W/W,Y(.5)+(b-.5)*.5,h),'#9aa0a8',Math.max(1.2,S*.03));cyl(c,X(.5),Y(.5),W*.22,W*.2,'#e8f2f8',1,h);cyl(c,X(.5),Y(.5),W*.23,W*.03,'#2a8fd0',0,h+W*.08);const q=P(X(.5),Y(.72),h+W*.12);scr(c,()=>{c.fillStyle='#2a8fd0';c.font='700 '+Math.max(5,W*.07)+'px Fredoka';c.textAlign='center';c.fillText('WATER',q[0],q[1])})});return}
   if(k===2){/* reservoir with a dam wall */Rc(c,X(.08),Y(.08),W*.84,W*.84,'#9aa0a8');Rc(c,X(.12),Y(.12),W*.76,W*.7,'#3f9ad8');setM(c,GM);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;for(let q=0;q<4;q++){const ph=(t*.3+q*.25)%1;c.beginPath();c.moveTo(X(.2+q*.15),Y(.3+ph*.4));c.lineTo(X(.3+q*.15),Y(.3+ph*.4));c.stroke()}CURM=null;D.add(X(.5),Y(.85),()=>box3(c,X(.1),Y(.82),W*.8,W*.06,0,W*.1,'#c9ccd1','#a8adb3',0));return}
   /* filter beds */for(let q=0;q<2;q++)for(let r=0;r<3;r++){Rc(c,X(.1+q*.42),Y(.1+r*.28),W*.38,W*.24,'#a8946a');Rc(c,X(.12+q*.42),Y(.12+r*.28),W*.34,W*.2,(t*.5+q+r|0)%3?'#6cbbe8':'#c9b48a')}return}
- if(tp===10){if(k===1){bld(c,'sewage',x,y,S,t,-1,W);return}
+ if(tp===10){const k8=v%8;if(k8!==1&&k8!==2&&k8!==0&&k8!==3){sewMod(c,k8,x,y,W,S,t,sd,D,X,Y);return}if(k===1){bld(c,'sewage',x,y,S,t,-1,W);return}
   if(k===0||k===3){/* round settling tanks with slowly turning bridges */const n=W>=S*2.5?2:1;for(let a=0;a<n;a++)for(let b=0;b<n;b++){const cx=X((a+.5)/n),cy=Y((b+.5)/n),r=W*.42/n;Ci(c,cx,cy,r,'#9aa0a8');Ci(c,cx,cy,r*.86,k?'#8a9a5a':'#6a8a6a');D.add(cx,cy,()=>{const an=t*.4+a+b*2;box3(c,cx-S*.03,cy-S*.03,S*.06,S*.06,0,S*.1,'#c9ccd1','#a8adb3',0);seg(c,P(cx,cy,S*.08),P(cx+Math.cos(an)*r*.86,cy+Math.sin(an)*r*.86,S*.06),'#e8e8e8',Math.max(1.5,S*.04))})}return}
   /* reed beds and two egg digesters */Rc(c,X(.08),Y(.08),W*.5,W*.84,'#6fa64a');for(let q=0;q<14;q++){const fx=.12+(q%3)*.15,fy=.12+((q/3)|0)*.17;D.add(X(fx),Y(fy),()=>seg(c,P(X(fx),Y(fy),0),P(X(fx)+S*.02*Math.sin(t+q),Y(fy),S*.2),'#4f8a3a',Math.max(1,S*.02)))}
   for(let q=0;q<2;q++)D.add(X(.78),Y(.3+q*.4),()=>{cyl(c,X(.78),Y(.3+q*.4),W*.12,W*.3,'#d9dde1',1,0);sdot(c,P(X(.78),Y(.3+q*.4),W*.33),Math.max(2,W*.1),'#c9ced3')});return}
