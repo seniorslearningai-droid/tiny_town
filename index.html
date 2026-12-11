@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16f</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16g</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -334,13 +334,13 @@ function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
 const FXN={police:'Police',fire:'Fire safety',edu:'Education',health:'Health',fun:'Fun',lv:'Land value',pol:'Pollution',crim:'Crime',ugly:'Eyesore (lowers land value)'};
 
 /* ---------- state ---------- */
-let rbn,hv,bt,her,xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
+let rdv,rbn,hv,bt,her,xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
 let st={};
 const M={work:0,shop:0,police:0,fire:0,edu:0,health:0,fun:0,lv:0,pol:0,lval:0,crime:0,rd:0,wnear:0,hap:0,ugly:0,nat:0,lit:0,ab:0,traf:0,cong:0,crim:0};
 for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
- tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
+ tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
  st={money:40000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
@@ -686,7 +686,7 @@ function tick(){INDC.clear();countFP();
  if(st.speed)spawnCoins(inc);
  // lucky events
  
- st.pop=Math.round(pop);st.happy=happy;st.month++;parkGrow();if(st.taxF==null)st.taxF=st.tax;st.taxF+=(st.tax-st.taxF)/18; /* people and firms feel a tax change slowly, over a year or two */
+ st.pop=Math.round(pop);st.happy=happy;st.month++;zoneRedev();parkGrow();if(st.taxF==null)st.taxF=st.tax;st.taxF+=(st.tax-st.taxF)/18; /* people and firms feel a tax change slowly, over a year or two */
  stats={eduCap,jobs,unemp,fam:nR?famN/nR:0,crime:crimeN?crimeS/crimeN:0,pol:crimeN?polS/crimeN:0,avgEdu,avgLv,fires,act,prot:protN,litN,grafN,abN,crumN,jam};
  // milestones
  if(st.pop>st.peak){const before=rankOf(st.peak);st.peak=st.pop;const after=rankOf(st.peak);
@@ -983,6 +983,13 @@ function parkRect(a,b){const cells=[];
  for(const i of cells){breakLot(i);kind[i]=6;zt[i]=0;den[i]=0;lv[i]=0;aban[i]=0;graf[i]=0;tech[i]=0;fam[i]=0;tree[i]=0;pline[i]=0;age[i]=0;cons[i]=0}
  dirty();toast('Park zone painted. Parks will appear here near roads.')}
 const PKOPT=[['lawn',2],['grove',2],['monument',1],['park',5],['meadow',4],['playground',4],['rosegarden',2],['fountain',2],['formal',2],['pool',2],['ballfield',2],['track',2],['rink',1]];
+/* slow redevelopment: now and then a university tears down one of its older buildings and puts up a different one (it takes about 8 months), and the parks department clears a worn-out park so something new can be built there */
+function zoneRedev(){let ch=0;for(let i=0;i<N;i++)if(rdv[i]){rdv[i]--;if(!rdv[i])ch=1}
+ for(const C of PCOMP){if(C.type!==3||C.stage<2||C.cons||!C.blocks||Math.random()>1/90)continue;const mods=C.blocks.filter(b=>b.on&&!b.main&&!b.redo);if(!mods.length)continue;const b=mods[(Math.random()*mods.length)|0];
+  const bump=()=>{for(const j of b.tiles)rbn[j]=(rbn[j]%250)+1};for(const j of b.tiles)rdv[j]=8;bump();const k0=b.x+","+b.y;for(let n=0;n<12;n++){zLayout(C);const nb=C.blocks.find(q=>q.x+","+q.y===k0);if(!nb||!C.blocks.some(q=>q!==nb&&!q.main&&q.v===nb.v))break;bump()}ch=1;if(st.month-(st.lastUR??-99)>36){st.lastUR=st.month;news('The university is replacing one of its old buildings with something new.')}}
+ if(ch)portsScan();
+ const old=[];blds.forEach((b,id)=>{if(b&&b.pk&&age[T(b.x,b.y)]>=180)old.push(id)});
+ if(old.length&&Math.random()<Math.min(.35,old.length/250)){removeB(old[(Math.random()*old.length)|0]);if(st.month-(st.lastPR??-99)>36){st.lastPR=st.month;news('The parks department is clearing a worn-out old park to build something new.')}}}
 function parkGrow(){const cand=[];for(let i=0;i<N;i++)if(kind[i]===6)cand.push(i);if(!cand.length)return;
  const tries=1+Math.min(5,cand.length/25|0);
  for(let n=0;n<tries;n++){if(Math.random()>.4)continue;const i=cand[(Math.random()*cand.length)|0];if(kind[i]!==6)continue;const x=i%COLS,y=(i/COLS)|0;
@@ -2286,7 +2293,7 @@ function zLayout(C){const set=new Set(C.tiles),used=new Set(),B2=[];const fit=(x
  const take=(x,y,k)=>{const b={x,y,k,tiles:[]};for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const j=T(x+dx,y+dy);used.add(j);b.tiles.push(j)}B2.push(b)};
  const ord=[...C.tiles].sort((a,b)=>a-b);let main=0;const n0=C.tiles.length,mk=C.type>=6?(n0>=64?[6,5,4,3]:n0>=36?[5,4,3]:[4,3]):[4,3];for(const k of mk)if(!main)for(const j of ord){const x=j%COLS,y=(j/COLS)|0;if(fit(x,y,k)){take(x,y,k);main=1;break}}
  for(const k of [3,2])for(const j of ord){const x=j%COLS,y=(j/COLS)|0;if(fit(x,y,k)&&(k===2||hh(j,77)<.5))take(x,y,k)}
- B2.forEach((b,n)=>{b.main=n===0;b.v=(hh(b.x*31+b.y*17,78)*6)|0});const mods=B2.slice(1);const NV=C.type===3||C.type===4||C.type===5?12:C.type>=6?8:6;mods.forEach((b,n)=>b.v=(n+((hh(C.tiles[0],79)*NV)|0))%NV);
+ B2.forEach((b,n)=>{b.main=n===0;b.v=(hh(b.x*31+b.y*17,78)*6)|0});const mods=B2.slice(1);const NV=C.type===3||C.type===4||C.type===5?12:C.type>=6?8:6;mods.forEach((b,n)=>{b.v=(n+((hh(C.tiles[0],79)*NV)+rbn[b.tiles[0]]|0))%NV;b.redo=rdv[b.tiles[0]]>0});
  const built=C.stage?1+Math.ceil(mods.length*(C.stage-1)/3):0;C.blocks=B2;C.bAt=new Map();B2.forEach((b,n)=>{b.on=n<built;for(const j of b.tiles)C.bAt.set(j,b)})}
 const ZGR={8:['#b9bcb4','#d9d2c0'],9:['#a9cfe0','#d9d2c0'],10:['#a8b48a','#d9d2c0'],11:['#b8a98a','#d9d2c0'],3:['#7fcf5f','#e9dcc0'],4:['#d8bd68','#b9773f'],5:['#8bd46a','#e8d5b0'],6:['#5b4a7a','#d9c38a'],7:['#8fcf6a','#c9ccd1']},ZEM={8:['#fff3c4','#c99a00'],9:['#dff1fb','#2a8fd0'],10:['#e8eedb','#6b7a3a'],11:['#efe6d6','#8a6a3a'],3:['#dde8f6','#3d6fb8'],4:['#f6e7bf','#b9773f'],5:['#fbe3ef','#d6457a'],6:['#efe3fb','#7a3fbf'],7:['#e3f1fb','#2a6cd0']};
 /* collegiate building parts shared by the university hall and its campus: a brick range on a stone plinth with quoins, two rows of arched sash windows, a stone cornice, an arched door with steps, chimneys and a small white cupola; plus lamp posts, benches and a bronze statue */
@@ -2330,7 +2337,7 @@ function zWall(c,C,i,px,py,S,front){const x=i%COLS,y=(i/COLS)|0,h=S*.16,e=0,tk=S
 function zObj(c,C,i,px,py,S,t){if(!C.stage)return;const b=C.bAt.get(i),inB=C.type===3&&b&&b.on;if(C.type===3)zWall(c,C,i,px,py,S,false);zObj2(c,C,i,px,py,S,t);if(C.type===3&&!inB)zWall(c,C,i,px,py,S,true);
  if(inB&&i===frontT(b.x,b.y,b.k,b.k))for(const fr of [true])for(const j of b.tiles)zWall(c,C,j,(j%COLS)*S,((j/COLS)|0)*S,S,fr)}
 function zObj2(c,C,i,px,py,S,t){const b=C.bAt.get(i);
- if(b&&b.on){if(i!==frontT(b.x,b.y,b.k,b.k))return;const x=b.x*S,y=b.y*S,W=b.k*S;if(C.cons&&b===C.blocks[Math.min(C.blocks.length-1,C.blocks.filter(q=>q.on).length-1)]){zBuild(c,x,y,W,S,t);return}
+ if(b&&b.on){if(i!==frontT(b.x,b.y,b.k,b.k))return;const x=b.x*S,y=b.y*S,W=b.k*S;if(b.redo||C.cons&&b===C.blocks[Math.min(C.blocks.length-1,C.blocks.filter(q=>q.on).length-1)]){zBuild(c,x,y,W,S,t);return}
   if(b.main){if(C.type===3){Rc(c,x,y,W,W,'#7fcf5f');bld(c,'univ',x+S*.07,y+S*.07,S,t,-1,W-S*.14)}else bld(c,C.type>=8?utilMain(C):PZK[C.type],x,y,S,t,-1,W);return}zMod(c,C.type,b.v,x,y,W,S,t,b.x*7+b.y);return}
  if(b&&!b.on){if(i===frontT(b.x,b.y,b.k,b.k)){const x=b.x*S,y=b.y*S,W=b.k*S;Rc(c,x+S*.08,y+S*.08,W-S*.16,W-S*.16,'#c9b98a');yardFence(c,x,y,W,W,S,5,x+W*.4,x+W*.6)}return}
  const v=hh(i,81),cx=px+S*.18,cy=py+S*.2;if(C.type===3){
@@ -4427,11 +4434,11 @@ function icon(cv2,k){const c=cv2.getContext('2d'),S=80,t=1,sv=[DPR,GM,LIT];DPR=1
 function setSpeed(v){st.speed=v;document.querySelectorAll('.speed button[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp===v))}
 document.querySelector('.speed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.sp)};
 const KEY='tinytown-v1';
-function snap(){return JSON.stringify({cols:COLS,rows:ROWS,st,ter:[...ter],tree:[...tree],kind:[...kind],zt:[...zt],lv:[...lv],tech:[...tech],bid:[...bid],fam:[...fam],aban:[...aban],pline:[...pline],den:[...den],age:[...age],anc:[...anc],lw:[...lw],lh:[...lh],cons:[...cons],pz:[...pz],xr:[...xr],bt:[...bt],her:[...her],rbn:[...rbn],hv:[...hv],el:[...elev],blds})}
+function snap(){return JSON.stringify({cols:COLS,rows:ROWS,st,ter:[...ter],tree:[...tree],kind:[...kind],zt:[...zt],lv:[...lv],tech:[...tech],bid:[...bid],fam:[...fam],aban:[...aban],pline:[...pline],den:[...den],age:[...age],anc:[...anc],lw:[...lw],lh:[...lh],cons:[...cons],pz:[...pz],xr:[...xr],bt:[...bt],her:[...her],rbn:[...rbn],rdv:[...rdv],hv:[...hv],el:[...elev],blds})}
 function save(){if(NOSAVE)return;try{localStorage.setItem(KEY,snap())}catch(e){}}
 function load(){try{const d=growSave(JSON.parse(localStorage.getItem(KEY)));if(!d)return false;fresh();st=Object.assign(st,d.st);if(d.st.taxF==null)st.taxF=st.tax;
  ter.set(d.ter);elev.fill(0);if(d.el)elev.set(d.el);hillsPrep();tree.set(d.tree);kind.set(d.kind);zt.set(d.zt);lv.set(d.lv);tech.set(d.tech);bid.set(d.bid);fam.set(d.fam);if(d.den)den.set(d.den);if(d.aban)aban.set(d.aban);if(d.pline)pline.set(d.pline);else for(let i=0;i<N;i++)if(kind[i]===1)pline[i]=1; // older saves: lines along every road
-if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz)pz.set(d.pz);if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.hv)hv.set(d.hv);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
+if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz)pz.set(d.pz);if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.rdv)rdv.set(d.rdv);if(d.hv)hv.set(d.hv);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
 blds=d.blds;for(const b of blds)if(b&&b.t==='restaurant'){b.t='park';b.stage=b.stage||1} /* restaurants are part of commercial zones now */
 return true}catch(e){return false}}
 setInterval(save,10000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
