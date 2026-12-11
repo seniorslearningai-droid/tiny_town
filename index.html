@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13g</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.13h</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1120,6 +1120,15 @@ function box3(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(TINT){const ta=TINT==
 function block(c,x,y,w,d,h,top,side){BOXES.push({x,y,w,d,h});box3(c,x,y,w,d,0,h,top,side);if(S>9&&h>S*.15)bDetail(c,x,y,w,d,h,top)}
 const LAWNC=['#6fcf55','#7ad35a','#83d867','#8bd46a','#74c95a','#7fce63','#90d870','#78cc4e','#86d25c','#9ad874','#6dd062','#80c95c','#a2d77a','#72c065'];
 /* fence round a yard: 0 none, 1 white picket, 2 hedge, 3 black iron, 4 low stone wall, 5 ranch rails, 6 wooden boards; gap is the drive or gate on the front edge */
+function houseDock(c,x,y,S,dx,dy,i,t){const tn=TINT;TINT=null;const L=S*.5,wd=S*.13,o=.62,pl='#b58a5c',dk='#8a6440',z=S*.03;
+ const ax=dx?(dx>0?x+S*.9:x-L+S*.1):x+S*o,ay=dy?(dy>0?y+S*.9:y-L+S*.1):y+S*o,w=dx?L:wd,d=dy?L:wd;
+ box3(c,ax,ay,w,d,0,z,pl,dk,0);c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=Math.max(.5,S*.008);setM(c,GM);
+ for(let k=1;k<7;k++){const u=k/7;c.beginPath();if(dx){c.moveTo(ax+w*u,ay);c.lineTo(ax+w*u,ay+d)}else{c.moveTo(ax,ay+d*u);c.lineTo(ax+w,ay+d*u)}c.stroke()}CURM=null;
+ for(const u of [.15,.55,.95])for(const v of [0,1]){const px=dx?ax+w*u:ax+w*v,py=dy?ay+d*u:ay+d*v;seg(c,P(px,py,-S*.02),P(px,py,z+S*.05),dk,Math.max(.8,S*.02))}
+ const bob=Math.sin(t*1.6+i)*S*.008,col=['#ffffff','#e5484d','#3d8bfd','#f5c518'][(hh(i,611)*4)|0],far=dx?ax+(dx>0?w*.55:w*.05):ax+w+S*.03,fy=dy?ay+(dy>0?d*.55:d*.05):ay+d+S*.03;
+ const bw=dx?S*.32:S*.12,bd=dy?S*.32:S*.12,bx=dx?far:far,by=dy?fy:fy;
+ box3(c,bx,by,bw,bd,bob,S*.04,col,shade(col,-.25),0);box3(c,bx+bw*.25,by+bd*.25,bw*.4,bd*.4,bob+S*.04,S*.04,'#f4f6f8','#cfd5db',0); // moored motor boat with a little cabin
+ TINT=tn}
 function yardFence(c,x,y,W,H,S,type,g0,g1){if(!type||S<7)return;const e=S*.04,x0=x+e,y0=y+e,x1=x+W-e,y1=y+H-e,lw=Math.max(.7,S*.018);
  const edges=[[x0,y0,x1,y0],[x0,y0,x0,y1],[x1,y0,x1,y1],[x0,y1,g0,y1],[g1,y1,x1,y1]];
  const C={1:['#ffffff','#e6e6e6',S*.08],2:['#3f8f3a','#2f7a30',S*.1],3:['#2b2f36','#2b2f36',S*.09],4:['#cfc3ad','#b3a68f',S*.06],5:['#a87a52','#8a5f3c',S*.08],6:['#b98a5e','#9a6c45',S*.12],7:['#c9c0ad','#a39a88',S*.07],8:['#b8643f','#94502f',S*.075]}[type],[col,dk,fh]=C;
@@ -2573,7 +2582,7 @@ function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1)
  if(l===4&&z===1&&!dn){ // landmark mansion; other landmarks use the normal tower designs at full height so a valuable district is not all one building
   {Rc(c,x,y,S,S,'#6fcf55');c.strokeStyle='#2f8a3f';c.lineWidth=Math.max(1,S*.06);c.strokeRect(x+S*.04,y+S*.04,S*.92,S*.92);
    RR(c,x+S*.1,y+S*.08,S*.36,S*.18,S*.05,'#47b3ea');Ci(c,x+S*.78,y+S*.18,S*.08,'#bfb6a5');Ci(c,x+S*.78,y+S*.18,S*.05,'#64b8ec');
-   yardFence(c,x,y,S,S,S,3,x+S*.42,x+S*.58);house(c,x+S*.3,y+S*.55,S*.38,S*.2,S*.22,'#fffaf0','#7a5cd6','#5d43ad');treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
+   yardFence(c,x,y,S,S,S,3,x+S*.42,x+S*.58);{const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}}house(c,x+S*.3,y+S*.55,S*.38,S*.2,S*.22,'#fffaf0','#7a5cd6','#5d43ad');treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
   return}
  if(z===1&&dn){ // high density: apartment buildings in many styles
   Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');zprops(c,'apt',x,y,S,i,t);zmore(c,'apt',x,y,S,i,t,l);treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
@@ -2583,6 +2592,7 @@ function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1)
   Rc(c,x+S*.02,y+S*.02,S*.96,S*.96,LAWNC[(hh(i,600)*LAWNC.length)|0]);if(hh(i,603)<.35)for(let k=1;k<4;k+=2)Rc(c,x+S*.03,y+S*k*.24,S*.94,S*.24,'rgba(255,255,255,.07)');
   Rc(c,x+S*.74,y+S*.6,S*.12,S*.4,'#c4c6c9'); // driveway
   yardFence(c,x,y,S,S,S,fenceType(i,M.lval[i]>65||l>=3),x+S*.72,x+S*.88);
+  if(M.lval[i]>65||l>=3){const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}} // waterfront homes in rich areas get a little dock and a boat
   if(Math.sin(t*.12+i*1.7)<.75)miniCar(c,x+S*.755,y+S*.68,S*.09,S*.15,['#e5484d','#3d8bfd','#f5c518','#fff','#3fb85c'][(i+l)%5],1); // the car comes and goes
   if(yard==='pool')yardPool(c,x,y,S,t,i);
   else if(yard==='play'){Rc(c,x+S*.08,y+S*.06,S*.48,S*.22,'#ecd9a4');c.strokeStyle='#3d8bfd';c.lineWidth=Math.max(1,S*.025);c.beginPath();
