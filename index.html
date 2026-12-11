@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.14a</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.14b</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1014,7 +1014,7 @@ function fit(){const co=Math.abs(Math.cos(ANGT)),si=Math.abs(Math.sin(ANGT));S0=
 const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect();dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;fit()});
 ro.observe(wrap);
 function zoomAt(f,mx,my){const ns=clamp(S*f,S0*.8,90);setG(viewM());const w=unP(mx,my),wx=w[0]/S,wy=w[1]/S;S=ns;setG(viewM());const p=P(wx*S,wy*S);ox+=mx-p[0];oy+=my-p[1]}
-$('#zIn').onclick=()=>zoomAt(1.25,W/2,H/2);$('#zOut').onclick=()=>zoomAt(.8,W/2,H/2);$('#zFit').onclick=fit;$('#rL').onclick=()=>rotateView(-1);$('#zFlat').onclick=toggleFlat;$('#rR').onclick=()=>rotateView(1);
+$('#zIn').onclick=()=>zoomAt(1.5625,W/2,H/2);$('#zOut').onclick=()=>zoomAt(.64,W/2,H/2);$('#zFit').onclick=fit;$('#rL').onclick=()=>rotateView(-1);$('#zFlat').onclick=toggleFlat;$('#rR').onclick=()=>rotateView(1);
 const tileAt=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;setG(viewM());
  for(let L=MAXE;L>=0;L--){const w=unP(mx,my+L*S*EHK*ZK),x=Math.floor(w[0]/S),y=Math.floor(w[1]/S),i=T(x,y);if(!L||i>=0&&elev[i]===L)return {x,y}}};
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1051,7 +1051,7 @@ const PANK={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1],a:[
 addEventListener('keyup',e=>{HELD.delete(e.key.length===1?e.key.toLowerCase():e.key)});addEventListener('blur',()=>HELD.clear());
 addEventListener('keydown',e=>{const typing=e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'&&!/^(range|checkbox|radio|button|file)$/.test(e.target.type);if(e.target.tagName==='INPUT'&&e.target.type==='range'&&e.key.startsWith('Arrow'))return;if(typing&&e.key!=='Escape')return;const k=e.key,kk=k.length===1?k.toLowerCase():k;
  if(PANK[kk]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){HELD.add(kk);e.preventDefault();return}
- if(!e.ctrlKey&&!e.metaKey&&(k==='+'||k==='=')){zoomAt(1.2,W/2,H/2);return}if(!e.ctrlKey&&!e.metaKey&&(k==='-'||k==='_')){zoomAt(1/1.2,W/2,H/2);return}
+ if(!e.ctrlKey&&!e.metaKey&&(k==='+'||k==='=')){zoomAt(1.44,W/2,H/2);return}if(!e.ctrlKey&&!e.metaKey&&(k==='-'||k==='_')){zoomAt(1/1.44,W/2,H/2);return}
  if(!e.ctrlKey&&!e.metaKey&&(k==='0'||k==='Home')){fit();return}
  if(k===' '){setSpeed(st.speed?0:1);e.preventDefault()}else if(k==='Escape'){if(!$('#advH').hidden){$('#advH').hidden=true}else if(!$('#cities').hidden){$('#cities').hidden=true}else if(!$('#modal').hidden){$('#modal').hidden=true}else if(drag&&drag.m!=='pan'){if(drag.m==='paint'){endAction();undo(true)}drag=null;toast('Cancelled.')}else if(tool!=='inspect')selectTool('inspect');else closeInspect()}
  else if(!e.ctrlKey&&!e.metaKey&&(k==='f'||k==='F'))toggleFS();
