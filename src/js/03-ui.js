@@ -142,7 +142,7 @@ function renderNews(){$('#news').innerHTML='';for(const [mo,m] of st.news){const
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- UI panels ---------- */
-function meter(label,v,col,right){return `<div class="mrow"><span>${label}</span><div class="meter"><b style="width:${clamp(v,0,100)}%;background:${col}"></b></div><em>${right??Math.round(v)}</em></div>`}
+function meter(label,v,col,right,cls){return `<div class="mrow"><span>${label}</span><div class="meter"><b${cls?` class="${cls}"`:''} style="width:${clamp(v,0,100)}%;background:${col}"></b></div><em>${right??Math.round(v)}</em></div>`}
 function ui(){
  $('#sDate').textContent=MON[st.month%12]+' '+(1900+(st.month/12|0));
  const sm=$('#sMoney');sm.textContent=fmt(st.money);sm.style.color=st.money<0?'#ff8a80':'';
@@ -153,7 +153,7 @@ function ui(){
   b.style.background=v<0?'var(--bad)':col;b.style.height=Math.abs(v)*50+'%';b.style.top=v>=0?(50-v*50)+'%':'50%'}
  const rows=[['Power','pw','#f5c518'],['Water','wa','#4aa8e8'],['Sewage','sw','#8a9a5b'],['Trash','gb','#a0805a']];
  $('#util').innerHTML=rows.map(([n,k,c])=>{const s=U.sup?.[k]||0,u=U.use?.[k]||0;
-  return meter(n,s?u/s*100:u?100:0,u>s?'var(--bad)':c,'')}).join('');
+  /* green below 80% used, yellow to 90%, red to 100%, flashing red when the city uses more than it has */const p=s?u/s*100:u?101:0;return meter(n,p,p>100?'#e5484d':p>=90?'#e5484d':p>=80?'#f5c518':'#3fb85c','',p>100?'flash':'')}).join('');
  const kv=[['Jobs',Math.round(stats.jobs||0)],['Out of work',Math.round((stats.unemp||0)*100)+'%'],['Family homes',Math.round((stats.fam||0)*100)+'%'],
   ['Crime',Math.round(stats.crime||0)],['Pollution',Math.round(stats.pol||0)],['Education',Math.round(stats.avgEdu||0)],['Home values',Math.round(stats.avgLv||0)],
   ];

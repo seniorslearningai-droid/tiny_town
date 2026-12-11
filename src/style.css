@@ -111,3 +111,5 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #cele.go{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}#cele.go{animation:none}}
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
+.meter b.flash{animation:mflash 1s ease-in-out infinite}
+@keyframes mflash{50%{opacity:.25}}
