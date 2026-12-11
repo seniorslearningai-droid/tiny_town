@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16j</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16k</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -3876,7 +3876,27 @@ function chim0(c,x,y,S,t){Rc(c,x,y,S*.1,S*.62,'#9a5b47');Rc(c,x,y+S*.08,S*.1,S*.
 function cbFlag(c,fx,fy,h,col,t,S){seg(c,P(fx,fy,0),P(fx,fy,h),'#cfd5db',Math.max(.8,S*.015));const q=P(fx,fy,h),w=Math.sin(t*3+fx)*S*.015;scr(c,()=>{c.fillStyle=col;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+S*.16,q[1]+S*.03+w);c.lineTo(q[0],q[1]+S*.08);c.fill()})}
 function cbLamp(c,px,py,z,col,on,S){if(!on)return;const q=P(px,py,z);scr(c,()=>{c.fillStyle=col;c.beginPath();c.arc(q[0],q[1],Math.max(1.5,S*.03),0,7);c.fill()})}
 function cbCone(c,cx,cy,r,h,col){setM(c,SCR);col=tc_(col);poly(c,[P(cx-r,cy,0),P(cx,cy+r*.7,0),P(cx+r,cy,0),P(cx,cy,h)],shade(col,-.15));poly(c,[P(cx-r,cy,0),P(cx,cy-r*.7,0),P(cx+r,cy,0),P(cx,cy,h)],col);poly(c,[P(cx-r,cy,0),P(cx,cy+r*.7,0),P(cx,cy,h)],shade(col,-.05))}
-function bld(c,k,x,y,S,t,id=-1,Wo=0){const W=Wo||S*((id>=0&&blds[id]?.t===k&&blds[id].s)||B[k].s);
+function bld(c,k,x,y,S,t,id=-1,Wo=0){bld0(c,k,x,y,S,t,id,Wo);if(t&&SVCL[k]&&S>=26){const W=Wo||S*((id>=0&&blds[id]?.t===k&&blds[id].s)||B[k].s),m0=CURM;try{SVCL[k](c,x,y,W,S,t,id)}finally{if(m0)setM(c,m0)}}}
+/* life round the city services: officers on foot and a bike patrol at the police station, firefighters washing the engine and drilling with a hose, an air ambulance landing on the clinic roof, kids at play time in the schoolyard, story time on the library lawn, a guided tour queueing at the museum */
+const SVCL={
+ police:(c,x,y,W,S,t,id)=>{const X=f=>x+W*f,Y=f=>y+W*f;for(let k=0;k<2;k++){const u=((t*.03*(k?1:-1)+k*.5)%1+1)%1;zPpl(c,X(.06+u*.5),Y(.96),S*.85,'#1f3f8a')}
+  {const an=t*.35+(id||0),bx=X(.33)+Math.cos(an)*W*.3,by2=Y(.8)+Math.sin(an)*W*.06;for(const o of [-.02,.02])sdot(c,P(bx+o*S,by2,S*.015),Math.max(1,S*.016),'#2b2f36');seg(c,P(bx-S*.02,by2,S*.03),P(bx+S*.02,by2,S*.03),'#2f5ec4',Math.max(1,S*.012));zPpl(c,bx,by2,S*.6,'#1f3f8a');sdot(c,P(bx,by2,S*.14),Math.max(1,S*.012),(t*4|0)%2?'#3d8bfd':'#e5484d')}},
+ firest:(c,x,y,W,S,t,id)=>{const X=f=>x+W*f,Y=f=>y+W*f,home=Math.sin(t*.25)<=.2;if(!home)return;
+  const ph=Math.sin(t*.4+(id||0));for(const [fx,col] of [[.25,'#f5c518'],[.55,'#2b2f36']])zPpl(c,X(fx),Y(.9),S*.85,col);
+  if(ph>.2){const a=[X(.55),Y(.9),S*.08],b=[X(.85),Y(.25),W*.5];for(let k=0;k<12;k++){const u=((k/12+t*.8)%1),q=P(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u+Math.sin(u*Math.PI)*W*.18);sdot(c,q,Math.max(1,S*.018*(1-u*.4)),'rgba(170,215,255,.9)')}}
+  else{for(let k=0;k<6;k++){const an=t*3+k;sdot(c,P(X(.3)+Math.cos(an)*S*.06,Y(.88),S*(.05+.05*Math.abs(Math.sin(an)))),Math.max(1,S*.014),'rgba(220,240,255,.9)')}}
+  const dx=X(.7)+Math.sin(t*.6)*W*.06;sdot(c,P(dx,Y(.93),S*.03),Math.max(1.2,S*.025),'#ffffff');sdot(c,P(dx+S*.03,Y(.93),S*.05),Math.max(1,S*.016),'#ffffff');sdot(c,P(dx-S*.005,Y(.93),S*.035),Math.max(.8,S*.01),'#2b2f36')},
+ clinic:(c,x,y,W,S,t,id)=>{const X=f=>x+W*f,Y=f=>y+W*f,h=W*.62,ph=((t*.04+(id||0)*.13)%1+1)%1;if(ph>.9)return;const z=ph<.3?h+W*.9*(1-ph/.3):ph<.6?h+W*.02:h+W*.9*((ph-.6)/.3),hx=X(.33)+(ph<.3?(1-ph/.3)*W*.5:ph>.6?-(ph-.6)/.3*W*.5:0),hy=Y(.33);
+  box3(c,hx-W*.07,hy-W*.035,W*.14,W*.07,z,W*.06,'#ffffff','#e5484d',0);seg(c,P(hx+W*.07,hy,z+W*.04),P(hx+W*.17,hy,z+W*.05),'#e5484d',Math.max(1,S*.02));const r=P(hx,hy,z+W*.08),an=t*25;scr(c,()=>{c.strokeStyle='rgba(40,45,52,.8)';c.lineWidth=Math.max(1,S*.015);c.beginPath();c.moveTo(r[0]-Math.cos(an)*W*.14,r[1]-Math.sin(an)*W*.04);c.lineTo(r[0]+Math.cos(an)*W*.14,r[1]+Math.sin(an)*W*.04);c.stroke()});
+  sdot(c,P(hx,hy,z+W*.065),Math.max(1,S*.015),(t*4|0)%2?'#e5484d':'#ffffff')},
+ school:(c,x,y,W,S,t,id)=>{const X=f=>x+W*f,Y=f=>y+W*f;if(Math.sin(t*.12+(id||0))<-.2||NIGHT)return;for(let k=0;k<7;k++){const an=t*(.6+k*.07)+k*.9,px=X(.74)+Math.cos(an)*W*.15,py=Y(.24)+Math.sin(an*1.3)*W*.1;zPpl(c,px,py,S*.6,CROWD[(k+3)%CROWD.length])}
+  const bx=X(.74)+Math.sin(t*.9)*W*.12,by2=Y(.24)+Math.cos(t*.7)*W*.08;sdot(c,P(bx,by2,S*.02+Math.abs(Math.sin(t*4))*S*.12),Math.max(1.2,S*.022),'#ffffff')},
+ library:(c,x,y,W,S,t,id)=>{const X=f=>x+W*f,Y=f=>y+W*f,cx=X(.85),cy=Y(.9);if(!NIGHT&&Math.sin(t*.1+(id||0))>-.3){zPpl(c,cx,cy-S*.08,S*.85,'#7a5cd6');sdot(c,P(cx+S*.02,cy-S*.08,S*.09),Math.max(1,S*.02),'#e5484d');for(let k=0;k<4;k++){const an=Math.PI*.15+k*.25;zPpl(c,cx+Math.cos(an)*S*.14-S*.07,cy+Math.sin(an)*S*.06,S*.5,CROWD[(k+1)%CROWD.length])}}
+  for(let k=0;k<2;k++){const u=((t*.025*(k?1:-1)+k*.4)%1+1)%1;zPpl(c,X(.08+u*.6),Y(.97),S*.85,CROWD[(k+5)%CROWD.length])}},
+ museum:(c,x,y,W,S,t,id)=>{const X=f=>x+W*f,Y=f=>y+W*f;if(NIGHT)return;const gx=X(.3)+Math.sin(t*.2)*W*.1,gy=Y(.8);zPpl(c,gx,gy,S*.85,'#3fb85c');const b=P(gx+S*.03,gy,S*.32);seg(c,P(gx+S*.03,gy,S*.1),b,'#8a5a3c',Math.max(1,S*.012));scr(c,()=>{c.fillStyle='#f5c518';c.fillRect(b[0],b[1],S*.07,S*.045)});
+  for(let k=0;k<6;k++)zPpl(c,gx-S*(.08+k*.06),gy+S*((k%2)*.04),S*.8,CROWD[(k+2)%CROWD.length]);
+  if(Math.sin(t*.08+(id||0))>.5){const vx=X(.55),vy=Y(.92);box3(c,vx,vy,W*.35,W*.1,S*.02,W*.12,'#3d8bfd','#2f6fd0',0);faceDo(c,vx,vy,W*.35,W*.1,()=>{c.fillStyle='#bfe0f5';for(let q=0;q<5;q++)c.fillRect(vx+W*(.02+q*.065),vy+W*.1-W*.11,W*.05,W*.04)})}}};
+function bld0(c,k,x,y,S,t,id=-1,Wo=0){const W=Wo||S*((id>=0&&blds[id]?.t===k&&blds[id].s)||B[k].s);
  switch(k){
  case 'coal':{lot(c,x,y,W,'#bdb7ab');const D=DS();for(const [fx,fy,r] of [[.2,.78,.12],[.36,.86,.1]])D.add(x+W*fx,y+W*fy,()=>cbCone(c,x+W*fx,y+W*fy,W*r,W*.12,'#2f2f33'));
   const bx=x+W*.06,by=y+W*.3,bw=W*.5,bd=W*.36,h=W*.36;D.add(bx+bw/2,by+bd/2,()=>{box3(c,bx,by,bw,bd,0,h,'#8c8f96','#6d7077',1);saw(c,bx,by,bw,bd,h,3,'#5d6670','#9fc8ea','#6d7077');owins(c,bx,by,bw,bd,0,h,1,'#ffcf7a')});
