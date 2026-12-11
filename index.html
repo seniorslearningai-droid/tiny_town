@@ -81,8 +81,8 @@ aside{background:var(--panel);overflow-y:auto;padding:12px}
 .dbar b{position:absolute;left:0;right:0;border-radius:4px}
 .dcol span{font:600 11.5px Fredoka,sans-serif;white-space:nowrap}
 .inspect .mrow{grid-template-columns:92px 1fr 46px}
-.util .mrow{grid-template-columns:70px 1fr 74px}
-.util em{font-weight:700;white-space:nowrap}
+.util .mrow{grid-template-columns:70px 1fr}
+.util em{display:none} /* just the bars: how full each one is */
 .tax{display:flex;align-items:center;gap:10px}
 .tax input{flex:1;accent-color:var(--accent);height:30px}
 .tax b{font:600 18px Fredoka,sans-serif;width:44px;text-align:right}
@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16u</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.16v</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -720,9 +720,11 @@ const FUN=['Local cat elected honorary mayor of Elm Street.','Bakery reports rec
 var TOK=9,SVC=.33;
 function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services (${Math.round(SVC*100)}% coverage), people accept up to ${TOK}% tax. Build police, schools, clinics and fire stations near homes to raise this (up to 15%).`+(st.taxF!=null&&Math.abs(st.taxF-st.tax)>.5?` People still feel it as about ${Math.round(st.taxF)}%; that catches up over the coming months.`:'');$('#tax').style.setProperty('--ok',TOK/20*100+'%')}
 /* shortage messages say how much is missing and roughly how many more squares of fully grown zone would cover it */
+/* power, water, sewage and trash amounts are shown at 1/100 of the game's internal numbers so they stay short */
+const uN=x=>{const v=(x||0)/100;return (v>0&&v<10?Math.round(v*10)/10:Math.round(v)).toLocaleString('en-US')};
 const zSq=k=>Math.max(1,Math.ceil(((U.use[k]||0)*1.1-(U.sup[k]||0))/(URATE[k]*(k==='gb'&&ETIER?1.35:1))));
-function swMsg(){const n=zSq('sw');return 'Pipes are backing up: sewage needs '+Math.round(U.use.sw).toLocaleString('en-US')+' but the city treats '+Math.round(U.sup.sw).toLocaleString('en-US')+'. Paint about '+n+' more square'+(n>1?'s':'')+' of sewage zone next to a road (zones treat more as they grow).'}
-function gbMsg(){const n=zSq('gb');return 'Trash is piling up: the city makes '+Math.round(U.use.gb).toLocaleString('en-US')+' but can only take '+Math.round(U.sup.gb).toLocaleString('en-US')+'. Paint about '+n+' more square'+(n>1?'s':'')+' of waste zone next to a road (zones take more as they grow).'}
+function swMsg(){const n=zSq('sw');return 'Pipes are backing up: sewage needs '+uN(U.use.sw)+' but the city treats '+uN(U.sup.sw)+'. Paint about '+n+' more square'+(n>1?'s':'')+' of sewage zone next to a road (zones treat more as they grow).'}
+function gbMsg(){const n=zSq('gb');return 'Trash is piling up: the city makes '+uN(U.use.gb)+' but can only take '+uN(U.sup.gb)+'. Paint about '+n+' more square'+(n>1?'s':'')+' of waste zone next to a road (zones take more as they grow).'}
 function advise(){taxHint();
  const any=t=>blds.some(b=>b&&b.t===t),zones=kind.some(k=>k===3),roads=kind.some(k=>k===1);let m;
  if(!roads)m='Draw a road first. Zones only grow near roads.';
@@ -784,7 +786,7 @@ const nf=n=>Math.round(n).toLocaleString('en-US');
 function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLowerCase()+' ('+fmt(B[k].cost)+')',()=>{selectTool(k);$('#advH').hidden=true}]),go=(i,lab,ovk)=>{if(i>=0)A.push([lab,()=>{$('#advH').hidden=true;if(ovk)$('#ovl').querySelector(`[data-ov="${ovk}"]`)?.click();goTile(i);showInspect(i)}])};
  const home=i=>kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i];
  const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
-  F.push(`Your city makes <b>${nf(sp)}</b> ${name} and uses <b>${nf(us)}</b>.`+(need?` A fully grown ${Z[zk].n.toLowerCase()} gives about ${nf(per)} per square, so paint about <b>${need}</b> more squares of it (${fmt(need*Z[zk].cost)}). Zones take a few years to grow fully.`:' You have enough right now, with a little to spare.'))},
+  F.push(`Your city makes <b>${uN(sp)}</b> ${name} and uses <b>${uN(us)}</b>.`+(need?` A fully grown ${Z[zk].n.toLowerCase()} gives about ${uN(per)} per square, so paint about <b>${need}</b> more squares of it (${fmt(need*Z[zk].cost)}). Zones take a few years to grow fully.`:' You have enough right now, with a little to spare.'))},
   ztool=(k,lab)=>A.push([lab,()=>{selectTool(k);$('#advH').hidden=true}]);
  if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines')}
  else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone')}
@@ -862,7 +864,7 @@ function ui(){
   b.style.background=v<0?'var(--bad)':col;b.style.height=Math.abs(v)*50+'%';b.style.top=v>=0?(50-v*50)+'%':'50%'}
  const rows=[['Power','pw','#f5c518'],['Water','wa','#4aa8e8'],['Sewage','sw','#8a9a5b'],['Trash','gb','#a0805a']];
  $('#util').innerHTML=rows.map(([n,k,c])=>{const s=U.sup?.[k]||0,u=U.use?.[k]||0;
-  return meter(n,s?u/s*100:u?100:0,u>s?'var(--bad)':c,`${Math.round(u)} / ${s}`)}).join('');
+  return meter(n,s?u/s*100:u?100:0,u>s?'var(--bad)':c,'')}).join('');
  const kv=[['Jobs',Math.round(stats.jobs||0)],['Out of work',Math.round((stats.unemp||0)*100)+'%'],['Family homes',Math.round((stats.fam||0)*100)+'%'],
   ['Crime',Math.round(stats.crime||0)],['Pollution',Math.round(stats.pol||0)],['Education',Math.round(stats.avgEdu||0)],['Home values',Math.round(stats.avgLv||0)],
   ];
@@ -923,7 +925,7 @@ function showInfo(k){const d=info(k),el=$('#tinfo');el.innerHTML='';
  const h=document.createElement('h3');h.textContent=d.n;const p=document.createElement('p');p.textContent=d.d;el.append(h,p);
  const ch=[];if(d.cost)ch.push(['Costs '+fmt(d.cost)+(Z[k]?' a tile':''),'']);
  if(d.up)ch.push([d.up<0?`Earns ${fmt(-d.up)}/mo`:`${fmt(d.up)}/mo upkeep`,d.up<0?'good':'']);
- for(const [a,n] of [['pw','power'],['wa','water'],['sw','sewage'],['gb','trash']])if(d[a])ch.push([`+${d[a]} ${n}`,'good']);
+ for(const [a,n] of [['pw','power'],['wa','water'],['sw','sewage'],['gb','trash']])if(d[a])ch.push([`+${uN(d[a])} ${n}`,'good']);
  if(d.fx)for(const f in d.fx)ch.push([(f==='pol'?(d.fx[f]>0?'+ ':'− '):f==='ugly'?'':'+ ')+FXN[f],(f==='pol'||f==='ugly'||f==='crim')===(d.fx[f]>0)?'bad':'good']);
  if(ch.length){const c=document.createElement('div');c.className='chips';for(const [t,cl] of ch){const s=document.createElement('span');s.className='chip '+cl;s.textContent=t;c.append(s)}el.append(c)}}
 

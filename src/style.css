@@ -75,8 +75,8 @@ aside{background:var(--panel);overflow-y:auto;padding:12px}
 .dbar b{position:absolute;left:0;right:0;border-radius:4px}
 .dcol span{font:600 11.5px Fredoka,sans-serif;white-space:nowrap}
 .inspect .mrow{grid-template-columns:92px 1fr 46px}
-.util .mrow{grid-template-columns:70px 1fr 74px}
-.util em{font-weight:700;white-space:nowrap}
+.util .mrow{grid-template-columns:70px 1fr}
+.util em{display:none} /* just the bars: how full each one is */
 .tax{display:flex;align-items:center;gap:10px}
 .tax input{flex:1;accent-color:var(--accent);height:30px}
 .tax b{font:600 18px Fredoka,sans-serif;width:44px;text-align:right}
