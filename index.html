@@ -119,7 +119,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.15q</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.15r</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1131,7 +1131,10 @@ function mix(col,tc,a){if(!tc||!col||col[0]!=='#')return col||'#999999';const k=
  r='#'+A.map((v,i)=>Math.round(v*(1-a)+B2[i]*a).toString(16).padStart(2,'0')).join('');MIXC.set(k,r);return r}
 function poly(c,p,f){c.fillStyle=f;c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)c.lineTo(p[k][0],p[k][1]);c.closePath();c.fill()}
 const SIDES=(x,y,w,d)=>[[x,y,x+w,y,0,-1],[x+w,y,x+w,y+d,1,0],[x+w,y+d,x,y+d,0,1],[x,y+d,x,y,-1,0]];
-function box3(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(TINT){const ta=TINT===ZTN[2]?.36:TINT===ZTN[1]?.36:.27;top=mix(top,TINT,ta);side=mix(side,TINT,ta)}const z1=z0+h;
+/* inside heavy industry, every big box and tank gets dressed up: siding, high windows, hazard stripes, ladders, vents, weld rings and railings */
+let IHD=0;
+function box3(c,x,y,w,d,z0,h,top,side,sh=1){box3o(c,x,y,w,d,z0,h,top,side,sh);if(IHD===1&&w>=S*.22&&d>=S*.12&&h>=S*.14&&z0<S*.05){IHD=2;try{hvyBox(c,x,y,w,d,z0,h)}finally{IHD=1}}}
+function box3o(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(TINT){const ta=TINT===ZTN[2]?.36:TINT===ZTN[1]?.36:.27;top=mix(top,TINT,ta);side=mix(side,TINT,ta)}const z1=z0+h;
  if(sh&&!z0&&h>0){const o=h*.45;poly(c,[P(x,y),P(x+w,y),P(x+w+o,y+o*.6),P(x+w+o,y+d+o*.6),P(x+o,y+d+o*.6),P(x,y+d)],'rgba(20,40,20,.2)')}
  for(const [x1,y1,x2,y2,nx,ny] of SIDES(x,y,w,d)){if(GM[1]*nx+GM[3]*ny<=.001)continue;const sx=GM[0]*nx+GM[2]*ny;
   poly(c,[P(x1,y1,z0),P(x2,y2,z0),P(x2,y2,z1),P(x1,y1,z1)],shade(side,-.08-.2*sx))}
@@ -1195,7 +1198,20 @@ const DS=()=>{const L=[];return {add:(px,py,fn)=>L.push([GM[1]*px+GM[3]*py,L.len
 function runQ(c,q){BOXES=[];BBM=null;TINT=q.tint;CURM=null;if(q.gm)setG(q.gm);setM(c,GM);q.fn();BOXES=[];BBM=null;TINT=null;setM(c,GM)}
 const tc_=col=>TINT&&col[0]==='#'?mix(col,TINT,.3):col;
 // upright cylinder (tanks, silos, chimneys); optional dome
-function cyl(c,px,py,r,h,col,dome=0,z0=0){col=tc_(col);const b=P(px,py,z0),ry=r*.55,tH=h*ZK;
+function cyl(c,px,py,r,h,col,dome=0,z0=0){cylo(c,px,py,r,h,col,dome,z0);if(IHD===1&&r>=S*.05&&h>=S*.18){IHD=2;try{hvyCyl(c,px,py,r,h,z0)}finally{IHD=1}}}
+function hvyBox(c,x,y,w,d,z0,h){const sd=((x*7+y*13)|0)&1023;
+ faceDo(c,x,y,w,d,()=>{const fy=y+d-z0;c.fillStyle='rgba(0,0,0,.10)';for(let k=1;k<w/(S*.045);k++)c.fillRect(x+k*S*.045,fy-h,Math.max(.5,S*.008),h);
+  if(h>S*.22){c.fillStyle='rgba(205,228,242,.9)';const n=Math.max(2,Math.round(w/(S*.12)));for(let k=0;k<n;k++)c.fillRect(x+w*(k+.2)/n,fy-h*.86,w*.55/n,h*.08)}
+  c.fillStyle='#f5c518';c.fillRect(x,fy-S*.03,w,S*.03);c.fillStyle='#2b2f36';for(let k=0;k<w/(S*.05);k++)c.fillRect(x+k*S*.05,fy-S*.03,S*.02,S*.03);
+  c.strokeStyle='#4a4e57';c.lineWidth=Math.max(.6,S*.01);const lx=x+w*.9;c.beginPath();c.moveTo(lx,fy);c.lineTo(lx,fy-h);c.moveTo(lx+S*.03,fy);c.lineTo(lx+S*.03,fy-h);for(let k=1;k<h/(S*.035);k++){c.moveTo(lx,fy-k*S*.035);c.lineTo(lx+S*.03,fy-k*S*.035)}c.stroke()});
+ for(let k=0;k<(w*d>S*S*.15?2:1);k++){const vx=x+w*(.25+k*.4),vy=y+d*(.35+.2*(k%2));cyl(c,vx,vy,S*.03,S*.05,'#9aa0a8',1,z0+h)}
+ if(w*d>S*S*.2)box3o(c,x+w*.55,y+d*.15,S*.14,S*.1,z0+h,S*.06,'#b9bcc0','#8a939c',0)}
+function hvyCyl(c,px,py,r,h,z0){const cp=P(px,py,z0),ring=z=>{const pts=[];for(let k=0;k<=24;k++){const a=k/24*6.283;pts.push(P(px+Math.cos(a)*r,py+Math.sin(a)*r,z))}return pts};
+ scr(c,()=>{c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=Math.max(.6,S*.012);for(let q=1;q<4;q++){const pts=ring(z0+h*q/4),cy=P(px,py,z0+h*q/4)[1];c.beginPath();let on=0;for(const p of pts){if(p[1]>=cy-.5){on?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);on=1}else on=0}c.stroke()}
+  let fp=null,bestY=-1e9;for(let k=0;k<24;k++){const a=k/24*6.283,p=P(px+Math.cos(a)*r,py+Math.sin(a)*r,z0);if(p[1]>bestY){bestY=p[1];fp=[px+Math.cos(a+.5)*r,py+Math.sin(a+.5)*r]}}
+  const b0=P(fp[0],fp[1],z0),b1=P(fp[0],fp[1],z0+h);c.strokeStyle='#4a4e57';c.lineWidth=Math.max(.6,S*.012);c.beginPath();c.moveTo(b0[0]-S*.015,b0[1]);c.lineTo(b1[0]-S*.015,b1[1]);c.moveTo(b0[0]+S*.015,b0[1]);c.lineTo(b1[0]+S*.015,b1[1]);c.stroke();
+  const top=ring(z0+h+S*.04);c.strokeStyle='#e8c11c';c.lineWidth=Math.max(.6,S*.012);c.beginPath();top.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()})}
+function cylo(c,px,py,r,h,col,dome=0,z0=0){col=tc_(col);const b=P(px,py,z0),ry=r*.55,tH=h*ZK;
  scr(c,()=>{if(!z0){c.fillStyle='rgba(20,40,20,.18)';c.beginPath();c.ellipse(b[0]+r*.5,b[1]+ry*.3,r*1.1,ry,0,0,7);c.fill()}
   c.fillStyle=shade(col,-.12);c.beginPath();c.moveTo(b[0]-r,b[1]);c.ellipse(b[0],b[1],r,ry,0,Math.PI,0,true);c.lineTo(b[0]+r,b[1]-tH);c.ellipse(b[0],b[1]-tH,r,ry,0,0,Math.PI,true);c.closePath();c.fill();
   c.fillStyle='rgba(255,255,255,.22)';c.fillRect(b[0]-r*.62,b[1]-tH,r*.28,tH);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(b[0]+r*.5,b[1]-tH,r*.5,tH);
@@ -1318,9 +1334,29 @@ function indLay(i,dn,l){const key=i*8+dn*4+l;let r=INDC.get(key);if(r)return r;c
   for(const e of (j<i?indLay(j,den[j]?1:0,Math.max(1,lv[j])):[]))near.add(e[0])} /* squares are settled in order, each avoiding the ones already chosen around it */
  let best=null,bc=1e9;for(let n=0;n<8;n++){const L=indPick(i,dn,l,n);let cl=0;for(const e of L)if(near.has(e[0])&&hh(i,300+n*7+cl)>=.15)cl++;if(cl<bc){bc=cl;best=L}if(!cl)break}
  INDC.set(key,best);return best}
+/* heavy industry detail: concrete joints and oil stains, a hazard-striped walkway, drums and gas bottles, workers in hi-vis; bigger works add a barbed-wire fence with a gatehouse and barrier, an overhead pipe rack, floodlight masts with beacons and a truck coming and going */
+function indHvy(c,x,y,W,H,S,t,a,l,D){const lw2=Math.max(.8,S*.015),big=W>S*1.5||H>S*1.5,e=S*.04;
+ for(let k=1;k<Math.round(W/S*3);k++)Rc(c,x+W*k/Math.round(W/S*3),y+S*.05,Math.max(.5,S*.008),H-S*.1,'rgba(60,60,60,.18)');for(let k=1;k<Math.round(H/S*3);k++)Rc(c,x+S*.05,y+H*k/Math.round(H/S*3),W-S*.1,Math.max(.5,S*.008),'rgba(60,60,60,.18)');
+ for(let k=0;k<2+l;k++)Ci(c,x+W*(.15+.7*hh(a+k,710)),y+H*(.2+.6*hh(a+k,711)),S*(.04+.04*hh(a+k,712)),'rgba(40,35,30,.22)');
+ const wy=y+H-S*.13;Rc(c,x+S*.07,wy,W-S*.14,S*.06,'#f5c518');for(let k=0;k<(W-S*.14)/(S*.07);k++)Rc(c,x+S*.08+k*S*.07,wy+S*.005,S*.025,S*.05,'#2b2f36');
+ /* drums and gas bottles */const dx=x+S*.14,dy=y+H-S*.3;D.add(dx,dy,()=>{for(let k=0;k<4;k++)cyl(c,dx+(k%2)*S*.06,dy+(k>>1)*S*.06,S*.026,S*.07,['#2f6fd6','#f5c518','#2f6fd6','#e5484d'][(k+a)%4]);for(let k=0;k<3;k++)cyl(c,dx+S*.16+k*S*.035,dy+S*.02,S*.014,S*.1,'#3fb85c',1)});
+ /* workers in hi-vis vests and white hard hats walking the walkway */for(let k=0;k<1+l;k++){const f=((t*.03*(k%2?1:-1)+hh(a+k,713))%1+1)%1,px=x+S*.1+(W-S*.2)*f,py=wy+S*.03;D.add(px,py,()=>{sdot(c,P(px,py,S*.04),Math.max(1,S*.03),'#f28c28');sdot(c,P(px,py,S*.075),Math.max(.9,S*.024),'#f1c27d');sdot(c,P(px,py,S*.095),Math.max(.8,S*.02),'#ffffff')})}
+ const mast=(mx,my,h)=>{D.add(mx,my,()=>{for(const [ox,oy] of [[-1,-1],[1,-1],[1,1],[-1,1]])seg(c,P(mx+ox*S*.025,my+oy*S*.025,0),P(mx,my,h),'#7d868f',Math.max(.6,S*.012));seg(c,P(mx,my,0),P(mx,my,h),'#9aa0a8',Math.max(1,S*.025));
+   box3(c,mx-S*.07,my-S*.02,S*.14,S*.04,h,S*.06,'#5a6068','#3f444b',0);faceDo(c,mx-S*.07,my-S*.02,S*.14,S*.04,()=>{c.fillStyle='#fff6c8';for(let q=0;q<3;q++)c.fillRect(mx-S*.06+q*S*.045,my+S*.02-h-S*.05,S*.035,S*.04)});sdot(c,P(mx,my,h+S*.1),Math.max(1.2,S*.03),(t*1.5|0)%2?'#ff3b30':'#7a1f1f')})};
+ if(!big){if(hh(a,714)<.35)mast(x+W-S*.1,y+S*.1,S*.7);return}
+ /* barbed-wire fence on posts with a gate gap at the front */
+ const fence=(x0,y0,x1,y1,gap)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/(S*.22)));D.add((x0+x1)/2,(y0+y1)/2,()=>{for(let k=0;k<=n;k++){const f=k/n;if(gap&&Math.abs(f-.5)<.09)continue;const px=x0+(x1-x0)*f,py=y0+(y1-y0)*f;seg(c,P(px,py,0),P(px,py,S*.16),'#7d868f',Math.max(.6,S*.014))}
+   for(const z of [.05,.1,.15]){if(gap){seg(c,P(x0,y0,S*z),P(x0+(x1-x0)*.41,y0+(y1-y0)*.41,S*z),'#9aa0a8',Math.max(.5,S*.008));seg(c,P(x0+(x1-x0)*.59,y0+(y1-y0)*.59,S*z),P(x1,y1,S*z),'#9aa0a8',Math.max(.5,S*.008))}else seg(c,P(x0,y0,S*z),P(x1,y1,S*z),'#9aa0a8',Math.max(.5,S*.008))}})};
+ fence(x+e,y+e,x+W-e,y+e);fence(x+e,y+e,x+e,y+H-e);fence(x+W-e,y+e,x+W-e,y+H-e);fence(x+e,y+H-e,x+W-e,y+H-e,1);
+ /* gatehouse and barrier */const gx=x+W*.5+S*.16,gy=y+H-S*.24;D.add(gx,gy,()=>{box3(c,gx,gy,S*.14,S*.12,0,S*.14,'#e8e4dc','#c9c3b8',1);faceDo(c,gx,gy,S*.14,S*.12,()=>{c.fillStyle='#8fc4de';c.fillRect(gx+S*.02,gy+S*.12-S*.11,S*.1,S*.05)});box3(c,gx-S*.01,gy-S*.01,S*.16,S*.14,S*.14,S*.02,'#e5484d','#c33a3e',0);
+   const up=Math.max(0,Math.sin(t*.7))>.6,bz=S*.08;seg(c,P(gx-S*.02,y+H-S*.05,0),P(gx-S*.02,y+H-S*.05,bz),'#555',lw2);const end=up?P(gx-S*.06,y+H-S*.05,bz+S*.28):P(gx-S*.32,y+H-S*.05,bz);scr(c,()=>{const p0=P(gx-S*.02,y+H-S*.05,bz);c.lineCap='butt';for(let k=0;k<6;k++){const f0=k/6,f1=(k+1)/6;c.strokeStyle=k%2?'#ffffff':'#e5484d';c.lineWidth=Math.max(1.2,S*.025);c.beginPath();c.moveTo(p0[0]+(end[0]-p0[0])*f0,p0[1]+(end[1]-p0[1])*f0);c.lineTo(p0[0]+(end[0]-p0[0])*f1,p0[1]+(end[1]-p0[1])*f1);c.stroke()}})});
+ /* overhead pipe rack along the back */const ry=y+S*.12,rz=S*.34;D.add(x+W/2,ry,()=>{for(let k=0;k<=Math.round(W/(S*.45));k++){const px=x+S*.1+(W-S*.2)*k/Math.round(W/(S*.45));for(const oy of [-.03,.03])seg(c,P(px,ry+S*oy,0),P(px,ry+S*oy,rz),'#6b7179',Math.max(.8,S*.018));seg(c,P(px,ry-S*.04,rz),P(px,ry+S*.04,rz),'#6b7179',Math.max(.8,S*.018))}
+   [['#c9ced3',0],['#c0392b',.025],['#3f8f3a',-.025]].forEach(([col,oy],q)=>seg(c,P(x+S*.08,ry+S*oy,rz+S*(.03+q*.025)),P(x+W-S*.08,ry+S*oy,rz+S*(.03+q*.025)),col,Math.max(1.2,S*.03)))});
+ mast(x+S*.12,y+S*.3,S*.9);mast(x+W-S*.12,y+H-S*.4,S*.9);
+ /* a truck driving in through the gate and out again */const ph=(t*.06+hh(a,715))%1,tp=ph<.5?ph*2:2-ph*2,tx=x+W*.5-S*.06,ty=y+H-S*.05-tp*H*.35;D.add(tx,ty,()=>{box3(c,tx,ty,S*.12,S*.24,S*.02,S*.1,'#e5484d','#c33a3e',0);box3(c,tx+S*.01,ty+S*.18,S*.1,S*.06,S*.12,S*.06,'#bfe0f5','#8fc4de',0);box3(c,tx,ty-S*.02,S*.12,S*.16,S*.12,S*.1,'#9aa0a8','#7d868f',0)})}
 function indOne(c,x,y,S,i,l,dn,t){const GL=dn?IND_GND_H:IND_GND_L;Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,GL[(hh(i,97)*GL.length)|0]);const lay=indLay(i,dn?1:0,l);
  const D=DS();for(const [m,fx,fy,fw,fd] of lay){const bx=x+S*fx,by=y+S*fy,bw=S*fw,bd=S*fd;D.add(bx+bw/2,by+bd/2,()=>indMod(c,m,bx,by,bw,bd,S,t,i*3+fx*7,l))}
- const zk0=ZK;if(dn)ZK*=INDZK[l]||1;try{D.run()}finally{ZK=zk0}}
+ if(dn)indHvy(c,x,y,S,S,S,t,i,l,D);const zk0=ZK;if(dn){ZK*=INDZK[l]||1;IHD=1}try{D.run()}finally{ZK=zk0;IHD=0}}
 const INDZK=[1,1.1,1.4,1.8]; /* heavy industry grows much taller than light */
 // big industrial complexes: halls, tank farms, stacks, cooling towers, container yards with cranes
 function indLot(c,a,x,y,W,H,S,t){const w=lw[a],h=lh[a],dn=den[a],l=lv[a],area=w*h;
@@ -1337,8 +1373,8 @@ function indLot(c,a,x,y,W,H,S,t){const w=lw[a],h=lh[a],dn=den[a],l=lv[a],area=w*
  for(const [m,cx,cy,cw,ch] of mods){const bx=x+cx*S+S*.08,by=y+cy*S+S*.1,bw=cw*S-S*.16,bd=ch*S-S*.2,sd=a*5+cx*17+cy*29;
   const mm=m==='bighall'?'hall':m==='tankfarm'?'tanks':m;if(IBIG.includes(m)&&m!=='bighall'){D.add(bx+bw/2,by+bd/2,()=>indBig(c,m,bx,by,bw,bd,S,t,sd,l));continue}D.add(bx+bw/2,by+bd/2,()=>indMod(c,mm,bx,by,bw,bd,S,t,sd,l));
   if(m==='bighall'&&dn)D.add(bx+bw*.9,by+bd*.15,()=>indMod(c,'stack',bx+bw*.85,by+bd*.08,S*.1,S*.1,S,t,sd+1,l))}
- if(!dn)for(const [px,py] of [[x+S*.15,y+H-S*.12],[x+W-S*.15,y+S*.15]])D.add(px,py,()=>treeAt(c,px,py,S*.12));
- const zk0=ZK;if(dn)ZK*=INDZK[l]||1;try{D.run()}finally{ZK=zk0}}
+ if(!dn)for(const [px,py] of [[x+S*.15,y+H-S*.12],[x+W-S*.15,y+S*.15]])D.add(px,py,()=>treeAt(c,px,py,S*.12));else indHvy(c,x,y,W,H,S,t,a,l,D);
+ const zk0=ZK;if(dn){ZK*=INDZK[l]||1;IHD=1}try{D.run()}finally{ZK=zk0;IHD=0}}
 // light residential houses: five styles plus bushes, path and mailbox
 function lhouse(c,x,y,w,d,h,wall,r0,r1,i,l,t){const sty=i>=0&&i<N?nVar(i,96,34):(hh(i,96)*34)|0,S2=S;
  Rc(c,x+w*.42,y+d,w*.16,S2*.3,'#e3dccb'); // front path
