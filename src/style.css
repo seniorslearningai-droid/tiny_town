@@ -113,3 +113,12 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 #inspect .ipic{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 8px;background:#9fd8f2}
 .meter b.flash{animation:mflash 1s ease-in-out infinite}
 @keyframes mflash{50%{opacity:.25}}
+/* city name in the header, the new-city window and the Save and load window */
+.cname{background:rgba(255,255,255,.12);border:0;color:inherit;font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:3px 10px;min-height:0;cursor:pointer;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cname[hidden]{display:none}
+.newc{max-width:400px}.newc input#nName{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);margin-top:4px}
+#nGen{margin-top:12px;display:grid;gap:8px}#nGen[hidden]{display:none}
+.gen{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:10px;font-weight:800}.gen b{text-align:right}.gen input:disabled{opacity:.4}
+.rnd{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}.rnd input{width:18px;height:18px}
+.err{color:#d93b3b;font-weight:800;font-size:13px;margin:8px 0 0;min-height:1em}
+.ccur{margin:6px 0 0;font-size:15px}.csub{font-size:14px;margin:14px 0 0;color:var(--mute)}

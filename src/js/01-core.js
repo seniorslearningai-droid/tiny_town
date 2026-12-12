@@ -15,7 +15,7 @@ function growSave(d){if(!d||!d.kind)return d;const oc=d.cols||44,or=d.rows||30;
   Object.assign(d,out);d.cols=nc;d.rows=nr;for(const b of d.blds||[])if(b){b.x+=ox;b.y+=oy;delete b._s}}
  if(!d.st?.seen?.water2){const t2=Uint8Array.from(d.ter),k2=Uint8Array.from(d.kind);fixWater(t2,k2,d.cols,d.rows);for(let i=0;i<t2.length;i++)if(t2[i]&&!d.ter[i]){d.ter[i]=1;if(d.tree)d.tree[i]=0}if(d.st){d.st.seen=d.st.seen||{};d.st.seen.water2=1}}
  return d}
-const _SV=(()=>{try{return growSave(JSON.parse(localStorage.getItem('tinytown-v1')))}catch(e){return null}})(),COLS=_SV?(_SV.cols||44):MAPW,ROWS=_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
+const _SV=(()=>{try{return growSave(JSON.parse((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})()))}catch(e){return null}})(),COLS=_SV?(_SV.cols||44):MAPW,ROWS=_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
 const $=s=>document.querySelector(s);
 const cv=$('#map'),ctx=cv.getContext('2d'),wrap=$('#wrap');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -210,7 +210,14 @@ function genTerrain(){HF=hillField();const hAt=(x,y)=>HF[clamp(Math.floor(y),0,R
   const lakes=1+(R()*2|0);for(let l=0;l<lakes;l++){const [cx,cy]=lowSpot();for(let b=0;b<4;b++){const ex=cx+(R()-.5)*5,ey=cy+(R()-.5)*4,rx=1.5+R()*2.5,ry=1.3+R()*2;
    for(let y=Math.floor(ey-ry);y<=ey+ry;y++)for(let x=Math.floor(ex-rx);x<=ex+rx;x++)if(((x+.5-ex)/rx)**2+((y+.5-ey)/ry)**2<1)W(x,y)}}
   for(let p=0;p<2+(R()*4|0);p++){const [px,py]=lowSpot();disc(px,py,.7+R()*.6)}
-  fixWater(ter,null,COLS,ROWS);let n=0;for(let i=0;i<N;i++)n+=ter[i];if(n<N*.4&&n>N*.08)break}}
+  fixWater(ter,null,COLS,ROWS);let n=0;for(let i=0;i<N;i++)n+=ter[i];if(GENW!=null||n<N*.4&&n>N*.08)break}if(GENW!=null)waterTo(GENW)}
+/* bring the water to a chosen share of the map: too much, and the squares nearest the shore dry up first (streams and ponds go before the sea);
+   too little, and the sea, lakes and river spread into the lowest ground next to them */
+function waterTo(p){const R=Math.random,tN=Math.round(N*p),nb=[[1,0],[-1,0],[0,1],[0,-1]];for(let pass=0;pass<3;pass++){let n=0;for(let i=0;i<N;i++)n+=ter[i];if(Math.abs(n-tN)<N*.005)break;
+ const d=new Int16Array(N).fill(9999),q=[],grow=n<tN;for(let i=0;i<N;i++)if(grow?ter[i]:!ter[i]){d[i]=0;q.push(i)}
+ for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0;for(const [a,b] of nb){const k=T(x+a,y+b);if(k>=0&&d[k]>d[j]+1){d[k]=d[j]+1;q.push(k)}}}
+ const L=[];for(let i=0;i<N;i++)if(grow?!ter[i]:ter[i])L.push([grow?d[i]+HF[i]*3+R()*1.5:d[i]+R()*.9,i]);L.sort((a,b)=>a[0]-b[0]);
+ for(let k=0;k<Math.abs(n-tN)&&k<L.length;k++)ter[L[k][1]]=grow?1:0;fixWater(ter,null,COLS,ROWS)}}
 
 
 // ---- hills: terraces of flat ground joined by slopes, plus a few rocky peaks ----
@@ -221,7 +228,7 @@ function hillsPrep(){CORN=new Uint8Array((COLS+1)*(ROWS+1));FLAT=new Uint8Array(
  for(let y=0;y<=ROWS;y++)for(let x=0;x<=COLS;x++){let m=99;for(const [a,b] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const i=T(a,b);if(i>=0)m=Math.min(m,elev[i])}CORN[y*(COLS+1)+x]=m===99?0:m}
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0,e=elev[i],C1=COLS+1;MAXE=Math.max(MAXE,e);
   FLAT[i]=e<4&&CORN[y*C1+x]===e&&CORN[y*C1+x+1]===e&&CORN[(y+1)*C1+x]===e&&CORN[(y+1)*C1+x+1]===e?1:0}}
-let HF=null;
+let HF=null,GENW=null,GENH=null; /* for a new map: share of the map that is water and share of the land that is hilly (null: the valley decides) */
 function hillField(){const R=Math.random,f=new Float32Array(N);
  const add=(cx,cy,r,amp)=>{for(let y=Math.max(0,cy-r*2|0);y<Math.min(ROWS,cy+r*2);y++)for(let x=Math.max(0,cx-r*2|0);x<Math.min(COLS,cx+r*2);x++){const d=Math.hypot(x+.5-cx,y+.5-cy)/r;f[y*COLS+x]+=amp*Math.exp(-d*d)}};
  // each hill is a cluster of stretched, turned bumps, and a layer of rolling noise breaks up the outlines
@@ -238,7 +245,10 @@ function genElev(){const R=Math.random,f=HF&&HF.length===N?HF:hillField();elev.f
  // distance to water keeps valleys low
  const dw=new Int16Array(N).fill(999),q=[];for(let i=0;i<N;i++)if(ter[i]){dw[i]=0;q.push(i)}
  for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&dw[k]>dw[j]+1){dw[k]=dw[j]+1;q.push(k)}}}
- for(let i=0;i<N;i++){elev[i]=ter[i]?0:Math.max(0,Math.min(5,Math.floor(f[i]),dw[i]-2))}
+ /* a chosen hill amount scales the hills until about that share of the land is raised */
+ let hs=1;if(GENH!=null){const land=[];for(let i=0;i<N;i++)if(!ter[i])land.push(i);const want=GENH*land.length,cnt=s=>{let c=0;for(const i of land)if(Math.min(Math.floor(f[i]*s),dw[i]-2)>=1)c++;return c};
+  if(want<1)hs=0;else{let lo=0,hi=6;for(let k=0;k<20;k++){const m=(lo+hi)/2;if(cnt(m)<want)lo=m;else hi=m}hs=hi}}
+ for(let i=0;i<N;i++){elev[i]=ter[i]?0:Math.max(0,Math.min(5,Math.floor(f[i]*hs),dw[i]-2))}
  for(let ch=1,g=0;ch&&g<12;g++){ch=0;for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=T(x+a,y+b);if(k>=0&&elev[i]>elev[k]+1){elev[i]=elev[k]+1;ch=1}}}}
  hillsPrep();for(let i=0;i<N;i++){if(ter[i])continue;if(elev[i]>=4)tree[i]=0;else if(!FLAT[i]&&R()<.4)tree[i]=1}}
 const LVC=['#b9c46b','#b1c066','#a8b963','#9fb064','#a9a48f','#c9c7bb'];

@@ -246,7 +246,7 @@ function houseLife(c,x,y,w,d,h,i,l,t){if(t===0||!st||S<26)return;const big=S>=40
  if(m>=4&&m<=8){if(r(10)<.14&&Math.sin(t*.2+i*3)>.1){const u=(Math.sin(t*.7+i)+1)/2,mx=x-w*.4+u*w*1.6,my=fy+S2*.13,dir=Math.cos(t*.7+i)>0?1:-1;box3(c,mx+dir*S2*.04-S2*.02,my-S2*.015,S2*.04,S2*.03,0,S2*.025,'#e5484d','#c0392b',0);zPpl(c,mx,my,S2*.85,'#3fb85c')}
   else if(r(11)<.12){const sx=x-w*.25,sy=fy+S2*.12,an=Math.sin(t*1.2+i)*1.2;for(let k=1;k<=5;k++){const q=P(sx+Math.cos(an)*S2*.04*k,sy+Math.sin(an)*S2*.02*k,S2*(.02+.06*Math.sin(k/5*Math.PI)));sdot(c,q,Math.max(.8,S2*.01),'rgba(190,230,255,.9)')}}}
  /* a kid riding a bike along the pavement */
- if(big&&r(12)<.08&&!NIGHT){const u=(t*.12+r(13))%1,bx=x-w*.6+u*w*2.6,by2=fy+S2*.33;for(const o of [-.025,.025])sdot(c,P(bx+o*S2,by2,S2*.015),Math.max(1,S2*.018),'#2b2f36');seg(c,P(bx-S2*.025,by2,S2*.03),P(bx+S2*.025,by2,S2*.03),['#e5484d','#3d8bfd','#f5c518'][(r(14)*3)|0],Math.max(1,S2*.012));zPpl(c,bx,by2,S2*.6,'#f28c28')}}
+ if(big&&r(12)<.08&&!NIGHT){const u=(t*.12+r(13))%1,bx=x-w*.6+u*w*2.6,by2=fy+S2*.33,wj=T(Math.floor(bx/S2),Math.floor(by2/S2));if(!(wj>=0&&ter[wj]&&kind[wj]!==1)){ /* the bike rides past the neighbours; not over water */for(const o of [-.025,.025])sdot(c,P(bx+o*S2,by2,S2*.015),Math.max(1,S2*.018),'#2b2f36');seg(c,P(bx-S2*.025,by2,S2*.03),P(bx+S2*.025,by2,S2*.03),['#e5484d','#3d8bfd','#f5c518'][(r(14)*3)|0],Math.max(1,S2*.012));zPpl(c,bx,by2,S2*.6,'#f28c28')}}}
 function aptLife(c,bx,by,bw,bd,th,seed,l,t){if(t===0||!st||S<26)return;const big=S>=40;const m=((st.month%12)+12)%12,r=k=>hh(seed,720+k),S2=S,fy=by+bd;
  if(m===11&&r(0)<.6)eaveLights(c,[[bx,fy,th],[bx+bw,fy,th],[bx+bw,by,th]],t,seed&7,S2);
  /* roof: satellite dishes, an aerial with a red light on tall blocks, pigeons wheeling */
