@@ -130,4 +130,4 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 .nopen{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:150px;overflow:auto}.nopen button{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink);font:600 14px Fredoka,sans-serif;cursor:pointer}.nopen button small{color:var(--mute);font-weight:400}
 .cname.unsaved{background:#e5484d;color:#fff}
 .nprev{position:relative;margin:10px 0 6px}.nprev canvas{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);image-rendering:pixelated}
-.nprev button{position:absolute;right:8px;bottom:8px;border:0;border-radius:9px;padding:5px 10px;background:rgba(20,26,34,.8);color:#fff;font:600 13px Fredoka,sans-serif;cursor:pointer}
+.ngen{display:flex;align-items:center;gap:10px;margin:0 0 8px}.ngen span{font-size:13px;color:var(--mute)}.ngen button{flex:none;border:0;border-radius:10px;padding:8px 14px;background:var(--accent);color:#fff;font:600 14px Fredoka,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.2)}
