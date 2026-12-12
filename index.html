@@ -141,7 +141,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18u</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18v</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -826,12 +826,11 @@ const FUN=['Local cat elected honorary mayor of Elm Street.','Bakery reports rec
  'Retired teacher wins the town pie contest.','Mysterious garden gnome appears in the park.','Mayor spotted eating ice cream. Approval soars.','Pigeons demand more benches.'];
 var TOK=9,SVC=.33;
 function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services (${Math.round(SVC*100)}% coverage), people accept up to ${TOK}% tax. Build police, schools, clinics and fire stations near homes to raise this (up to 15%).`+(st.taxF!=null&&Math.abs(st.taxF-st.tax)>.5?` People still feel it as about ${Math.round(st.taxF)}%; that catches up over the coming months.`:'');$('#tax').style.setProperty('--ok',TOK/20*100+'%')}
-/* shortage messages say how much is missing and roughly how many more squares of fully grown zone would cover it */
+/* shortage messages say only that more is needed: working out how much is part of the game */
 /* power, water, sewage and trash amounts are shown at 1/100 of the game's internal numbers so they stay short */
 const uN=x=>{const v=(x||0)/100;return (v>0&&v<10?Math.round(v*10)/10:Math.round(v)).toLocaleString('en-US')};
-const zSq=k=>Math.max(1,Math.ceil(((U.use[k]||0)*1.1-(U.sup[k]||0))/(URATE[k]*(k==='gb'&&ETIER?1.35:1))));
-function swMsg(){const n=zSq('sw');return 'Pipes are backing up: sewage needs '+uN(U.use.sw)+' but the city treats '+uN(U.sup.sw)+'. Paint about '+n+' more square'+(n>1?'s':'')+' of sewage zone next to a road (zones treat more as they grow).'}
-function gbMsg(){const n=zSq('gb');return 'Garbage is piling up: the city makes '+uN(U.use.gb)+' but can only take '+uN(U.sup.gb)+'. Paint about '+n+' more square'+(n>1?'s':'')+' of garbage zone next to a road (zones take more as they grow).'}
+function swMsg(){return 'Pipes are backing up: the city makes more sewage than it can treat. Paint more sewage zone next to a road (zones treat more as they grow).'}
+function gbMsg(){return 'Garbage is piling up: the city makes more than it can take away. Paint more garbage zone next to a road (zones take more as they grow).'}
 function advise(){taxHint();
  const any=t=>blds.some(b=>b&&b.t===t),zones=kind.some(k=>k===3),roads=kind.some(k=>k===1);let m;
  if(!roads)m='Draw a road first. Zones only grow near roads.';
@@ -918,7 +917,7 @@ function trafficHint(){const j=worst(k=>kind[k]===1?M.cong[k]:null);if(j<0||M.co
 const UZ={pw:['EZ',8,'power'],wa:['WZ',9,'water'],sw:['XZ',10,'sewage'],gb:['GZ',11,'garbage']};
 function utilHint(k){const [zk,port,name]=UZ[k],sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
  const red=[];if(k==='pw'||k==='wa')for(let i=0;i<N&&red.length<120;i++)if(kind[i]===3&&lv[i]&&!aban[i]&&!(k==='pw'?pow[i]:wat[i]))red.push(i);
- let green=[];if(need>0){const want=Math.max(9,need),seen=new Set,q=[];for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]===port){seen.add(i);q.push(i)}
+ let green=[];if(need>0){const want=9 /* a starting patch, not the exact amount */,seen=new Set,q=[];for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]===port){seen.add(i);q.push(i)}
   /* grow the zone you already have; with none yet, start a new 3x3 next to a road, away from homes for smoky kinds */
   if(!q.length){const smoky=k!=='wa';let best=-1,bv=-1e9;for(let y=0;y<ROWS-2;y++)for(let x=0;x<COLS-2;x++){let ok=true,rd=false;for(let b=0;b<3&&ok;b++)for(let a=0;a<3&&ok;a++)if(!emptyOK(T(x+a,y+b)))ok=false;if(!ok)continue;
     for(let a=-1;a<=3&&!rd;a++)for(const b of [-1,3]){const t2=T(x+a,y+b),t3=T(x+b,y+a);if(t2>=0&&kind[t2]===1||t3>=0&&kind[t3]===1)rd=true}if(!rd)continue;
@@ -927,7 +926,7 @@ function utilHint(k){const [zk,port,name]=UZ[k],sp=U.sup[k]||0,us=U.use[k]||0,pe
   for(let h=0;h<q.length&&green.length<want;h++){const x=q[h]%COLS,y=(q[h]/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=T(x+a,y+b);if(j>=0&&!seen.has(j)&&emptyOK(j)){seen.add(j);q.push(j);green.push(j);if(green.length>=want)break}}}}
  if(!red.length&&!green.length)return null;
  let text='';if(red.length)text+=RG+`: buildings with no ${name}. `;
- if(green.length)text+=`Paint <b>${Z[zk].n.toLowerCase()}</b> on the ${GG} squares (about ${need} more squares are needed).`+(k!=='wa'?' Keep it away from homes.':'');
+ if(green.length)text+=`Paint more <b>${Z[zk].n.toLowerCase()}</b>: the ${GG} squares are a good place to start.`+(k!=='wa'?' Keep it away from homes.':'');
  else if(k==='pw')text+='You make enough power: draw <b>power lines</b> from a powered area to the red buildings.';else text+='They need to be joined to the rest of the city by road.';
  return {red,green,text,tool:green.length?zk:k==='pw'?'pline':null,at:green[0]??red[0]??-1}}
 /* the best place for a police station, school or fire station: covers the most homes that need it */
@@ -939,7 +938,7 @@ function serviceHint(k,need,what){const s=B[k].s,r=B[k].r||8,H=[];for(let j=0;j<
 function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLowerCase()+' ('+fmt(B[k].cost)+')',()=>{selectTool(k);$('#advH').hidden=true}]),go=(i,lab,ovk)=>{if(i>=0)A.push([lab,()=>{$('#advH').hidden=true;if(ovk)$('#ovl').querySelector(`[data-ov="${ovk}"]`)?.click();goTile(i);showInspect(i)}])};
  const home=i=>kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i];
  const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
-  F.push(`Your city makes <b>${uN(sp)}</b> ${name} and uses <b>${uN(us)}</b>.`+(need?` A fully grown ${Z[zk].n.toLowerCase()} gives about ${uN(per)} per square, so paint about <b>${need}</b> more squares of it (${fmt(need*Z[zk].cost)}). Zones take a few years to grow fully.`:' You have enough right now, with a little to spare.'))},
+  F.push(need?(k==='sw'||k==='gb'?`Your city makes more ${name} than it can handle.`:`Your city uses more ${name} than it makes.`)+` Paint more <b>${Z[zk].n.toLowerCase()}</b>. Zones take a few years to grow fully, so give it time before painting even more.`:(k==='sw'||k==='gb'?`Your city handles all its ${name} right now, with a little to spare.`:`Your city makes enough ${name} right now, with a little to spare.`))},
   ztool=(k,lab)=>A.push([lab,()=>{selectTool(k);$('#advH').hidden=true}]),
   hint=fn=>A.unshift(['📍 Show me on the map',()=>{const h=fn();if(h)showHint(h);else{$('#advH').hidden=true;toast('Nothing to point at right now.')}}]);
  /* smog first: its message also mentions power and schooling */
