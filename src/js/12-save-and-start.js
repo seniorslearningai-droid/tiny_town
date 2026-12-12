@@ -2,7 +2,7 @@
 function setSpeed(v){st.speed=v;document.querySelectorAll('.speed button[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp===v))}
 document.querySelector('.speed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.sp)};
 const KEY='tinytown-v1' /* older versions kept the current city here */,IDX='tt-index',CUR='tt-current',CK=n=>'tt-city:'+n;
-function snap(){return JSON.stringify({cols:COLS,rows:ROWS,st,ter:[...ter],tree:[...tree],kind:[...kind],zt:[...zt],lv:[...lv],tech:[...tech],bid:[...bid],fam:[...fam],aban:[...aban],pline:[...pline],den:[...den],age:[...age],anc:[...anc],lw:[...lw],lh:[...lh],cons:[...cons],pz:[...pz],xr:[...xr],bt:[...bt],her:[...her],rbn:[...rbn],rdv:[...rdv],hv:[...hv],el:[...elev],blds})}
+function snap(){const L={ter,tree,kind,zt,lv,tech,bid,fam,aban,pline,den,age,lw,lh,cons,pz,xr,bt,her,rbn,rdv,hv,el:elev},d={v:2,cols:COLS,rows:ROWS,st,blds};for(const k in L)d[k]=pk(L[k]);d.anc=pk(Array.from(anc,(x,i)=>x-i));return JSON.stringify(d)}
 /* ---- saved cities: each city is kept under its own name, with a small list of names for the Save and load window ---- */
 const cleanName=n=>String(n||'').replace(/[^A-Za-z0-9 '_-]+/g,'').replace(/\s+/g,' ').trim().slice(0,40);
 const idx=()=>{try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return []}};
@@ -18,7 +18,7 @@ function migrate(){try{const old=JSON.parse(localStorage.getItem('tinytown-citie
  for(const c of old){const nm=cleanName(c.name)||'Old city';if(L.some(x=>x.name===nm))continue;let d={};try{d=JSON.parse(c.data)}catch(e){continue}try{localStorage.setItem(CK(nm),c.data)}catch(e){continue}L.push({name:nm,at:c.at||Date.now(),...cityMeta(d)})}
  L.sort((a,b)=>b.at-a.at);if(setIdx(L))localStorage.removeItem('tinytown-cities')}catch(e){}}
 /* the city being played saves itself under its name every 10 seconds, when the tab is hidden, and before another city opens */
-function save(){if(NOSAVE||!st.name)return false;const ok=writeCity(st.name,snap(),{pop:st.pop,month:st.month,cols:COLS,rows:ROWS});if(ok){LASTSAVE=Date.now();try{localStorage.setItem(CUR,st.name);localStorage.removeItem(KEY)}catch(e){}}return ok}
+function save(){if(NOSAVE||!st.name)return false;const ok=writeCity(st.name,snap(),{pop:st.pop,month:st.month,cols:COLS,rows:ROWS});$('#cityName').textContent=st.name+(ok?'':' ⚠ not saved');$('#cityName').classList.toggle('unsaved',!ok);if(ok){LASTSAVE=Date.now();try{localStorage.setItem(CUR,st.name);localStorage.removeItem(KEY)}catch(e){}}return ok}
 let LASTSAVE=0;
 function loadData(text){try{const d=growSave(JSON.parse(text));if(!d)return false;fresh();st=Object.assign(st,d.st);if(d.st.taxF==null)st.taxF=st.tax;
  ter.set(d.ter);elev.fill(0);if(d.el)elev.set(d.el);hillsPrep();tree.set(d.tree);kind.set(d.kind);zt.set(d.zt);lv.set(d.lv);tech.set(d.tech);bid.set(d.bid);fam.set(d.fam);if(d.den)den.set(d.den);if(d.aban)aban.set(d.aban);if(d.pline)pline.set(d.pline);else for(let i=0;i<N;i++)if(kind[i]===1)pline[i]=1; // older saves: lines along every road
@@ -33,14 +33,23 @@ function openCity(name){NOSAVE=1;try{localStorage.setItem(CUR,name)}catch(e){}lo
 function showCityName(){const n=st.name||'';$('#cityName').textContent=n;$('#cityName').hidden=!n;document.title=n?n+' · Tinytown':'Tinytown'}
 /* every city needs a name before play starts; it is the name the city saves under */
 let NAMEFN=null;
-function askName(title,text,start,fn,o={}){$('#nT').textContent=title;$('#nP').textContent=text;$('#nName').value=start||'';$('#nErr').textContent='';NAMEFN=fn;
+function askName(title,text,start,fn,o={}){if(!o.gen)$('#nOpen').hidden=true;$('#nT').textContent=title;$('#nP').textContent=text;$('#nName').value=start||'';$('#nErr').textContent='';NAMEFN=fn;
  $('#nGen').hidden=!o.gen;$('#nNo').hidden=!o.cancel;$('#nGo').textContent=o.gen?'Start building':'OK';$('#nameDlg').hidden=false;setTimeout(()=>{$('#nName').focus();$('#nName').select()},30)}
-$('#nNo').onclick=()=>{$('#nameDlg').hidden=true;NAMEFN=null};
+$('#nNo').onclick=()=>{$('#nameDlg').hidden=true;NAMEFN=null;clearTimeout(PREVT);if(PREVNAME){const t=localStorage.getItem(CK(PREVNAME));if(t&&loadData(t)){st.name=PREVNAME;init();showCityName()}PREVNAME=null}};
 /* new valleys: the player picks how much of the map is water and how much of the land is hilly, or lets it be random */
 const genSync=()=>{const r=$('#nR').checked;$('#nWv').textContent=r?'?':$('#nW').value+'%';$('#nHv').textContent=r?'?':$('#nH').value+'%';$('#nW').disabled=$('#nH').disabled=r};
-$('#nW').oninput=$('#nH').oninput=$('#nR').onchange=genSync;
-function newCityDlg(first){genSync();askName(first?'Welcome, mayor!':'Start a new city',(first?'Name your city and choose its valley. ':'Name the new city and choose its valley. ')+'The city saves itself under this name as you play.','',n=>{
-  const r=$('#nR').checked;GENW=r?null:+$('#nW').value/100;GENH=r?null:+$('#nH').value/100;fresh();GENW=GENH=null;st.name=n;init();save();showCityName();toast(`Welcome to ${n}! Start with a road, some homes and a power zone.`)},{gen:true,cancel:!first})}
+/* the new valley is made as soon as the window opens and remade when the sliders move, so the player sees the map before building;
+   Start building keeps exactly that valley. Cancel goes back to the city being played. */
+let PREVNAME=null,PREVT=0;
+function drawPreview(){const cv=$('#nMap');cv.height=Math.round(cv.width*ROWS/COLS);const c=cv.getContext('2d'),w=cv.width/COLS,h=cv.height/ROWS;
+ for(let i=0;i<N;i++){c.fillStyle=ter[i]?'#3a9ad9':tree[i]?'#4f9a3f':['#b9c46b','#a2b25a','#8c9d4e','#7a8a49','#8d8676','#b5b2a6'][elev[i]]||'#b9c46b';c.fillRect((i%COLS)*w,((i/COLS)|0)*h,Math.ceil(w),Math.ceil(h))}}
+function genPreview(){clearTimeout(PREVT);PREVT=0;const r=$('#nR').checked;GENW=r?null:+$('#nW').value/100;GENH=r?null:+$('#nH').value/100;fresh();GENW=GENH=null;init();showCityName();drawPreview()}
+const previewSoon=()=>{genSync();clearTimeout(PREVT);PREVT=setTimeout(genPreview,180)};
+$('#nW').oninput=$('#nH').oninput=$('#nR').onchange=previewSoon;$('#nAgain').onclick=genPreview;
+function newCityDlg(first){genSync();PREVNAME=st.name||null;genPreview();const L=idx();$('#nOpen').hidden=!L.length;$('#nOpenL').innerHTML='';
+ for(const c of L){const b=document.createElement('button');b.textContent=c.name;const sm=document.createElement('small');sm.textContent=' '+(c.pop||0).toLocaleString()+' people';b.appendChild(sm);b.onclick=()=>{$('#nameDlg').hidden=true;if(st.name&&c.name!==st.name)save();openCity(c.name)};$('#nOpenL').appendChild(b)}
+askName(first?'Welcome, mayor!':'Start a new city',(first?'Name your city and choose its valley. ':'Name the new city and choose its valley. ')+'The city saves itself under this name as you play.','',n=>{
+  if(PREVT)genPreview();PREVNAME=null;st.name=n;init();save();showCityName();toast(`Welcome to ${n}! Start with a road, some homes and a power zone.`)},{gen:true,cancel:!first})}
 function nameOk(n,except){if(!n)return 'Type a name for your city.';if(n.toLowerCase()!==String(except||'').toLowerCase()&&hasCity(n))return `You already have a city called "${n}". Pick another name.`;return ''}
 $('#nGo').onclick=()=>{const n=cleanName($('#nName').value),err=nameOk(n,NAMEFN?.except);if(err){$('#nErr').textContent=err;$('#nName').focus();return}$('#nameDlg').hidden=true;const f=NAMEFN;NAMEFN=null;f?.(n)};
 $('#nName').onkeydown=e=>{if(e.key==='Enter')$('#nGo').click()};

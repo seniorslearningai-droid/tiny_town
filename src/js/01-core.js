@@ -6,7 +6,12 @@ function fixWater(ter,kind,C,R){const T2=(x,y)=>x<0||y<0||x>=C||y>=R?-1:y*C+x,fr
  for(let pass=0;pass<2;pass++)for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=T2(x,y);if(!ter[i])continue;
   for(const [dx,dy] of [[1,1],[-1,1]]){const j=T2(x+dx,y+dy);if(j<0||!ter[j])continue;const a=T2(x+dx,y),b=T2(x,y+dy);if(ter[a]||ter[b])continue;if(free(a))ter[a]=1;else if(free(b))ter[b]=1}}
  for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=T2(x,y);if(!free(i))continue;const w=(a,b)=>{const j=T2(a,b);return j<0||ter[j]};if((w(x-1,y)&&w(x+1,y)&&ter[T2(x-1,y)]&&ter[T2(x+1,y)])||(ter[T2(x,y-1)]&&ter[T2(x,y+1)]&&T2(x,y-1)>=0&&T2(x,y+1)>=0))ter[i]=1}}
-function growSave(d){if(!d||!d.kind)return d;const oc=d.cols||44,or=d.rows||30;
+/* saves pack each map layer as runs of equal values ("3*40,0*12,..."); the anchor layer is stored as offsets so it packs too */
+const PKEYS=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr','bt','her','rbn','rdv','hv'];
+function pk(a){let o=[],v=a[0],n=1;for(let i=1;i<=a.length;i++){if(i<a.length&&a[i]===v){n++;continue}o.push(n>1?v+'*'+n:''+v);v=a[i];n=1}return o.join(',')}
+function upk(s){const o=[];for(const t of s.split(',')){const k=t.indexOf('*');if(k<0)o.push(+t);else{const v=+t.slice(0,k),n=+t.slice(k+1);for(let j=0;j<n;j++)o.push(v)}}return o}
+function unpackSave(d){if(!d||d.v!==2)return d;for(const k of PKEYS)if(typeof d[k]==='string')d[k]=upk(d[k]);if(d.anc)d.anc=d.anc.map((x,i)=>x+i);delete d.v;return d}
+function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44,or=d.rows||30;
  if(oc<MAPW||or<MAPH){const nc=Math.max(MAPW,oc),nr=Math.max(MAPH,or),ox=(nc-oc)>>1,oy=(nr-or)>>1,NN=nc*nr,re=a=>(((a/oc)|0)+oy)*nc+(a%oc)+ox;
   const keys=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr','bt','her','hv'],out={};
   for(const k of keys){if(!d[k])continue;const a=new Array(NN);for(let Y=0;Y<nr;Y++)for(let X=0;X<nc;X++){const n=Y*nc+X,sx=X-ox,sy=Y-oy,inside=sx>=0&&sy>=0&&sx<oc&&sy<or,src=Math.min(or-1,Math.max(0,sy))*oc+Math.min(oc-1,Math.max(0,sx));
