@@ -131,7 +131,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Save and load"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18c</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Save and load"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18d</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -286,12 +286,10 @@ const FPS=[[1,1],[1,2],[1,3],[1,4],[2,2],[2,3],[2,4],[2,5],[3,3],[3,4],[3,5],[3,
 const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and water. Roads, zones and buildings already pass power along, so you only need lines to reach places with no road. Over water $40.'},
  inspect:{n:'Look',d:'Shortcut: L or Esc. Click a tile to see how it is doing. Drag to move the map. Touchpad: swipe with two fingers to move, pinch to zoom. Keys: arrows or W A S D move, + and − zoom, 0 fits the whole map, Q and E turn it. Hold Ctrl with any tool to look and drag.'},
  bulldoze:{n:'Bulldozer',cost:10,d:'Shortcut: B. Drag a square to clear roads, trees and buildings and remove every kind of zone (homes, shops, industry, parks, seaports and airports). Land must be cleared before it can be zoned again.'},
- avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). To cross water, build a bridge first, then widen it ($100 a tile).'},
- highway:{n:'Highway',cost:120,un:1500,d:'Two squares wide, with a barrier down the middle. Carries ten times the cars of a road, and nearby roads send their traffic onto it. Drag to build ($120 a square, $400 over water). Dragging over a road upgrades it.'},
  road:{n:'Road',cost:25,d:'Zones only grow within 5 tiles of a road. Too few roads cause traffic jams. Drag across water and it becomes a bridge automatically ($150 a tile over water). Drag to plan a route; it is built when you let go. Esc cancels.'},
  bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
- rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take lots of cars off the roads: up to 85% of trips near each station, more on longer lines. Over water it becomes a rail bridge ($200). It can cross streets and avenues (a level crossing), but not highways. Drag to plan, let go to build.'}};
-const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','avenue','highway','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ']],['Civic',['police','firest','clinic','school','library','museum','UZ']],
+ rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take lots of cars off the roads: up to 85% of trips near each station, more on longer lines. Over water it becomes a rail bridge ($200). It can cross roads (a level crossing). Drag to plan, let go to build.'}};
+const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ']],['Civic',['police','firest','clinic','school','library','museum','UZ']],
  ['Fun',['PK','CZ','SZ','ZZ','TZ']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;
@@ -466,6 +464,16 @@ function slopeGround(c,i){const x=i%COLS,y=(i/COLS)|0,C1=COLS+1,E=S*EHK,px=x*S,p
  c.strokeStyle=shade(f,-.22);c.lineWidth=Math.max(1,S*.045);c.lineCap='round';c.beginPath();
  for(const o of [-.28,0,.28]){const u0=.5-ux*.2-uy*o,v0=.5-uy*.2+ux*o,u1=u0+ux*.34,v1=v0+uy*.34;if(Math.min(u0,v0,u1,v1)<.04||Math.max(u0,v0,u1,v1)>.96)continue;
   c.moveTo(...P(px+u0*S,py+v0*S,zt(u0,v0)));c.lineTo(...P(px+u1*S,py+v1*S,zt(u1,v1)))}c.stroke();c.lineCap='butt'}
+/* roads laid side by side join into one wide road: a road square joins the neighbour beside it when both run the same way
+   (returns joins to the north, east, south and west) */
+const isRd=j=>j>=0&&kind[j]===1;
+/* which way each road square runs, from the longer straight stretch through it: 1 east-west, 2 north-south, 3 both (a square block of road). Worked out whenever roads change. */
+const RAX=new Uint8Array(N);
+function roadAxes(){for(let i=0;i<N;i++){if(kind[i]!==1){RAX[i]=0;continue}const x=i%COLS,y=(i/COLS)|0;let h=1,v=1;
+ for(let k=1;k<12&&isRd(T(x+k,y));k++)h++;for(let k=1;k<12&&isRd(T(x-k,y));k++)h++;for(let k=1;k<12&&isRd(T(x,y+k));k++)v++;for(let k=1;k<12&&isRd(T(x,y-k));k++)v++;RAX[i]=h>v?1:v>h?2:3}}
+function roadMerge(i){const x=i%COLS,y=(i/COLS)|0,a=RAX[i],V=j=>isRd(j)&&a!==2&&RAX[j]!==2,H=j=>isRd(j)&&a!==1&&RAX[j]!==1;
+ return [V(T(x,y-1)),H(T(x+1,y)),V(T(x,y+1)),H(T(x-1,y))]}
+const roadWide=i=>{const m=roadMerge(i);return m[0]||m[1]||m[2]||m[3]};
 /* ---------- simulation ---------- */
 let U={},D={R:1,C:.6,I:1},stats={};
 /* station reach: full effect next to the station, fading gently to nothing 33 squares away */
@@ -651,7 +659,7 @@ function tick0(){INDC.clear();countFP();
   if(hw.length){const q=hw.slice();for(let h=0;h<q.length;h++){const j=q[h];if(dh[j]>=8)continue;const x=j%COLS,y=(j/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&kind[k]===1&&dh[k]>dh[j]+1){dh[k]=dh[j]+1;src[k]=src[j];q.push(k)}}}
    for(let i=0;i<N;i++)if(dh[i]>0&&dh[i]<=8){const mv=trips[i]*.6*(1-dh[i]/9);trips[i]-=mv;trips[src[i]]+=mv} // drivers head for the nearest highway
    for(let p=0;p<8;p++){const nx=trips.slice();for(const i of hw){const x=i%COLS,y=(i/COLS)|0;let sm=0,n=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&kind[k]===1&&den[k]===2){sm+=trips[k];n++}}if(n)nx[i]=trips[i]*.4+sm/n*.6}trips.set(nx)}}}
- for(let i=0;i<N;i++){const cap=kind[i]===1?(den[i]===2?300:den[i]?60:30):30;M.cong[i]=kind[i]===1?Math.min(100,trips[i]/cap*50):0;const cg=trips[i]/cap;
+ for(let i=0;i<N;i++){const cap=kind[i]===1?(roadWide(i)?60:30):30;M.cong[i]=kind[i]===1?Math.min(100,trips[i]/cap*50):0;const cg=trips[i]/cap;
   if(kind[i]===1&&cg>.8){stamp(M.traf,i%COLS+.5,((i/COLS)|0)+.5,2,(cg-.8)*40);if(cg>1)jam++}}
  for(let i=0;i<N;i++)M.traf[i]=Math.min(M.traf[i],60);
  let abN=0,crumN=0,collapsed=0,eduCap=0;
@@ -707,7 +715,7 @@ function tick0(){INDC.clear();countFP();
   else if(kind[i]===3&&lv[i]&&Math.random()<.00018*lv[i]*(zt[i]===3?(den[i]?2.2:1.6):1)*(1-M.fire[i]/100)){fire[i]=1;if(!M.fire[i])news('Fire! A building is burning.')}}
  // money
  let up=0,roads=0;for(const b of blds)if(b)up+=B[b.t].up;
- for(let i=0;i<N;i++){if(kind[i]===1)roads+=(ter[i]?2:.6)*(den[i]===2?4:den[i]?1.6:1);if(kind[i]===2)roads+=ter[i]?2:.8;if(kind[i]===1&&xr[i])roads+=.8}
+ for(let i=0;i<N;i++){if(kind[i]===1)roads+=ter[i]?2:.6;if(kind[i]===2)roads+=ter[i]?2:.8;if(kind[i]===1&&xr[i])roads+=.8}
  const avgLv=pop?lvW/pop:0; // pricier homes attract richer residents who pay more tax
   // where the money comes from: every resident and business pays tax, plus tourism, exports and side income
  /* the longer taxes are felt above what people accept, the more income is hidden or moved out of town */
@@ -805,7 +813,7 @@ const ADVHELP=[
  [/^Nothing grows without power|^Brownouts|not connected to power/,'Power',['Open the Utilities menu and paint a power zone (at least 3x3) next to a road. Bigger zones make much more power.','The better educated the city, the cleaner the power: coal at first, then wind and solar, then nuclear.','Power reaches buildings through anything that touches: zones, roads and buildings pass it on. Draw power lines across gaps.','Buildings with a flashing lightning bolt have no power.','The Power bar on the right shows what you make and what you use; build more before it fills up.'],'util'],
  [/water|Taps/i,'Water',['Paint a water zone from the Utilities menu (at least 3x3, next to a road). Bigger zones pump much more.','Water zones need power to grow.','Buildings with a flashing water drop have no water.','Keep the Water bar on the right below full.'],'util'],
  [/^Protestors/,'Protests',['The message above says what people want.','Fix that complaint: often jobs, taxes, safety, clean air or fun.','Police stations calm protests down and stop crime spreading.'],'crime'],
- [/^Traffic jams/,'Traffic',['Open the Traffic map: red roads are jammed.','Add more roads beside busy ones so cars can spread out.','Widen busy roads to an Avenue (2x the cars) or build a Highway (10x the cars). Nearby roads send their traffic onto a highway.','Train stations and railways take cars off the roads.','Mix homes, shops and jobs close together so trips are short.'],'cong'],
+ [/^Traffic jams/,'Traffic',['Open the Traffic map: red roads are jammed.','Add more roads beside busy ones so cars can spread out.','Lay a second road right beside a busy one: together they make a wide road that carries twice the cars.','Train stations and railways take cars off the roads.','Mix homes, shops and jobs close together so trips are short.'],'cong'],
  [/abandoned/,'Abandoned buildings',['Click an abandoned building with Look to see why people left.','Usual causes: crime, no power or water, no road, or no jobs.','Fix the cause and people move back in.'],'crime'],
  [/Garbage|Trash|litter/i,'Garbage',['Paint a garbage zone from the Utilities menu (at least 3x3, next to a road). An educated city recycles, so the zone takes more.','Keep spare space so crews can clean the streets.','Happier people drop less litter: parks and fun help.']],
  [/Graffiti/,'Graffiti',['Build police stations near the graffiti.','Parks and fun places make residents happier, and graffiti fades.'],'police'],
@@ -814,7 +822,7 @@ const ADVHELP=[
  [/sewage/i,'Sewage',['Paint a sewage zone from the Utilities menu (at least 3x3, next to a road). Bigger zones treat much more.','Keep the Sewage bar below full as the town grows.']],
  [/No schools|educated workers/,'Schools',['Build schools (Civic menu) near homes.','Shops need some schooling and offices need a lot: libraries and universities help.','Check the Schools map for areas with little education.'],'edu'],
  [/^Crime/,'Crime',['Build police stations where the Crime map is red.','Schools, parks and jobs also bring crime down.'],'crime'],
- [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and garbage zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Heavy industry is the worst and spreads the furthest. Light industry near good schools slowly turns into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough garbage zone.</b> When garbage piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Avenues, highways and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
+ [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and garbage zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Heavy industry is the worst and spreads the furthest. Light industry near good schools slowly turns into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough garbage zone.</b> When garbage piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Wide roads (two roads side by side) and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
  [/Few families/,'Families',['Paint park zones near homes: families want parks, playgrounds and gardens.','Good schools and low crime also attract families.'],'fun'],
  [/need work|want jobs/,'Jobs',['Zone more industry (yellow) or commercial (blue).','Look at "What people want" on the right to see which zone is in demand.']],
  [/move here|somewhere to shop/,'Demand',['Look at "What people want" on the right.','Zone more of whatever has the tallest bar.','Yellow arrow markers on zones mean nobody wants that kind of zone right now.']],
@@ -843,7 +851,7 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone')}
  else if(/sewage|Pipes/i.test(m)){util('sw','sewage','XZ');ztool('XZ','Paint a sewage zone')}
  else if(/Garbage|Trash|litter/i.test(m)){util('gb','garbage','GZ');ztool('GZ','Paint a garbage zone')}
- else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('avenue','Widen roads to avenues');tool('highway','Build a highway');tool('station','Build a train station')}
+ else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('road','Add roads beside busy ones');tool('station','Build a train station')}
  else if(/abandoned/.test(m)){const i=worst(j=>aban[j]?1+M.crime[j]:null);F.push(`<b>${stats.abN}</b> buildings stand empty. Click one with Look to see why people left.`);go(i,'Show an empty building')}
  else if(/in the red/.test(m)){F.push(`Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${TOK}%</b> with your services.`+(st.tax<TOK?' You can raise taxes a little without people leaving.':' Raising taxes further will make people leave, so cut costs or add services first.'));
   A.push(['Raise tax by 1%',()=>{st.tax=Math.min(20,st.tax+1);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';taxHint();openAdvice()}])}
@@ -877,7 +885,7 @@ function openHappy(){let w=0;const A={fun:0,police:0,health:0,edu:0,pol:0,crime:
   ['Police',A.police*.08,(100-A.police)*.08,'police','Build a police station','police','Build police stations: people feel safer and crime drops.'],
   ['Pollution',-A.pol*.35,A.pol*.35,'PK','Paint park zones','pol','Keep industry and busy roads away from homes; parks and trees clean the air; better schools make power zones cleaner.'],
   ['Crime',-A.crime*.25,A.crime*.25,'police','Build a police station','crime','Add police stations where crime is high; jobs and schools also cut crime.'],
-  ['Traffic',-A.traf*.25,A.traf*.25,'avenue','Widen roads to avenues','cong','Add roads, avenues, highways or trains so streets near homes are calmer.'],
+  ['Traffic',-A.traf*.25,A.traf*.25,'road','Add roads beside busy ones','cong','Add roads, wide roads (two side by side) or trains so streets near homes are calmer.'],
   ['Litter',-A.lit*.15,A.lit*.15,'GZ','Paint a garbage zone',null,'Make sure garbage is collected: paint a garbage zone, or make yours bigger.'],
   ['No power',-A.nopow*25,A.nopow*25,'pline','Draw power lines','util','Connect every home to a power zone with power lines.'],
   ['No water',-A.nowat*25,A.nowat*25,'WZ','Paint a water zone','util','Make your water zone bigger so every home has water.'],
@@ -1096,7 +1104,7 @@ function fixBlds(){let n=0;for(let i=0;i<N;i++)if(kind[i]===4&&!blds[bid[i]]){ki
  blds.forEach((b,id)=>{if(!b)return;let ok=true;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);if(i<0||kind[i]!==4||bid[i]!==id)ok=false}if(ok)return;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);if(i>=0&&kind[i]===4&&bid[i]===id){kind[i]=b.pk?6:0;bid[i]=-1}}blds[id]=null;n++});return n}
 function removeB(id){const b=blds[id];if(!b)return;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);kind[i]=b.pk?6:0;bid[i]=-1;age[i]=0}blds[id]=null;dirty()}
 /* during a month step the heavy recount (power, rail, maps, zones, panels) runs once at the end instead of after every change; lots still merge straight away */
-let dirtyT=0,INTICK=0,DIRTYQ=0;function dirty(){WV++;INDC.clear();fixLots();if(INTICK){DIRTYQ=1;return}if(typeof UV==='number')UV++;utilities();railNet();maps();portsScan();utilities();ui()} /* utilities again once the zones are found, so power and water zones count straight away (on load too) */
+let dirtyT=0,INTICK=0,DIRTYQ=0;function dirty(){WV++;INDC.clear();fixLots();if(INTICK){DIRTYQ=1;return}if(typeof UV==='number')UV++;roadAxes();utilities();railNet();maps();portsScan();utilities();ui()} /* utilities again once the zones are found, so power and water zones count straight away (on load too) */
 
 /* ---------- camera & input ---------- */
 let W=0,H=0,dpr=1,S=20,ox=0,oy=0,hover=null,drag=null,insp=-1;
@@ -4487,7 +4495,7 @@ function yardPool(c,x,y,S,t,i){const pv=(hh(i,24)*15)|0;if(pv>=7){bigPool(c,null
   withBB(c,x+S*.56,y+S*.28,()=>{Rc(c,x+S*.555,y+S*.12,S*.01,S*.16,'#888');c.fillStyle=['#e5484d','#f5c518','#3fb85c'][i%3];c.beginPath();c.moveTo(x+S*.48,y+S*.13);c.quadraticCurveTo(x+S*.56,y+S*.05,x+S*.64,y+S*.13);c.fill()})}
  else{Rc(c,x+S*.1,y+S*.07,S*.46,S*.2,'#a0703f');for(let k=0;k<6;k++)Rc(c,x+S*.1,y+S*(.08+k*.033),S*.46,Math.max(.5,S*.004),'rgba(0,0,0,.15)');
   RR(c,x+S*.14,y+S*.1,S*.24,S*.13,S*.06,wat);wave(x+S*.15,y+S*.37,y+S*.16);c.fillStyle='rgba(120,200,140,.9)';Ci(c,x+S*.45,y+S*.14,S*.05,'#3fa860');Ci(c,x+S*.5,y+S*.21,S*.04,'#2f8a3f');chair(x+S*.42,y+S*.18,'#f5c518');ring(x+S*(.26+Math.sin(t*.7+i)*.06),y+S*.165)}}
-function streetTrees(c,i,x,y,S,front){const v=hh(i,41);if(v<.15)return;for(const [u,w] of v<.55?[[.13,.13],[.87,.87]]:[[.87,.13],[.13,.87]]){if((GM[1]*(u-.5)+GM[3]*(w-.5)>0)!==!!front)continue;treeAt(c,x+S*u,y+S*w,S*.075,hh(i,42)<.5?3:0)}}
+function streetTrees(c,i,x,y,S,front){const v=hh(i,41);if(v<.15)return;const [mN,mE,mS,mW]=roadMerge(i);for(const [u,w] of v<.55?[[.13,.13],[.87,.87]]:[[.87,.13],[.13,.87]]){if((GM[1]*(u-.5)+GM[3]*(w-.5)>0)!==!!front)continue;if(w<.5&&mN||w>.5&&mS||u<.5&&mW||u>.5&&mE)continue; /* no trees in the middle of a wide road */treeAt(c,x+S*u,y+S*w,S*.075,hh(i,42)<.5?3:0)}}
 function cars(c,x,y,S,t,i){const cg=M.cong[i]/50,xx=i%COLS,yy=(i/COLS)|0,jam=cg>1;
  const av=den[i],n=Math.min(av?14:8,Math.max(1,Math.round(cg*(av?9:5)))),hz=[[1,0],[-1,0]].some(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1}),
   vt=[[0,1],[0,-1]].some(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1}),sp=jam?.04:.7/(1+cg*2.5);
@@ -4604,12 +4612,29 @@ function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}c
    else if(hz&&!vt){for(const s2 of [-1,1])Rc(c,x,cy+s2*o-w/2,S,w,'#f1d36b');for(const ly of [.3,.7])for(let q=0;q<2;q++)Rc(c,x+S*(.1+q*.5),y+S*ly-w/2,S*.25,w,'#f4f4f4')}
    else{for(const s2 of [-1,1]){if(nb[0])Rc(c,cx+s2*o-w/2,y,w,S*.5,'#f1d36b');if(nb[2])Rc(c,cx+s2*o-w/2,cy,w,S*.5,'#f1d36b');if(nb[3])Rc(c,x,cy+s2*o-w/2,S*.5,w,'#f1d36b');if(nb[1])Rc(c,cx,cy+s2*o-w/2,S*.5,w,'#f1d36b')}}}
   else for(let q=0;q<5;q++){Rc(c,x+S*(.12+q*.16),y+S*.04,S*.08,S*.1,'#f4f4f4');Rc(c,x+S*(.12+q*.16),y+S*.86,S*.08,S*.1,'#f4f4f4')}}
- else if(k===1){ // two-lane road: a narrow roadway between wide sidewalks (street trees are drawn with the objects)
-  const sw=ter[i]?'#b9bdc3':'#d4d6da',asp='#5f6670',a0=.27,aw=.46;Rc(c,x,y,S,S,sw);Rc(c,x+S*a0,y+S*a0,S*aw,S*aw,asp);
-  if(nb[0])Rc(c,x+S*a0,y,S*aw,S*a0+.5,asp);if(nb[2])Rc(c,x+S*a0,y+S*(a0+aw)-.5,S*aw,S*(1-a0-aw)+.5,asp);if(nb[3])Rc(c,x,y+S*a0,S*a0+.5,S*aw,asp);if(nb[1])Rc(c,x+S*(a0+aw)-.5,y+S*a0,S*(1-a0-aw)+.5,S*aw,asp);
-  if(!ter[i]&&S>6){c.fillStyle='rgba(0,0,0,.08)';for(let q=1;q<4;q++){c.fillRect(x+S*q/4,y,Math.max(.5,S*.01),S*a0);c.fillRect(x+S*q/4,y+S*(a0+aw),Math.max(.5,S*.01),S*a0)}}
+ else if(k===1){ /* road: a roadway between sidewalks. Roads side by side join into one wide road: the sidewalk between them goes,
+   and a double yellow line runs down the middle (extra lanes get white dashes). Street trees are drawn with the objects. */
+  const [mN,mE,mS,mW]=roadMerge(i),mv=mN||mS,mh=mE||mW,sw=ter[i]?'#b9bdc3':'#d4d6da',asp='#5f6670',a0=.27,a1=.73;Rc(c,x,y,S,S,sw);
+  const y0=mN?0:a0,y1=mS?1:a1,x0=mW?0:a0,x1=mE?1:a1;
+  /* asphalt reaches half a pixel past each joined edge so no seam shows between squares */
+  const ar=(l,t,r,b)=>Rc(c,l,t,r-l,b-t,asp),L=x+S*x0,Rr=x+S*x1,Tp=y+S*y0,Bm=y+S*y1;ar(mW?L-.5:L,mN?Tp-.5:Tp,mE?Rr+.5:Rr,mS?Bm+.5:Bm);
+  if(nb[0]&&!mN)ar(L,y-.5,Rr,Tp+.5);if(nb[2]&&!mS)ar(L,Bm-.5,Rr,y+S+.5);if(nb[3]&&!mW)ar(x-.5,Tp,L+.5,Bm);if(nb[1]&&!mE)ar(Rr-.5,Tp,x+S+.5,Bm);
+  if(!ter[i]&&S>6&&!mv&&!mh){c.fillStyle='rgba(0,0,0,.08)';for(let q=1;q<4;q++){c.fillRect(x+S*q/4,y,Math.max(.5,S*.01),S*a0);c.fillRect(x+S*q/4,y+S*a1,Math.max(.5,S*.01),S*a0)}}
   const lc='#f1d36b',w=Math.max(1,S*.06),cx=x+S/2,cy=y+S/2;c.fillStyle=lc;
-  if(nb[0])c.fillRect(cx-w/2,y,w,S*.3);if(nb[2])c.fillRect(cx-w/2,y+S*.7,w,S*.3);if(nb[3])c.fillRect(x,cy-w/2,S*.3,w);if(nb[1])c.fillRect(x+S*.7,cy-w/2,S*.3,w)}
+  if(!mv&&!mh){if(nb[0])c.fillRect(cx-w/2,y,w,S*.3);if(nb[2])c.fillRect(cx-w/2,y+S*.7,w,S*.3);if(nb[3])c.fillRect(x,cy-w/2,S*.3,w);if(nb[1])c.fillRect(x+S*.7,cy-w/2,S*.3,w)}
+  else if(mv!==mh){
+   /* a single road crossing the wide one keeps its centre line up to the middle, and the wide road's lines stop at the crossing */
+   const perp=mv?[0,2].filter(d=>nb[d]&&!(d?mS:mN)):[1,3].filter(d=>nb[d]&&!(d===1?mE:mW));
+   for(const d of perp){if(d===0)c.fillRect(cx-w/2,y,w,S*.5);if(d===2)c.fillRect(cx-w/2,cy,w,S*.5);if(d===3)c.fillRect(x,cy-w/2,S*.5,w);if(d===1)c.fillRect(cx,cy-w/2,S*.5,w)}
+   if(!perp.length){
+    /* where this square sits across the wide road decides each shared edge: the middle edge gets the double yellow line, the others white lane dashes */
+    let p=0,q=0,k=i;if(mv){while(p<8&&roadMerge(k)[0]){k-=COLS;p++}k=i;while(q<8&&roadMerge(k)[2]){k+=COLS;q++}}else{while(p<8&&roadMerge(k)[3]){k--;p++}k=i;while(q<8&&roadMerge(k)[1]){k++;q++}}
+    const wd=p+q+1,mid=wd>>1,lw2=Math.max(.8,S*.035),o=S*.03;
+    for(const [on,e,d] of mv?[[mN,p,0],[mS,p+1,2]]:[[mW,p,3],[mE,p+1,1]]){if(!on)continue;const yel=e===mid;
+     if(d===0||d===2){const ex0=(nb[3]||mW)?0:a0,ex1=(nb[1]||mE)?1:a1,ey=d===0?y:y+S;
+      if(yel){c.fillStyle=lc;c.fillRect(x+S*ex0,d===0?ey+o:ey-o-lw2,S*(ex1-ex0),lw2)}else{c.fillStyle='#f4f4f4';for(const s2 of [.12,.62])c.fillRect(x+S*s2,d===0?ey:ey-lw2/2,S*.25,lw2/2)}}
+     else{const ey0=(nb[0]||mN)?0:a0,ey1=(nb[2]||mS)?1:a1,ex=d===3?x:x+S;
+      if(yel){c.fillStyle=lc;c.fillRect(d===3?ex+o:ex-o-lw2,y+S*ey0,lw2,S*(ey1-ey0))}else{c.fillStyle='#f4f4f4';for(const s2 of [.12,.62])c.fillRect(d===3?ex:ex-lw2/2,y+S*s2,lw2/2,S*.25)}}}}}}
  else{if(!ter[i])Rc(c,x,y,S,S,'#b2bd68');const cx=x+S/2,cy=y+S/2,arms=nb.some(Boolean)?nb:[true,false,true,false],g=S*.42;
   for(let d=0;d<4;d++)if(arms[d]){const [a,b]=[[0,-1],[1,0],[0,1],[-1,0]][d];c.save();c.translate(cx,cy);c.rotate(Math.atan2(b,a));
    Rc(c,0,-g/2,S/2+.5,g,'#b9a68e');for(let q=0;q<3;q++)Rc(c,q*S/6+S*.03,-g*.5,S*.05,g,'#6d4c33');Rc(c,0,-g*.3,S/2+.5,Math.max(1,S*.05),'#666');Rc(c,0,g*.25,S/2+.5,Math.max(1,S*.05),'#666');c.restore()}}}
@@ -4834,6 +4859,7 @@ function loadData(text){try{const d=growSave(JSON.parse(text));if(!d)return fals
  ter.set(d.ter);elev.fill(0);if(d.el)elev.set(d.el);hillsPrep();tree.set(d.tree);kind.set(d.kind);zt.set(d.zt);lv.set(d.lv);tech.set(d.tech);bid.set(d.bid);fam.set(d.fam);if(d.den)den.set(d.den);if(d.aban)aban.set(d.aban);if(d.pline)pline.set(d.pline);else for(let i=0;i<N;i++)if(kind[i]===1)pline[i]=1; // older saves: lines along every road
 if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz)pz.set(d.pz);if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.rdv)rdv.set(d.rdv);if(d.hv)hv.set(d.hv);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
 blds=d.blds;for(const b of blds)if(b&&b.t==='restaurant'){b.t='park';b.stage=b.stage||1} /* restaurants are part of commercial zones now */
+for(let i=0;i<N;i++)if(kind[i]===1)den[i]=0; /* avenues and highways are gone: they are plain roads now (an old highway is two roads side by side, so it stays a wide road) */
 fixBlds();
 return true}catch(e){return false}}
 setInterval(save,10000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);

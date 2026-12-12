@@ -1,5 +1,5 @@
 /* during a month step the heavy recount (power, rail, maps, zones, panels) runs once at the end instead of after every change; lots still merge straight away */
-let dirtyT=0,INTICK=0,DIRTYQ=0;function dirty(){WV++;INDC.clear();fixLots();if(INTICK){DIRTYQ=1;return}if(typeof UV==='number')UV++;utilities();railNet();maps();portsScan();utilities();ui()} /* utilities again once the zones are found, so power and water zones count straight away (on load too) */
+let dirtyT=0,INTICK=0,DIRTYQ=0;function dirty(){WV++;INDC.clear();fixLots();if(INTICK){DIRTYQ=1;return}if(typeof UV==='number')UV++;roadAxes();utilities();railNet();maps();portsScan();utilities();ui()} /* utilities again once the zones are found, so power and water zones count straight away (on load too) */
 
 /* ---------- camera & input ---------- */
 let W=0,H=0,dpr=1,S=20,ox=0,oy=0,hover=null,drag=null,insp=-1;

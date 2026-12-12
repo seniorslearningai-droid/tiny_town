@@ -68,12 +68,29 @@ function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}c
    else if(hz&&!vt){for(const s2 of [-1,1])Rc(c,x,cy+s2*o-w/2,S,w,'#f1d36b');for(const ly of [.3,.7])for(let q=0;q<2;q++)Rc(c,x+S*(.1+q*.5),y+S*ly-w/2,S*.25,w,'#f4f4f4')}
    else{for(const s2 of [-1,1]){if(nb[0])Rc(c,cx+s2*o-w/2,y,w,S*.5,'#f1d36b');if(nb[2])Rc(c,cx+s2*o-w/2,cy,w,S*.5,'#f1d36b');if(nb[3])Rc(c,x,cy+s2*o-w/2,S*.5,w,'#f1d36b');if(nb[1])Rc(c,cx,cy+s2*o-w/2,S*.5,w,'#f1d36b')}}}
   else for(let q=0;q<5;q++){Rc(c,x+S*(.12+q*.16),y+S*.04,S*.08,S*.1,'#f4f4f4');Rc(c,x+S*(.12+q*.16),y+S*.86,S*.08,S*.1,'#f4f4f4')}}
- else if(k===1){ // two-lane road: a narrow roadway between wide sidewalks (street trees are drawn with the objects)
-  const sw=ter[i]?'#b9bdc3':'#d4d6da',asp='#5f6670',a0=.27,aw=.46;Rc(c,x,y,S,S,sw);Rc(c,x+S*a0,y+S*a0,S*aw,S*aw,asp);
-  if(nb[0])Rc(c,x+S*a0,y,S*aw,S*a0+.5,asp);if(nb[2])Rc(c,x+S*a0,y+S*(a0+aw)-.5,S*aw,S*(1-a0-aw)+.5,asp);if(nb[3])Rc(c,x,y+S*a0,S*a0+.5,S*aw,asp);if(nb[1])Rc(c,x+S*(a0+aw)-.5,y+S*a0,S*(1-a0-aw)+.5,S*aw,asp);
-  if(!ter[i]&&S>6){c.fillStyle='rgba(0,0,0,.08)';for(let q=1;q<4;q++){c.fillRect(x+S*q/4,y,Math.max(.5,S*.01),S*a0);c.fillRect(x+S*q/4,y+S*(a0+aw),Math.max(.5,S*.01),S*a0)}}
+ else if(k===1){ /* road: a roadway between sidewalks. Roads side by side join into one wide road: the sidewalk between them goes,
+   and a double yellow line runs down the middle (extra lanes get white dashes). Street trees are drawn with the objects. */
+  const [mN,mE,mS,mW]=roadMerge(i),mv=mN||mS,mh=mE||mW,sw=ter[i]?'#b9bdc3':'#d4d6da',asp='#5f6670',a0=.27,a1=.73;Rc(c,x,y,S,S,sw);
+  const y0=mN?0:a0,y1=mS?1:a1,x0=mW?0:a0,x1=mE?1:a1;
+  /* asphalt reaches half a pixel past each joined edge so no seam shows between squares */
+  const ar=(l,t,r,b)=>Rc(c,l,t,r-l,b-t,asp),L=x+S*x0,Rr=x+S*x1,Tp=y+S*y0,Bm=y+S*y1;ar(mW?L-.5:L,mN?Tp-.5:Tp,mE?Rr+.5:Rr,mS?Bm+.5:Bm);
+  if(nb[0]&&!mN)ar(L,y-.5,Rr,Tp+.5);if(nb[2]&&!mS)ar(L,Bm-.5,Rr,y+S+.5);if(nb[3]&&!mW)ar(x-.5,Tp,L+.5,Bm);if(nb[1]&&!mE)ar(Rr-.5,Tp,x+S+.5,Bm);
+  if(!ter[i]&&S>6&&!mv&&!mh){c.fillStyle='rgba(0,0,0,.08)';for(let q=1;q<4;q++){c.fillRect(x+S*q/4,y,Math.max(.5,S*.01),S*a0);c.fillRect(x+S*q/4,y+S*a1,Math.max(.5,S*.01),S*a0)}}
   const lc='#f1d36b',w=Math.max(1,S*.06),cx=x+S/2,cy=y+S/2;c.fillStyle=lc;
-  if(nb[0])c.fillRect(cx-w/2,y,w,S*.3);if(nb[2])c.fillRect(cx-w/2,y+S*.7,w,S*.3);if(nb[3])c.fillRect(x,cy-w/2,S*.3,w);if(nb[1])c.fillRect(x+S*.7,cy-w/2,S*.3,w)}
+  if(!mv&&!mh){if(nb[0])c.fillRect(cx-w/2,y,w,S*.3);if(nb[2])c.fillRect(cx-w/2,y+S*.7,w,S*.3);if(nb[3])c.fillRect(x,cy-w/2,S*.3,w);if(nb[1])c.fillRect(x+S*.7,cy-w/2,S*.3,w)}
+  else if(mv!==mh){
+   /* a single road crossing the wide one keeps its centre line up to the middle, and the wide road's lines stop at the crossing */
+   const perp=mv?[0,2].filter(d=>nb[d]&&!(d?mS:mN)):[1,3].filter(d=>nb[d]&&!(d===1?mE:mW));
+   for(const d of perp){if(d===0)c.fillRect(cx-w/2,y,w,S*.5);if(d===2)c.fillRect(cx-w/2,cy,w,S*.5);if(d===3)c.fillRect(x,cy-w/2,S*.5,w);if(d===1)c.fillRect(cx,cy-w/2,S*.5,w)}
+   if(!perp.length){
+    /* where this square sits across the wide road decides each shared edge: the middle edge gets the double yellow line, the others white lane dashes */
+    let p=0,q=0,k=i;if(mv){while(p<8&&roadMerge(k)[0]){k-=COLS;p++}k=i;while(q<8&&roadMerge(k)[2]){k+=COLS;q++}}else{while(p<8&&roadMerge(k)[3]){k--;p++}k=i;while(q<8&&roadMerge(k)[1]){k++;q++}}
+    const wd=p+q+1,mid=wd>>1,lw2=Math.max(.8,S*.035),o=S*.03;
+    for(const [on,e,d] of mv?[[mN,p,0],[mS,p+1,2]]:[[mW,p,3],[mE,p+1,1]]){if(!on)continue;const yel=e===mid;
+     if(d===0||d===2){const ex0=(nb[3]||mW)?0:a0,ex1=(nb[1]||mE)?1:a1,ey=d===0?y:y+S;
+      if(yel){c.fillStyle=lc;c.fillRect(x+S*ex0,d===0?ey+o:ey-o-lw2,S*(ex1-ex0),lw2)}else{c.fillStyle='#f4f4f4';for(const s2 of [.12,.62])c.fillRect(x+S*s2,d===0?ey:ey-lw2/2,S*.25,lw2/2)}}
+     else{const ey0=(nb[0]||mN)?0:a0,ey1=(nb[2]||mS)?1:a1,ex=d===3?x:x+S;
+      if(yel){c.fillStyle=lc;c.fillRect(d===3?ex+o:ex-o-lw2,y+S*ey0,lw2,S*(ey1-ey0))}else{c.fillStyle='#f4f4f4';for(const s2 of [.12,.62])c.fillRect(d===3?ex:ex-lw2/2,y+S*s2,lw2/2,S*.25)}}}}}}
  else{if(!ter[i])Rc(c,x,y,S,S,'#b2bd68');const cx=x+S/2,cy=y+S/2,arms=nb.some(Boolean)?nb:[true,false,true,false],g=S*.42;
   for(let d=0;d<4;d++)if(arms[d]){const [a,b]=[[0,-1],[1,0],[0,1],[-1,0]][d];c.save();c.translate(cx,cy);c.rotate(Math.atan2(b,a));
    Rc(c,0,-g/2,S/2+.5,g,'#b9a68e');for(let q=0;q<3;q++)Rc(c,q*S/6+S*.03,-g*.5,S*.05,g,'#6d4c33');Rc(c,0,-g*.3,S/2+.5,Math.max(1,S*.05),'#666');Rc(c,0,g*.25,S/2+.5,Math.max(1,S*.05),'#666');c.restore()}}}

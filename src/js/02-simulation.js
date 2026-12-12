@@ -1,3 +1,13 @@
+/* roads laid side by side join into one wide road: a road square joins the neighbour beside it when both run the same way
+   (returns joins to the north, east, south and west) */
+const isRd=j=>j>=0&&kind[j]===1;
+/* which way each road square runs, from the longer straight stretch through it: 1 east-west, 2 north-south, 3 both (a square block of road). Worked out whenever roads change. */
+const RAX=new Uint8Array(N);
+function roadAxes(){for(let i=0;i<N;i++){if(kind[i]!==1){RAX[i]=0;continue}const x=i%COLS,y=(i/COLS)|0;let h=1,v=1;
+ for(let k=1;k<12&&isRd(T(x+k,y));k++)h++;for(let k=1;k<12&&isRd(T(x-k,y));k++)h++;for(let k=1;k<12&&isRd(T(x,y+k));k++)v++;for(let k=1;k<12&&isRd(T(x,y-k));k++)v++;RAX[i]=h>v?1:v>h?2:3}}
+function roadMerge(i){const x=i%COLS,y=(i/COLS)|0,a=RAX[i],V=j=>isRd(j)&&a!==2&&RAX[j]!==2,H=j=>isRd(j)&&a!==1&&RAX[j]!==1;
+ return [V(T(x,y-1)),H(T(x+1,y)),V(T(x,y+1)),H(T(x-1,y))]}
+const roadWide=i=>{const m=roadMerge(i);return m[0]||m[1]||m[2]||m[3]};
 /* ---------- simulation ---------- */
 let U={},D={R:1,C:.6,I:1},stats={};
 /* station reach: full effect next to the station, fading gently to nothing 33 squares away */
@@ -183,7 +193,7 @@ function tick0(){INDC.clear();countFP();
   if(hw.length){const q=hw.slice();for(let h=0;h<q.length;h++){const j=q[h];if(dh[j]>=8)continue;const x=j%COLS,y=(j/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&kind[k]===1&&dh[k]>dh[j]+1){dh[k]=dh[j]+1;src[k]=src[j];q.push(k)}}}
    for(let i=0;i<N;i++)if(dh[i]>0&&dh[i]<=8){const mv=trips[i]*.6*(1-dh[i]/9);trips[i]-=mv;trips[src[i]]+=mv} // drivers head for the nearest highway
    for(let p=0;p<8;p++){const nx=trips.slice();for(const i of hw){const x=i%COLS,y=(i/COLS)|0;let sm=0,n=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+a,y+b);if(k>=0&&kind[k]===1&&den[k]===2){sm+=trips[k];n++}}if(n)nx[i]=trips[i]*.4+sm/n*.6}trips.set(nx)}}}
- for(let i=0;i<N;i++){const cap=kind[i]===1?(den[i]===2?300:den[i]?60:30):30;M.cong[i]=kind[i]===1?Math.min(100,trips[i]/cap*50):0;const cg=trips[i]/cap;
+ for(let i=0;i<N;i++){const cap=kind[i]===1?(roadWide(i)?60:30):30;M.cong[i]=kind[i]===1?Math.min(100,trips[i]/cap*50):0;const cg=trips[i]/cap;
   if(kind[i]===1&&cg>.8){stamp(M.traf,i%COLS+.5,((i/COLS)|0)+.5,2,(cg-.8)*40);if(cg>1)jam++}}
  for(let i=0;i<N;i++)M.traf[i]=Math.min(M.traf[i],60);
  let abN=0,crumN=0,collapsed=0,eduCap=0;
@@ -239,7 +249,7 @@ function tick0(){INDC.clear();countFP();
   else if(kind[i]===3&&lv[i]&&Math.random()<.00018*lv[i]*(zt[i]===3?(den[i]?2.2:1.6):1)*(1-M.fire[i]/100)){fire[i]=1;if(!M.fire[i])news('Fire! A building is burning.')}}
  // money
  let up=0,roads=0;for(const b of blds)if(b)up+=B[b.t].up;
- for(let i=0;i<N;i++){if(kind[i]===1)roads+=(ter[i]?2:.6)*(den[i]===2?4:den[i]?1.6:1);if(kind[i]===2)roads+=ter[i]?2:.8;if(kind[i]===1&&xr[i])roads+=.8}
+ for(let i=0;i<N;i++){if(kind[i]===1)roads+=ter[i]?2:.6;if(kind[i]===2)roads+=ter[i]?2:.8;if(kind[i]===1&&xr[i])roads+=.8}
  const avgLv=pop?lvW/pop:0; // pricier homes attract richer residents who pay more tax
   // where the money comes from: every resident and business pays tax, plus tourism, exports and side income
  /* the longer taxes are felt above what people accept, the more income is hidden or moved out of town */

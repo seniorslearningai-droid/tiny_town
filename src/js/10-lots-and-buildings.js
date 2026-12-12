@@ -785,7 +785,7 @@ function yardPool(c,x,y,S,t,i){const pv=(hh(i,24)*15)|0;if(pv>=7){bigPool(c,null
   withBB(c,x+S*.56,y+S*.28,()=>{Rc(c,x+S*.555,y+S*.12,S*.01,S*.16,'#888');c.fillStyle=['#e5484d','#f5c518','#3fb85c'][i%3];c.beginPath();c.moveTo(x+S*.48,y+S*.13);c.quadraticCurveTo(x+S*.56,y+S*.05,x+S*.64,y+S*.13);c.fill()})}
  else{Rc(c,x+S*.1,y+S*.07,S*.46,S*.2,'#a0703f');for(let k=0;k<6;k++)Rc(c,x+S*.1,y+S*(.08+k*.033),S*.46,Math.max(.5,S*.004),'rgba(0,0,0,.15)');
   RR(c,x+S*.14,y+S*.1,S*.24,S*.13,S*.06,wat);wave(x+S*.15,y+S*.37,y+S*.16);c.fillStyle='rgba(120,200,140,.9)';Ci(c,x+S*.45,y+S*.14,S*.05,'#3fa860');Ci(c,x+S*.5,y+S*.21,S*.04,'#2f8a3f');chair(x+S*.42,y+S*.18,'#f5c518');ring(x+S*(.26+Math.sin(t*.7+i)*.06),y+S*.165)}}
-function streetTrees(c,i,x,y,S,front){const v=hh(i,41);if(v<.15)return;for(const [u,w] of v<.55?[[.13,.13],[.87,.87]]:[[.87,.13],[.13,.87]]){if((GM[1]*(u-.5)+GM[3]*(w-.5)>0)!==!!front)continue;treeAt(c,x+S*u,y+S*w,S*.075,hh(i,42)<.5?3:0)}}
+function streetTrees(c,i,x,y,S,front){const v=hh(i,41);if(v<.15)return;const [mN,mE,mS,mW]=roadMerge(i);for(const [u,w] of v<.55?[[.13,.13],[.87,.87]]:[[.87,.13],[.13,.87]]){if((GM[1]*(u-.5)+GM[3]*(w-.5)>0)!==!!front)continue;if(w<.5&&mN||w>.5&&mS||u<.5&&mW||u>.5&&mE)continue; /* no trees in the middle of a wide road */treeAt(c,x+S*u,y+S*w,S*.075,hh(i,42)<.5?3:0)}}
 function cars(c,x,y,S,t,i){const cg=M.cong[i]/50,xx=i%COLS,yy=(i/COLS)|0,jam=cg>1;
  const av=den[i],n=Math.min(av?14:8,Math.max(1,Math.round(cg*(av?9:5)))),hz=[[1,0],[-1,0]].some(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1}),
   vt=[[0,1],[0,-1]].some(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&kind[j]===1}),sp=jam?.04:.7/(1+cg*2.5);
