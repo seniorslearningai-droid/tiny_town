@@ -2,7 +2,7 @@
 function setSpeed(v){st.speed=v;document.querySelectorAll('.speed button[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp===v))}
 document.querySelector('.speed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.sp)};
 const KEY='tinytown-v1' /* older versions kept the current city here */,IDX='tt-index',CUR='tt-current',CK=n=>'tt-city:'+n;
-function snap(){const L={ter,tree,kind,zt,lv,tech,bid,fam,aban,pline,den,age,lw,lh,cons,pz,xr,bt,her,rbn,rdv,hv,el:elev},d={v:2,cols:COLS,rows:ROWS,st,blds};for(const k in L)d[k]=pk(L[k]);d.anc=pk(Array.from(anc,(x,i)=>x-i));return JSON.stringify(d)}
+function snap(){const L={ter,tree,kind,zt,lv,tech,bid,fam,aban,pline,den,age,lw,lh,cons,pz,xr,bt,her,rbn,rdv,hv,el:elev},d={v:2,sz:1,cols:COLS,rows:ROWS,st,blds};for(const k in L)d[k]=pk(L[k]);d.anc=pk(Array.from(anc,(x,i)=>x-i));return JSON.stringify(d)}
 /* ---- saved cities: each city is kept under its own name, with a small list of names for the Save and load window ---- */
 const cleanName=n=>String(n||'').replace(/[^A-Za-z0-9 '_-]+/g,'').replace(/\s+/g,' ').trim().slice(0,40);
 const idx=()=>{try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return []}};
@@ -35,18 +35,23 @@ function showCityName(){const n=st.name||'';$('#cityName').textContent=n;$('#cit
 let NAMEFN=null;
 function askName(title,text,start,fn,o={}){if(!o.gen)$('#nOpen').hidden=true;$('#nT').textContent=title;$('#nP').textContent=text;$('#nName').value=start||'';$('#nErr').textContent='';NAMEFN=fn;
  $('#nGen').hidden=!o.gen;$('#nNo').hidden=!o.cancel;$('#nGo').textContent=o.gen?'Start building':'OK';$('#nameDlg').hidden=false;setTimeout(()=>{$('#nName').focus();$('#nName').select()},30)}
-$('#nNo').onclick=()=>{$('#nameDlg').hidden=true;NAMEFN=null;clearTimeout(PREVT);if(PREVNAME){const t=localStorage.getItem(CK(PREVNAME));if(t&&loadData(t)){st.name=PREVNAME;init();showCityName()}PREVNAME=null}};
+$('#nNo').onclick=()=>{$('#nameDlg').hidden=true;NAMEFN=null;clearTimeout(PREVT);if(PREVNAME){const t=localStorage.getItem(CK(PREVNAME));let d=null;try{d=JSON.parse(t)}catch(e){}if(d&&d.cols===COLS&&d.rows===ROWS&&loadData(t)){st.name=PREVNAME;init();showCityName()}else openCity(PREVNAME);PREVNAME=null}};
 /* new valleys: the player picks how much of the map is water and how much of the land is hilly, or lets it be random */
 const genSync=()=>{const r=$('#nR').checked;$('#nWv').textContent=r?'?':$('#nW').value+'%';$('#nHv').textContent=r?'?':$('#nH').value+'%';$('#nW').disabled=$('#nH').disabled=r};
 /* the new valley is made as soon as the window opens and remade when the sliders move, so the player sees the map before building;
    Start building keeps exactly that valley. Cancel goes back to the city being played. */
 let PREVNAME=null,PREVT=0;
-function drawPreview(){const cv=$('#nMap');cv.height=Math.round(cv.width*ROWS/COLS);const c=cv.getContext('2d'),w=cv.width/COLS,h=cv.height/ROWS;
+function drawPreview(){const cv=$('#nMap');cv.width=COLS;cv.height=ROWS;const c=cv.getContext('2d'),w=1,h=1; /* one pixel per square, scaled up sharply */
  for(let i=0;i<N;i++){c.fillStyle=ter[i]?'#3a9ad9':tree[i]?'#4f9a3f':['#b9c46b','#a2b25a','#8c9d4e','#7a8a49','#8d8676','#b5b2a6'][elev[i]]||'#b9c46b';c.fillRect((i%COLS)*w,((i/COLS)|0)*h,Math.ceil(w),Math.ceil(h))}}
 function genPreview(){clearTimeout(PREVT);PREVT=0;const r=$('#nR').checked;GENW=r?null:+$('#nW').value/100;GENH=r?null:+$('#nH').value/100;fresh();GENW=GENH=null;init();showCityName();drawPreview()}
+const curSize=()=>{let b=2,bd=1e9;MSIZES.forEach((_,k)=>{const d=Math.abs(mapDims(k)[0]-COLS);if(d<bd){bd=d;b=k}});return b};
+const sizeSync=()=>{const k=+$('#nS').value,[w,h]=mapDims(k);$('#nSv').textContent=['Half','Smaller','Normal','Bigger','Double'][k]+' · '+w+'×'+h};
+function sizeGo(){sizeSync();const [w,h]=mapDims(+$('#nS').value);if(w===COLS&&h===ROWS)return;
+ try{sessionStorage.setItem('tt-new',JSON.stringify({w,h,s:+$('#nS').value,wt:+$('#nW').value,hl:+$('#nH').value,r:$('#nR').checked,name:$('#nName').value,prev:PREVNAME,first:!PREVNAME}))}catch(e){}NOSAVE=1;location.reload()}
+$('#nS').oninput=sizeSync;$('#nS').onchange=sizeGo;
 const previewSoon=()=>{genSync();clearTimeout(PREVT);PREVT=setTimeout(genPreview,180)};
 $('#nW').oninput=$('#nH').oninput=$('#nR').onchange=previewSoon;$('#nAgain').onclick=genPreview;
-function newCityDlg(first){genSync();PREVNAME=st.name||null;genPreview();const L=idx();$('#nOpen').hidden=!L.length;$('#nOpenL').innerHTML='';
+function newCityDlg(first,prev){genSync();$('#nS').value=curSize();sizeSync();PREVNAME=prev!==undefined?prev:st.name||null;genPreview();const L=idx();$('#nOpen').hidden=!L.length;$('#nOpenL').innerHTML='';
  for(const c of L){const b=document.createElement('button');b.textContent=c.name;const sm=document.createElement('small');sm.textContent=' '+(c.pop||0).toLocaleString()+' people';b.appendChild(sm);b.onclick=()=>{$('#nameDlg').hidden=true;if(st.name&&c.name!==st.name)save();openCity(c.name)};$('#nOpenL').appendChild(b)}
 askName(first?'Welcome, mayor!':'Start a new city',(first?'Name your city and choose its valley. ':'Name the new city and choose its valley. ')+'The city saves itself under this name as you play.','',n=>{
   if(PREVT)genPreview();PREVNAME=null;st.name=n;init();save();showCityName();toast(`Welcome to ${n}! Start with a road, some homes and a power zone.`)},{gen:true,cancel:!first})}
@@ -92,8 +97,7 @@ let onYes=null;
 function ask(title,text,yes,fn){$('#mT').textContent=title;$('#mP').textContent=text;$('#mYes').textContent=yes;onYes=fn;$('#modal').hidden=false;$('#mNo').focus()}
 $('#mNo').onclick=()=>$('#modal').hidden=true;
 $('#mYes').onclick=()=>{$('#modal').hidden=true;onYes?.()};
-$('#newBtn').onclick=()=>ask('Start a new city?',(st.name?`"${st.name}" is saved and stays in Cities. `:'')+'Next you name the new city and choose how much water and how many hills its valley has.','New city',()=>{save();
- if(COLS!==MAPW||ROWS!==MAPH){NOSAVE=1;try{localStorage.removeItem(CUR);localStorage.removeItem(KEY)}catch(e){}location.reload();return}newCityDlg(false)});
+$('#newBtn').onclick=()=>ask('Start a new city?',(st.name?`"${st.name}" is saved and stays in Cities. `:'')+'Next you name the new city and choose how much water and how many hills its valley has.','New city',()=>{save();newCityDlg(false)});
 $('#restartBtn').onclick=()=>ask('Restart this city?','Everything you built will be cleared and your money reset to the start. You keep the same map.','Restart',()=>{
  const t0=ter.slice(),tr0=(st.origTree||tree).slice?Uint8Array.from(st.origTree||tree):tree.slice();const e0=elev.slice(),nm=st.name;fresh();st.name=nm;ter.set(t0);tree.set(tr0);elev.set(e0);hillsPrep();st.origTree=[...tr0];st.news=[];news('Back to the drawing board. Same valley, fresh start!');init();save();toast('City restarted.')});
 $('#undoBtn').onclick=()=>undo();
@@ -101,10 +105,12 @@ function init(){undos=[];pre=null;clearHint();$('#undoBtn').disabled=true;
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let w=0;for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const j=T(x+dx,y+dy);if(j>=0&&ter[j])w=Math.max(w,[1,1,.75,.55,.35,.18][Math.max(Math.abs(dx),Math.abs(dy))])}M.wnear[i]=ter[i]?0:w}
  M.crime.fill(0);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';setSpeed(st.speed);closeInspect();buildTools();dirty();advise()}
 migrate();
-{const cur=localStorage.getItem(CUR),t=cur&&localStorage.getItem(CK(cur));
+if(_NEW){try{sessionStorage.removeItem('tt-new')}catch(e){}fresh()}
+else{const cur=localStorage.getItem(CUR),t=cur&&localStorage.getItem(CK(cur));
  if(t&&loadData(t))st.name=cur;else if(!loadData(localStorage.getItem(KEY)))fresh()}
 st.speed=0; // always open paused
 init();requestAnimationFrame(frame);showCityName();
 /* a city from an older version gets a name; a brand new game starts by naming the city and choosing its valley */
-if(!st.name){if(st.month>0||kind.some(k=>k)){let n='My city',k=2;while(hasCity(n))n='My city '+k++;askName('Name your city','Cities now save themselves under their own name. Give this one a name to keep playing.',n,n2=>{st.name=n2;save();showCityName();toast(`Saved as "${n2}".`)})}else newCityDlg(true)}
+if(_NEW){$('#nW').value=_NEW.wt;$('#nH').value=_NEW.hl;$('#nR').checked=!!_NEW.r;newCityDlg(!!_NEW.first,_NEW.prev||null);$('#nName').value=_NEW.name||''}
+else if(!st.name){if(st.month>0||kind.some(k=>k)){let n='My city',k=2;while(hasCity(n))n='My city '+k++;askName('Name your city','Cities now save themselves under their own name. Give this one a name to keep playing.',n,n2=>{st.name=n2;save();showCityName();toast(`Saved as "${n2}".`)})}else newCityDlg(true)}
 }

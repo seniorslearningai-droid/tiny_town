@@ -12,7 +12,7 @@ function pk(a){let o=[],v=a[0],n=1;for(let i=1;i<=a.length;i++){if(i<a.length&&a
 function upk(s){const o=[];for(const t of s.split(',')){const k=t.indexOf('*');if(k<0)o.push(+t);else{const v=+t.slice(0,k),n=+t.slice(k+1);for(let j=0;j<n;j++)o.push(v)}}return o}
 function unpackSave(d){if(!d||d.v!==2)return d;for(const k of PKEYS)if(typeof d[k]==='string')d[k]=upk(d[k]);if(d.anc)d.anc=d.anc.map((x,i)=>x+i);delete d.v;return d}
 function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44,or=d.rows||30;
- if(oc<MAPW||or<MAPH){const nc=Math.max(MAPW,oc),nr=Math.max(MAPH,or),ox=(nc-oc)>>1,oy=(nr-or)>>1,NN=nc*nr,re=a=>(((a/oc)|0)+oy)*nc+(a%oc)+ox;
+ if(!d.sz&&(oc<MAPW||or<MAPH)){const nc=Math.max(MAPW,oc),nr=Math.max(MAPH,or),ox=(nc-oc)>>1,oy=(nr-or)>>1,NN=nc*nr,re=a=>(((a/oc)|0)+oy)*nc+(a%oc)+ox;
   const keys=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr','bt','her','hv'],out={};
   for(const k of keys){if(!d[k])continue;const a=new Array(NN);for(let Y=0;Y<nr;Y++)for(let X=0;X<nc;X++){const n=Y*nc+X,sx=X-ox,sy=Y-oy,inside=sx>=0&&sy>=0&&sx<oc&&sy<or,src=Math.min(or-1,Math.max(0,sy))*oc+Math.min(oc-1,Math.max(0,sx));
     a[n]=inside?(k==='anc'?re(d.anc[src]):d[k][src]):k==='ter'||k==='el'?d[k][src]:k==='bid'?-1:k==='anc'?n:k==='lw'||k==='lh'?1:k==='tree'?(!d.ter[src]&&Math.random()<.18?1:0):0}out[k]=a}
@@ -20,7 +20,10 @@ function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44
   Object.assign(d,out);d.cols=nc;d.rows=nr;for(const b of d.blds||[])if(b){b.x+=ox;b.y+=oy;delete b._s}}
  if(!d.st?.seen?.water2){const t2=Uint8Array.from(d.ter),k2=Uint8Array.from(d.kind);fixWater(t2,k2,d.cols,d.rows);for(let i=0;i<t2.length;i++)if(t2[i]&&!d.ter[i]){d.ter[i]=1;if(d.tree)d.tree[i]=0}if(d.st){d.st.seen=d.st.seen||{};d.st.seen.water2=1}}
  return d}
-const _SV=(()=>{try{return growSave(JSON.parse((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})()))}catch(e){return null}})(),COLS=_SV?(_SV.cols||44):MAPW,ROWS=_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
+/* a new city of another size: the page reloads at that size and reopens the New city window (settings kept for this tab only) */
+const _NEW=(()=>{try{return JSON.parse(sessionStorage.getItem('tt-new'))}catch(e){return null}})(),MSIZES=[.5,.75,1,1.5,2],
+ mapDims=k=>{const f=Math.sqrt(MSIZES[k]);return [Math.round(MAPW*f/2)*2,Math.round(MAPH*f/2)*2]};
+const _SV=_NEW?null:(()=>{try{return growSave(JSON.parse((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})()))}catch(e){return null}})(),COLS=_NEW?_NEW.w:_SV?(_SV.cols||44):MAPW,ROWS=_NEW?_NEW.h:_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
 const $=s=>document.querySelector(s);
 const cv=$('#map'),ctx=cv.getContext('2d'),wrap=$('#wrap');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
