@@ -198,7 +198,7 @@ $('#advH').onclick=e=>{if(e.target.id==='advH')$('#advH').hidden=true};
 function news(m){st.news.unshift([st.month||0,m]);st.news.length=Math.min(st.news.length,6);if(st.month!==undefined)renderNews()}
 function renderNews(){$('#news').innerHTML='';for(const [mo,m] of st.news){const li=document.createElement('li'),s=document.createElement('small');
  s.textContent=MON[mo%12]+' '+(1900+(mo/12|0));li.append(s,m);$('#news').append(li)}}
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+let tt;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||(m.length>90?7000:2600))} /* long messages stay up longer */
 
 /* ---------- UI panels ---------- */
 function meter(label,v,col,right,cls){return `<div class="mrow"><span>${label}</span><div class="meter"><b${cls?` class="${cls}"`:''} style="width:${clamp(v,0,100)}%;background:${col}"></b></div><em>${right??Math.round(v)}</em></div>`}

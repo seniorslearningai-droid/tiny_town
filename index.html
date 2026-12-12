@@ -141,7 +141,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18s</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18t</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -228,10 +228,39 @@ function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44
   Object.assign(d,out);d.cols=nc;d.rows=nr;for(const b of d.blds||[])if(b){b.x+=ox;b.y+=oy;delete b._s}}
  if(!d.st?.seen?.water2){const t2=Uint8Array.from(d.ter),k2=Uint8Array.from(d.kind);fixWater(t2,k2,d.cols,d.rows);for(let i=0;i<t2.length;i++)if(t2[i]&&!d.ter[i]){d.ter[i]=1;if(d.tree)d.tree[i]=0}if(d.st){d.st.seen=d.st.seen||{};d.st.seen.water2=1}}
  return d}
+/* ---- reading a save safely: a city file may come from another player, so its size, map and numbers are checked before the game uses any of it.
+   Step 1 (here) checks the size of the file and the map, then unpacks each map layer with a hard limit; step 2 (checkCity, in the save code) checks the city's numbers and buildings. ---- */
+const SAVEMAX=8e6 /* characters: the biggest real cities are well under 1 MB */,MAPMIN=10,MAPMAX=240,NMAX=32000 /* building and lot numbers are 16-bit */;
+const LAYR={ter:[0,1],el:[0,5],tree:[0,1],kind:[0,6],zt:[0,3],lv:[0,4],tech:[0,4],bid:[-1,32767],fam:[0,255],aban:[0,255],pline:[0,1],den:[0,2],age:[0,65535],anc:[0,0],lw:[1,8],lh:[1,8],cons:[0,255],pz:[0,15],xr:[0,255],bt:[-2147483647,2147483647],her:[0,255],rbn:[0,255],rdv:[0,255],hv:[0,255]},
+ LREQ=['ter','tree','kind','zt','lv','tech','bid','fam'];
+class SaveError extends Error{}
+const SE=m=>new SaveError(m),BADMAP='Part of the map in this city is damaged.',NOTCITY='That is not a Tinytown city.';
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+/* a packed layer ("3*40,0*12,...") is unpacked into exactly n squares; anything longer, shorter or odd stops straight away */
+function upkSafe(s,n){if(s.length>n*24)throw SE(BADMAP);const a=new Int32Array(n);let p=0;
+ for(const t of s.split(',')){const m=/^(-?\d{1,10})(?:\*(\d{1,6}))?$/.exec(t);if(!m)throw SE(BADMAP);const v=+m[1],c=m[2]?+m[2]:1;if(c<1||p+c>n)throw SE(BADMAP);a.fill(v,p,p+c);p+=c}
+ if(p!==n)throw SE(BADMAP);return a}
+function parseSave(text){if(typeof text!=='string'||!text)throw SE(NOTCITY);if(text.length>SAVEMAX)throw SE('That city file is too big to be a Tinytown city.');
+ let d;try{d=JSON.parse(text)}catch(e){throw SE(NOTCITY)}
+ if(!isObj(d)||!isObj(d.st)||d.kind==null)throw SE(NOTCITY);
+ if(d.v!=null&&d.v!==2)throw SE('This city was saved by a newer Tinytown. Press F5 to get the newest game, then try again.');
+ const c=d.cols??44,r=d.rows??30;if(!Number.isInteger(c)||!Number.isInteger(r)||c<MAPMIN||r<MAPMIN||c>MAPMAX||r>MAPMAX||c*r>NMAX)throw SE('The map size of this city is not one Tinytown can open.');
+ if(!Array.isArray(d.blds)||d.blds.length>5000||d.blds.some(b=>b!==null&&!isObj(b)))throw SE('The buildings in this city are damaged.');
+ if(d.st.seen!=null&&!isObj(d.st.seen))throw SE('This city is damaged.');
+ const n=c*r,o={cols:c,rows:r,sz:d.sz===1?1:0,st:d.st,blds:d.blds};
+ for(const k of PKEYS){let a=d[k];if(a==null){if(LREQ.includes(k)||(k==='lw'||k==='lh')&&d.anc!=null)throw SE(BADMAP);continue}
+  if(typeof a==='string'&&d.v===2)a=upkSafe(a,n);
+  else if(Array.isArray(a)&&a.length===n){const b=new Int32Array(n);for(let i=0;i<n;i++){const x=a[i];if(!Number.isInteger(x)||Math.abs(x)>2147483647)throw SE(BADMAP);b[i]=x}a=b}
+  else throw SE(BADMAP);
+  if(k==='anc'&&d.v===2)for(let i=0;i<n;i++)a[i]+=i;
+  const [lo,hi]=k==='anc'?[0,n-1]:LAYR[k];for(let i=0;i<n;i++){const x=a[i];if(x<lo||x>hi)throw SE(BADMAP)}
+  o[k]=a}
+ if(!(Array.isArray(d.st.origTree)&&d.st.origTree.length===n&&d.st.origTree.every(x=>x===0||x===1)))d.st.origTree=Array.from(o.tree);
+ const g=growSave(o);if(g.cols*g.rows>NMAX)throw SE('The map size of this city is not one Tinytown can open.');return g}
 /* a new city of another size: the page reloads at that size and reopens the New city window (settings kept for this tab only) */
-const _NEW=(()=>{try{return JSON.parse(sessionStorage.getItem('tt-new'))}catch(e){return null}})(),MSIZES=[.5,.75,1,1.5,2],
- mapDims=k=>{const f=Math.sqrt(MSIZES[k]);return [Math.round(MAPW*f/2)*2,Math.round(MAPH*f/2)*2]};
-const _SV=_NEW?null:(()=>{try{return growSave(JSON.parse((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})()))}catch(e){return null}})(),COLS=_NEW?_NEW.w:_SV?(_SV.cols||44):MAPW,ROWS=_NEW?_NEW.h:_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
+const MSIZES=[.5,.75,1,1.5,2],mapDims=k=>{const f=Math.sqrt(MSIZES[k]);return [Math.round(MAPW*f/2)*2,Math.round(MAPH*f/2)*2]},
+ _NEW=(()=>{try{const v=JSON.parse(sessionStorage.getItem('tt-new'));return isObj(v)&&MSIZES.some((_,k)=>mapDims(k)[0]===v.w&&mapDims(k)[1]===v.h)?v:null}catch(e){return null}})();
+const _SV=_NEW?null:(()=>{try{return parseSave((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})())}catch(e){return null}})(),COLS=_NEW?_NEW.w:_SV?(_SV.cols||44):MAPW,ROWS=_NEW?_NEW.h:_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
 const $=s=>document.querySelector(s);
 const cv=$('#map'),ctx=cv.getContext('2d'),wrap=$('#wrap');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -980,7 +1009,7 @@ $('#advH').onclick=e=>{if(e.target.id==='advH')$('#advH').hidden=true};
 function news(m){st.news.unshift([st.month||0,m]);st.news.length=Math.min(st.news.length,6);if(st.month!==undefined)renderNews()}
 function renderNews(){$('#news').innerHTML='';for(const [mo,m] of st.news){const li=document.createElement('li'),s=document.createElement('small');
  s.textContent=MON[mo%12]+' '+(1900+(mo/12|0));li.append(s,m);$('#news').append(li)}}
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+let tt;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||(m.length>90?7000:2600))} /* long messages stay up longer */
 
 /* ---------- UI panels ---------- */
 function meter(label,v,col,right,cls){return `<div class="mrow"><span>${label}</span><div class="meter"><b${cls?` class="${cls}"`:''} style="width:${clamp(v,0,100)}%;background:${col}"></b></div><em>${right??Math.round(v)}</em></div>`}
@@ -4955,22 +4984,48 @@ const hasCity=n=>idx().some(c=>c.name.toLowerCase()===String(n).toLowerCase());
 let FULLWARN=0;
 function writeCity(name,data,meta){try{localStorage.setItem(CK(name),data)}catch(e){if(Date.now()-FULLWARN>60000){FULLWARN=Date.now();toast('Browser storage is full, so the city could not be saved. Delete an old city in Cities, or download this one as a file.')}return false}
  const L=idx().filter(c=>c.name!==name);L.unshift({name,at:Date.now(),...meta});setIdx(L);return true}
-function cityMeta(d){return {pop:d.st?.pop||0,month:d.st?.month||0,cols:d.cols||44,rows:d.rows||30}}
+const num0=v=>typeof v==='number'&&isFinite(v)?v:0;
+function cityMeta(d){return {pop:Math.max(0,Math.round(num0(d.st?.pop))),month:Math.max(0,Math.round(num0(d.st?.month))),cols:num0(d.cols)||44,rows:num0(d.rows)||30}}
 function delCity(n){localStorage.removeItem(CK(n));setIdx(idx().filter(c=>c.name!==n))}
 /* cities saved by older versions sit in one big list; move each into its own place once */
 function migrate(){try{const old=JSON.parse(localStorage.getItem('tinytown-cities'));if(!Array.isArray(old))return;const L=idx();
- for(const c of old){const nm=cleanName(c.name)||'Old city';if(L.some(x=>x.name===nm))continue;let d={};try{d=JSON.parse(c.data)}catch(e){continue}try{localStorage.setItem(CK(nm),c.data)}catch(e){continue}L.push({name:nm,at:c.at||Date.now(),...cityMeta(d)})}
- L.sort((a,b)=>b.at-a.at);if(setIdx(L))localStorage.removeItem('tinytown-cities')}catch(e){}}
+ let skip=0;for(const c of old){if(!isObj(c))continue;const nm=cleanName(c.name)||'Old city';if(L.some(x=>x.name===nm))continue;let d;try{d=parseSave(c.data);checkCity(d)}catch(e){skip++;continue}try{localStorage.setItem(CK(nm),c.data)}catch(e){skip++;continue}L.push({name:nm,at:num0(c.at)||Date.now(),...cityMeta(d)})}
+ L.sort((a,b)=>b.at-a.at);if(setIdx(L)&&!skip)localStorage.removeItem('tinytown-cities')}catch(e){}}
 /* the city being played saves itself under its name every 10 seconds, when the tab is hidden, and before another city opens */
 function save(){if(NOSAVE||!st.name)return false;const ok=writeCity(st.name,snap(),{pop:st.pop,month:st.month,cols:COLS,rows:ROWS});$('#cityName').textContent=st.name+(ok?'':' ⚠ not saved');$('#cityName').classList.toggle('unsaved',!ok);if(ok){LASTSAVE=Date.now();try{localStorage.setItem(CUR,st.name);localStorage.removeItem(KEY)}catch(e){}}return ok}
 let LASTSAVE=0;
-function loadData(text){try{const d=growSave(JSON.parse(text));if(!d)return false;fresh();st=Object.assign(st,d.st);if(d.st.taxF==null)st.taxF=st.tax;
+/* step 2 of reading a save: the city's numbers and buildings. Only fields the game knows are kept, each checked for its type and range */
+const BIN=['homes','sales','offices','cprop','industry','tourism','exports','power','business'],BOUT=['services','staff','utilRun','roads','heritage','loans'],BADKEY=new Set(['__proto__','constructor','prototype']);
+function checkCity(d){const s=d.st,n=d.cols*d.rows,o={},bad=w=>{throw SE('This city is damaged ('+w+').')},isN=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;
+ if(!isN(s.money,-1e15,1e15))bad('money');if(!Number.isInteger(s.month)||s.month<0||s.month>1e7)bad('date');o.money=s.money;o.month=s.month;
+ for(const [k,lo,hi] of [['tax',0,100],['taxF',0,100],['peak',0,1e9],['pop',0,1e9],['happy',-1000,1000],['debtM',0,1e7],['dodge',0,10]])if(s[k]!=null){if(!isN(s[k],lo,hi))bad(k);o[k]=s[k]}
+ for(const k of Object.keys(s))if(/^last[A-Za-z0-9]{1,20}$/.test(k)&&s[k]!=null){if(!isN(s[k],-1e15,1e15))bad(k);o[k]=s[k]}
+ if(s.name!=null){if(typeof s.name!=='string')bad('name');o.name=cleanName(s.name)}
+ if(typeof s.why==='string'&&/^[A-Za-z ]{1,40}$/.test(s.why))o.why=s.why;
+ o.seen={};if(s.seen!=null){const ks=Object.keys(s.seen);if(ks.length>1000)bad('progress');for(const k of ks)if(/^[A-Za-z0-9_]{1,40}$/.test(k)&&!BADKEY.has(k)&&s.seen[k])o.seen[k]=1}
+ o.news=[];if(Array.isArray(s.news))for(const e of s.news.slice(0,6))if(Array.isArray(e)&&Number.isInteger(e[0])&&e[0]>=0&&typeof e[1]==='string')o.news.push([e[0],e[1].slice(0,300)]);
+ o.origTree=Array.from(s.origTree);
+ if(s.loans!=null){if(!Array.isArray(s.loans)||s.loans.length>3)bad('loans');o.loans=s.loans.map(l=>{if(!isObj(l)||!Number.isInteger(l.left)||l.left<1||l.left>120||!isN(l.pay,0,1e6))bad('loans');return {left:l.left,pay:l.pay}})}
+ if(isObj(s.budget)&&isObj(s.budget.inc)&&isObj(s.budget.cost)){const pick=(src,keys)=>{const r={};for(const k of keys)if(src[k]!=null){if(!isN(src[k],-1e15,1e15))bad('budget');r[k]=src[k]}return r};o.budget={inc:pick(s.budget.inc,BIN),cost:pick(s.budget.cost,BOUT)}}
+ if(isObj(s.hiD)){o.hiD={1:0,2:0};for(const z of [1,2])if(s.hiD[z]!=null){if(!isN(s.hiD[z],0,1e6))bad('demand');o.hiD[z]=s.hiD[z]}}
+ const bl=d.blds.map(b=>{if(b===null)return null;const t=b.t;if(typeof t!=='string'||!Object.hasOwn(B,t))bad('a building');const r={t};
+  for(const [k,lo,hi] of [['x',0,d.cols-1],['y',0,d.rows-1],['s',1,Math.max(8,B[t].s)]])if(Number.isInteger(b[k])&&b[k]>=lo&&b[k]<=hi)r[k]=b[k];else bad('a building');
+  if(b.born!=null){if(!isN(b.born,-1e7,1e7))bad('a building');r.born=b.born}if(b.stage!=null){if(!Number.isInteger(b.stage)||b.stage<0||b.stage>20)bad('a building');r.stage=b.stage}
+  if(b.pk!=null){if(b.pk!==0&&b.pk!==1)bad('a building');r.pk=b.pk}for(const k of ['pow','pier'])if(b[k]!=null){if(typeof b[k]!=='boolean')bad('a building');r[k]=b[k]}return r});
+ for(let i=0;i<n;i++){const v=d.bid[i];if(v>=bl.length)bad('a building');if(v>=0&&!bl[v])d.bid[i]=-1}
+ return {st:o,blds:bl}}
+let LOADERR='';
+const errText=e=>e instanceof SaveError?e.message:'This city could not be read. It may be damaged.';
+function loadData(text){try{const d=parseSave(text);if(d.cols!==COLS||d.rows!==ROWS)throw SE('The map size of this city does not match.');const c=checkCity(d);
+ fresh();st=Object.assign(st,c.st);if(c.st.taxF==null)st.taxF=st.tax;
  ter.set(d.ter);elev.fill(0);if(d.el)elev.set(d.el);hillsPrep();tree.set(d.tree);kind.set(d.kind);zt.set(d.zt);lv.set(d.lv);tech.set(d.tech);bid.set(d.bid);fam.set(d.fam);if(d.den)den.set(d.den);if(d.aban)aban.set(d.aban);if(d.pline)pline.set(d.pline);else for(let i=0;i<N;i++)if(kind[i]===1)pline[i]=1; // older saves: lines along every road
 if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz)pz.set(d.pz);if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.rdv)rdv.set(d.rdv);if(d.hv)hv.set(d.hv);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
-blds=d.blds;for(const b of blds)if(b&&b.t==='restaurant'){b.t='park';b.stage=b.stage||1} /* restaurants are part of commercial zones now */
+blds=c.blds;for(const b of blds)if(b&&b.t==='restaurant'){b.t='park';b.stage=b.stage||1} /* restaurants are part of commercial zones now */
 for(let i=0;i<N;i++)if(kind[i]===1)den[i]=0; /* avenues and highways are gone: they are plain roads now (an old highway is two roads side by side, so it stays a wide road) */
 fixBlds();
-return true}catch(e){return false}}
+LOADERR='';return true}catch(e){LOADERR=errText(e);return false}}
+/* check a saved city before switching to it, so a damaged one never replaces the city being played */
+function cityOk(name){try{const d=parseSave(localStorage.getItem(CK(name))||'');checkCity(d);return true}catch(e){toast(`Could not open "${name}". ${errText(e)}`);return false}}
 setInterval(save,10000);addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 /* switch to another saved city: the page reloads and opens it */
 function openCity(name){NOSAVE=1;try{localStorage.setItem(CUR,name)}catch(e){}location.reload()}
@@ -4996,7 +5051,7 @@ $('#nS').oninput=sizeSync;$('#nS').onchange=sizeGo;
 const previewSoon=()=>{genSync();clearTimeout(PREVT);PREVT=setTimeout(genPreview,180)};
 $('#nW').oninput=$('#nH').oninput=$('#nR').onchange=previewSoon;$('#nAgain').onclick=genPreview;
 function newCityDlg(first,prev){genSync();$('#nS').value=curSize();sizeSync();PREVNAME=prev!==undefined?prev:st.name||null;genPreview();const L=idx();$('#nOpen').hidden=!L.length;$('#nOpenL').innerHTML='';
- for(const c of L){const b=document.createElement('button');b.textContent=c.name;const sm=document.createElement('small');sm.textContent=' '+(c.pop||0).toLocaleString()+' people';b.appendChild(sm);b.onclick=()=>{$('#nameDlg').hidden=true;if(st.name&&c.name!==st.name)save();openCity(c.name)};$('#nOpenL').appendChild(b)}
+ for(const c of L){const b=document.createElement('button');b.textContent=c.name;const sm=document.createElement('small');sm.textContent=' '+Math.max(0,Math.round(num0(c.pop))).toLocaleString()+' people';b.appendChild(sm);b.onclick=()=>{if(!cityOk(c.name))return;$('#nameDlg').hidden=true;if(st.name&&c.name!==st.name)save();openCity(c.name)};$('#nOpenL').appendChild(b)}
 askName(first?'Welcome, mayor!':'Start a new city',(first?'Name your city and choose its valley. ':'Name the new city and choose its valley. ')+'The city saves itself under this name as you play.','',n=>{
   if(PREVT)genPreview();PREVNAME=null;st.name=n;init();save();showCityName();toast(`Welcome to ${n}! Start with a road, some homes and a power zone.`)},{gen:true,cancel:!first})}
 function nameOk(n,except){if(!n)return 'Type a name for your city.';if(n.toLowerCase()!==String(except||'').toLowerCase()&&hasCity(n))return `You already have a city called "${n}". Pick another name.`;return ''}
@@ -5004,19 +5059,19 @@ $('#nGo').onclick=()=>{const n=cleanName($('#nName').value),err=nameOk(n,NAMEFN?
 $('#nName').onkeydown=e=>{if(e.key==='Enter')$('#nGo').click()};
 function nameNewCity(){askName('Name your city','Every city needs a name. Your city saves itself under this name as you play, and you can find it again under Cities.','',n=>{st.name=n;save();showCityName();toast(`Welcome to ${n}, mayor!`)})}
 // ---- the Save and load window ----
-const cityLine=c=>`${(c.pop||0).toLocaleString('en-US')} people · ${MON[(c.month||0)%12]} ${1900+Math.floor((c.month||0)/12)} · ${c.cols}×${c.rows}`;
+const cityLine=c=>{const p=Math.max(0,Math.round(num0(c.pop))),m=Math.max(0,Math.round(num0(c.month)));return `${p.toLocaleString('en-US')} people · ${MON[m%12]} ${1900+Math.floor(m/12)} · ${num0(c.cols)}×${num0(c.rows)}`};
 let CL=[];
-const fmtAt=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const fmtAt=t=>new Date(num0(t)).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
 function openCities(){save();$('#cities').hidden=false;const ul=$('#cList');CL=idx();ul.innerHTML='';
  $('#cCur').textContent=st.name||'';$('#cLast').textContent=LASTSAVE?'Saves itself as you play. Last saved '+fmtAt(LASTSAVE)+'.':'Not saved yet: the browser storage may be full.';
  const others=CL.filter(c=>c.name!==st.name);if(!others.length)ul.innerHTML='<li class="empty">No other saved cities yet.</li>';
  CL.forEach((c,k)=>{if(c.name===st.name)return;const li=document.createElement('li');
-  li.innerHTML=`<div><b></b><small>${cityLine(c)} · saved ${fmtAt(c.at)}</small></div><button data-a="load">Open</button><button data-a="del" title="Delete" aria-label="Delete">✕</button>`;li.querySelector('b').textContent=c.name;li.dataset.k=k;ul.append(li)})}
+  li.innerHTML='<div><b></b><small></small></div><button data-a="load">Open</button><button data-a="del" title="Delete" aria-label="Delete">✕</button>';li.querySelector('b').textContent=c.name;li.querySelector('small').textContent=cityLine(c)+' · saved '+fmtAt(c.at);li.dataset.k=k;ul.append(li)})}
 $('#citiesBtn').onclick=openCities;$('#cityName').onclick=openCities;$('#cClose').onclick=()=>$('#cities').hidden=true;
 $('#cNow').onclick=()=>{if(save()){toast(`Saved "${st.name}".`);openCities()}};
 $('#cRen').onclick=()=>{const old=st.name;$('#cities').hidden=true;askName('Rename your city','Pick a new name. The city keeps saving itself under the new name.',old,n=>{if(n===old)return;st.name=n;if(save())delCity(old);else st.name=old;showCityName();if(st.name===n)toast(`Renamed to "${n}".`)});NAMEFN.except=old};
 $('#cList').onclick=e=>{const b=e.target.closest('button'),li=e.target.closest('li');if(!b||!li)return;const c=CL[+li.dataset.k];if(!c)return;
- if(b.dataset.a==='load'){if(!localStorage.getItem(CK(c.name))){toast('Could not read that city.');return}save();openCity(c.name)}
+ if(b.dataset.a==='load'){if(!cityOk(c.name))return;save();openCity(c.name)}
  else{$('#cities').hidden=true;ask(`Delete "${c.name}"?`,'This city will be removed from this browser for good. Download it as a file first if you might want it back.','Delete',()=>{delCity(c.name);toast(`Deleted "${c.name}".`);openCities()})}};
 // in the Claude viewer files go through its downloads capability; elsewhere a plain download link
 let DL;const dlReady=window.claude?.use?window.claude.use('downloads').then(d=>DL=d).catch(()=>DL=null):Promise.resolve(DL=null);
@@ -5026,10 +5081,10 @@ $('#cExport').onclick=async()=>{const name=(cleanName(st.name)||'tinytown')+'.js
  a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('City file downloaded.')};
 $('#cImport').onclick=()=>$('#cFile').click();
 /* opening a file adds it to the saved cities under its own name (with a number added if that name is taken) and switches to it */
-$('#cFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const text=String(r.result);let d;try{d=JSON.parse(text)}catch(_){}
-  if(!d||!d.st||!d.kind){toast('That file is not a Tinytown city.');return}
+$('#cFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>SAVEMAX){toast('That file is too big to be a Tinytown city.');return}const r=new FileReader();r.onload=()=>{const text=String(r.result);let d;
+  try{checkCity(parseSave(text));d=JSON.parse(text)}catch(err){toast(errText(err));return}
   const base=cleanName(d.st.name)||cleanName(f.name.replace(/\.json$/i,''))||'My city';let n=base,k=2;while(hasCity(n))n=`${base} (${k++})`;
-  d.st.name=n;save();if(!writeCity(n,JSON.stringify(d),cityMeta(d)))return;openCity(n)};r.readAsText(f);e.target.value=''};
+  d.st.name=n;save();if(!writeCity(n,JSON.stringify(d),cityMeta(d)))return;openCity(n)};r.readAsText(f)};
 // full screen: the real thing where the browser allows it; the side panel tucks away for a bigger map either way
 // full screen hides only the browser's own bars; the side panel with demand always stays
 function toggleFS(){if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});return}
@@ -5050,8 +5105,9 @@ function init(){undos=[];pre=null;clearHint();$('#undoBtn').disabled=true;
  M.crime.fill(0);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';setSpeed(st.speed);closeInspect();buildTools();dirty();advise()}
 migrate();
 if(_NEW){try{sessionStorage.removeItem('tt-new')}catch(e){}fresh()}
-else{const cur=localStorage.getItem(CUR),t=cur&&localStorage.getItem(CK(cur));
- if(t&&loadData(t))st.name=cur;else if(!loadData(localStorage.getItem(KEY)))fresh()}
+else{const cur=localStorage.getItem(CUR),t=cur&&localStorage.getItem(CK(cur));let bad='';
+ if(t&&loadData(t))st.name=cur;else{if(t)bad=`Could not open "${cur}". ${LOADERR} It is still in Cities.`;const k=localStorage.getItem(KEY);if(!(k&&loadData(k)))fresh()}
+ if(bad){try{localStorage.removeItem(CUR)}catch(e){}setTimeout(()=>toast(bad),600)}}
 st.speed=0; // always open paused
 init();requestAnimationFrame(frame);showCityName();
 /* a city from an older version gets a name; a brand new game starts by naming the city and choosing its valley */

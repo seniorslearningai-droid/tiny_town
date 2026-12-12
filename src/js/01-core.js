@@ -20,10 +20,39 @@ function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44
   Object.assign(d,out);d.cols=nc;d.rows=nr;for(const b of d.blds||[])if(b){b.x+=ox;b.y+=oy;delete b._s}}
  if(!d.st?.seen?.water2){const t2=Uint8Array.from(d.ter),k2=Uint8Array.from(d.kind);fixWater(t2,k2,d.cols,d.rows);for(let i=0;i<t2.length;i++)if(t2[i]&&!d.ter[i]){d.ter[i]=1;if(d.tree)d.tree[i]=0}if(d.st){d.st.seen=d.st.seen||{};d.st.seen.water2=1}}
  return d}
+/* ---- reading a save safely: a city file may come from another player, so its size, map and numbers are checked before the game uses any of it.
+   Step 1 (here) checks the size of the file and the map, then unpacks each map layer with a hard limit; step 2 (checkCity, in the save code) checks the city's numbers and buildings. ---- */
+const SAVEMAX=8e6 /* characters: the biggest real cities are well under 1 MB */,MAPMIN=10,MAPMAX=240,NMAX=32000 /* building and lot numbers are 16-bit */;
+const LAYR={ter:[0,1],el:[0,5],tree:[0,1],kind:[0,6],zt:[0,3],lv:[0,4],tech:[0,4],bid:[-1,32767],fam:[0,255],aban:[0,255],pline:[0,1],den:[0,2],age:[0,65535],anc:[0,0],lw:[1,8],lh:[1,8],cons:[0,255],pz:[0,15],xr:[0,255],bt:[-2147483647,2147483647],her:[0,255],rbn:[0,255],rdv:[0,255],hv:[0,255]},
+ LREQ=['ter','tree','kind','zt','lv','tech','bid','fam'];
+class SaveError extends Error{}
+const SE=m=>new SaveError(m),BADMAP='Part of the map in this city is damaged.',NOTCITY='That is not a Tinytown city.';
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+/* a packed layer ("3*40,0*12,...") is unpacked into exactly n squares; anything longer, shorter or odd stops straight away */
+function upkSafe(s,n){if(s.length>n*24)throw SE(BADMAP);const a=new Int32Array(n);let p=0;
+ for(const t of s.split(',')){const m=/^(-?\d{1,10})(?:\*(\d{1,6}))?$/.exec(t);if(!m)throw SE(BADMAP);const v=+m[1],c=m[2]?+m[2]:1;if(c<1||p+c>n)throw SE(BADMAP);a.fill(v,p,p+c);p+=c}
+ if(p!==n)throw SE(BADMAP);return a}
+function parseSave(text){if(typeof text!=='string'||!text)throw SE(NOTCITY);if(text.length>SAVEMAX)throw SE('That city file is too big to be a Tinytown city.');
+ let d;try{d=JSON.parse(text)}catch(e){throw SE(NOTCITY)}
+ if(!isObj(d)||!isObj(d.st)||d.kind==null)throw SE(NOTCITY);
+ if(d.v!=null&&d.v!==2)throw SE('This city was saved by a newer Tinytown. Press F5 to get the newest game, then try again.');
+ const c=d.cols??44,r=d.rows??30;if(!Number.isInteger(c)||!Number.isInteger(r)||c<MAPMIN||r<MAPMIN||c>MAPMAX||r>MAPMAX||c*r>NMAX)throw SE('The map size of this city is not one Tinytown can open.');
+ if(!Array.isArray(d.blds)||d.blds.length>5000||d.blds.some(b=>b!==null&&!isObj(b)))throw SE('The buildings in this city are damaged.');
+ if(d.st.seen!=null&&!isObj(d.st.seen))throw SE('This city is damaged.');
+ const n=c*r,o={cols:c,rows:r,sz:d.sz===1?1:0,st:d.st,blds:d.blds};
+ for(const k of PKEYS){let a=d[k];if(a==null){if(LREQ.includes(k)||(k==='lw'||k==='lh')&&d.anc!=null)throw SE(BADMAP);continue}
+  if(typeof a==='string'&&d.v===2)a=upkSafe(a,n);
+  else if(Array.isArray(a)&&a.length===n){const b=new Int32Array(n);for(let i=0;i<n;i++){const x=a[i];if(!Number.isInteger(x)||Math.abs(x)>2147483647)throw SE(BADMAP);b[i]=x}a=b}
+  else throw SE(BADMAP);
+  if(k==='anc'&&d.v===2)for(let i=0;i<n;i++)a[i]+=i;
+  const [lo,hi]=k==='anc'?[0,n-1]:LAYR[k];for(let i=0;i<n;i++){const x=a[i];if(x<lo||x>hi)throw SE(BADMAP)}
+  o[k]=a}
+ if(!(Array.isArray(d.st.origTree)&&d.st.origTree.length===n&&d.st.origTree.every(x=>x===0||x===1)))d.st.origTree=Array.from(o.tree);
+ const g=growSave(o);if(g.cols*g.rows>NMAX)throw SE('The map size of this city is not one Tinytown can open.');return g}
 /* a new city of another size: the page reloads at that size and reopens the New city window (settings kept for this tab only) */
-const _NEW=(()=>{try{return JSON.parse(sessionStorage.getItem('tt-new'))}catch(e){return null}})(),MSIZES=[.5,.75,1,1.5,2],
- mapDims=k=>{const f=Math.sqrt(MSIZES[k]);return [Math.round(MAPW*f/2)*2,Math.round(MAPH*f/2)*2]};
-const _SV=_NEW?null:(()=>{try{return growSave(JSON.parse((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})()))}catch(e){return null}})(),COLS=_NEW?_NEW.w:_SV?(_SV.cols||44):MAPW,ROWS=_NEW?_NEW.h:_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
+const MSIZES=[.5,.75,1,1.5,2],mapDims=k=>{const f=Math.sqrt(MSIZES[k]);return [Math.round(MAPW*f/2)*2,Math.round(MAPH*f/2)*2]},
+ _NEW=(()=>{try{const v=JSON.parse(sessionStorage.getItem('tt-new'));return isObj(v)&&MSIZES.some((_,k)=>mapDims(k)[0]===v.w&&mapDims(k)[1]===v.h)?v:null}catch(e){return null}})();
+const _SV=_NEW?null:(()=>{try{return parseSave((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})())}catch(e){return null}})(),COLS=_NEW?_NEW.w:_SV?(_SV.cols||44):MAPW,ROWS=_NEW?_NEW.h:_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
 const $=s=>document.querySelector(s);
 const cv=$('#map'),ctx=cv.getContext('2d'),wrap=$('#wrap');
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
