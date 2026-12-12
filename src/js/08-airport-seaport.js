@@ -65,7 +65,7 @@ function apRole(C,u,v){const s=C.stage,L=C.L,W=C.W;if(v===0)return 'run';const y
  if(v===tr){if(u>=L-2)return 'hangar';if(s===4&&u===0)return 'garage';if(s>=3&&u===t0+span)return 'fuel'}
  if(s>=3&&inB&&(u<y.tu||u>t0+span&&u<L-4))return u===y.tu-1||u===t0+span+1?'mstorey':'park';
  if(s>=3){const pc=apPiers(C,y);if(pc&&v>=pc.v0&&v<top){if(pc.cols.includes(u))return 'pier';if(pc.cols.includes(u-1)||pc.cols.includes(u+1))return 'pgate'}}
- const vl=y.vl;if(v===top-1&&v>vl&&u>=t0&&u<t0+span)return ((u-t0)%2===1)===!!y.pc?'gate':'apron';if(s>=3&&v===tr&&u>=L-4)return 'cargo';
+ const vl=y.vl;if(v===top-1&&v>vl&&u>=t0&&u<t0+span)return y.pc?(u-t0)%2===1&&!y.pc.cols.some(c=>Math.abs(c-u)<=2)?'gate':'apron':(u-t0)%2===0?'gate':'apron';if(s>=3&&v===tr&&u>=L-4)return 'cargo';
  /* planes taxi along one lane in front of the gates; between it and the runway's taxiway lies grass, crossed by a few taxiways */
  if(v===vl)return 'lane';if(v<vl)return u===1||u===L-2||L>=14&&u===(L>>1)?'taxc':'grass';
  return v===top-1&&(u<t0||u>=t0+span)?(hh(C.k*7+u*3+v,5)<.4?'plane':'stand'):'apron'}
@@ -118,7 +118,7 @@ function zoneLife(c,C,i,px,py,S,t){const r=k=>hh(i,900+k),X=f=>px+S*f,Y=f=>py+S*
  if(C.type===1){let [u,v]=pUV(C,i),C2=C,bd=false;[C2,u,v,bd]=apIn(C,i);if(bd)return;const role=apRole(C2,u,v);
   if(role==='apron'&&r(0)<.35){const hz=C.horiz,ph=((t*.08+r(1))%1),k0=ph*1.4-.2;for(let k=0;k<4;k++){const f=k0-k*.16;if(f<0||f>1)continue;const cx=hz?X(f):X(.7),cy=hz?Y(.7):Y(f);if(!k)box3(c,cx-S*.04,cy-S*.03,S*.08,S*.06,0,S*.05,'#f5c518','#c9a00f',0);else{box3(c,cx-S*.035,cy-S*.03,S*.07,S*.06,S*.01,S*.03,'#9aa0a8','#7d868f',0);box3(c,cx-S*.03,cy-S*.025,S*.06,S*.05,S*.04,S*.03,LIGHTC[(k+i)%5],shade(LIGHTC[(k+i)%5],-.2),0)}}
    if(r(2)<.5){zPpl(c,X(.3),Y(.3),S*.85,'#f28c28');const w=Math.sin(t*4)*S*.04;sdot(c,P(X(.3)+S*.04,Y(.3),S*.12+w),Math.max(1,S*.02),'#ff8a3d');sdot(c,P(X(.3)-S*.04,Y(.3),S*.12-w),Math.max(1,S*.02),'#ff8a3d')}}
-  if((role==='carpark'||role==='lane'||role==='pgate')&&r(3)<.5){for(let k=0;k<2;k++){const u2=((t*.05*(k?1:-1)+r(4+k))%1+1)%1,hz=C.horiz,ppx=hz?X(u2):X(.4+k*.2),ppy=hz?Y(.4+k*.2):Y(u2);zPpl(c,ppx,ppy,S*.8,CROWD[(i+k)%CROWD.length]);box3(c,ppx+S*.03,ppy-S*.015,S*.035,S*.03,0,S*.05,LIGHTC[(i+k+2)%5],shade(LIGHTC[(i+k+2)%5],-.2),0)}}
+  if(role==='carpark'&&r(3)<.5){for(let k=0;k<2;k++){const u2=((t*.05*(k?1:-1)+r(4+k))%1+1)%1,hz=C.horiz,ppx=hz?X(u2):X(.4+k*.2),ppy=hz?Y(.4+k*.2):Y(u2);zPpl(c,ppx,ppy,S*.8,CROWD[(i+k)%CROWD.length]);box3(c,ppx+S*.03,ppy-S*.015,S*.035,S*.03,0,S*.05,LIGHTC[(i+k+2)%5],shade(LIGHTC[(i+k+2)%5],-.2),0)}}
   return}
  if(C.type===2){if(r(6)<.25)for(let k=0;k<2;k++){const an=t*(.7+k*.2)+r(7)*6+k*3,q=P(X(.5)+Math.cos(an)*S*.4,Y(.5)+Math.sin(an)*S*.3,S*(.7+.15*Math.sin(an*1.7)));scr(c,()=>{c.strokeStyle='#ffffff';c.lineWidth=Math.max(1,S*.015);const f=Math.sin(t*9+k)*S*.025;c.beginPath();c.moveTo(q[0]-S*.05,q[1]-f);c.quadraticCurveTo(q[0]-S*.02,q[1]-S*.02,q[0],q[1]);c.quadraticCurveTo(q[0]+S*.02,q[1]-S*.02,q[0]+S*.05,q[1]-f);c.stroke()})}
   if(r(8)<.2&&!NIGHT){const u2=(Math.sin(t*.4+i)+1)/2;zPpl(c,X(.2+u2*.6),Y(.75),S*.85,'#f28c28')}return}
@@ -190,8 +190,8 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
    const [sx,sy,sw,sh]=pRect(C,u,v,.42,end?.12:0,.16,end?.88:1.02);box3(c,sx,sy,sw,sh,S*.38,S*.02,'#9cd3f2','#7fc0ea',0);
    if(end){const [rx,ry]=pRect(C,u,v,.5,.3,0,0);cyl(c,rx,ry,S*.36,S*.34,'#e9eef2',0,S*.06);cyl(c,rx,ry,S*.3,S*.05,'#9cd3f2',1,S*.4)}}
   else if(r==='pgate'){const y0=apLay(C),pc=apPiers(C,y0),sg=pc.cols.includes(u+1)?1:-1,nx=C.horiz?sg:0,ny=C.horiz?0:sg,[px2,py2]=pRect(C,u,v,.5-sg*.06,.5,0,0);
-   plane(c,px2,py2,S*.82,nx,ny,0,cl,0);const [bx,by,bw,bd]=pRect(C,u,v,sg>0?.72:.08,.56,.2,.1);box3(c,bx,by,bw,bd,S*.12,S*.08,'#dfe3e7','#b9c1c9',0);
-   if(hh(C.k+u*3+v,26)<.6){const [tx,ty]=pRect(C,u,v,.5,.18,0,0);box3(c,tx-S*.05,ty-S*.04,S*.1,S*.08,0,S*.06,'#f5c518','#d9a800',0)}}
+   if((v-pc.v0)%2===0){plane(c,px2,py2,S*.82,nx,ny,0,cl,0);const [bx,by,bw,bd]=pRect(C,u,v,sg>0?.62:.08,.5,.3,.1);box3(c,bx,by,bw,bd,S*.14,S*.08,'#dfe3e7','#b9c1c9',0)}
+   if((v-pc.v0)%2===0&&hh(C.k+u*3+v,26)<.6){const [tx,ty]=pRect(C,u,v,.5,.18,0,0);box3(c,tx-S*.05,ty-S*.04,S*.1,S*.08,0,S*.06,'#f5c518','#d9a800',0)}}
   else if(r==='cargo'){const [x,y]=pRect(C,u,v,.5,.5,0,0);if(hh(C.k+u*5,22)<.6){plane(c,x,y,S*.95,dirx,diry,0,'#6b4f37',0)}else{for(let k=0;k<4;k++){const [cx,cy]=pRect(C,u,v,.15+k*.2,.25,0,0);box3(c,cx,cy,S*.14,S*.12,0,S*.1,['#8a6a4c','#c9a227','#5d6670','#e5484d'][(k+u)%4],'#555',0)}}}
   else if(s>=2&&r==='taxi'&&v>1&&v===C.W-2&&Math.floor(apTaxi(C,v,t).pu)===u){const q=apTaxi(C,v,t),[x,y]=pRect(C,u,v,q.pu-u,.5,0,0);plane(c,x,y,S*.85,dirx*q.sg,diry*q.sg,0,cl,0)}
   else if(r==='mstorey'){const [x,y,w,h]=pRect(C,u,v,.06,.08,.88,.84),hz=S*.5;box3(c,x,y,w,h,0,hz,'#c4c9ce','#9aa3ab',1);faceDo(c,x,y,w,h,()=>{c.fillStyle='#4a5058';for(let k=0;k<4;k++)c.fillRect(x,y+h-hz+k*hz/4+S*.04,w,S*.05)});
@@ -204,7 +204,7 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
     PQ.push({d:GM[1]*cx+GM[3]*cy,k:PQ.length,fn:()=>apTower(c,cx,cy,s,t,k),tint:TINT,gm:GM});PQ.sort((p,q)=>p.d-q.d||p.k-q.k)}}
   else if(r==='garage'){const [x,y,w,h]=pRect(C,u,v,.06,.1,.88,.8);box3(c,x,y,w,h,0,S*.4,'#b0b8c0','#9aa3ab',1);faceDo(c,x,y,w,h,()=>{c.fillStyle='#5d636a';for(let k=0;k<4;k++)c.fillRect(x,y+h-S*.4+k*S*.1+S*.03,w,S*.04)})}
   else if(r==='heli'){const k=apLay(C).heli.findIndex(h=>h[0]===u&&h[1]===v),h=heliSt(C,k,t);if(h&&h.pad)heliDraw(c,h)}
-  else if(r==='apron'&&hh(C.k*3+u*5+v,8)<(v===apLay(C).top-1?.5:.1)){const [x,y]=pXY(C,u,v),m=Math.sin(t*.5+u*1.7+v)*.22;
+  else if(r==='apron'&&hh(C.k*3+u*5+v,8)<(v===apLay(C).top-1?.3:.06)){const [x,y]=pXY(C,u,v),m=Math.sin(t*.5+u*1.7+v)*.22;
    for(let k=0;k<3;k++){const a=.5+m-k*.17,cx=C.horiz?x+a*S:x+.5*S,cy=C.horiz?y+.5*S:y+a*S,hw=S*.065;box3(c,cx-hw,cy-hw,hw*2,hw*2,0,S*(k?.07:.1),k?'#9fb4c8':'#f5c518',k?'#6f8296':'#d9a800',0);
     if(k)box3(c,cx-hw*.7,cy-hw*.7,hw*1.4,hw*1.4,S*.07,S*.04,['#8a5f3a','#3d8bfd','#e5484d'][(u+v+k)%3],'#555',0)}}
   else if(r==='fuel'){const [x,y]=pXY(C,u,v);cyl(c,x+S*.3,y+S*.5,S*.16,S*.22,'#f2f2f2');cyl(c,x+S*.7,y+S*.5,S*.16,S*.22,'#f2f2f2')}
