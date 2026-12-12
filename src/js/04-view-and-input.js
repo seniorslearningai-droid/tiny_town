@@ -23,12 +23,16 @@ $('#zIn').onclick=()=>zoomAt(1.5625,W/2,H/2);$('#zOut').onclick=()=>zoomAt(.64,W
 const tileAt=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;setG(viewM());
  for(let L=MAXE;L>=0;L--){const w=unP(mx,my+L*S*EHK*ZK),x=Math.floor(w[0]/S),y=Math.floor(w[1]/S),i=T(x,y);if(!L||i>=0&&elev[i]===L)return {x,y}}};
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-let padT=0;
+let padT=0,WB=0,WBt=0;
+/* a pinch (or Ctrl + wheel) over the panels would zoom the whole page out, shrinking everything: only the map zooms */
+addEventListener('wheel',e=>{if(e.ctrlKey&&e.target!==cv)e.preventDefault()},{passive:false});
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,now=performance.now();
  if(e.ctrlKey){ZT=0;zoomNow(Math.exp(-clamp(e.deltaY,-25,25)*.01),mx,my);return} // pinch on a touchpad (and Ctrl + wheel)
  const k=e.deltaMode===1?24:e.deltaMode===2?400:1,dx=e.deltaX*k,dy=e.deltaY*k;
  const wheel=e.deltaMode!==0||(dx===0&&Math.abs(dy)>=50&&Number.isInteger(dy)&&now-padT>400); // a mouse wheel clicks in big whole steps
- if(wheel){zoomAt(dy<0?1.12:.89,mx,my);return}
+ if(wheel){if(now-WBt>300)WB=ZT||S;WBt=now;zoomAt(dy<0?1.12:.89,mx,my);return}
+ /* a fast two-finger swipe can start with a step that looks like a wheel click: when the swipe goes on, undo that zoom */
+ if(WB&&now-WBt<300){ZT=WB;ZX=mx;ZY=my}WB=0;
  padT=now;ox-=dx;oy-=dy},{passive:false});
 // holding Ctrl (Cmd on a Mac) works like the Look tool: drag to move the map, click to look at a tile
 let CTRL=false;const setCtrl=v=>{if(CTRL===v)return;CTRL=v;cv.style.cursor=v?(drag?.m==='pan'?'grabbing':'grab'):''};
