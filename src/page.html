@@ -7,7 +7,7 @@
 /*@STYLE@*/
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18v</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18w</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -42,8 +42,8 @@
     <div class="dcol"><div class="dbar"><b id="dI"></b></div><span>Industrial</span></div>
    </div></section>
   <section class="util"><h2>Utilities</h2><div id="util"></div></section>
-  <section><h2>Taxes</h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
-   <p class="hint">Raising taxes brings in more money right away, but over the next year or two people and firms drift away and income falls. Cutting taxes costs money at first, then the city grows and earns it back.</p><p class="hint" id="taxOk"></p></section>
+  <section class="taxsec"><h2>Taxes <button type="button" class="qhelp" id="taxQ" aria-expanded="false" aria-controls="taxPop" aria-label="How taxes work" title="How taxes work">?</button></h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
+   <div class="qpop" id="taxPop" role="dialog" aria-label="How taxes work" hidden><button type="button" class="x" id="taxPopX" aria-label="Close">×</button><p class="hint">Raising taxes brings in more money right away, but over the next year or two people and firms drift away and income falls. Cutting taxes costs money at first, then the city grows and earns it back.</p><p class="hint" id="taxOk"></p></div></section>
   <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $20,000</button><p class="hint" id="loanHint">Pay back $220 a month for 10 years.</p></section>
   <section><h2>City</h2><dl class="kv" id="kv"></dl></section>
   <section><h2>Map view</h2><div class="ovl" id="ovl"></div></section>

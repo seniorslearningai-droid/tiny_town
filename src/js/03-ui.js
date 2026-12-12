@@ -13,6 +13,12 @@ function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services
 const uN=x=>{const v=(x||0)/100;return (v>0&&v<10?Math.round(v*10)/10:Math.round(v)).toLocaleString('en-US')};
 function swMsg(){return 'Pipes are backing up: the city makes more sewage than it can treat. Paint more sewage zone next to a road (zones treat more as they grow).'}
 function gbMsg(){return 'Garbage is piling up: the city makes more than it can take away. Paint more garbage zone next to a road (zones take more as they grow).'}
+{const q=$('#taxQ'),p=$('#taxPop'),show=v=>{p.hidden=!v;q.setAttribute('aria-expanded',v);if(!v)return;
+  /* the popup floats over the page next to the ? button: below it when there is room on screen, otherwise above */
+  const qr=q.getBoundingClientRect(),w=Math.min(360,innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(qr.left-12,innerWidth-w-8))+'px';const h=p.offsetHeight;
+  p.style.top=(qr.bottom+6+h<=innerHeight-8?qr.bottom+6:Math.max(8,qr.top-6-h))+'px'};
+ q.onclick=e=>{e.stopPropagation();show(p.hidden)};$('#taxPopX').onclick=()=>{show(false);q.focus()};p.onclick=e=>e.stopPropagation();
+ document.addEventListener('click',()=>{if(!p.hidden)show(false)});addEventListener('resize',()=>{if(!p.hidden)show(false)});document.addEventListener('scroll',e=>{if(!p.hidden&&!p.contains(e.target))show(false)},true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden){show(false);q.focus()}})}
 function advise(){taxHint();
  const any=t=>blds.some(b=>b&&b.t===t),zones=kind.some(k=>k===3),roads=kind.some(k=>k===1);let m;
  if(!roads)m='Draw a road first. Zones only grow near roads.';

@@ -139,9 +139,17 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 .ngen{display:flex;align-items:center;gap:10px;margin:0 0 8px}.ngen span{font-size:13px;color:var(--mute)}.ngen button{flex:none;border:0;border-radius:10px;padding:8px 14px;background:var(--accent);color:#fff;font:600 14px Fredoka,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .gen.sz{grid-template-columns:56px 1fr 128px}.gen.sz b{font-weight:700;font-size:14px}
 
+/* ? buttons open a small help popup instead of long text in the panel */
+.taxsec{position:relative}
+.qhelp{margin-left:6px;width:22px;height:22px;padding:0;border-radius:50%;border:2px solid currentColor;background:none;color:inherit;font:800 13px/1 inherit;cursor:pointer;vertical-align:2px;opacity:.65}
+.qhelp:hover,.qhelp:focus-visible,.qhelp[aria-expanded="true"]{opacity:1}
+.qpop{position:fixed;z-index:60;background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 34px 4px 14px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.qpop .hint{margin:0 0 8px}
+.qpop .x{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px}
+
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18v</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18w</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -176,8 +184,8 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
     <div class="dcol"><div class="dbar"><b id="dI"></b></div><span>Industrial</span></div>
    </div></section>
   <section class="util"><h2>Utilities</h2><div id="util"></div></section>
-  <section><h2>Taxes</h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
-   <p class="hint">Raising taxes brings in more money right away, but over the next year or two people and firms drift away and income falls. Cutting taxes costs money at first, then the city grows and earns it back.</p><p class="hint" id="taxOk"></p></section>
+  <section class="taxsec"><h2>Taxes <button type="button" class="qhelp" id="taxQ" aria-expanded="false" aria-controls="taxPop" aria-label="How taxes work" title="How taxes work">?</button></h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
+   <div class="qpop" id="taxPop" role="dialog" aria-label="How taxes work" hidden><button type="button" class="x" id="taxPopX" aria-label="Close">×</button><p class="hint">Raising taxes brings in more money right away, but over the next year or two people and firms drift away and income falls. Cutting taxes costs money at first, then the city grows and earns it back.</p><p class="hint" id="taxOk"></p></div></section>
   <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $20,000</button><p class="hint" id="loanHint">Pay back $220 a month for 10 years.</p></section>
   <section><h2>City</h2><dl class="kv" id="kv"></dl></section>
   <section><h2>Map view</h2><div class="ovl" id="ovl"></div></section>
@@ -831,6 +839,12 @@ function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services
 const uN=x=>{const v=(x||0)/100;return (v>0&&v<10?Math.round(v*10)/10:Math.round(v)).toLocaleString('en-US')};
 function swMsg(){return 'Pipes are backing up: the city makes more sewage than it can treat. Paint more sewage zone next to a road (zones treat more as they grow).'}
 function gbMsg(){return 'Garbage is piling up: the city makes more than it can take away. Paint more garbage zone next to a road (zones take more as they grow).'}
+{const q=$('#taxQ'),p=$('#taxPop'),show=v=>{p.hidden=!v;q.setAttribute('aria-expanded',v);if(!v)return;
+  /* the popup floats over the page next to the ? button: below it when there is room on screen, otherwise above */
+  const qr=q.getBoundingClientRect(),w=Math.min(360,innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(qr.left-12,innerWidth-w-8))+'px';const h=p.offsetHeight;
+  p.style.top=(qr.bottom+6+h<=innerHeight-8?qr.bottom+6:Math.max(8,qr.top-6-h))+'px'};
+ q.onclick=e=>{e.stopPropagation();show(p.hidden)};$('#taxPopX').onclick=()=>{show(false);q.focus()};p.onclick=e=>e.stopPropagation();
+ document.addEventListener('click',()=>{if(!p.hidden)show(false)});addEventListener('resize',()=>{if(!p.hidden)show(false)});document.addEventListener('scroll',e=>{if(!p.hidden&&!p.contains(e.target))show(false)},true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden){show(false);q.focus()}})}
 function advise(){taxHint();
  const any=t=>blds.some(b=>b&&b.t===t),zones=kind.some(k=>k===3),roads=kind.some(k=>k===1);let m;
  if(!roads)m='Draw a road first. Zones only grow near roads.';
