@@ -123,7 +123,8 @@ let onYes=null;
 function ask(title,text,yes,fn){$('#mT').textContent=title;$('#mP').textContent=text;$('#mYes').textContent=yes;onYes=fn;$('#modal').hidden=false;$('#mNo').focus()}
 $('#mNo').onclick=()=>$('#modal').hidden=true;
 $('#mYes').onclick=()=>{$('#modal').hidden=true;onYes?.()};
-$('#newBtn').onclick=()=>ask('Start a new city?',(st.name?`"${st.name}" is saved and stays in Cities. `:'')+'Next you name the new city and choose how much water and how many hills its valley has.','New city',()=>{save();newCityDlg(false)});
+/* New city opens the New city window straight away: the city being played is saved first, and Cancel (or Escape) goes back to it */
+$('#newBtn').onclick=()=>{save();newCityDlg(false)};
 $('#restartBtn').onclick=()=>ask('Restart this city?','Everything you built will be cleared and your money reset to the start. You keep the same map.','Restart',()=>{
  const t0=ter.slice(),tr0=(st.origTree||tree).slice?Uint8Array.from(st.origTree||tree):tree.slice();const e0=elev.slice(),nm=st.name;fresh();st.name=nm;ter.set(t0);tree.set(tr0);elev.set(e0);hillsPrep();st.origTree=[...tr0];st.news=[];news('Back to the drawing board. Same valley, fresh start!');init();save();toast('City restarted.')});
 $('#undoBtn').onclick=()=>undo();
