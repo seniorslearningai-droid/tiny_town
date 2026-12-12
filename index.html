@@ -121,7 +121,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @keyframes mflash{50%{opacity:.25}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.17i</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.17j</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -4328,10 +4328,12 @@ case 'solar':{if(W<S*3){lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q
   for(let k=0;k<4;k++){const a=t*.8+k*1.57;Ci(c,x+W*.5+Math.cos(a)*W*.3,y+W*.36+Math.sin(a)*W*.16,W*.025,['#e5484d','#3d8bfd','#7a5cd6','#3fb85c'][k])}
   block(c,x+W*.1,y+W*.94,W*.8,W*.1,W*.18,'#4a7fb0','#eef1f4');break;
  case 'zoo':if(W>=S*2.5){zoo3d(c,x,y,W,S,t);break}lot(c,x,y,W,'#52bf3e');c.strokeStyle='#8a5a3c';c.lineWidth=Math.max(1,W*.012);c.strokeRect(x+W*.04,y+W*.04,W*.92,W*.92);c.beginPath();c.moveTo(x+W*.5,y+W*.04);c.lineTo(x+W*.5,y+W*.96);c.moveTo(x+W*.04,y+W*.5);c.lineTo(x+W*.96,y+W*.5);c.stroke();
-  Ci(c,x+W*.28,y+W*.72,W*.13,'#5aa9de');{const a=Math.sin(t*.7)*W*.05;Ci(c,x+W*.25+a,y+W*.28,W*.08,'#9aa0a6');Ci(c,x+W*.17+a,y+W*.26,W*.045,'#8a9096')}
-  {const a=Math.sin(t*.5+1)*W*.06;c.fillStyle='#e8b84a';c.beginPath();c.ellipse(x+W*.74+a,y+W*.3,W*.08,W*.05,0,0,7);c.fill();Rc(c,x+W*.8+a,y+W*.12,W*.025,W*.16,'#e8b84a');Ci(c,x+W*.72+a,y+W*.29,W*.015,'#9a6a20')}
-  {const a=Math.sin(t*.9+2)*W*.06;Ci(c,x+W*.72+a,y+W*.72,W*.06,'#e8892a');Ci(c,x+W*.66+a,y+W*.7,W*.04,'#b5651d')}
-  treeAt(c,x+W*.4,y+W*.14,W*.06);treeAt(c,x+W*.9,y+W*.9,W*.06);treeAt(c,x+W*.08,y+W*.56,W*.05);break;
+  /* the small zoo: an elephant, a giraffe and a lion standing in their pens (the same figures as the big zoos), plus a pond */
+  Rc(c,x+W*.56,y+W*.06,W*.38,W*.38,'#d9c26a');Rc(c,x+W*.56,y+W*.56,W*.38,W*.38,'#c9b070');Ci(c,x+W*.26,y+W*.74,W*.13,'#5aa9de');Ci(c,x+W*.29,y+W*.7,W*.05,'#7cc4f0');
+  {const D=DS();D.add(x+W*.4,y+W*.14,()=>treeAt(c,x+W*.4,y+W*.14,W*.06));D.add(x+W*.9,y+W*.9,()=>treeAt(c,x+W*.9,y+W*.9,W*.06));D.add(x+W*.08,y+W*.56,()=>treeAt(c,x+W*.08,y+W*.56,W*.05));
+   const an=(k,ax,ay,sz,sp,ph)=>{const m=Math.sin(t*sp+ph)*W*.05,px=ax+m,py=ay;D.add(px,py,()=>zAnimal(c,k,px,py,W*sz,Math.cos(t*sp+ph)>0?1:-1,t,ph))};
+   an('ele',x+W*.22,y+W*.3,.15,.25,0);an('gir',x+W*.75,y+W*.3,.13,.2,1);an('lion',x+W*.74,y+W*.76,.11,.3,2);D.run()}
+  break;
  case 'theme':if(W>=S*3.5){theme3d(c,x,y,W,S,t);break}lot(c,x,y,W,'#6dd056');c.strokeStyle='#e5484d';c.lineWidth=Math.max(1.5,W*.025);c.beginPath();
   for(let k=0;k<=30;k++){const px=x+W*(.1+k/30*.8),py=y+W*(.86-Math.abs(Math.sin(k/30*7))*.22);k?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();
   {const k=(t*.25)%1,px=x+W*(.1+k*.8),py=y+W*(.86-Math.abs(Math.sin(k*7))*.22);RR(c,px-W*.03,py-W*.03,W*.06,W*.04,2,'#3d8bfd')}
