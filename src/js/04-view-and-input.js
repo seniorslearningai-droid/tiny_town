@@ -18,7 +18,7 @@ const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H;
 ro.observe(wrap);
 let ZT=0,ZX=0,ZY=0;function zoomAt(f,mx,my){ZT=clamp(clamp((ZT||S)*f,S*.5,S*2),S0*.8,90);ZX=mx;ZY=my}
 function zoomStep(dt){if(!ZT)return;const r=ZT/S;if(Math.abs(r-1)<.003){zoomNow(ZT/S,ZX,ZY);ZT=0;return}zoomNow(Math.pow(r,Math.min(.5,dt/80)),ZX,ZY)}
-function zoomNow(f,mx,my){const ns=clamp(S*f,S0*.8,90);setG(viewM());const w=unP(mx,my),wx=w[0]/S,wy=w[1]/S;S=ns;setG(viewM());const p=P(wx*S,wy*S);ox+=mx-p[0];oy+=my-p[1]}
+let ZLAST=0;function zoomNow(f,mx,my){ZLAST=performance.now();const ns=clamp(S*f,S0*.8,90);setG(viewM());const w=unP(mx,my),wx=w[0]/S,wy=w[1]/S;S=ns;setG(viewM());const p=P(wx*S,wy*S);ox+=mx-p[0];oy+=my-p[1]}
 $('#zIn').onclick=()=>zoomAt(1.5625,W/2,H/2);$('#zOut').onclick=()=>zoomAt(.64,W/2,H/2);$('#zFit').onclick=fit;$('#rL').onclick=()=>rotateView(-1);$('#zFlat').onclick=toggleFlat;$('#rR').onclick=()=>rotateView(1);
 const tileAt=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;setG(viewM());
  for(let L=MAXE;L>=0;L--){const w=unP(mx,my+L*S*EHK*ZK),x=Math.floor(w[0]/S),y=Math.floor(w[1]/S),i=T(x,y);if(!L||i>=0&&elev[i]===L)return {x,y}}};
