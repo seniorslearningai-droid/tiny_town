@@ -88,7 +88,7 @@ $('#newBtn').onclick=()=>ask('Start a new city?',(st.name?`"${st.name}" is saved
 $('#restartBtn').onclick=()=>ask('Restart this city?','Everything you built will be cleared and your money reset to the start. You keep the same map.','Restart',()=>{
  const t0=ter.slice(),tr0=(st.origTree||tree).slice?Uint8Array.from(st.origTree||tree):tree.slice();const e0=elev.slice(),nm=st.name;fresh();st.name=nm;ter.set(t0);tree.set(tr0);elev.set(e0);hillsPrep();st.origTree=[...tr0];st.news=[];news('Back to the drawing board. Same valley, fresh start!');init();save();toast('City restarted.')});
 $('#undoBtn').onclick=()=>undo();
-function init(){undos=[];pre=null;$('#undoBtn').disabled=true;
+function init(){undos=[];pre=null;clearHint();$('#undoBtn').disabled=true;
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let w=0;for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const j=T(x+dx,y+dy);if(j>=0&&ter[j])w=Math.max(w,[1,1,.75,.55,.35,.18][Math.max(Math.abs(dx),Math.abs(dy))])}M.wnear[i]=ter[i]?0:w}
  M.crime.fill(0);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';setSpeed(st.speed);closeInspect();buildTools();dirty();advise()}
 migrate();

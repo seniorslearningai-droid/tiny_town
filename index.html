@@ -129,9 +129,14 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 .err{color:#d93b3b;font-weight:800;font-size:13px;margin:8px 0 0;min-height:1em}
 .ccur{margin:6px 0 0;font-size:15px}.csub{font-size:14px;margin:14px 0 0;color:var(--mute)}
 
+/* the advisor's map hint: what to do, with red and green matching the marks on the map */
+.hintbar{position:absolute;left:12px;right:64px;top:12px;background:rgba(20,26,34,.92);color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;line-height:1.35;display:flex;gap:10px;align-items:center;z-index:3}
+.hintbar[hidden]{display:none}.hintbar span{flex:1}.hintbar .hr{color:#ff7b7f}.hintbar .hg{color:#7ee07a}
+.ticker[hidden]{display:none}
+
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Save and load"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18d</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Save and load"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18e</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -154,6 +159,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
   <canvas id="map" aria-label="City map"></canvas>
   <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" class="sm">Fit</button><button id="zFlat" class="sm" title="Flat view: zoned buildings lie flat so you can see under them (F)">Flat</button><button id="rL" aria-label="Rotate view left" title="Rotate left (Q)">⟲</button><button id="rR" aria-label="Rotate view right" title="Rotate right (E)">⟳</button></div>
   <div class="inspect" id="inspect" hidden></div>
+  <div class="hintbar" id="hintBar" hidden role="status"><span id="hintTxt"></span><button type="button" class="advbtn" id="hintDone">Done</button></div>
   <div class="ticker" id="tickBox"><button type="button" class="advbtn" id="advBtn" title="Get help with this">💡 Advisor</button><span id="ticker">Draw a road, then zone some homes next to it.</span><button type="button" class="advbtn ghost" id="advMore">How to fix ›</button></div>
   <div id="cele" hidden></div><div id="toast" role="status"></div>
  </section>
@@ -830,11 +836,58 @@ const ADVHELP=[
 function goTile(i){if(i<0)return;S=Math.max(S,Math.min(40,S0*3.5));setG(viewM());const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);ox+=W/2-p[0];oy+=H/2-p[1]}
 function worst(f){let b=-1,bv=-1e9;for(let i=0;i<N;i++){const v=f(i);if(v!=null&&v>bv){bv=v;b=i}}return b}
 const nf=n=>Math.round(n).toLocaleString('en-US');
+/* ---------- map hints: "Show me on the map" marks what causes a problem in red and good spots for the fix in green,
+   picks the right tool and keeps a short instruction on screen. Green squares disappear as they are used. ---------- */
+let HINT=null;
+function showHint(h){HINT=h;$('#advH').hidden=true;if(h.tool)selectTool(h.tool);if(h.at>=0)goTile(h.at);$('#hintTxt').innerHTML=h.text;$('#hintBar').hidden=false;$('#tickBox').hidden=true} /* the hint bar stands in for the advisor bar, which would cover the marks */
+function clearHint(){HINT=null;$('#hintBar').hidden=true;$('#tickBox').hidden=false}
+$('#hintDone').onclick=clearHint;
+const emptyOK=i=>i>=0&&!kind[i]&&!ter[i]&&FLAT[i];
+const nearT=(i,r,f)=>{const x=i%COLS,y=(i/COLS)|0,o=[];for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const j=T(x+a,y+b);if(j>=0&&f(j))o.push(j)}return o};
+const tDist=(i,j)=>Math.hypot(i%COLS-j%COLS,((i/COLS)|0)-((j/COLS)|0));
+const RG='<b class="hr">Red</b>',GG='<b class="hg">green</b>';
+function smogHint(){const home=j=>kind[j]===3&&zt[j]===1&&lv[j]&&!aban[j],i=worst(j=>home(j)?M.pol[j]:null);if(i<0)return null;
+ const src=j=>kind[j]===3&&zt[j]===3&&lv[j]&&!aban[j]&&!tech[j]||kind[j]===5&&lv[j]&&(pz[j]===8&&!ETIER||pz[j]===10||pz[j]===11||pz[j]<=2)||kind[j]===1&&M.cong[j]>50;
+ const red=nearT(i,7,src).sort((a,b)=>tDist(a,i)-tDist(b,i)).slice(0,80);
+ const pick=(c,r)=>nearT(c,r,emptyOK).sort((a,b)=>(M.pol[b]-tDist(b,c)*4)-(M.pol[a]-tDist(a,c)*4)).slice(0,14);let green=pick(i,5);if(!green.length)green=pick(i,9);let at=i;
+ /* no room there: find the smokiest empty land beside homes anywhere in the city */
+ if(!green.length){let b=-1,bv=0;for(let j=0;j<N;j++){if(!emptyOK(j)||M.pol[j]<25)continue;const h=nearT(j,3,home).length;if(h<2)continue;const v=M.pol[j]*h;if(v>bv){bv=v;b=j}}if(b>=0){green=pick(b,4);at=b}}
+ let text=(red.length?RG+': what makes the smog here. ':'The smog drifts in from further away. ')+(green.length?'Paint <b>park zone</b> on the '+GG+' squares: parks clean the air around them.':'There is no empty land next to these homes: bulldoze some of the red squares, or paint parks nearby.');
+ if(at!==i&&green.length)text=RG+': what makes the smog. The land next to the smoggiest homes is full, so the '+GG+' squares are the smokiest free land beside other homes: paint <b>park zone</b> there.';
+ if(!ETIER)text+=` For good: build schools. At average schooling 35 (now ${Math.round(EDUAVG)}) power zones stop burning coal.`;
+ return {red,green,text,tool:green.length?'PK':null,at}}
+function trafficHint(){const j=worst(k=>kind[k]===1?M.cong[k]:null);if(j<0||M.cong[j]<50)return null;
+ const red=nearT(j,9,k=>kind[k]===1&&M.cong[k]>70),g=new Set;
+ for(const r of red){const x=r%COLS,y=(r/COLS)|0,ax=RAX[r],ds=ax===1?[[0,-1],[0,1]]:ax===2?[[-1,0],[1,0]]:[[0,-1],[0,1],[-1,0],[1,0]];for(const [a,b] of ds){const k=T(x+a,y+b);if(emptyOK(k))g.add(k)}}
+ const green=[...g].slice(0,60);
+ return {red,green,text:RG+' roads are jammed. '+(green.length?'Draw a <b>road</b> along the '+GG+' squares, right beside the busy one: the two join into a wide road that carries twice the cars.':'There is no room beside them for a second road: add roads on other routes, or a train station.'),tool:green.length?'road':'station',at:j}}
+const UZ={pw:['EZ',8,'power'],wa:['WZ',9,'water'],sw:['XZ',10,'sewage'],gb:['GZ',11,'garbage']};
+function utilHint(k){const [zk,port,name]=UZ[k],sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
+ const red=[];if(k==='pw'||k==='wa')for(let i=0;i<N&&red.length<120;i++)if(kind[i]===3&&lv[i]&&!aban[i]&&!(k==='pw'?pow[i]:wat[i]))red.push(i);
+ let green=[];if(need>0){const want=Math.max(9,need),seen=new Set,q=[];for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]===port){seen.add(i);q.push(i)}
+  /* grow the zone you already have; with none yet, start a new 3x3 next to a road, away from homes for smoky kinds */
+  if(!q.length){const smoky=k!=='wa';let best=-1,bv=-1e9;for(let y=0;y<ROWS-2;y++)for(let x=0;x<COLS-2;x++){let ok=true,rd=false;for(let b=0;b<3&&ok;b++)for(let a=0;a<3&&ok;a++)if(!emptyOK(T(x+a,y+b)))ok=false;if(!ok)continue;
+    for(let a=-1;a<=3&&!rd;a++)for(const b of [-1,3]){const t2=T(x+a,y+b),t3=T(x+b,y+a);if(t2>=0&&kind[t2]===1||t3>=0&&kind[t3]===1)rd=true}if(!rd)continue;
+    let hm=0;if(smoky)for(const j of nearT(T(x+1,y+1),6,j=>kind[j]===3&&zt[j]===1&&lv[j]))hm++;const v=-hm*3-Math.hypot(x-COLS/2,y-ROWS/2)*.05;if(v>bv){bv=v;best=T(x,y)}}
+   if(best>=0)for(let b=0;b<3;b++)for(let a=0;a<3;a++){const t2=best+b*COLS+a;green.push(t2);seen.add(t2);q.push(t2)}}
+  for(let h=0;h<q.length&&green.length<want;h++){const x=q[h]%COLS,y=(q[h]/COLS)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=T(x+a,y+b);if(j>=0&&!seen.has(j)&&emptyOK(j)){seen.add(j);q.push(j);green.push(j);if(green.length>=want)break}}}}
+ if(!red.length&&!green.length)return null;
+ let text='';if(red.length)text+=RG+`: buildings with no ${name}. `;
+ if(green.length)text+=`Paint <b>${Z[zk].n.toLowerCase()}</b> on the ${GG} squares (about ${need} more squares are needed).`+(k!=='wa'?' Keep it away from homes.':'');
+ else if(k==='pw')text+='You make enough power: draw <b>power lines</b> from a powered area to the red buildings.';else text+='They need to be joined to the rest of the city by road.';
+ return {red,green,text,tool:green.length?zk:k==='pw'?'pline':null,at:green[0]??red[0]??-1}}
+/* the best place for a police station, school or fire station: covers the most homes that need it */
+function serviceHint(k,need,what){const s=B[k].s,r=B[k].r||8,H=[];for(let j=0;j<N;j++)if(kind[j]===3&&lv[j]&&!aban[j]){const v=need(j);if(v>0)H.push([j%COLS+.5,((j/COLS)|0)+.5,v,j])}
+ if(!H.length)return null;let best=null,bv=0;for(let y=0;y<=ROWS-s;y++)for(let x=0;x<=COLS-s;x++){if(!fits(k,x,y))continue;const cx=x+s/2,cy=y+s/2;let v=0;for(const h of H){const d=Math.hypot(h[0]-cx,h[1]-cy);if(d<r)v+=h[2]*(1-d/r)}if(v>bv){bv=v;best=[x,y]}}
+ if(!best)return null;const green=[];for(let b=0;b<s;b++)for(let a=0;a<s;a++)green.push(T(best[0]+a,best[1]+b));
+ const red=H.filter(h=>Math.hypot(h[0]-best[0]-s/2,h[1]-best[1]-s/2)<r).sort((a,b)=>b[2]-a[2]).slice(0,120).map(h=>h[3]);
+ return {red,green,text:RG+`: ${what}. Build a <b>${B[k].n.toLowerCase()}</b> on the ${GG} spot (${fmt(B[k].cost)}): it covers the most of them.`,tool:k,at:green[0]}}
 function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLowerCase()+' ('+fmt(B[k].cost)+')',()=>{selectTool(k);$('#advH').hidden=true}]),go=(i,lab,ovk)=>{if(i>=0)A.push([lab,()=>{$('#advH').hidden=true;if(ovk)$('#ovl').querySelector(`[data-ov="${ovk}"]`)?.click();goTile(i);showInspect(i)}])};
  const home=i=>kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i];
  const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
   F.push(`Your city makes <b>${uN(sp)}</b> ${name} and uses <b>${uN(us)}</b>.`+(need?` A fully grown ${Z[zk].n.toLowerCase()} gives about ${uN(per)} per square, so paint about <b>${need}</b> more squares of it (${fmt(need*Z[zk].cost)}). Zones take a few years to grow fully.`:' You have enough right now, with a little to spare.'))},
-  ztool=(k,lab)=>A.push([lab,()=>{selectTool(k);$('#advH').hidden=true}]);
+  ztool=(k,lab)=>A.push([lab,()=>{selectTool(k);$('#advH').hidden=true}]),
+  hint=fn=>A.unshift(['📍 Show me on the map',()=>{const h=fn();if(h)showHint(h);else{$('#advH').hidden=true;toast('Nothing to point at right now.')}}]);
  /* smog first: its message also mentions power and schooling */
  if(/^Smog/.test(m)){const i=worst(j=>home(j)?M.pol[j]:null);if(i>=0){F.push(`The smoggiest homes have pollution <b>${Math.round(M.pol[i])}</b> out of 100.`);
   /* what is near those homes (within 5 squares) that dirties the air */
@@ -846,19 +899,19 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
   F.push(ETIER?'Your power zones run clean (solar or nuclear) because the city is educated.':`Your power zones burn <b>coal</b>. They switch to clean solar when average schooling reaches <b>35</b>; it is <b>${Math.round(EDUAVG)}</b> now.`);
   if(U.gbShort)F.push('Garbage is piling up, which makes the air dirtier <b>everywhere</b>. Paint more garbage zone.');
   {let hi=0;for(let j=0;j<N;j++)if(kind[j]===3&&zt[j]===3&&den[j]&&lv[j]&&!aban[j])hi++;if(hi)F.push(`The city has <b>${hi}</b> squares of heavy industry, the dirtiest kind.`)}
-  go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones');tool('school');if(U.gbShort)ztool('GZ','Paint a garbage zone')}
- else if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines')}
- else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone')}
- else if(/sewage|Pipes/i.test(m)){util('sw','sewage','XZ');ztool('XZ','Paint a sewage zone')}
- else if(/Garbage|Trash|litter/i.test(m)){util('gb','garbage','GZ');ztool('GZ','Paint a garbage zone')}
- else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('road','Add roads beside busy ones');tool('station','Build a train station')}
+  go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones');tool('school');if(U.gbShort)ztool('GZ','Paint a garbage zone');hint(smogHint)}
+ else if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines');hint(()=>utilHint('pw'))}
+ else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone');hint(()=>utilHint('wa'))}
+ else if(/sewage|Pipes/i.test(m)){util('sw','sewage','XZ');ztool('XZ','Paint a sewage zone');hint(()=>utilHint('sw'))}
+ else if(/Garbage|Trash|litter/i.test(m)){util('gb','garbage','GZ');ztool('GZ','Paint a garbage zone');hint(()=>utilHint('gb'))}
+ else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('road','Add roads beside busy ones');tool('station','Build a train station');hint(trafficHint)}
  else if(/abandoned/.test(m)){const i=worst(j=>aban[j]?1+M.crime[j]:null);F.push(`<b>${stats.abN}</b> buildings stand empty. Click one with Look to see why people left.`);go(i,'Show an empty building')}
  else if(/in the red/.test(m)){F.push(`Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${TOK}%</b> with your services.`+(st.tax<TOK?' You can raise taxes a little without people leaving.':' Raising taxes further will make people leave, so cut costs or add services first.'));
   A.push(['Raise tax by 1%',()=>{st.tax=Math.min(20,st.tax+1);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';taxHint();openAdvice()}])}
- else if(/Fire!/.test(m)){const i=worst(j=>fire[j]?1:null);go(i,'Show the fire');tool('firest')}
- else if(/schools|educated/.test(m)){const i=worst(j=>home(j)?100-M.edu[j]:null);if(i>=0)F.push(`The least-schooled homes have education <b>${Math.round(M.edu[i])}</b> out of 100.`);go(i,'Show where schools are needed','edu');tool('school');tool('library')}
- else if(/Crime/.test(m)){const i=worst(j=>home(j)?M.crime[j]:null);if(i>=0)F.push(`Average crime is <b>${Math.round(stats.crime)}</b>; the worst homes have <b>${Math.round(M.crime[i])}</b>.`);go(i,'Show the worst area','crime');tool('police')}
- else if(/Graffiti/.test(m)){const i=worst(j=>graf[j]?1:null);go(i,'Show graffiti');tool('police')}
+ else if(/Fire!/.test(m)){const i=worst(j=>fire[j]?1:null);go(i,'Show the fire');tool('firest');hint(()=>serviceHint('firest',j=>fire[j]?300:Math.max(0,40-M.fire[j]),'burning or poorly protected buildings'))}
+ else if(/schools|educated/.test(m)){const i=worst(j=>home(j)?100-M.edu[j]:null);if(i>=0)F.push(`The least-schooled homes have education <b>${Math.round(M.edu[i])}</b> out of 100.`);go(i,'Show where schools are needed','edu');tool('school');tool('library');hint(()=>serviceHint('school',j=>zt[j]===1?Math.max(0,60-M.edu[j]):0,'homes with little schooling'))}
+ else if(/Crime/.test(m)){const i=worst(j=>home(j)?M.crime[j]:null);if(i>=0)F.push(`Average crime is <b>${Math.round(stats.crime)}</b>; the worst homes have <b>${Math.round(M.crime[i])}</b>.`);go(i,'Show the worst area','crime');tool('police');hint(()=>serviceHint('police',j=>Math.max(0,M.crime[j]-15),'the worst crime'))}
+ else if(/Graffiti/.test(m)){const i=worst(j=>graf[j]?1:null);go(i,'Show graffiti');tool('police');hint(()=>serviceHint('police',j=>graf[j]?60:Math.max(0,M.crime[j]-25),'graffiti and crime'))}
  else if(/Protestors/.test(m)){const i=worst(j=>home(j)?100-M.hap[j]:null);go(i,'Show the unhappiest homes')}
 
  else if(/families/.test(m)){tool('PK','Paint park zones');tool('school')}
@@ -4782,6 +4835,10 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear
    atT(c,T(x,y));c.globalAlpha=.75;spr(c,()=>bld(c,tool,x*S,y*S,S,t));c.globalAlpha=1;c.strokeStyle=ok?'#fff':'#e5484d';c.strokeRect(x*S,y*S,s*S,s*S)}
   else if(tool==='highway'&&!drag){for(const i of hwPath(hover,hover)){if(i<0)continue;atT(c,i);c.fillStyle='rgba(60,60,72,.35)';c.fillRect((i%COLS)*S,((i/COLS)|0)*S,S,S);c.strokeStyle=lineCost(i)<0?'#e5484d':'#fff';c.lineWidth=1.5;c.strokeRect((i%COLS)*S+1,((i/COLS)|0)*S+1,S-2,S-2)}} /* a highway is two squares wide */
   else if(tool!=='inspect'||!drag){atT(c,T(hover.x,hover.y));c.strokeStyle=tool==='bulldoze'?'#e5484d':'#fff';c.strokeRect(hover.x*S,hover.y*S,S,S)}}
+ if(HINT){const pl=.5+.5*Math.sin(t*4);c.lineWidth=2;let left=0;
+  for(const i of HINT.red){atT(c,i);const px=(i%COLS)*S,py=((i/COLS)|0)*S;c.fillStyle=`rgba(229,72,77,${.15+.2*pl})`;c.fillRect(px,py,S,S);c.strokeStyle='#e5484d';c.strokeRect(px+1,py+1,S-2,S-2)}
+  for(const i of HINT.green){if(!emptyOK(i))continue;left++;atT(c,i);const px=(i%COLS)*S,py=((i/COLS)|0)*S;c.fillStyle=`rgba(40,240,110,${.45+.3*pl})`;c.fillRect(px,py,S,S);c.strokeStyle='#fff';c.strokeRect(px+1,py+1,S-2,S-2)}
+  if(HINT.green.length&&!left){clearHint();toast('Nice work!')}} /* every green square used: the hint is done */
  setG(VG);setM(c,GM);if(insp>=0)inspPic(c);
  if(insp>=0){const a=kind[insp]===3?anc[insp]:insp,w=kind[insp]===3?lw[a]:1,h=kind[insp]===3?lh[a]:1;atT(c,a);c.strokeStyle='#ff6b4a';c.lineWidth=3;c.strokeRect((a%COLS)*S,((a/COLS)|0)*S,S*w,S*h)}
  requestAnimationFrame(frame)}
@@ -4923,7 +4980,7 @@ $('#newBtn').onclick=()=>ask('Start a new city?',(st.name?`"${st.name}" is saved
 $('#restartBtn').onclick=()=>ask('Restart this city?','Everything you built will be cleared and your money reset to the start. You keep the same map.','Restart',()=>{
  const t0=ter.slice(),tr0=(st.origTree||tree).slice?Uint8Array.from(st.origTree||tree):tree.slice();const e0=elev.slice(),nm=st.name;fresh();st.name=nm;ter.set(t0);tree.set(tr0);elev.set(e0);hillsPrep();st.origTree=[...tr0];st.news=[];news('Back to the drawing board. Same valley, fresh start!');init();save();toast('City restarted.')});
 $('#undoBtn').onclick=()=>undo();
-function init(){undos=[];pre=null;$('#undoBtn').disabled=true;
+function init(){undos=[];pre=null;clearHint();$('#undoBtn').disabled=true;
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let w=0;for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const j=T(x+dx,y+dy);if(j>=0&&ter[j])w=Math.max(w,[1,1,.75,.55,.35,.18][Math.max(Math.abs(dx),Math.abs(dy))])}M.wnear[i]=ter[i]?0:w}
  M.crime.fill(0);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';setSpeed(st.speed);closeInspect();buildTools();dirty();advise()}
 migrate();

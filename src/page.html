@@ -7,7 +7,7 @@
 /*@STYLE@*/
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Save and load"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18d</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Save and load"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18e</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -30,6 +30,7 @@
   <canvas id="map" aria-label="City map"></canvas>
   <div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" class="sm">Fit</button><button id="zFlat" class="sm" title="Flat view: zoned buildings lie flat so you can see under them (F)">Flat</button><button id="rL" aria-label="Rotate view left" title="Rotate left (Q)">⟲</button><button id="rR" aria-label="Rotate view right" title="Rotate right (E)">⟳</button></div>
   <div class="inspect" id="inspect" hidden></div>
+  <div class="hintbar" id="hintBar" hidden role="status"><span id="hintTxt"></span><button type="button" class="advbtn" id="hintDone">Done</button></div>
   <div class="ticker" id="tickBox"><button type="button" class="advbtn" id="advBtn" title="Get help with this">💡 Advisor</button><span id="ticker">Draw a road, then zone some homes next to it.</span><button type="button" class="advbtn ghost" id="advMore">How to fix ›</button></div>
   <div id="cele" hidden></div><div id="toast" role="status"></div>
  </section>

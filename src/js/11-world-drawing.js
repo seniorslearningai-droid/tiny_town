@@ -238,6 +238,10 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear
    atT(c,T(x,y));c.globalAlpha=.75;spr(c,()=>bld(c,tool,x*S,y*S,S,t));c.globalAlpha=1;c.strokeStyle=ok?'#fff':'#e5484d';c.strokeRect(x*S,y*S,s*S,s*S)}
   else if(tool==='highway'&&!drag){for(const i of hwPath(hover,hover)){if(i<0)continue;atT(c,i);c.fillStyle='rgba(60,60,72,.35)';c.fillRect((i%COLS)*S,((i/COLS)|0)*S,S,S);c.strokeStyle=lineCost(i)<0?'#e5484d':'#fff';c.lineWidth=1.5;c.strokeRect((i%COLS)*S+1,((i/COLS)|0)*S+1,S-2,S-2)}} /* a highway is two squares wide */
   else if(tool!=='inspect'||!drag){atT(c,T(hover.x,hover.y));c.strokeStyle=tool==='bulldoze'?'#e5484d':'#fff';c.strokeRect(hover.x*S,hover.y*S,S,S)}}
+ if(HINT){const pl=.5+.5*Math.sin(t*4);c.lineWidth=2;let left=0;
+  for(const i of HINT.red){atT(c,i);const px=(i%COLS)*S,py=((i/COLS)|0)*S;c.fillStyle=`rgba(229,72,77,${.15+.2*pl})`;c.fillRect(px,py,S,S);c.strokeStyle='#e5484d';c.strokeRect(px+1,py+1,S-2,S-2)}
+  for(const i of HINT.green){if(!emptyOK(i))continue;left++;atT(c,i);const px=(i%COLS)*S,py=((i/COLS)|0)*S;c.fillStyle=`rgba(40,240,110,${.45+.3*pl})`;c.fillRect(px,py,S,S);c.strokeStyle='#fff';c.strokeRect(px+1,py+1,S-2,S-2)}
+  if(HINT.green.length&&!left){clearHint();toast('Nice work!')}} /* every green square used: the hint is done */
  setG(VG);setM(c,GM);if(insp>=0)inspPic(c);
  if(insp>=0){const a=kind[insp]===3?anc[insp]:insp,w=kind[insp]===3?lw[a]:1,h=kind[insp]===3?lh[a]:1;atT(c,a);c.strokeStyle='#ff6b4a';c.lineWidth=3;c.strokeRect((a%COLS)*S,((a/COLS)|0)*S,S*w,S*h)}
  requestAnimationFrame(frame)}
