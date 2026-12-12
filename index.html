@@ -150,7 +150,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19c</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19d</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -476,19 +476,28 @@ function roughShore(){const R=Math.random,wv=[0,1,2,3].map(()=>{const a=R()*6.28
  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let v=0;for(const [fx,fy,ph] of wv)v+=Math.sin(x*fx+y*fy+ph);nz[i]=v/2;if(RV[i])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const j=T(x+a,y+b);if(j>=0)nearR[j]=1}}
  for(let pass=0;pass<2;pass++){const nt=ter.slice();for(let i=0;i<N;i++){if(nearR[i])continue;const x=i%COLS,y=(i/COLS)|0;let c=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const j=T(x+a,y+b);c+=j<0?ter[i]:ter[j]}
   if(c>0&&c<9)nt[i]=c+nz[i]*1.7+(R()-.5)*.9>4.5?1:0}ter.set(nt)}fixWater(ter,null,COLS,ROWS)}
-function waterTo(p){const R=Math.random,tN=Math.round(N*p);
- const wv=[0,1,2,3].map(()=>{const a=R()*6.283,f=.18+R()*.35;return [Math.cos(a)*f,Math.sin(a)*f,R()*6.283]}),NZ=new Float32Array(N);
- for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let v=0;for(const [fx,fy,ph] of wv)v+=Math.sin(x*fx+y*fy+ph);NZ[i]=v}for(let pass=0;pass<3;pass++){let n=0;for(let i=0;i<N;i++)n+=ter[i];if(Math.abs(n-tN)<N*.005)break;
- /* rising water floods the lowest ground: past 5 squares from the shore only the height of the land (and a smooth random pattern of dips) counts,
-    so the land left over is hills and rises, not even strips between two shores.
-    distance to the nearest water (or land), counting diagonal steps as 1.41, in two sweeps over the map: round shores, not diamonds.
-    Growing, the distance to river water is kept apart, so a river widens evenly along both banks */
- const grow=n<tN,D2=Math.SQRT2,dist=src=>{const d=new Float32Array(N).fill(1e9);for(let i=0;i<N;i++)if(src(i))d[i]=0;const at=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS?1e9:d[y*COLS+x];
+function waterTo(p){const R=Math.random,tN=Math.round(N*p),D2=Math.SQRT2;
+ /* smooth random patterns over the map, values about -4..4 */
+ const wave=()=>{const wv=[0,1,2,3].map(()=>{const a=R()*6.283,f=.18+R()*.35;return [Math.cos(a)*f,Math.sin(a)*f,R()*6.283]}),z=new Float32Array(N);
+  for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let v=0;for(const [fx,fy,ph] of wv)v+=Math.sin(x*fx+y*fy+ph);z[i]=v}return z},NZ=wave(),NL=wave(),NB=wave(),u=v=>clamp((v+4)/8,0,1);
+ /* distance to the nearest square of a kind, counting diagonal steps as 1.41, in two sweeps over the map: round shores, not diamonds */
+ const dist=src=>{const d=new Float32Array(N).fill(1e9);for(let i=0;i<N;i++)if(src(i))d[i]=0;const at=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS?1e9:d[y*COLS+x];
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const i=y*COLS+x;d[i]=Math.min(d[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+D2,at(x+1,y-1)+D2)}
   for(let y=ROWS-1;y>=0;y--)for(let x=COLS-1;x>=0;x--){const i=y*COLS+x;d[i]=Math.min(d[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+D2,at(x-1,y+1)+D2)}return d};
- const d=grow?dist(i=>ter[i]&&!RV[i]):dist(i=>!ter[i]),dR=grow?dist(i=>RV[i]):null;
+ /* lakes (water off the map edge and away from the river) stay lakes when the water rises: a lake grows a little, by a random amount from place
+    to place, and the sea and the river stop short of it, so a band of land 3 to 8 squares wide (also changing from place to place) stays around it */
+ let lakeD=null,seaD=null;{let n=0;for(let i=0;i<N;i++)n+=ter[i];if(n<tN){const lk=new Uint8Array(N),seen=new Uint8Array(N);
+  for(let i=0;i<N;i++)if(ter[i]&&!seen[i]){const q=[i],part=[];let open=false;seen[i]=1;while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;part.push(j);if(RV[j]||x<2||y<2||x>=COLS-2||y>=ROWS-2)open=true;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=T(x+a,y+b);if(k>=0&&ter[k]&&!seen[k]){seen[k]=1;q.push(k)}}}if(!open)for(const j of part)lk[j]=1}
+  lakeD=dist(i=>lk[i]);seaD=dist(i=>ter[i]&&!lk[i])}}
+ const lakeOK=(i,pass)=>{if(!lakeD||lakeD[i]>=1e9||pass>1)return true; /* the last round may use the land kept around lakes, if the valley still needs water */
+  const reach=1+u(NL[i])*6,band=3.5+u(NB[i])*4.5,x=i%COLS,y=(i/COLS)|0;return lakeD[i]<seaD[i]?lakeD[i]<=reach&&x>=3&&y>=3&&x<COLS-3&&y<ROWS-3:lakeD[i]>=reach+band};
+ for(let pass=0;pass<3;pass++){let n=0;for(let i=0;i<N;i++)n+=ter[i];if(Math.abs(n-tN)<N*.005)break;
+ /* rising water floods the lowest ground: past 5 squares from the shore only the height of the land (and a smooth random pattern of dips) counts,
+    so the land left over is hills and rises, not even strips between two shores. The distance to river water is kept apart, so a river widens evenly along both banks */
+ const grow=n<tN,d=grow?dist(i=>ter[i]&&!RV[i]):dist(i=>!ter[i]),dR=grow?dist(i=>RV[i]):null;
  const L=[];for(let i=0;i<N;i++)if(grow?!ter[i]:ter[i])L.push([grow?Math.min(Math.min(d[i],5)+HF[i]*4+NZ[i]*1.6+R()*1.2,dR[i]*1.15+HF[i]*1.5+R()*.12):RV[i]?d[i]+R()*.1:d[i]+NZ[i]*.8+R()*.9,i]);L.sort((a,b)=>a[0]-b[0]);
- for(let k=0;k<Math.abs(n-tN)&&k<L.length;k++){const i=L[k][1];ter[i]=grow?1:0;if(grow&&dR[i]<d[i])RV[i]=1}
+ for(let k=0,m=0;m<Math.abs(n-tN)&&k<L.length;k++){const i=L[k][1];if(grow&&!lakeOK(i,pass))continue;ter[i]=grow?1:0;m++;if(grow&&dR[i]<d[i])RV[i]=1}
  /* no thin walls: land 1 or 2 squares wide with water on both sides goes under */
  if(grow)for(let rep=0;rep<2;rep++){const thin=[];for(let i=0;i<N;i++){if(ter[i])continue;const x=i%COLS,y=(i/COLS)|0;
   for(const [a,b] of [[1,0],[0,1],[1,1],[1,-1]]){let r=1,ok=true;for(const s of [1,-1]){let k=1;for(;k<=2;k++){const j=T(x+a*s*k,y+b*s*k);if(j<0){ok=false;break}if(ter[j])break;r++}if(k>2)ok=false}if(ok&&r<=2){thin.push(i);break}}}
