@@ -151,10 +151,10 @@ function calcVIS(){for(let i=0;i<N;i++){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5
    Planes and fires still move on top. Zoomed in, the city is drawn live as before. */
 let WV=0,UV=0;const WC={cv:null,key:'',dx:0,dy:0,at:0,wv:-1,uv:-1},WCMAX=16;
 function wcDrop(){if(WC.cv){WC.cv.width=WC.cv.height=0;WC.cv=null}WC.key=''}
-function worldCache(c,t,now){if(!(S<=WCMAX&&ANG===ANGT&&!FLATV&&W>0)){wcDrop();return false}
+function worldCache(c,t,now){if(!(S<=WCMAX&&ANG===ANGT&&W>0)){wcDrop();return false}
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [a,b] of [[0,0],[COLS*S,0],[0,ROWS*S],[COLS*S,ROWS*S]]){const p=P(a,b);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
  x0-=S*4;x1+=S*4;y0-=S*18;y1+=S*4;const bw=Math.ceil(x1-x0),bh=Math.ceil(y1-y0);if(bw*DPR>8192||bh*DPR>8192||bw*bh*DPR*DPR>16e6){wcDrop();return false} /* keep the picture under about 64 MB */
- const key=[S,ANG,NIGHT,DPR,bw,bh].join();
+ const key=[S,ANG,NIGHT,DPR,bw,bh,FLATV].join() /* flat view is cached too, so it stays fast zoomed out */;
  if(key!==WC.key||WC.uv!==UV||WC.wv!==WV&&now-WC.at>400){if(!WC.cv)WC.cv=document.createElement('canvas');const cc=WC.cv,cw=Math.ceil(bw*DPR),ch=Math.ceil(bh*DPR);if(cc.width!==cw||cc.height!==ch){cc.width=cw;cc.height=ch}const g=cc.getContext('2d');
   const sv=[ox,oy,W,H];ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());try{drawWorld(g,t);nightShade(g)}finally{[ox,oy,W,H]=sv;setG(viewM())}
   WC.key=key;WC.uv=UV;WC.wv=WV;WC.at=now;WC.dx=x0-ox;WC.dy=y0-oy}

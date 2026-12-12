@@ -94,10 +94,10 @@ const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and
  bulldoze:{n:'Bulldozer',cost:10,d:'Shortcut: B. Drag a square to clear roads, trees and buildings and remove every kind of zone (homes, shops, industry, parks, seaports and airports). Land must be cleared before it can be zoned again.'},
  avenue:{n:'Avenue',cost:60,un:800,d:'A four-lane road that carries twice as many cars as a normal road. Drag over an existing road to widen it ($35 a tile). To cross water, build a bridge first, then widen it ($100 a tile).'},
  highway:{n:'Highway',cost:120,un:1500,d:'Two squares wide, with a barrier down the middle. Carries ten times the cars of a road, and nearby roads send their traffic onto it. Drag to build ($120 a square, $400 over water). Dragging over a road upgrades it.'},
- road:{n:'Road',cost:25,d:'Zones only grow within 5 tiles of a road. Too few roads cause traffic jams. Roads stop at water: use the Bridge tool to cross. Drag to plan a route; it is built when you let go. Esc cancels.'},
+ road:{n:'Road',cost:25,d:'Zones only grow within 5 tiles of a road. Too few roads cause traffic jams. Drag across water and it becomes a bridge automatically ($150 a tile over water). Drag to plan a route; it is built when you let go. Esc cancels.'},
  bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
  rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take lots of cars off the roads: up to 85% of trips near each station, more on longer lines. Over water it becomes a rail bridge ($200). It can cross streets and avenues (a level crossing), but not highways. Drag to plan, let go to build.'}};
-const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bridge','avenue','highway','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ']],['Civic',['police','firest','clinic','school','library','museum','UZ']],
+const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','avenue','highway','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ']],['Civic',['police','firest','clinic','school','library','museum','UZ']],
  ['Fun',['PK','CZ','SZ','ZZ','TZ']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;

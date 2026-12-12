@@ -225,7 +225,6 @@ function lineCost0(i){if(i<0)return -1;
  if(tool==='highway'){if(kind[i]===1)return den[i]===2?0:xr[i]?300:80;if(kind[i]===2)return ter[i]?-1:300;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?400:120}
  if(tool==='pline')return pline[i]||(kind[i]&&kind[i]!==1)?-1:(ter[i]?40:15);
  if(tool==='avenue'){if(kind[i]===1)return den[i]?0:ter[i]?100:35;if(kind[i]===2&&!ter[i])return 60;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;return ter[i]?-1:60}
- if(tool==='road'&&ter[i]&&kind[i]!==1)return -1;
  if(tool==='rail'&&kind[i]===1)return ter[i]?-1:xr[i]?0:den[i]===2?MISC.rail.cost*4:MISC.rail.cost;
  if((tool==='road'||tool==='bridge')&&kind[i]===2&&!ter[i])return MISC.road.cost;
  const k=tool==='road'||tool==='bridge'?1:2;if(kind[i]===k)return 0;if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return -1;
@@ -239,7 +238,7 @@ function linePath(a,b){const cl=p=>({x:clamp(p.x,0,COLS-1),y:clamp(p.y,0,ROWS-1)
  for(const leg of xf?['x','y']:['y','x'])if(leg==='x')while(x!==b.x){x+=Math.sign(b.x-x);out.push(T(x,y))}else while(y!==b.y){y+=Math.sign(b.y-y);out.push(T(x,y))}
  return out}
 function buildLine(a,b){const path=pathFor(a,b);let cost=0;
- if((tool==='road'||tool==='avenue')&&path.some(i=>i>=0&&ter[i]&&kind[i]!==1))toast(tool==='road'?'Roads stop at water. Use the Bridge tool to cross ($150 a tile).':'Avenues stop at water. Build a bridge first, then widen it.');for(const i of path){const c=lineCost(i);if(c>0)cost+=c}
+ if(tool==='avenue'&&path.some(i=>i>=0&&ter[i]&&kind[i]!==1))toast('Avenues stop at water. Drag a road across first (it becomes a bridge), then widen it.');for(const i of path){const c=lineCost(i);if(c>0)cost+=c}
 
  if(!cost)return;if(st.money<cost){toast(`Not enough money! This costs ${fmt(cost)}.`);return}
  for(const i of path)if(lineCost(i)>0)paint(i)}
@@ -249,7 +248,7 @@ function paint(i){
  if(tool==='avenue'||tool==='highway'){const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;if(kind[i]===2){kind[i]=1;xr[i]=1}else if(kind[i]!==1){clearTile(i);kind[i]=1;zt[i]=0;lv[i]=0;age[i]=0}den[i]=tool==='highway'?2:1;dirty();return}
  if(tool==='rail'&&kind[i]===1&&!ter[i]){if(xr[i])return;const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;xr[i]=1;dirty();return}
  if((tool==='road'||tool==='bridge')&&kind[i]===2&&!ter[i]){const c=lineCost(i);if(c<=0||!can(c))return;st.money-=c;kind[i]=1;xr[i]=1;den[i]=0;dirty();return}
- if(tool==='road'||tool==='bridge'||tool==='rail'){const k=tool==='rail'?2:1;if(kind[i]===k)return;if(tool==='road'&&ter[i])return;
+ if(tool==='road'||tool==='bridge'||tool==='rail'){const k=tool==='rail'?2:1;if(kind[i]===k)return;
   if(kind[i]===4||(kind[i]===3&&lv[i])||(kind[i]&&kind[i]!==3&&kind[i]!==6))return;
   const c=ter[i]?(k===1?150:200):k===1?MISC.road.cost:MISC[tool].cost;if(!can(c))return;st.money-=c;clearTile(i);kind[i]=k;zt[i]=0;lv[i]=0;age[i]=0;den[i]=0;dirty()}
  else if(tool==='bulldoze'){
