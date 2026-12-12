@@ -17,6 +17,14 @@ function stamp(m,cx,cy,r,v){
 // a softer spread: strongest at the centre, fading gently far beyond the main circle
 function stampSoft(m,cx,cy,r,v){const R=r*1.8,s2=r*.7;for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){const i=T(x,y);if(i<0)continue;
   const ex=x+.5-cx,ey=y+.5-cy,d=Math.sqrt(ex*ex+ey*ey);if(d<=R)m[i]+=v*1.15/(1+(d/s2)*(d/s2))*(1-Math.max(0,d-r)/(R-r)*.5)}}
+function stTrk(b){const R=(x,y)=>{const i=T(x,y);return i>=0&&isRail(i)};
+ const W2=R(b.x-1,b.y)&&R(b.x-1,b.y+1),E2=R(b.x+2,b.y)&&R(b.x+2,b.y+1),N2=R(b.x,b.y-1)&&R(b.x+1,b.y-1),S2=R(b.x,b.y+2)&&R(b.x+1,b.y+2);
+ /* a railway meeting one end of a row or column runs straight through; one running past a whole side gets a parallel platform track on that side */
+ for(const r of [1,0])if(!W2&&R(b.x-1,b.y+r)||!E2&&R(b.x+2,b.y+r))return {ax:'h',r};for(const r of [0,1])if(!N2&&R(b.x+r,b.y-1)||!S2&&R(b.x+r,b.y+2))return {ax:'v',r};
+ if(N2)return {ax:'h',r:0};if(S2)return {ax:'h',r:1};if(W2)return {ax:'v',r:0};if(E2)return {ax:'v',r:1};
+ return {ax:'h',r:1}}
+/* a railway square joins up to a station only where it meets the station's track end on */
+function stLink(j,xx,yy){const b=blds[bid[j]];if(!b||b.t!=='station')return false;const k=stTrk(b);return k.ax==='h'?yy===b.y+k.r&&(xx===b.x-1||xx===b.x+2):xx===b.x+k.r&&(yy===b.y-1||yy===b.y+2)}
 function isRail(i){return kind[i]===2||kind[i]===1&&xr[i]===1}
 /* share of car trips a station takes off the roads (0.5 to 0.85): longer lines carry people farther, so more of them leave the car at home */
 /* a bigger network reaches further: 65 squares with two stations, +25% for each extra connected station, up to three times */

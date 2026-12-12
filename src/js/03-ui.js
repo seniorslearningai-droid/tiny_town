@@ -322,13 +322,12 @@ function fits(t,x,y){const s=B[t].s;
  for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}
  const touches=f=>{for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&f(i))return true}return false};
  if(t==='seaport')return touches(i=>ter[i]===1);
- if(t==='station'){let r=false;for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&isRail(i))r=true}return r}
- return true}
+  return true}
 function place(t,x,y){const d=B[t];
  if(!fits(t,x,y)){toast(steepAt(t,x,y)?'Too steep here: buildings need flat ground.':!fitsIgnoringRail(t,x,y)?'No room here.':t==='station'?'Stations go right next to a railway.':t==='seaport'?'Seaports must touch the water.':'No room here.');return}
  if(!can(d.cost))return;st.money-=d.cost;const id=blds.length,pk=kind[T(x,y)]===6?1:0;blds.push({t,x,y,s:d.s,born:st.month,pk});
  for(let dy=0;dy<d.s;dy++)for(let dx=0;dx<d.s;dx++){const i=T(x+dx,y+dy);if(kind[i]===3)breakLot(i);zt[i]=0;den[i]=0;lv[i]=0;kind[i]=4;bid[i]=id;tree[i]=0;age[i]=0;pline[i]=0}
- if(!st.seen[t]){st.seen[t]=1;news(`Ribbon cut on the first ${d.n.toLowerCase()}!`)}dirty()}
+ if(!st.seen[t]){st.seen[t]=1;news(`Ribbon cut on the first ${d.n.toLowerCase()}!`)}dirty();if(t==='station'){const b=blds[id];if(!b.comps||!b.comps.size)toast('Station built. Draw a railway into either end of its track to connect it.')}}
 function fitsIgnoringRail(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}return true}
 function steepAt(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i>=0&&!ter[i]&&!FLAT[i])return true}return false}
 function removeB(id){const b=blds[id];if(!b)return;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);kind[i]=b.pk?6:0;bid[i]=-1;age[i]=0}blds[id]=null;dirty()}

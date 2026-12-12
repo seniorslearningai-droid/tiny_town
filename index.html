@@ -121,7 +121,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 @keyframes mflash{50%{opacity:.25}}
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.17d</small></div>
+ <div class="brand"><h1>Tinytown</h1><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.17e</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -237,7 +237,7 @@ const B={
  stadium:{n:'Stadium',s:4,cost:10000,up:40,tour:80,r:12,fx:{fun:60,ugly:10},use:15,un:1500,d:'Game days bring fans and tourists. Loud crowds nearby.'},
  seaport:{n:'Seaport',s:3,cost:8000,up:35,r:5,fx:{pol:25,ugly:30},jobs:40,un:800,d:'Build it on the shore. Ships bring trade: lots of industry demand and jobs. Noisy and a bit dirty.'},
  airport:{n:'Airport',s:4,cost:15000,up:60,r:6,fx:{pol:30,ugly:35},jobs:60,use:20,un:1500,d:'Planes bring visitors and business: boosts shops and industry. Loud, so keep it away from homes.'},
- station:{n:'Train station',s:2,cost:1500,up:20,un:800,d:'Put it next to a railway. Two connected stations take up to 95% of car trips off nearby roads (more on longer lines); the effect is strong for dozens of squares around the station, and every extra station on the line makes each one stronger and reach further and boost business and land value.'},
+ station:{n:'Train station',s:2,cost:1500,up:20,un:800,d:'Build it anywhere, then run a railway into it (or build it beside one): its track lines up with the railway. Two connected stations take up to 95% of car trips off nearby roads (more on longer lines); the effect is strong for dozens of squares around the station, and every extra station on the line makes each one stronger and reach further and boost business and land value.'},
 };
 // prices: buildings cost 2.5x their listed base and upkeep doubles (earnings stay as listed)
 for(const k in B){B[k].cost=Math.round(B[k].cost*2.5/50)*50;if(B[k].up>0)B[k].up*=2;if(B[k].pw)B[k].pw*=4;if(B[k].wa)B[k].wa*=2}
@@ -457,6 +457,14 @@ function stamp(m,cx,cy,r,v){
 // a softer spread: strongest at the centre, fading gently far beyond the main circle
 function stampSoft(m,cx,cy,r,v){const R=r*1.8,s2=r*.7;for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){const i=T(x,y);if(i<0)continue;
   const ex=x+.5-cx,ey=y+.5-cy,d=Math.sqrt(ex*ex+ey*ey);if(d<=R)m[i]+=v*1.15/(1+(d/s2)*(d/s2))*(1-Math.max(0,d-r)/(R-r)*.5)}}
+function stTrk(b){const R=(x,y)=>{const i=T(x,y);return i>=0&&isRail(i)};
+ const W2=R(b.x-1,b.y)&&R(b.x-1,b.y+1),E2=R(b.x+2,b.y)&&R(b.x+2,b.y+1),N2=R(b.x,b.y-1)&&R(b.x+1,b.y-1),S2=R(b.x,b.y+2)&&R(b.x+1,b.y+2);
+ /* a railway meeting one end of a row or column runs straight through; one running past a whole side gets a parallel platform track on that side */
+ for(const r of [1,0])if(!W2&&R(b.x-1,b.y+r)||!E2&&R(b.x+2,b.y+r))return {ax:'h',r};for(const r of [0,1])if(!N2&&R(b.x+r,b.y-1)||!S2&&R(b.x+r,b.y+2))return {ax:'v',r};
+ if(N2)return {ax:'h',r:0};if(S2)return {ax:'h',r:1};if(W2)return {ax:'v',r:0};if(E2)return {ax:'v',r:1};
+ return {ax:'h',r:1}}
+/* a railway square joins up to a station only where it meets the station's track end on */
+function stLink(j,xx,yy){const b=blds[bid[j]];if(!b||b.t!=='station')return false;const k=stTrk(b);return k.ax==='h'?yy===b.y+k.r&&(xx===b.x-1||xx===b.x+2):xx===b.x+k.r&&(yy===b.y-1||yy===b.y+2)}
 function isRail(i){return kind[i]===2||kind[i]===1&&xr[i]===1}
 /* share of car trips a station takes off the roads (0.5 to 0.85): longer lines carry people farther, so more of them leave the car at home */
 /* a bigger network reaches further: 65 squares with two stations, +25% for each extra connected station, up to three times */
@@ -1036,13 +1044,12 @@ function fits(t,x,y){const s=B[t].s;
  for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}
  const touches=f=>{for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&f(i))return true}return false};
  if(t==='seaport')return touches(i=>ter[i]===1);
- if(t==='station'){let r=false;for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&isRail(i))r=true}return r}
- return true}
+  return true}
 function place(t,x,y){const d=B[t];
  if(!fits(t,x,y)){toast(steepAt(t,x,y)?'Too steep here: buildings need flat ground.':!fitsIgnoringRail(t,x,y)?'No room here.':t==='station'?'Stations go right next to a railway.':t==='seaport'?'Seaports must touch the water.':'No room here.');return}
  if(!can(d.cost))return;st.money-=d.cost;const id=blds.length,pk=kind[T(x,y)]===6?1:0;blds.push({t,x,y,s:d.s,born:st.month,pk});
  for(let dy=0;dy<d.s;dy++)for(let dx=0;dx<d.s;dx++){const i=T(x+dx,y+dy);if(kind[i]===3)breakLot(i);zt[i]=0;den[i]=0;lv[i]=0;kind[i]=4;bid[i]=id;tree[i]=0;age[i]=0;pline[i]=0}
- if(!st.seen[t]){st.seen[t]=1;news(`Ribbon cut on the first ${d.n.toLowerCase()}!`)}dirty()}
+ if(!st.seen[t]){st.seen[t]=1;news(`Ribbon cut on the first ${d.n.toLowerCase()}!`)}dirty();if(t==='station'){const b=blds[id];if(!b.comps||!b.comps.size)toast('Station built. Draw a railway into either end of its track to connect it.')}}
 function fitsIgnoringRail(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}return true}
 function steepAt(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i>=0&&!ter[i]&&!FLAT[i])return true}return false}
 function removeB(id){const b=blds[id];if(!b)return;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);kind[i]=b.pk?6:0;bid[i]=-1;age[i]=0}blds[id]=null;dirty()}
@@ -4387,9 +4394,15 @@ case 'solar':{if(W<S*3){lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q
    if(p<1.25){setM(c,GM);c.save();c.translate(px,y+W*.71-lift);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.15)';if(lift)c.fillRect(-W*.06,lift/sc,W*.12,W*.02);
     RR(c,-W*.08,-W*.015,W*.16,W*.03,W*.015,'#fff');Rc(c,-W*.02,-W*.07,W*.035,W*.14,'#e6ebf0');Rc(c,-W*.08,-W*.03,W*.02,W*.06,'#e5484d');c.restore()}}
   break;
- case 'station':lot(c,x,y,W,'#cfd2d6');Rc(c,x,y+W*.72,W,W*.2,'#b9a68e');for(let k=0;k<8;k++)Rc(c,x+k*W/8+W*.02,y+W*.72,W*.04,W*.2,'#6d4c33');
-  Rc(c,x,y+W*.76,W,W*.025,'#555');Rc(c,x,y+W*.86,W,W*.025,'#555');block(c,x+W*.08,y+W*.5,W*.84,W*.2,W*.2,'#c94f3d','#efe3d3');
-  if(blds[id]?.active){const p=(t*.3)%1.4-.2;RR(c,x+W*p,y+W*.74,W*.4,W*.15,3,'#3d8bfd');Rc(c,x+W*p+W*.04,y+W*.77,W*.32,W*.05,'#bfe0ff')}break;
+ case 'station':{lot(c,x,y,W,'#cfd2d6');const b=blds[id],k=b?stTrk(b):{ax:'h',r:1},h=k.ax==='h',cl=(k.r+.5)/2,t1=S,g=t1*.42;
+  /* in the station's own frame: u runs along the track, v across it; F maps back to the ground */
+  const F=(u,v,du,dv)=>h?[x+W*u,y+W*v,W*du,W*dv]:[x+W*v,y+W*u,W*dv,W*du],R4=(u,v,du,dv,col)=>{const q=F(u,v,du,dv);Rc(c,q[0],q[1],q[2],q[3],col)};
+  R4(0,cl-g/2/W,1,g/W,'#b9a68e');for(let q=0;q<12;q++)R4(q/12+.015,cl-g/2/W,.025,g/W,'#6d4c33');R4(0,cl-g*.3/W,1,Math.max(1,t1*.05)/W,'#666');R4(0,cl+g*.25/W,1,Math.max(1,t1*.05)/W,'#666');
+  const side=k.r?-1:1,pv=cl+side*(g/2/W),pw=.14;R4(0,side>0?pv:pv-pw,1,pw,'#d9d4c8');R4(0,side>0?pv:pv+pw-.02,1,.02,'#f5c518');
+  if(blds[id]?.active){const p=(t*.25)%1.6-.3,u0=Math.max(0,p),u1=Math.min(1,p+.55);if(u1>u0){R4(u0,cl-g*.35/W,u1-u0,g*.7/W,'#3d8bfd');R4(u0+.02,cl-g*.18/W,Math.max(0,u1-u0-.04),g*.18/W,'#bfe0ff')}}
+  const bv=side>0?pv+pw+.04:.08,bd=side>0?1-bv-.06:pv-pw-.04-.08,q=F(.1,bv,.8,bd);block(c,q[0],q[1],q[2],q[3],W*.2,'#c94f3d','#efe3d3');
+  if(S>=14){const pz=W*.13;for(const u of [.15,.5,.85]){const a=F(u,side>0?pv+pw*.8:pv-pw*.8,0,0);seg(c,P(a[0],a[1],0),P(a[0],a[1],pz),'#7d868f',Math.max(.8,S*.015))}const cq=F(.08,side>0?pv:pv-pw,.84,pw);box3(c,cq[0],cq[1],cq[2],cq[3],pz,W*.015,'#8a929a','#6f7780',0);const cl2=F(.5,side>0?pv+pw*.5:pv-pw*.5,0,0);sdot(c,P(cl2[0],cl2[1],pz-W*.03),Math.max(1.2,S*.03),'#ffffff')}
+  break}
  }}
 
 function trash(c,x,y,S,i,n){for(let k=0;k<Math.min(n,7);k++){const a=x+S*(.12+hh(i,30+k)*.76),b=y+S*(.12+hh(i,40+k)*.76),kd=k%3;
@@ -4539,7 +4552,7 @@ function drawXing(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,D4=[[0,-1],[1,0],[0,1
  for(let d=0;d<4;d++)if(arms[d]){R(d,-g/2,S/2+.5,-g/2,g/2,'#585d64');for(let q=0;q<3;q++)R(d,q*S/6+S*.03,q*S/6+S*.07,-g/2,g/2,'#4a4038');R(d,-g/2,S/2+.5,-g*.3,-g*.3+rw,'#c3c9d0');R(d,-g/2,S/2+.5,g*.25,g*.25+rw,'#c3c9d0')}
  for(let d=0;d<4;d++)if(!arms[d]&&J[d]>=0&&kind[J[d]]===1){R(d,g*.62,g*.62+S*.04,-S*av,S*av,'#f4f4f4');for(let q=0;q<4;q++)R(d,g*.78,g*.78+S*.03,-S*av-S*.02+q*S*av*.5,-S*av-S*.02+(q+.5)*S*av*.5,q%2?'#f4f4f4':'#e5484d');
   Pt(d,g*.95,-S*av-S*.06,S*.05,on?'#ff3b30':'#5a1a16');Pt(d,g*.95,S*av+S*.06,S*.05,on?'#5a1a16':'#ff3b30')}}
-function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===1&&xr[j])||(k===2&&kind[j]===4&&blds[bid[j]]?.t==='station'))});
+function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===1&&xr[j])||(k===2&&kind[j]===4&&stLink(j,xx+a,yy+b)))});
  if(k===1&&den[i]){Rc(c,x,y,S,S,'#4f555d');const sw=ter[i]?'#b9bdc3':'#d4d6da',e=S*.07;
   if(!nb[0])Rc(c,x,y,S,e,sw);if(!nb[2])Rc(c,x,y+S-e,S,e,sw);if(!nb[3])Rc(c,x,y,e,S,sw);if(!nb[1])Rc(c,x+S-e,y,e,S,sw);
   const w=Math.max(.8,S*.035),cx=x+S/2,cy=y+S/2,o=S*.035,hz=nb[1]||nb[3],vt=nb[0]||nb[2],X=nb.filter(Boolean).length>2;

@@ -61,7 +61,7 @@ const B={
  stadium:{n:'Stadium',s:4,cost:10000,up:40,tour:80,r:12,fx:{fun:60,ugly:10},use:15,un:1500,d:'Game days bring fans and tourists. Loud crowds nearby.'},
  seaport:{n:'Seaport',s:3,cost:8000,up:35,r:5,fx:{pol:25,ugly:30},jobs:40,un:800,d:'Build it on the shore. Ships bring trade: lots of industry demand and jobs. Noisy and a bit dirty.'},
  airport:{n:'Airport',s:4,cost:15000,up:60,r:6,fx:{pol:30,ugly:35},jobs:60,use:20,un:1500,d:'Planes bring visitors and business: boosts shops and industry. Loud, so keep it away from homes.'},
- station:{n:'Train station',s:2,cost:1500,up:20,un:800,d:'Put it next to a railway. Two connected stations take up to 95% of car trips off nearby roads (more on longer lines); the effect is strong for dozens of squares around the station, and every extra station on the line makes each one stronger and reach further and boost business and land value.'},
+ station:{n:'Train station',s:2,cost:1500,up:20,un:800,d:'Build it anywhere, then run a railway into it (or build it beside one): its track lines up with the railway. Two connected stations take up to 95% of car trips off nearby roads (more on longer lines); the effect is strong for dozens of squares around the station, and every extra station on the line makes each one stronger and reach further and boost business and land value.'},
 };
 // prices: buildings cost 2.5x their listed base and upkeep doubles (earnings stay as listed)
 for(const k in B){B[k].cost=Math.round(B[k].cost*2.5/50)*50;if(B[k].up>0)B[k].up*=2;if(B[k].pw)B[k].pw*=4;if(B[k].wa)B[k].wa*=2}
