@@ -13,7 +13,7 @@ function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services
 const uN=x=>{const v=(x||0)/100;return (v>0&&v<10?Math.round(v*10)/10:Math.round(v)).toLocaleString('en-US')};
 const zSq=k=>Math.max(1,Math.ceil(((U.use[k]||0)*1.1-(U.sup[k]||0))/(URATE[k]*(k==='gb'&&ETIER?1.35:1))));
 function swMsg(){const n=zSq('sw');return 'Pipes are backing up: sewage needs '+uN(U.use.sw)+' but the city treats '+uN(U.sup.sw)+'. Paint about '+n+' more square'+(n>1?'s':'')+' of sewage zone next to a road (zones treat more as they grow).'}
-function gbMsg(){const n=zSq('gb');return 'Trash is piling up: the city makes '+uN(U.use.gb)+' but can only take '+uN(U.sup.gb)+'. Paint about '+n+' more square'+(n>1?'s':'')+' of waste zone next to a road (zones take more as they grow).'}
+function gbMsg(){const n=zSq('gb');return 'Garbage is piling up: the city makes '+uN(U.use.gb)+' but can only take '+uN(U.sup.gb)+'. Paint about '+n+' more square'+(n>1?'s':'')+' of garbage zone next to a road (zones take more as they grow).'}
 function advise(){taxHint();
  const any=t=>blds.some(b=>b&&b.t===t),zones=kind.some(k=>k===3),roads=kind.some(k=>k===1);let m;
  if(!roads)m='Draw a road first. Zones only grow near roads.';
@@ -28,7 +28,7 @@ function advise(){taxHint();
  else if(stats.prot)m=`Protestors are on the streets! They want ${st.why||'a better town'}. Protests bring crime, and police calm them down.`;
  else if(stats.jam>4)m='Traffic jams! Too few roads for all these cars. Add more roads so traffic spreads out, or connect train stations.';
  else if(stats.abN>4)m='Buildings are being abandoned in rough areas. Fix crime, power, water, roads or jobs and people will move back.';
- else if(stats.litN>15)m=U.gbShort?'Trash is everywhere! Paint a waste zone or make yours bigger.':'Unhappy people are dropping litter. Cheer them up, and keep spare waste space so crews can clean.';
+ else if(stats.litN>15)m=U.gbShort?'Garbage is everywhere! Paint a garbage zone or make yours bigger.':'Unhappy people are dropping litter. Cheer them up, and keep spare garbage-zone space so crews can clean.';
  else if(stats.grafN>10)m='Graffiti is popping up in rough areas. Police and happier residents make it go away.';
  else if(st.money<0)m='We are in the red! Raise taxes a little or cut back on buildings.';
  else if(stats.fires&&!any('firest'))m='Fire! Fire stations put out fires and stop them spreading.';
@@ -57,7 +57,7 @@ const ADVHELP=[
  [/^Protestors/,'Protests',['The message above says what people want.','Fix that complaint: often jobs, taxes, safety, clean air or fun.','Police stations calm protests down and stop crime spreading.'],'crime'],
  [/^Traffic jams/,'Traffic',['Open the Traffic map: red roads are jammed.','Add more roads beside busy ones so cars can spread out.','Widen busy roads to an Avenue (2x the cars) or build a Highway (10x the cars). Nearby roads send their traffic onto a highway.','Train stations and railways take cars off the roads.','Mix homes, shops and jobs close together so trips are short.'],'cong'],
  [/abandoned/,'Abandoned buildings',['Click an abandoned building with Look to see why people left.','Usual causes: crime, no power or water, no road, or no jobs.','Fix the cause and people move back in.'],'crime'],
- [/Trash|litter/i,'Trash',['Paint a waste zone from the Utilities menu (at least 3x3, next to a road). An educated city recycles, so the zone takes more.','Keep spare space so crews can clean the streets.','Happier people drop less litter: parks and fun help.']],
+ [/Garbage|Trash|litter/i,'Garbage',['Paint a garbage zone from the Utilities menu (at least 3x3, next to a road). An educated city recycles, so the zone takes more.','Keep spare space so crews can clean the streets.','Happier people drop less litter: parks and fun help.']],
  [/Graffiti/,'Graffiti',['Build police stations near the graffiti.','Parks and fun places make residents happier, and graffiti fades.'],'police'],
  [/in the red/,'Money',['Raise the tax slider a little, up to the rate shown under it. Good police, schools, health care and fire coverage near homes lets you charge more.','Check Budget per month on the right: find big costs and cut back.','Bulldoze services that cover nobody.','You can borrow money, but you must pay it back each month.']],
  [/^Fire!/,'Fire',['Build a fire station (Civic menu) near the fire.','Fire stations cover the area around them: check the Fire safety map for gaps.'],'fire'],
@@ -80,7 +80,7 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines')}
  else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone')}
  else if(/sewage|Pipes/i.test(m)){util('sw','sewage','XZ');ztool('XZ','Paint a sewage zone')}
- else if(/Trash|litter/i.test(m)){util('gb','trash','GZ');ztool('GZ','Paint a waste zone')}
+ else if(/Garbage|Trash|litter/i.test(m)){util('gb','garbage','GZ');ztool('GZ','Paint a garbage zone')}
  else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('avenue','Widen roads to avenues');tool('highway','Build a highway');tool('station','Build a train station')}
  else if(/abandoned/.test(m)){const i=worst(j=>aban[j]?1+M.crime[j]:null);F.push(`<b>${stats.abN}</b> buildings stand empty. Click one with Look to see why people left.`);go(i,'Show an empty building')}
  else if(/in the red/.test(m)){F.push(`Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${TOK}%</b> with your services.`+(st.tax<TOK?' You can raise taxes a little without people leaving.':' Raising taxes further will make people leave, so cut costs or add services first.'));
@@ -116,14 +116,14 @@ function openHappy(){let w=0;const A={fun:0,police:0,health:0,edu:0,pol:0,crime:
   ['Pollution',-A.pol*.35,A.pol*.35,'PK','Paint park zones','pol','Keep industry and busy roads away from homes; parks and trees clean the air; better schools make power zones cleaner.'],
   ['Crime',-A.crime*.25,A.crime*.25,'police','Build a police station','crime','Add police stations where crime is high; jobs and schools also cut crime.'],
   ['Traffic',-A.traf*.25,A.traf*.25,'avenue','Widen roads to avenues','cong','Add roads, avenues, highways or trains so streets near homes are calmer.'],
-  ['Litter',-A.lit*.15,A.lit*.15,'GZ','Paint a waste zone',null,'Make sure trash is collected: paint a waste zone, or make yours bigger.'],
+  ['Litter',-A.lit*.15,A.lit*.15,'GZ','Paint a garbage zone',null,'Make sure garbage is collected: paint a garbage zone, or make yours bigger.'],
   ['No power',-A.nopow*25,A.nopow*25,'pline','Draw power lines','util','Connect every home to a power zone with power lines.'],
   ['No water',-A.nowat*25,A.nowat*25,'WZ','Paint a water zone','util','Make your water zone bigger so every home has water.'],
   ['Graffiti',-A.graf*4,A.graf*4,'police','Build a police station','crime','Police clean up graffiti; happier, busier neighbourhoods get less of it.'],
   ['Taxes',tx,st.tax>TOK?(st.tax-TOK)*4:0,null,null,null,st.tax>TOK?`Tax is ${st.tax}%, above the ${TOK}% people accept with your services. Lower it, or add police, schools, hospitals and fire stations so people accept more.`:`Tax is ${st.tax}%, within the ${TOK}% people accept. Lower taxes would add a little more happiness.`],
   ['Jobs',-un*40,un*40,'I','Zone industry',null,'Zone more industry, shops and offices so everyone has a job.'],
   ['City in debt',st.money<0?-10:0,st.money<0?10:0,null,null,null,'Get back above $0: raise taxes a little, cut costly buildings or take a loan.'],
-  ['Trash piling up',U.gbShort?-8:0,U.gbShort?8:0,'GZ','Paint a waste zone',null,'Make your waste zone bigger, or paint another one.'],
+  ['Garbage piling up',U.gbShort?-8:0,U.gbShort?8:0,'GZ','Paint a garbage zone',null,'Make your garbage zone bigger, or paint another one.'],
   ['Sewage backing up',U.swShort?-8:0,U.swShort?8:0,'XZ','Paint a sewage zone',null,'Make your sewage zone bigger, or paint another one.']];
  const tot=62+R.reduce((a,r)=>a+r[1],0),mx=Math.max(10,...R.map(r=>Math.abs(r[1])));
  $('#aT').textContent='Happiness';$('#aP').textContent=w?`Happiness is ${Math.round(st.happy)} out of 100. Every home starts at 62, then these push it up or down (averaged over all residents):`:'Nobody lives here yet. Once people move in, this shows what makes them happy or unhappy.';
@@ -151,7 +151,7 @@ function ui(){
  $('#rank').textContent=RANKS[rankOf(st.peak)][1];{const r=rankOf(st.peak),nx=RANKS[r+1];if(nx){const lo=RANKS[r][0];$('#sGoal').textContent=`${nx[1]} at ${nx[0].toLocaleString('en-US')}`;$('#gFill').style.width=clamp((st.pop-lo)/(nx[0]-lo),0,1)*100+'%'}else{$('#sGoal').textContent='Top rank!';$('#gFill').style.width='100%'}}
  for(const [k,col] of [['R','var(--r)'],['C','var(--c)'],['I','var(--i)']]){const v=D[k],b=$('#d'+k);
   b.style.background=v<0?'var(--bad)':col;b.style.height=Math.abs(v)*50+'%';b.style.top=v>=0?(50-v*50)+'%':'50%'}
- const rows=[['Power','pw','#f5c518'],['Water','wa','#4aa8e8'],['Sewage','sw','#8a9a5b'],['Trash','gb','#a0805a']];
+ const rows=[['Power','pw','#f5c518'],['Water','wa','#4aa8e8'],['Sewage','sw','#8a9a5b'],['Garbage','gb','#a0805a']];
  $('#util').innerHTML=rows.map(([n,k,c])=>{const s=U.sup?.[k]||0,u=U.use?.[k]||0;
   /* green below 80% used, yellow to 90%, red to 100%, flashing red when the city uses more than it has */const p=s?u/s*100:u?101:0;return meter(n,p,p>100?'#e5484d':p>=90?'#e5484d':p>=80?'#f5c518':'#3fb85c','',p>100?'flash':'')}).join('');
  const kv=[['Jobs',Math.round(stats.jobs||0)],['Out of work',Math.round((stats.unemp||0)*100)+'%'],['Family homes',Math.round((stats.fam||0)*100)+'%'],
@@ -163,7 +163,7 @@ function ui(){
 }
 function renderBudget(){const b=st.budget;const el=$('#bud');el.innerHTML='';if(!b){el.innerHTML='<dt>Press play to collect taxes.</dt><dd></dd>';return}
  const IN=[['Taxes from homes','homes'],['Sales tax (shops)','sales'],['Office income tax','offices'],['Property tax (shops & offices)','cprop'],['Taxes from industry','industry'],['Tourism','tourism'],['Exports (seaport)','exports'],['Selling spare power','power'],['Restaurants & casinos','business']],
-  OUT=[['Building upkeep','services'],['City workers (wages)','staff'],['Running power, water & trash','utilRun'],['Roads & rail','roads'],['Heritage upkeep','heritage'],['Loan payments','loans']];
+  OUT=[['Building upkeep','services'],['City workers (wages)','staff'],['Running power, water & garbage','utilRun'],['Roads & rail','roads'],['Heritage upkeep','heritage'],['Loan payments','loans']];
  const row=(n,v,cl,tot)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=n;dd.textContent=(v<0?'−':'+')+fmt(Math.abs(v));dd.className=cl;if(tot){dt.className='tot';dd.classList.add('tot')}el.append(dt,dd)};
  for(const [n,k] of IN)if(b.inc[k]>=1)row(n,b.inc[k],'g');for(const [n,k] of OUT)if(b.cost[k]>=1)row(n,-b.cost[k],'r');
  const net=st.lastIn-st.lastOut;row('Each month',net,net>=0?'g':'r',1);
@@ -282,7 +282,7 @@ const PKOPT=[['lawn',2],['grove',2],['monument',1],['park',5],['meadow',4],['pla
 /* slow redevelopment: now and then a university (or, more slowly, any other special zone) tears down one of its older buildings and puts up a different one (it takes about 8 months), and the parks department clears a worn-out park so something new can be built there */
 function zoneRedev(){let ch=0;for(let i=0;i<N;i++)if(rdv[i]){rdv[i]--;if(!rdv[i])ch=1}
  for(const C of PCOMP){const ut=C.type!==3;if(C.type<3||C.stage<2||C.cons||!C.blocks||Math.random()>(ut?1/240:1/90))continue; /* every other special zone (zoo, theme park, casino, stadium, power, water, sewage, waste) modernises too, but more slowly (about once every 20 years each); airports and seaports have no separate blocks to rebuild */const mods=C.blocks.filter(b=>b.on&&!b.main&&!b.redo);if(!mods.length)continue;const b=mods[(Math.random()*mods.length)|0];
-  const bump=()=>{for(const j of b.tiles)rbn[j]=(rbn[j]%250)+1};for(const j of b.tiles)rdv[j]=ut?10:8;bump();const k0=b.x+","+b.y;for(let n=0;n<12;n++){zLayout(C);const nb=C.blocks.find(q=>q.x+","+q.y===k0);if(!nb||!C.blocks.some(q=>q!==nb&&!q.main&&q.v===nb.v))break;bump()}ch=1;if(ut){const kk='lastR'+C.type;if(st.month-(st[kk]??-99)>48){st[kk]=st.month;news({4:'The zoo is rebuilding one of its old enclosures as something new.',5:'The theme park is tearing down an old attraction to build a new one.',6:'The casino is renovating part of its resort.',7:'The stadium district is rebuilding part of its grounds.',8:'The power works is replacing some of its old equipment with something newer.',9:'The waterworks is replacing some of its old equipment with something newer.',10:'The sewage works is replacing some of its old equipment with something newer.',11:'The waste works is rebuilding part of its site with newer equipment.'}[C.type])}}else if(st.month-(st.lastUR??-99)>36){st.lastUR=st.month;news('The university is replacing one of its old buildings with something new.')}}
+  const bump=()=>{for(const j of b.tiles)rbn[j]=(rbn[j]%250)+1};for(const j of b.tiles)rdv[j]=ut?10:8;bump();const k0=b.x+","+b.y;for(let n=0;n<12;n++){zLayout(C);const nb=C.blocks.find(q=>q.x+","+q.y===k0);if(!nb||!C.blocks.some(q=>q!==nb&&!q.main&&q.v===nb.v))break;bump()}ch=1;if(ut){const kk='lastR'+C.type;if(st.month-(st[kk]??-99)>48){st[kk]=st.month;news({4:'The zoo is rebuilding one of its old enclosures as something new.',5:'The theme park is tearing down an old attraction to build a new one.',6:'The casino is renovating part of its resort.',7:'The stadium district is rebuilding part of its grounds.',8:'The power works is replacing some of its old equipment with something newer.',9:'The waterworks is replacing some of its old equipment with something newer.',10:'The sewage works is replacing some of its old equipment with something newer.',11:'The garbage works is rebuilding part of its site with newer equipment.'}[C.type])}}else if(st.month-(st.lastUR??-99)>36){st.lastUR=st.month;news('The university is replacing one of its old buildings with something new.')}}
  if(ch)portsScan();
  const old=[];blds.forEach((b,id)=>{if(b&&b.pk&&age[T(b.x,b.y)]>=180)old.push(id)});
  if(old.length&&Math.random()<Math.min(.35,old.length/250)){removeB(old[(Math.random()*old.length)|0]);if(st.month-(st.lastPR??-99)>36){st.lastPR=st.month;news('The parks department is clearing a worn-out old park to build something new.')}}}

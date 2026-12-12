@@ -153,7 +153,7 @@ function tick0(){INDC.clear();countFP();
  for(const i of sad)if(Math.random()<(40-M.hap[i])/60)drop(i);
  if(U.gbShort)for(let i=0;i<N;i++)if(kind[i]===3&&lv[i]&&Math.random()<.04)drop(i);
  for(let i=0;i<N;i++){if(litter[i]>2)litN++;if(graf[i])grafN++}
- if(litN>12&&st.month-(st.lastLit??-99)>18){st.lastLit=st.month;news(U.gbShort?'Trash is overflowing onto the sidewalks!':'Grumpy residents are dropping litter in the streets.')}
+ if(litN>12&&st.month-(st.lastLit??-99)>18){st.lastLit=st.month;news(U.gbShort?'Garbage is overflowing onto the sidewalks!':'Grumpy residents are dropping litter in the streets.')}
  if(grafN>8&&st.month-(st.lastGraf??-99)>18){st.lastGraf=st.month;news('Graffiti is spreading across rough neighbourhoods.')}
  const pc=new Float32Array(N);for(let i=0;i<N;i++)if(prot[i])stamp(pc,i%COLS+.5,((i/COLS)|0)+.5,3,14);
  const TF2=st.taxF??st.tax,tx=(TF2<=TOK?(TOK-TF2)*.05:-Math.pow(TF2-TOK,1.4)*.07)-(broke?.3:0),trains=Math.min(.3,act*.08),airB=blds.some(b=>b&&b.t==='airport'),seaB=blds.some(b=>b&&b.t==='seaport'),airS=PCOMP.reduce((a,C)=>a+(C.type===1?C.stage:0),0),seaS=PCOMP.reduce((a,C)=>a+(C.type===2?C.stage:0),0),
@@ -277,6 +277,6 @@ const WHY={road:'Not growing: too far from a road. Zones need a road within 5 ti
  crime:'Not growing: too much crime here. Build a police station nearby.',smog:'Not growing: the air is too dirty for homes. Move industry away or plant parks.',
  demand:'Not growing: nobody wants this kind of zone right now (see "What people want"). It will fill in as the town grows.'};
 function complaint(i,unemp){return !pow[i]?'power':!wat[i]?'water':M.crime[i]>35?'safe streets':M.pol[i]>35?'clean air':
- M.traf[i]>25?'less traffic':M.edu[i]<25?'schools':st.tax>TOK+2?'lower taxes':unemp>.12?'jobs':M.fun[i]<20?'parks':U.swShort?'working sewers':U.gbShort?'trash pickup':'a better town'}
+ M.traf[i]>25?'less traffic':M.edu[i]<25?'schools':st.tax>TOK+2?'lower taxes':unemp>.12?'jobs':M.fun[i]<20?'parks':U.swShort?'working sewers':U.gbShort?'garbage pickup':'a better town'}
 let FW=[],FWEND=0;
 function celebrate(name,cash,un){FWEND=performance.now()+7000;const el=$('#cele');el.innerHTML=`<b>${name}!</b><span>+${fmt(cash)} grant</span>${un.length?`<small>Unlocked: ${un.join(', ')}</small>`:''}`;el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>el.hidden=true,6000)}
