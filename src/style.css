@@ -140,3 +140,4 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 .qpop{position:fixed;z-index:60;background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 34px 4px 14px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .qpop .hint{margin:0 0 8px}
 .qpop .x{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px}
+.tgrp{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:6px 0 -4px 4px}

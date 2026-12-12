@@ -56,7 +56,7 @@ let ADVM='';
 /* detailed help for each advisor message: [test, title, steps, map view to show] */
 const ADVHELP=[
  [/^Draw a road/,'Getting started',['Pick Road in the Build menu.','Drag across the map to draw a road.','Zones only grow within 5 squares of a road.']],
- [/^Zone some homes/,'Zone homes',['Pick Light residential (green).','Drag beside your road to paint a zone. Dragging along a road zones both sides of it.','Homes need power and water before they grow.']],
+ [/^Zone some homes/,'Zone homes',['Pick Houses (green).','Drag beside your road to paint a zone. Dragging along a road zones both sides of it.','Homes need power and water before they grow.']],
  [/^Nothing grows without power|^Brownouts|not connected to power/,'Power',['Open the Utilities menu and paint a power zone (at least 3x3) next to a road. Bigger zones make much more power.','The better educated the city, the cleaner the power: coal at first, then wind and solar, then nuclear.','Power reaches buildings through anything that touches: zones, roads and buildings pass it on. Draw power lines across gaps.','Buildings with a flashing lightning bolt have no power.','The Power bar on the right shows what you make and what you use; build more before it fills up.'],'util'],
  [/water|Taps/i,'Water',['Paint a water zone from the Utilities menu (at least 3x3, next to a road). Bigger zones pump much more.','Water zones need power to grow.','Buildings with a flashing water drop have no water.','Keep the Water bar on the right below full.'],'util'],
  [/^Protestors/,'Protests',['The message above says what people want.','Fix that complaint: often jobs, taxes, safety, clean air or fun.','Police stations calm protests down and stop crime spreading.'],'crime'],
@@ -69,7 +69,7 @@ const ADVHELP=[
  [/sewage/i,'Sewage',['Paint a sewage zone from the Utilities menu (at least 3x3, next to a road). Bigger zones treat much more.','Keep the Sewage bar below full as the town grows.']],
  [/No schools|educated workers/,'Schools',['Build schools (Civic menu) near homes.','Shops need some schooling and offices need a lot: libraries and universities help.','Check the Schools map for areas with little education.'],'edu'],
  [/^Crime/,'Crime',['Build police stations where the Crime map is red.','Schools, parks and jobs also bring crime down.'],'crime'],
- [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and garbage zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Heavy industry is the worst and spreads the furthest. Light industry near good schools slowly turns into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough garbage zone.</b> When garbage piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Wide roads (two roads side by side) and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
+ [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and garbage zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Factories are the worst and their smog spreads the furthest. Workshops near good schools slowly turn into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough garbage zone.</b> When garbage piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Wide roads (two roads side by side) and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
  [/Few families/,'Families',['Paint park zones near homes: families want parks, playgrounds and gardens.','Good schools and low crime also attract families.'],'fun'],
  [/need work|want jobs/,'Jobs',['Zone more industry (yellow) or commercial (blue).','Look at "What people want" on the right to see which zone is in demand.']],
  [/move here|somewhere to shop/,'Demand',['Look at "What people want" on the right.','Zone more of whatever has the tallest bar.','Yellow arrow markers on zones mean nobody wants that kind of zone right now.']],
@@ -134,12 +134,12 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
   /* what is near those homes (within 5 squares) that dirties the air */
   const hx=i%COLS,hy=(i/COLS)|0,c={hi:0,li:0,pw:0,gb:0,sw:0,port:0,road:0,green:0};for(let y=hy-5;y<=hy+5;y++)for(let x=hx-5;x<=hx+5;x++){const j=T(x,y);if(j<0)continue;
    if(kind[j]===3&&zt[j]===3&&lv[j]&&!aban[j]&&!tech[j])den[j]?c.hi++:c.li++;else if(kind[j]===5&&lv[j]){if(pz[j]===8&&!ETIER)c.pw++;else if(pz[j]===11)c.gb++;else if(pz[j]===10)c.sw++;else if(pz[j]<=2)c.port++}else if(kind[j]===1&&M.traf[j]>40)c.road++;else if(kind[j]===6||kind[j]===4&&blds[bid[j]]?.pk||tree[j]&&!kind[j])c.green++}
-  const near=[[c.hi,'heavy industry'],[c.li,'light industry'],[c.pw,'coal-burning power zone'],[c.gb,'garbage zone'],[c.sw,'sewage zone'],[c.port,'seaport or airport'],[c.road,'busy road']].filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).map(([n,w])=>`<b>${n}</b> square${n>1?'s':''} of ${w}`);
+  const near=[[c.hi,'factories'],[c.li,'workshops'],[c.pw,'coal-burning power zone'],[c.gb,'garbage zone'],[c.sw,'sewage zone'],[c.port,'seaport or airport'],[c.road,'busy road']].filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).map(([n,w])=>`<b>${n}</b> square${n>1?'s':''} of ${w}`);
   F.push(near.length?'Close to them: '+near.join(', ')+'.':'Nothing big pollutes right next to them; the smog drifts in from further away.');
   F.push(c.green<6?'There is almost no park or woodland near them to clean the air.':`There are <b>${c.green}</b> squares of park and woodland near them.`)}
   F.push(ETIER?'Your power zones run clean (solar or nuclear) because the city is educated.':`Your power zones burn <b>coal</b>. They switch to clean solar when average schooling reaches <b>35</b>; it is <b>${Math.round(EDUAVG)}</b> now.`);
   if(U.gbShort)F.push('Garbage is piling up, which makes the air dirtier <b>everywhere</b>. Paint more garbage zone.');
-  {let hi=0;for(let j=0;j<N;j++)if(kind[j]===3&&zt[j]===3&&den[j]&&lv[j]&&!aban[j])hi++;if(hi)F.push(`The city has <b>${hi}</b> squares of heavy industry, the dirtiest kind.`)}
+  {let hi=0;for(let j=0;j<N;j++)if(kind[j]===3&&zt[j]===3&&den[j]&&lv[j]&&!aban[j])hi++;if(hi)F.push(`The city has <b>${hi}</b> squares of factories, the dirtiest kind of industry.`)}
   go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones');tool('school');if(U.gbShort)ztool('GZ','Paint a garbage zone');hint(smogHint)}
  else if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines');hint(()=>utilHint('pw'))}
  else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone');hint(()=>utilHint('wa'))}
@@ -156,11 +156,11 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  else if(/Protestors/.test(m)){const i=worst(j=>home(j)?100-M.hap[j]:null);go(i,'Show the unhappiest homes')}
 
  else if(/families/.test(m)){tool('PK','Paint park zones');tool('school')}
- else if(/need work|want jobs/.test(m)){F.push(`<b>${Math.round(stats.unemp*100)}%</b> of workers have no job.`);tool('I','Zone light industry');tool('C','Zone light commercial')}
- else if(/move here/.test(m))tool('R','Zone light residential');
- else if(/somewhere to shop/.test(m))tool('C','Zone light commercial');
+ else if(/need work|want jobs/.test(m)){F.push(`<b>${Math.round(stats.unemp*100)}%</b> of workers have no job.`);tool('I','Paint workshops');tool('C','Paint shops')}
+ else if(/move here/.test(m))tool('R','Paint houses');
+ else if(/somewhere to shop/.test(m))tool('C','Paint shops');
  else if(/^Draw a road/.test(m))tool('road','Draw a road');
- else if(/^Zone some homes/.test(m))tool('R','Zone light residential');
+ else if(/^Zone some homes/.test(m))tool('R','Paint houses');
  const z=[['R','homes',D.R],['C','shops',D.C],['I','industry',D.I]].sort((a,b)=>b[2]-a[2])[0];if(z[2]>.3&&!/move here|somewhere to shop|want jobs|need work/.test(m))F.push(`Right now people most want more <b>${z[1]}</b>.`);
  return {F,A}}
 function openAdvice(){const h=ADVHELP.find(h=>h[0].test(ADVM));$('#aT').textContent=h?h[1]:'Advisor';$('#aP').textContent=ADVM;
@@ -245,7 +245,8 @@ const info=k=>B[k]||Z[k]||MISC[k];
 function buildTools(){
  $('#tabs').innerHTML=CATS.map(([n],i)=>`<button data-c="${i}" aria-pressed="${i===cat}">${n}</button>`).join('');
  const L=$('#tlist');L.innerHTML='';
- for(const k of CATS[cat][1]){const d=info(k),lock=(d.un||0)>st.peak,b=document.createElement('button');
+ const GRP={R:'Residential',C:'Commercial',I:'Industrial',road:'Other'}; /* small headings over each pair of zone tools, matching the demand bars */
+ for(const k of CATS[cat][1]){if(GRP[k]){const h=document.createElement('div');h.className='tgrp';h.textContent=GRP[k];L.append(h)}const d=info(k),lock=(d.un||0)>st.peak,b=document.createElement('button');
   b.className='tool';b.dataset.t=k;b.setAttribute('aria-pressed',k===tool);b.disabled=lock;
   const c=document.createElement('canvas');c.width=80;c.height=80;b.append(c);
   const nm=document.createElement('span');nm.className='nm';nm.textContent=d.n;

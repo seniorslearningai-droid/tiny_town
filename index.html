@@ -146,10 +146,11 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 .qpop{position:fixed;z-index:60;background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 34px 4px 14px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .qpop .hint{margin:0 0 8px}
 .qpop .x{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px}
+.tgrp{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:6px 0 -4px 4px}
 
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18w</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18y</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -319,12 +320,12 @@ const B={
 // prices: buildings cost 2.5x their listed base and upkeep doubles (earnings stay as listed)
 for(const k in B){B[k].cost=Math.round(B[k].cost*2.5/50)*50;if(B[k].up>0)B[k].up*=2;if(B[k].pw)B[k].pw*=4;if(B[k].wa)B[k].wa*=2}
 const UTIL=['coal','wind','solar','nuclear','pump','sewage','dump','recycle'];
-const Z={R:{n:'Light residential',z:1,cost:12,d:'Low density: single-family houses. Over the years neighbours combine lots into bigger homes (1x2, then 2x2 estates). Families love them. Tip: start your drag on a road to zone both sides of it.'},
- RH:{n:'Heavy residential',z:1,den:1,cost:20,d:'High density: apartments that grow from small blocks into tower complexes up to 4x4. Lots of people, but more power, water and crime. Tip: start your drag on a road to zone both sides of it.'},
- C:{n:'Light commercial',z:2,cost:15,d:'Low density: corner stores that grow into strip malls and supermarkets (up to 2x2). Commerce needs educated workers. Pays sales and property tax. Tip: start your drag on a road to zone both sides of it.'},
- CH:{n:'Heavy commercial',z:2,den:1,cost:25,d:'High density: office towers that grow into 4x4 skyscrapers. Need well-educated workers (build schools). Pay sales, office and property tax: the richest taxes in town. Tip: start your drag on a road to zone both sides of it.'},
- I:{n:'Light industrial',z:3,cost:15,d:'Low density: workshops and warehouses (up to 2x2). Jobs for workers without much schooling. Some pollution. Tip: start your drag on a road to zone both sides of it.'},
- IH:{n:'Heavy industrial',z:3,den:1,cost:25,d:'High density: big factories up to 4x4. Lots of jobs for less educated workers and lots of smog. Near schools they turn into clean tech. Tip: start your drag on a road to zone both sides of it.'}};
+const Z={R:{n:'Houses',z:1,cost:12,d:'Low density: single-family houses. Over the years neighbours combine lots into bigger homes (1x2, then 2x2 estates). Families love them. Tip: start your drag on a road to zone both sides of it.'},
+ RH:{n:'Apartments',z:1,den:1,cost:20,d:'High density: apartments that grow from small blocks into tower complexes up to 4x4. Lots of people, but more power, water and crime. Tip: start your drag on a road to zone both sides of it.'},
+ C:{n:'Shops',z:2,cost:15,d:'Low density: corner stores that grow into strip malls and supermarkets (up to 2x2). Commerce needs educated workers. Pays sales and property tax. Tip: start your drag on a road to zone both sides of it.'},
+ CH:{n:'Offices',z:2,den:1,cost:25,d:'High density: office towers that grow into 4x4 skyscrapers. Need well-educated workers (build schools). Pay sales, office and property tax: the richest taxes in town. Tip: start your drag on a road to zone both sides of it.'},
+ I:{n:'Workshops',z:3,cost:15,d:'Low density: workshops and warehouses (up to 2x2). Jobs for workers without much schooling. Some pollution. Tip: start your drag on a road to zone both sides of it.'},
+ IH:{n:'Factories',z:3,den:1,cost:25,d:'High density: big factories up to 4x4. Lots of jobs for less educated workers and lots of smog. Near schools they turn into clean tech. Tip: start your drag on a road to zone both sides of it.'}};
 Z.AP={n:'Airport zone',port:1,cost:60,un:300,d:'Paint a long zone, at least 6 tiles long and 5 wide. The outer ring stays grass behind a high security fence. It starts as a grass airstrip with a small control tower and terminal and grows into a regional, city and finally an international airport as the town grows (the biggest needs about 12x6 tiles). Planes boost shops, industry and tourism. Loud, so keep it away from homes.'};
 Z.PK={n:'Park zone',park:1,cost:5,d:'Paint green space near a road. The parks department fills it by itself with parks, playgrounds, lawns, groves, monuments, meadows, rose gardens, formal gardens, fountains, pools, ball fields, running tracks and ice rinks (paid from city funds, as you can afford them). Bulldoze a park and the zone stays.'};
 Z.UZ={n:'University zone',port:3,cost:40,un:1500,d:'Paint a campus zone (at least 3x3). A university grows here in four stages as the town grows: first a great hall round a green quad, then lecture halls, labs, dorms, a library and sports fields. The bigger the zone, the bigger the campus and the further its education reaches. Needs a road and power.'};
@@ -337,7 +338,7 @@ Z.GZ={n:'Garbage zone',port:11,cost:25,d:'Paint a garbage zone (at least 3x3) fo
 Z.CZ={n:'Casino zone',port:6,cost:50,un:800,d:'Paint a casino zone (at least 3x3). It opens as a card club and grows into a casino, a casino resort and finally a casino strip as the town grows. The bigger the zone, the bigger the main casino: a 3x3 zone gets a small casino, 4x4 a resort, 6x6 or more a giant one, and the rest fills with hotel towers, pools, a show theatre, a wedding chapel, a fountain lake, a nightclub, a buffet hall and a parking garage. Earns money every month but brings crime nearby: put police close by. Needs a road and power.'};
 Z.SZ={n:'Stadium zone',port:7,cost:60,un:1500,d:'Paint a stadium zone (at least 3x3). It opens as a sports ground and grows into a stadium, a sports park and a mega stadium complex as the town grows. The bigger the zone, the bigger the main ground: a 3x3 zone gets a small ground, 4x4 a full stadium, 6x6 or more a giant bowl, and the rest fills with car parks, a parking garage, tailgate parties, vendor stalls, a team store and ticket office, a shuttle bus terminal, a fan zone with a big screen and an indoor arena. Game days bring fans and tourists; loud crowds nearby. Needs a road and power.'};
 Z.SP={n:'Seaport zone',port:2,cost:50,un:200,d:'Paint it along the shore so it touches the water. It starts as a fishing dock and grows into a cargo wharf, a container port and a mega port as industry grows (bigger zones allow bigger ports). Ships boost industry and exports. Noisy and a bit dirty.'};
-const ZN={1:['Light residential','Heavy residential'],2:['Light commercial','Heavy commercial'],3:['Light industrial','Heavy industrial']};
+const ZN={1:['House','Apartment building'],2:['Shop','Office building'],3:['Workshop','Factory']}; /* one building, as Look names it */
 const ZG={1:['#6fcc58','#8fcf74'],2:['#d3d9e0','#bcc6d4'],3:['#cfc6b2','#c2b59a']},ZM={1:['#3fb85c','#14804a'],2:['#3d8bfd','#1f4fa8'],3:['#e8a91c','#9a6a08']};
 // lot sizes neighbours can combine into, smallest first
 const FPS=[[1,1],[1,2],[1,3],[1,4],[2,2],[2,3],[2,4],[2,5],[3,3],[3,4],[3,5],[3,6],[4,4],[4,5],[4,6],[5,5],[5,6],[6,6]],SZALL=FPS.slice(1).flatMap(([a,b])=>a===b?[[a,b]]:[[a,b],[b,a]]),
@@ -707,7 +708,7 @@ function tick0(){INDC.clear();countFP();
  D.I=clamp((pop*.28+20-ji)/(pop*.12+20)+tx+trains+air+sea+unemp*2+(35-avgEdu)/110,-1,1); // factories hire people with less schooling
  // ten years of strong demand for homes or shops unlocks ultra-dense supertall towers
  st.hiD=st.hiD||{1:0,2:0};for(const z of [1,2]){const v=z===1?D.R:D.C,was=st.hiD[z];st.hiD[z]=v>.35?was+1:Math.max(0,was-2);
-  if(was<120&&st.hiD[z]>=120&&st.pop>=2000&&!st.seen['ultraOn'+z]&&(st.seen['ultraOn'+z]=1))news(z===1?'Ten years of people wanting homes: ultra-dense residential towers can now rise!':'Ten years of strong demand for shops and offices: ultra-dense commercial towers can now rise!')}
+  if(was<120&&st.hiD[z]>=120&&st.pop>=2000&&!st.seen['ultraOn'+z]&&(st.seen['ultraOn'+z]=1))news(z===1?'Ten years of people wanting homes: ultra-dense apartment towers can now rise!':'Ten years of strong demand for shops and offices: ultra-dense commercial towers can now rise!')}
  // growth
  const dz=[0,D.R,D.C,D.I];
  // traffic: every home, shop and factory sends cars onto the roads near it
@@ -882,7 +883,7 @@ let ADVM='';
 /* detailed help for each advisor message: [test, title, steps, map view to show] */
 const ADVHELP=[
  [/^Draw a road/,'Getting started',['Pick Road in the Build menu.','Drag across the map to draw a road.','Zones only grow within 5 squares of a road.']],
- [/^Zone some homes/,'Zone homes',['Pick Light residential (green).','Drag beside your road to paint a zone. Dragging along a road zones both sides of it.','Homes need power and water before they grow.']],
+ [/^Zone some homes/,'Zone homes',['Pick Houses (green).','Drag beside your road to paint a zone. Dragging along a road zones both sides of it.','Homes need power and water before they grow.']],
  [/^Nothing grows without power|^Brownouts|not connected to power/,'Power',['Open the Utilities menu and paint a power zone (at least 3x3) next to a road. Bigger zones make much more power.','The better educated the city, the cleaner the power: coal at first, then wind and solar, then nuclear.','Power reaches buildings through anything that touches: zones, roads and buildings pass it on. Draw power lines across gaps.','Buildings with a flashing lightning bolt have no power.','The Power bar on the right shows what you make and what you use; build more before it fills up.'],'util'],
  [/water|Taps/i,'Water',['Paint a water zone from the Utilities menu (at least 3x3, next to a road). Bigger zones pump much more.','Water zones need power to grow.','Buildings with a flashing water drop have no water.','Keep the Water bar on the right below full.'],'util'],
  [/^Protestors/,'Protests',['The message above says what people want.','Fix that complaint: often jobs, taxes, safety, clean air or fun.','Police stations calm protests down and stop crime spreading.'],'crime'],
@@ -895,7 +896,7 @@ const ADVHELP=[
  [/sewage/i,'Sewage',['Paint a sewage zone from the Utilities menu (at least 3x3, next to a road). Bigger zones treat much more.','Keep the Sewage bar below full as the town grows.']],
  [/No schools|educated workers/,'Schools',['Build schools (Civic menu) near homes.','Shops need some schooling and offices need a lot: libraries and universities help.','Check the Schools map for areas with little education.'],'edu'],
  [/^Crime/,'Crime',['Build police stations where the Crime map is red.','Schools, parks and jobs also bring crime down.'],'crime'],
- [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and garbage zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Heavy industry is the worst and spreads the furthest. Light industry near good schools slowly turns into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough garbage zone.</b> When garbage piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Wide roads (two roads side by side) and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
+ [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and garbage zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Factories are the worst and their smog spreads the furthest. Workshops near good schools slowly turn into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough garbage zone.</b> When garbage piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Wide roads (two roads side by side) and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
  [/Few families/,'Families',['Paint park zones near homes: families want parks, playgrounds and gardens.','Good schools and low crime also attract families.'],'fun'],
  [/need work|want jobs/,'Jobs',['Zone more industry (yellow) or commercial (blue).','Look at "What people want" on the right to see which zone is in demand.']],
  [/move here|somewhere to shop/,'Demand',['Look at "What people want" on the right.','Zone more of whatever has the tallest bar.','Yellow arrow markers on zones mean nobody wants that kind of zone right now.']],
@@ -960,12 +961,12 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
   /* what is near those homes (within 5 squares) that dirties the air */
   const hx=i%COLS,hy=(i/COLS)|0,c={hi:0,li:0,pw:0,gb:0,sw:0,port:0,road:0,green:0};for(let y=hy-5;y<=hy+5;y++)for(let x=hx-5;x<=hx+5;x++){const j=T(x,y);if(j<0)continue;
    if(kind[j]===3&&zt[j]===3&&lv[j]&&!aban[j]&&!tech[j])den[j]?c.hi++:c.li++;else if(kind[j]===5&&lv[j]){if(pz[j]===8&&!ETIER)c.pw++;else if(pz[j]===11)c.gb++;else if(pz[j]===10)c.sw++;else if(pz[j]<=2)c.port++}else if(kind[j]===1&&M.traf[j]>40)c.road++;else if(kind[j]===6||kind[j]===4&&blds[bid[j]]?.pk||tree[j]&&!kind[j])c.green++}
-  const near=[[c.hi,'heavy industry'],[c.li,'light industry'],[c.pw,'coal-burning power zone'],[c.gb,'garbage zone'],[c.sw,'sewage zone'],[c.port,'seaport or airport'],[c.road,'busy road']].filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).map(([n,w])=>`<b>${n}</b> square${n>1?'s':''} of ${w}`);
+  const near=[[c.hi,'factories'],[c.li,'workshops'],[c.pw,'coal-burning power zone'],[c.gb,'garbage zone'],[c.sw,'sewage zone'],[c.port,'seaport or airport'],[c.road,'busy road']].filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).map(([n,w])=>`<b>${n}</b> square${n>1?'s':''} of ${w}`);
   F.push(near.length?'Close to them: '+near.join(', ')+'.':'Nothing big pollutes right next to them; the smog drifts in from further away.');
   F.push(c.green<6?'There is almost no park or woodland near them to clean the air.':`There are <b>${c.green}</b> squares of park and woodland near them.`)}
   F.push(ETIER?'Your power zones run clean (solar or nuclear) because the city is educated.':`Your power zones burn <b>coal</b>. They switch to clean solar when average schooling reaches <b>35</b>; it is <b>${Math.round(EDUAVG)}</b> now.`);
   if(U.gbShort)F.push('Garbage is piling up, which makes the air dirtier <b>everywhere</b>. Paint more garbage zone.');
-  {let hi=0;for(let j=0;j<N;j++)if(kind[j]===3&&zt[j]===3&&den[j]&&lv[j]&&!aban[j])hi++;if(hi)F.push(`The city has <b>${hi}</b> squares of heavy industry, the dirtiest kind.`)}
+  {let hi=0;for(let j=0;j<N;j++)if(kind[j]===3&&zt[j]===3&&den[j]&&lv[j]&&!aban[j])hi++;if(hi)F.push(`The city has <b>${hi}</b> squares of factories, the dirtiest kind of industry.`)}
   go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones');tool('school');if(U.gbShort)ztool('GZ','Paint a garbage zone');hint(smogHint)}
  else if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines');hint(()=>utilHint('pw'))}
  else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone');hint(()=>utilHint('wa'))}
@@ -982,11 +983,11 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  else if(/Protestors/.test(m)){const i=worst(j=>home(j)?100-M.hap[j]:null);go(i,'Show the unhappiest homes')}
 
  else if(/families/.test(m)){tool('PK','Paint park zones');tool('school')}
- else if(/need work|want jobs/.test(m)){F.push(`<b>${Math.round(stats.unemp*100)}%</b> of workers have no job.`);tool('I','Zone light industry');tool('C','Zone light commercial')}
- else if(/move here/.test(m))tool('R','Zone light residential');
- else if(/somewhere to shop/.test(m))tool('C','Zone light commercial');
+ else if(/need work|want jobs/.test(m)){F.push(`<b>${Math.round(stats.unemp*100)}%</b> of workers have no job.`);tool('I','Paint workshops');tool('C','Paint shops')}
+ else if(/move here/.test(m))tool('R','Paint houses');
+ else if(/somewhere to shop/.test(m))tool('C','Paint shops');
  else if(/^Draw a road/.test(m))tool('road','Draw a road');
- else if(/^Zone some homes/.test(m))tool('R','Zone light residential');
+ else if(/^Zone some homes/.test(m))tool('R','Paint houses');
  const z=[['R','homes',D.R],['C','shops',D.C],['I','industry',D.I]].sort((a,b)=>b[2]-a[2])[0];if(z[2]>.3&&!/move here|somewhere to shop|want jobs|need work/.test(m))F.push(`Right now people most want more <b>${z[1]}</b>.`);
  return {F,A}}
 function openAdvice(){const h=ADVHELP.find(h=>h[0].test(ADVM));$('#aT').textContent=h?h[1]:'Advisor';$('#aP').textContent=ADVM;
@@ -1071,7 +1072,8 @@ const info=k=>B[k]||Z[k]||MISC[k];
 function buildTools(){
  $('#tabs').innerHTML=CATS.map(([n],i)=>`<button data-c="${i}" aria-pressed="${i===cat}">${n}</button>`).join('');
  const L=$('#tlist');L.innerHTML='';
- for(const k of CATS[cat][1]){const d=info(k),lock=(d.un||0)>st.peak,b=document.createElement('button');
+ const GRP={R:'Residential',C:'Commercial',I:'Industrial',road:'Other'}; /* small headings over each pair of zone tools, matching the demand bars */
+ for(const k of CATS[cat][1]){if(GRP[k]){const h=document.createElement('div');h.className='tgrp';h.textContent=GRP[k];L.append(h)}const d=info(k),lock=(d.un||0)>st.peak,b=document.createElement('button');
   b.className='tool';b.dataset.t=k;b.setAttribute('aria-pressed',k===tool);b.disabled=lock;
   const c=document.createElement('canvas');c.width=80;c.height=80;b.append(c);
   const nm=document.createElement('span');nm.className='nm';nm.textContent=d.n;
@@ -1299,9 +1301,9 @@ addEventListener('keydown',e=>{const typing=e.target.tagName==='TEXTAREA'||e.tar
 function closeInspect(){insp=-1;$('#inspect').hidden=true}
 function showInspect(i){insp=i;const el=$('#inspect');el.hidden=false;const z=zt[i];let title,sub='';
  if(kind[i]===4){const b=blds[bid[i]];title=B[b.t].n;sub=b.t==='park'?(['A brand new park.','Flower gardens have been planted.','Gardens and a running track.','Gardens, running track, fountain and play corner.'][b.stage||0]+(b.pier?' Has a pier!':'')):b.t==='station'?(b.active?`Trains running! They take up to ${Math.round(Math.min(.95,b.rail||.5)*100)}% of car trips off the roads near this station (strongest nearby, fading out about ${b.reach||33} squares away; more connected stations reach further). Longer lines take more.`:'Needs a railway to a second station.'):b.pow===false?'No power!':''}
- else if(kind[i]===3){const a=anc[i],n=lw[a]*lh[a];title=(ULT(i)?(z===1?'Ultra-dense residential':'Ultra-dense commercial'):ZN[z][den[i]?1:0])+(lv[i]?(lv[i]===4?' · landmark':` · level ${lv[i]}`):' · empty lot')+(n>1?` · ${lw[a]}×${lh[a]} lot`:'');
+ else if(kind[i]===3){const a=anc[i],n=lw[a]*lh[a];title=(ULT(i)?(z===1?'Supertall apartment tower':'Supertall office tower'):ZN[z][den[i]?1:0])+(lv[i]?(lv[i]===4?' · landmark':` · level ${lv[i]}`):' · empty lot')+(n>1?` · ${lw[a]}×${lh[a]} lot`:'');
   sub=fire[i]?'On fire!':aban[i]?(aban[i]>=24?'Crumbling and abandoned. It will collapse unless the area improves.':'Abandoned. Nobody lives or works here.'):M.rd[i]>5?'Too far from a road (more than 5 tiles).':!pow[i]?'No power.':!wat[i]?'No water.':
-   z===1&&lv[i]?`${Math.round(popOf(i)*lotA(i))} residents${fam[i]?', a family home':''}`:z===3&&tech[i]?`Clean tech industry, ${Math.round(jobsOf(i)*lotA(i))} jobs`:lv[i]?`${Math.round(jobsOf(i)*lotA(i))} jobs`+(z===3?(den[i]?'. Heavy industry: lots of smog.':'. Hires workers with little schooling.'):''):(WHY[whyNot(i)]||'Waiting to grow.');
+   z===1&&lv[i]?`${Math.round(popOf(i)*lotA(i))} residents${fam[i]?', a family home':''}`:z===3&&tech[i]?`Clean tech industry, ${Math.round(jobsOf(i)*lotA(i))} jobs`:lv[i]?`${Math.round(jobsOf(i)*lotA(i))} jobs`+(z===3?(den[i]?'. Factories make lots of smog.':'. Hires workers with little schooling.'):''):(WHY[whyNot(i)]||'Waiting to grow.');
   if(z===2&&lv[i]&&!aban[i]&&M.edu[i]<(den[i]?55:15))sub+=' Needs more education nearby to grow (build a school).'}
  else if(kind[i]===6){title='Park zone';sub=M.rd[i]>3?'Too far from a road. Parks need a road within 3 tiles.':'The parks department will build something fun here when the city can afford it.'}
  else if(kind[i]===5){const C=PCOMP[PCI[i]];title=(PNAME[pz[i]][C?C.stage:0]);sub=C?portHint(C):''}

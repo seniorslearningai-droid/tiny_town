@@ -175,7 +175,7 @@ function tick0(){INDC.clear();countFP();
  D.I=clamp((pop*.28+20-ji)/(pop*.12+20)+tx+trains+air+sea+unemp*2+(35-avgEdu)/110,-1,1); // factories hire people with less schooling
  // ten years of strong demand for homes or shops unlocks ultra-dense supertall towers
  st.hiD=st.hiD||{1:0,2:0};for(const z of [1,2]){const v=z===1?D.R:D.C,was=st.hiD[z];st.hiD[z]=v>.35?was+1:Math.max(0,was-2);
-  if(was<120&&st.hiD[z]>=120&&st.pop>=2000&&!st.seen['ultraOn'+z]&&(st.seen['ultraOn'+z]=1))news(z===1?'Ten years of people wanting homes: ultra-dense residential towers can now rise!':'Ten years of strong demand for shops and offices: ultra-dense commercial towers can now rise!')}
+  if(was<120&&st.hiD[z]>=120&&st.pop>=2000&&!st.seen['ultraOn'+z]&&(st.seen['ultraOn'+z]=1))news(z===1?'Ten years of people wanting homes: ultra-dense apartment towers can now rise!':'Ten years of strong demand for shops and offices: ultra-dense commercial towers can now rise!')}
  // growth
  const dz=[0,D.R,D.C,D.I];
  // traffic: every home, shop and factory sends cars onto the roads near it
