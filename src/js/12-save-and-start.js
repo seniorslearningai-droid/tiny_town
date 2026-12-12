@@ -9,7 +9,7 @@ const idx=()=>{try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){ret
 function setIdx(L){try{localStorage.setItem(IDX,JSON.stringify(L));return true}catch(e){return false}}
 const hasCity=n=>idx().some(c=>c.name.toLowerCase()===String(n).toLowerCase());
 let FULLWARN=0;
-function writeCity(name,data,meta){try{localStorage.setItem(CK(name),data)}catch(e){if(Date.now()-FULLWARN>60000){FULLWARN=Date.now();toast('Browser storage is full, so the city could not be saved. Delete an old city in Save and load, or download this one as a file.')}return false}
+function writeCity(name,data,meta){try{localStorage.setItem(CK(name),data)}catch(e){if(Date.now()-FULLWARN>60000){FULLWARN=Date.now();toast('Browser storage is full, so the city could not be saved. Delete an old city in Cities, or download this one as a file.')}return false}
  const L=idx().filter(c=>c.name!==name);L.unshift({name,at:Date.now(),...meta});setIdx(L);return true}
 function cityMeta(d){return {pop:d.st?.pop||0,month:d.st?.month||0,cols:d.cols||44,rows:d.rows||30}}
 function delCity(n){localStorage.removeItem(CK(n));setIdx(idx().filter(c=>c.name!==n))}
@@ -53,7 +53,7 @@ askName(first?'Welcome, mayor!':'Start a new city',(first?'Name your city and ch
 function nameOk(n,except){if(!n)return 'Type a name for your city.';if(n.toLowerCase()!==String(except||'').toLowerCase()&&hasCity(n))return `You already have a city called "${n}". Pick another name.`;return ''}
 $('#nGo').onclick=()=>{const n=cleanName($('#nName').value),err=nameOk(n,NAMEFN?.except);if(err){$('#nErr').textContent=err;$('#nName').focus();return}$('#nameDlg').hidden=true;const f=NAMEFN;NAMEFN=null;f?.(n)};
 $('#nName').onkeydown=e=>{if(e.key==='Enter')$('#nGo').click()};
-function nameNewCity(){askName('Name your city','Every city needs a name. Your city saves itself under this name as you play, and you can find it again in Save and load.','',n=>{st.name=n;save();showCityName();toast(`Welcome to ${n}, mayor!`)})}
+function nameNewCity(){askName('Name your city','Every city needs a name. Your city saves itself under this name as you play, and you can find it again under Cities.','',n=>{st.name=n;save();showCityName();toast(`Welcome to ${n}, mayor!`)})}
 // ---- the Save and load window ----
 const cityLine=c=>`${(c.pop||0).toLocaleString('en-US')} people · ${MON[(c.month||0)%12]} ${1900+Math.floor((c.month||0)/12)} · ${c.cols}×${c.rows}`;
 let CL=[];
@@ -92,7 +92,7 @@ let onYes=null;
 function ask(title,text,yes,fn){$('#mT').textContent=title;$('#mP').textContent=text;$('#mYes').textContent=yes;onYes=fn;$('#modal').hidden=false;$('#mNo').focus()}
 $('#mNo').onclick=()=>$('#modal').hidden=true;
 $('#mYes').onclick=()=>{$('#modal').hidden=true;onYes?.()};
-$('#newBtn').onclick=()=>ask('Start a new city?',(st.name?`"${st.name}" is saved and stays in Save and load. `:'')+'Next you name the new city and choose how much water and how many hills its valley has.','New city',()=>{save();
+$('#newBtn').onclick=()=>ask('Start a new city?',(st.name?`"${st.name}" is saved and stays in Cities. `:'')+'Next you name the new city and choose how much water and how many hills its valley has.','New city',()=>{save();
  if(COLS!==MAPW||ROWS!==MAPH){NOSAVE=1;try{localStorage.removeItem(CUR);localStorage.removeItem(KEY)}catch(e){}location.reload();return}newCityDlg(false)});
 $('#restartBtn').onclick=()=>ask('Restart this city?','Everything you built will be cleared and your money reset to the start. You keep the same map.','Restart',()=>{
  const t0=ter.slice(),tr0=(st.origTree||tree).slice?Uint8Array.from(st.origTree||tree):tree.slice();const e0=elev.slice(),nm=st.name;fresh();st.name=nm;ter.set(t0);tree.set(tr0);elev.set(e0);hillsPrep();st.origTree=[...tr0];st.news=[];news('Back to the drawing board. Same valley, fresh start!');init();save();toast('City restarted.')});

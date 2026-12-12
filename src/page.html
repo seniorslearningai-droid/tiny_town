@@ -7,7 +7,7 @@
 /*@STYLE@*/
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Save and load"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18m</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18n</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -18,7 +18,7 @@
  <div class="speed" role="group" aria-label="Game speed">
   <button data-sp="0">Pause</button><button data-sp="1">1×</button><button data-sp="2">3×</button><button data-sp="3">10×</button><button data-sp="4">30×</button>
  </div>
- <div class="speed"><button id="citiesBtn" class="hot" title="Save, load and download cities">💾 Save</button><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="restartBtn">Restart</button><button id="newBtn">New city</button><button id="fsBtn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">⛶</button></div>
+ <div class="speed"><button id="citiesBtn" class="hot" title="Your cities: open, save, rename, download (the city you play also saves itself)">🏙️ Cities</button><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="restartBtn">Restart</button><button id="newBtn">New city</button><button id="fsBtn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">⛶</button></div>
 </header>
 <main class="game">
  <aside class="tools">
@@ -50,7 +50,7 @@
   <section><h2>News</h2><ul class="news" id="news"></ul></section>
  </aside>
 </main>
-<div class="modal" id="cities" hidden><div class="card cities" role="dialog" aria-modal="true" aria-labelledby="cT"><h2 id="cT">Save and load cities</h2>
+<div class="modal" id="cities" hidden><div class="card cities" role="dialog" aria-modal="true" aria-labelledby="cT"><h2 id="cT">Your cities</h2>
  <p class="ccur">Playing now: <b id="cCur"></b></p><p class="hint" id="cLast"></p>
  <div class="row"><button class="go" id="cNow">Save now</button><button id="cRen">Rename</button></div>
  <h3 class="csub">Other cities</h3>
