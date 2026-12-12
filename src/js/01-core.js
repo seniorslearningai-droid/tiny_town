@@ -243,7 +243,10 @@ function genTerrain(){HF=hillField();RV=new Uint8Array(N);let RIV=0;const hAt=(x
     if(ok)dp.forEach(([px,py])=>disc(px,py,bw))}RIV=0}
   // lakes: a wandering trail of round blobs of different sizes that leans downhill, so every lake has its own long, lobed shape; plus small ponds
   const lowSpot=()=>{let b=null,bv=9;for(let k=0;k<10;k++){const px=4+R()*(COLS-8),py=4+R()*(ROWS-8),v=hAt(px,py);if(v<bv){bv=v;b=[px,py]}}return b};
-  const lakes=1+(R()*2|0);for(let l=0;l<lakes;l++){let [x,y]=lowSpot(),a=R()*6.283;const steps=4+(R()*10|0),big=1.3+R()*1.7;
+  /* the wetter the valley (Water slider), the better the odds of more and bigger lakes; each lake still rolls its own dice */
+  const wf=clamp(((GENW??.22)-.1)/.3,0,1);let lakes=R()<.25*(1-wf)?0:1;for(let e=0;e<4;e++)if(R()<.12+wf*.5)lakes++;
+  const dry=(px,py,r)=>{for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const i=T(Math.floor(px)+a,Math.floor(py)+b);if(i>=0&&ter[i])return false}return true},lakeSpot=()=>{let b=null,bv=9;for(let k=0;k<40;k++){const px=5+R()*(COLS-10),py=5+R()*(ROWS-10);if(!dry(px,py,7))continue;const v=hAt(px,py);if(v<bv){bv=v;b=[px,py]}}return b||lowSpot()};
+  for(let l=0;l<lakes;l++){let [x,y]=lakeSpot(),a=R()*6.283;const steps=3+(R()*(7+wf*9)|0),big=(1.1+R()*1.5)*(1+wf*R()*.9);
    for(let s=0;s<steps;s++){disc(x,y,big*(.45+R()*.8));if(R()<.3)disc(x+(R()-.5)*3,y+(R()-.5)*3,.8+R()*1.2); /* a side bay now and then */
     let ba=a,bh=9;for(const t of [-.9,-.3,.3,.9]){const c=a+t+(R()-.5)*.5,h=hAt(x+Math.cos(c)*2,y+Math.sin(c)*2)+R()*.08;if(h<bh){bh=h;ba=c}}a=ba;
     const d=1.1+R()*1.4;x=clamp(x+Math.cos(a)*d,2,COLS-3);y=clamp(y+Math.sin(a)*d,2,ROWS-3)}}
@@ -266,7 +269,11 @@ function waterTo(p){const R=Math.random,tN=Math.round(N*p);
   for(let y=ROWS-1;y>=0;y--)for(let x=COLS-1;x>=0;x--){const i=y*COLS+x;d[i]=Math.min(d[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+D2,at(x-1,y+1)+D2)}return d};
  const d=grow?dist(i=>ter[i]&&!RV[i]):dist(i=>!ter[i]),dR=grow?dist(i=>RV[i]):null;
  const L=[];for(let i=0;i<N;i++)if(grow?!ter[i]:ter[i])L.push([grow?Math.min(d[i]+HF[i]*3+NZ[i]*1.3+R()*1.2,dR[i]*1.15+HF[i]*1.5+R()*.12):RV[i]?d[i]+R()*.1:d[i]+NZ[i]*.8+R()*.9,i]);L.sort((a,b)=>a[0]-b[0]);
- for(let k=0;k<Math.abs(n-tN)&&k<L.length;k++){const i=L[k][1];ter[i]=grow?1:0;if(grow&&dR[i]<d[i])RV[i]=1}fixWater(ter,null,COLS,ROWS)}}
+ const lab=new Int32Array(N);let nl=0;if(grow)for(let i=0;i<N;i++)if(ter[i]&&!lab[i]){lab[i]=++nl;const q=[i];while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=T(x+a,y+b);if(k>=0&&ter[k]&&!lab[k]){lab[k]=nl;q.push(k)}}}}
+ const edgeB=new Set();if(grow)for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;if(lab[i]&&(x<2||y<2||x>=COLS-2||y>=ROWS-2))edgeB.add(lab[i])} /* water that already reaches the map edge (the sea, the river); lakes stay off it */
+ for(let k=0,m=0;m<Math.abs(n-tN)&&k<L.length;k++){const i=L[k][1];
+  if(grow){const x=i%COLS,y=(i/COLS)|0;let c=0;for(let b=-2;b<=2&&c>=0;b++)for(let a=-2;a<=2;a++){const j=T(x+a,y+b);if(j>=0&&lab[j]){if(!c)c=lab[j];else if(lab[j]!==c){c=-1;break}}}if(c<0||(x<2||y<2||x>=COLS-2||y>=ROWS-2)&&!edgeB.has(c))continue;lab[i]=c||++nl}
+  ter[i]=grow?1:0;m++;if(grow&&dR[i]<d[i])RV[i]=1}fixWater(ter,null,COLS,ROWS)}}
 
 
 // ---- hills: terraces of flat ground joined by slopes, plus a few rocky peaks ----
