@@ -12,17 +12,20 @@ function viewM(){const co=Math.cos(ANG),si=Math.sin(ANG),C1=COLS*S/2,C2=ROWS*S/2
 const P=(x,y,z=0)=>[GM[0]*x+GM[2]*y+GM[4],GM[1]*x+GM[3]*y+GM[5]-z*ZK];
 function unP(mx,my){const [a,b,c2,d,e,f]=GM,det=a*d-b*c2,X=mx-e,Y=my-f;return [(d*X-c2*Y)/det,(a*Y-b*X)/det]}
 function rotateView(d){ANGT+=d*Math.PI/2}
-function fit(){const co=Math.abs(Math.cos(ANGT)),si=Math.abs(Math.sin(ANGT));S0=Math.min(W/(COLS*co+ROWS*si),H/(TILT*(COLS*si+ROWS*co)+1.2))*.96;S=S0;ox=W/2;oy=H/2+S*.5}
-const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect();dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;fit()});
+function fit(){const co=Math.abs(Math.cos(ANGT)),si=Math.abs(Math.sin(ANGT));S0=Math.min(W/(COLS*co+ROWS*si),H/(TILT*(COLS*si+ROWS*co)+1.2))*.96;S=S0;ZT=0;ox=W/2;oy=H/2+S*.5}
+const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H;dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+ if(!(W0>0&&H0>0&&S>1&&S0)){fit();return}const s0=S,x0=ox,y0=oy,z0=ZT;fit();S=Math.max(s0,S0*.8);ZT=z0;ox=x0+(W-W0)/2;oy=y0+(H-H0)/2});
 ro.observe(wrap);
-function zoomAt(f,mx,my){const ns=clamp(S*f,S0*.8,90);setG(viewM());const w=unP(mx,my),wx=w[0]/S,wy=w[1]/S;S=ns;setG(viewM());const p=P(wx*S,wy*S);ox+=mx-p[0];oy+=my-p[1]}
+let ZT=0,ZX=0,ZY=0;function zoomAt(f,mx,my){ZT=clamp(clamp((ZT||S)*f,S*.5,S*2),S0*.8,90);ZX=mx;ZY=my}
+function zoomStep(dt){if(!ZT)return;const r=ZT/S;if(Math.abs(r-1)<.003){zoomNow(ZT/S,ZX,ZY);ZT=0;return}zoomNow(Math.pow(r,Math.min(.5,dt/80)),ZX,ZY)}
+function zoomNow(f,mx,my){const ns=clamp(S*f,S0*.8,90);setG(viewM());const w=unP(mx,my),wx=w[0]/S,wy=w[1]/S;S=ns;setG(viewM());const p=P(wx*S,wy*S);ox+=mx-p[0];oy+=my-p[1]}
 $('#zIn').onclick=()=>zoomAt(1.5625,W/2,H/2);$('#zOut').onclick=()=>zoomAt(.64,W/2,H/2);$('#zFit').onclick=fit;$('#rL').onclick=()=>rotateView(-1);$('#zFlat').onclick=toggleFlat;$('#rR').onclick=()=>rotateView(1);
 const tileAt=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;setG(viewM());
  for(let L=MAXE;L>=0;L--){const w=unP(mx,my+L*S*EHK*ZK),x=Math.floor(w[0]/S),y=Math.floor(w[1]/S),i=T(x,y);if(!L||i>=0&&elev[i]===L)return {x,y}}};
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let padT=0;
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,now=performance.now();
- if(e.ctrlKey){zoomAt(Math.exp(-clamp(e.deltaY,-60,60)*.012),mx,my);return} // pinch on a touchpad (and Ctrl + wheel)
+ if(e.ctrlKey){ZT=0;zoomNow(Math.exp(-clamp(e.deltaY,-25,25)*.01),mx,my);return} // pinch on a touchpad (and Ctrl + wheel)
  const k=e.deltaMode===1?24:e.deltaMode===2?400:1,dx=e.deltaX*k,dy=e.deltaY*k;
  const wheel=e.deltaMode!==0||(dx===0&&Math.abs(dy)>=50&&Number.isInteger(dy)&&now-padT>400); // a mouse wheel clicks in big whole steps
  if(wheel){zoomAt(dy<0?1.12:.89,mx,my);return}

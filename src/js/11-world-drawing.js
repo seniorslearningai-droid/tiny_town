@@ -201,6 +201,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear
  const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;if(performance.now()>=TKNEXT)while(acc>=iv){acc-=iv;const a0=performance.now();tick();WV++;const d=performance.now()-a0;if(d>20){TKNEXT=performance.now()+d;acc=Math.min(acc,iv);break}}} /* a big city whose months take a while to work out gets them no faster than half the time, so the screen keeps moving */
  NIGHT=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
  DPR=dpr;if(W>0&&!(S>1&&isFinite(ox)&&isFinite(oy)))fit();
+ zoomStep(dt);
  if(ANG!==ANGT){setG(viewM());const w=unP(W/2,H/2),d=ANGT-ANG;ANG=Math.abs(d)<.004?ANGT:ANG+d*Math.min(1,dt/120);setG(viewM());const p=P(w[0],w[1]);ox+=W/2-p[0];oy+=H/2-p[1]}
  setG(viewM());
  const c=ctx;

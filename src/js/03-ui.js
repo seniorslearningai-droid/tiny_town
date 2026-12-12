@@ -69,7 +69,7 @@ const ADVHELP=[
  [/need work|want jobs/,'Jobs',['Zone more industry (yellow) or commercial (blue).','Look at "What people want" on the right to see which zone is in demand.']],
  [/move here|somewhere to shop/,'Demand',['Look at "What people want" on the right.','Zone more of whatever has the tallest bar.','Yellow arrow markers on zones mean nobody wants that kind of zone right now.']],
 ];
-function goTile(i){if(i<0)return;S=Math.max(S,Math.min(40,S0*3.5));setG(viewM());const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);ox+=W/2-p[0];oy+=H/2-p[1]}
+function goTile(i){if(i<0)return;ZT=0;S=Math.max(S,Math.min(40,S0*3.5));setG(viewM());const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);ox+=W/2-p[0];oy+=H/2-p[1]}
 function worst(f){let b=-1,bv=-1e9;for(let i=0;i<N;i++){const v=f(i);if(v!=null&&v>bv){bv=v;b=i}}return b}
 const nf=n=>Math.round(n).toLocaleString('en-US');
 /* ---------- map hints: "Show me on the map" marks what causes a problem in red and good spots for the fix in green,
