@@ -64,7 +64,7 @@ const ADVHELP=[
  [/sewage/i,'Sewage',['Paint a sewage zone from the Utilities menu (at least 3x3, next to a road). Bigger zones treat much more.','Keep the Sewage bar below full as the town grows.']],
  [/No schools|educated workers/,'Schools',['Build schools (Civic menu) near homes.','Shops need some schooling and offices need a lot: libraries and universities help.','Check the Schools map for areas with little education.'],'edu'],
  [/^Crime/,'Crime',['Build police stations where the Crime map is red.','Schools, parks and jobs also bring crime down.'],'crime'],
- [/^Smog/,'Pollution',['Keep industry away from homes.','Paint park zones near homes: they clean the air.','Build schools: a better-educated city swaps coal for wind, solar and nuclear in its power zones.'],'pol'],
+ [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and garbage zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Heavy industry is the worst and spreads the furthest. Light industry near good schools slowly turns into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough garbage zone.</b> When garbage piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Avenues, highways and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
  [/Few families/,'Families',['Paint park zones near homes: families want parks, playgrounds and gardens.','Good schools and low crime also attract families.'],'fun'],
  [/need work|want jobs/,'Jobs',['Zone more industry (yellow) or commercial (blue).','Look at "What people want" on the right to see which zone is in demand.']],
  [/move here|somewhere to shop/,'Demand',['Look at "What people want" on the right.','Zone more of whatever has the tallest bar.','Yellow arrow markers on zones mean nobody wants that kind of zone right now.']],
@@ -77,7 +77,19 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
   F.push(`Your city makes <b>${uN(sp)}</b> ${name} and uses <b>${uN(us)}</b>.`+(need?` A fully grown ${Z[zk].n.toLowerCase()} gives about ${uN(per)} per square, so paint about <b>${need}</b> more squares of it (${fmt(need*Z[zk].cost)}). Zones take a few years to grow fully.`:' You have enough right now, with a little to spare.'))},
   ztool=(k,lab)=>A.push([lab,()=>{selectTool(k);$('#advH').hidden=true}]);
- if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines')}
+ /* smog first: its message also mentions power and schooling */
+ if(/^Smog/.test(m)){const i=worst(j=>home(j)?M.pol[j]:null);if(i>=0){F.push(`The smoggiest homes have pollution <b>${Math.round(M.pol[i])}</b> out of 100.`);
+  /* what is near those homes (within 5 squares) that dirties the air */
+  const hx=i%COLS,hy=(i/COLS)|0,c={hi:0,li:0,pw:0,gb:0,sw:0,port:0,road:0,green:0};for(let y=hy-5;y<=hy+5;y++)for(let x=hx-5;x<=hx+5;x++){const j=T(x,y);if(j<0)continue;
+   if(kind[j]===3&&zt[j]===3&&lv[j]&&!aban[j]&&!tech[j])den[j]?c.hi++:c.li++;else if(kind[j]===5&&lv[j]){if(pz[j]===8&&!ETIER)c.pw++;else if(pz[j]===11)c.gb++;else if(pz[j]===10)c.sw++;else if(pz[j]<=2)c.port++}else if(kind[j]===1&&M.traf[j]>40)c.road++;else if(kind[j]===6||kind[j]===4&&blds[bid[j]]?.pk||tree[j]&&!kind[j])c.green++}
+  const near=[[c.hi,'heavy industry'],[c.li,'light industry'],[c.pw,'coal-burning power zone'],[c.gb,'garbage zone'],[c.sw,'sewage zone'],[c.port,'seaport or airport'],[c.road,'busy road']].filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).map(([n,w])=>`<b>${n}</b> square${n>1?'s':''} of ${w}`);
+  F.push(near.length?'Close to them: '+near.join(', ')+'.':'Nothing big pollutes right next to them; the smog drifts in from further away.');
+  F.push(c.green<6?'There is almost no park or woodland near them to clean the air.':`There are <b>${c.green}</b> squares of park and woodland near them.`)}
+  F.push(ETIER?'Your power zones run clean (solar or nuclear) because the city is educated.':`Your power zones burn <b>coal</b>. They switch to clean solar when average schooling reaches <b>35</b>; it is <b>${Math.round(EDUAVG)}</b> now.`);
+  if(U.gbShort)F.push('Garbage is piling up, which makes the air dirtier <b>everywhere</b>. Paint more garbage zone.');
+  {let hi=0;for(let j=0;j<N;j++)if(kind[j]===3&&zt[j]===3&&den[j]&&lv[j]&&!aban[j])hi++;if(hi)F.push(`The city has <b>${hi}</b> squares of heavy industry, the dirtiest kind.`)}
+  go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones');tool('school');if(U.gbShort)ztool('GZ','Paint a garbage zone')}
+ else if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines')}
  else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone')}
  else if(/sewage|Pipes/i.test(m)){util('sw','sewage','XZ');ztool('XZ','Paint a sewage zone')}
  else if(/Garbage|Trash|litter/i.test(m)){util('gb','garbage','GZ');ztool('GZ','Paint a garbage zone')}
@@ -90,7 +102,7 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  else if(/Crime/.test(m)){const i=worst(j=>home(j)?M.crime[j]:null);if(i>=0)F.push(`Average crime is <b>${Math.round(stats.crime)}</b>; the worst homes have <b>${Math.round(M.crime[i])}</b>.`);go(i,'Show the worst area','crime');tool('police')}
  else if(/Graffiti/.test(m)){const i=worst(j=>graf[j]?1:null);go(i,'Show graffiti');tool('police')}
  else if(/Protestors/.test(m)){const i=worst(j=>home(j)?100-M.hap[j]:null);go(i,'Show the unhappiest homes')}
- else if(/Smog/.test(m)){const i=worst(j=>home(j)?M.pol[j]:null);if(i>=0)F.push(`The smoggiest homes have pollution <b>${Math.round(M.pol[i])}</b> out of 100.`);go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones')}
+
  else if(/families/.test(m)){tool('PK','Paint park zones');tool('school')}
  else if(/need work|want jobs/.test(m)){F.push(`<b>${Math.round(stats.unemp*100)}%</b> of workers have no job.`);tool('I','Zone light industry');tool('C','Zone light commercial')}
  else if(/move here/.test(m))tool('R','Zone light residential');
@@ -100,7 +112,7 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  const z=[['R','homes',D.R],['C','shops',D.C],['I','industry',D.I]].sort((a,b)=>b[2]-a[2])[0];if(z[2]>.3&&!/move here|somewhere to shop|want jobs|need work/.test(m))F.push(`Right now people most want more <b>${z[1]}</b>.`);
  return {F,A}}
 function openAdvice(){const h=ADVHELP.find(h=>h[0].test(ADVM));$('#aT').textContent=h?h[1]:'Advisor';$('#aP').textContent=ADVM;
- $('#aL').innerHTML='';(h?h[2]:['Nothing urgent right now. Keep growing your town!']).forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#aL').appendChild(li)});
+ $('#aL').innerHTML='';(h?h[2]:['Nothing urgent right now. Keep growing your town!']).forEach(t=>{const li=document.createElement('li');li.innerHTML=t;$('#aL').appendChild(li)});
  const X=advX(ADVM);$('#aF').innerHTML=X.F.join('<br>');$('#aActs').innerHTML='';for(const [lab,fn] of X.A){const b=document.createElement('button');b.className='go';b.textContent=lab;b.onclick=fn;$('#aActs').appendChild(b)}
  const mp=h&&h[3];$('#aMap').hidden=!mp||X.A.length>0;$('#aMap').onclick=()=>{$('#advH').hidden=true;$('#ovl').querySelector(`[data-ov="${mp}"]`)?.click()};$('#advH').hidden=false;$('#aNo').focus()}
 $('#tickBox').onclick=openAdvice;
