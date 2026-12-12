@@ -60,22 +60,6 @@ function drawXing(c,i,x,y,S){const xx=i%COLS,yy=(i/COLS)|0,D4=[[0,-1],[1,0],[0,1
  for(let d=0;d<4;d++)if(arms[d]){R(d,-g/2,S/2+.5,-g/2,g/2,'#585d64');for(let q=0;q<3;q++)R(d,q*S/6+S*.03,q*S/6+S*.07,-g/2,g/2,'#4a4038');R(d,-g/2,S/2+.5,-g*.3,-g*.3+rw,'#c3c9d0');R(d,-g/2,S/2+.5,g*.25,g*.25+rw,'#c3c9d0')}
  for(let d=0;d<4;d++)if(!arms[d]&&J[d]>=0&&kind[J[d]]===1){R(d,g*.62,g*.62+S*.04,-S*av,S*av,'#f4f4f4');for(let q=0;q<4;q++)R(d,g*.78,g*.78+S*.03,-S*av-S*.02+q*S*av*.5,-S*av-S*.02+(q+.5)*S*av*.5,q%2?'#f4f4f4':'#e5484d');
   Pt(d,g*.95,-S*av-S*.06,S*.05,on?'#ff3b30':'#5a1a16');Pt(d,g*.95,S*av+S*.06,S*.05,on?'#5a1a16':'#ff3b30')}}
-/* where a two-lane road narrows to one, the lane that ends tapers off at an angle instead of stopping in a hard step.
-   E: this square is the lane that ends; otherwise it is the lane that carries on. r: the direction it ends in, s: the other lane's side */
-function roadTaper(i){if(ter[i])return null;const m=roadMerge(i),J=[0,1,2,3].filter(d=>m[d]);if(J.length!==1)return null;
- const s=J[0],D=[[0,-1],[1,0],[0,1],[-1,0]],nbr=(k,d)=>T(k%COLS+D[d][0],((k/COLS)|0)+D[d][1]),j=nbr(i,s);if(j<0||ter[j]||roadMerge(j)[s])return null;
- const single=k=>k>=0&&isRd(k)&&!roadMerge(k).some(Boolean),rd=k=>k>=0&&isRd(k);
- for(const r of s&1?[0,2]:[1,3]){const a=nbr(i,r),b=nbr(j,r);
-  if(!rd(a)&&single(b)&&rd(nbr(i,r^2)))return {E:1,r,s};
-  if(single(a)&&!rd(b)&&rd(nbr(j,r^2)))return {E:0,r,s}}return null}
-/* drawn as if the road ends to the west and the ending lane lies south; flips and turns cover the other cases */
-function taperDraw(c,i,x,y,S,tp,sw){const {E,r,s}=tp,sx=r===1||r===2?-1:1,sy=E?(s===2||s===1?-1:1):(s===0||s===3?-1:1),a0=.27,a1=.73;
- c.save();c.translate(x+S/2,y+S/2);if(!(r&1))c.transform(0,1,1,0,0,0);c.scale(sx,sy);c.translate(-S/2,-S/2);c.beginPath();c.rect(-.5,-.5,S+1,S+1);c.clip();
- const poly=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([u,v],k)=>k?c.lineTo(u*S,v*S):c.moveTo(u*S,v*S));c.closePath();c.fill()};
- if(E){poly([[-.02,-.02],[a0,-.02],[1.02,a1],[1.02,1.02],[-.02,1.02]],sw);poly([[-.02,-.02],[1.02,1.02],[-.02,1.02]],elev[i]?LVC[elev[i]]:'#b9c46b')}
- else{poly([[-.02,a1],[a0,1.02],[-.02,1.02]],sw);c.strokeStyle='#f1d36b';c.lineWidth=Math.max(.8,S*.035);const o=S*.03;
-  for(const d of [-1,1]){c.beginPath();c.moveTo(0,S*.5+d*o);c.lineTo(S,S+d*o-(d<0?c.lineWidth/2:0));c.stroke()}}
- c.restore()}
 function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}const xx=i%COLS,yy=(i/COLS)|0,nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>{const j=T(xx+a,yy+b);return j>=0&&(kind[j]===k||(k===2&&kind[j]===1&&xr[j])||(k===2&&kind[j]===4&&stLink(j,xx+a,yy+b)))});
  if(k===1&&den[i]){Rc(c,x,y,S,S,'#4f555d');const sw=ter[i]?'#b9bdc3':'#d4d6da',e=S*.07;
   if(!nb[0])Rc(c,x,y,S,e,sw);if(!nb[2])Rc(c,x,y+S-e,S,e,sw);if(!nb[3])Rc(c,x,y,e,S,sw);if(!nb[1])Rc(c,x+S-e,y,e,S,sw);
@@ -97,7 +81,6 @@ function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}c
   const ar=(l,t,r,b)=>Rc(c,l,t,r-l,b-t,asp),L=x+S*x0,Rr=x+S*x1,Tp=y+S*y0,Bm=y+S*y1;ar(mW?L-.5:L,mN?Tp-.5:Tp,mE?Rr+.5:Rr,mS?Bm+.5:Bm);
   if(nb[0]&&!mN)ar(L,y-.5,Rr,Tp+.5);if(nb[2]&&!mS)ar(L,Bm-.5,Rr,y+S+.5);if(nb[3]&&!mW)ar(x-.5,Tp,L+.5,Bm);if(nb[1]&&!mE)ar(Rr-.5,Tp,x+S+.5,Bm);
   if(!ter[i]&&S>6&&!mv&&!mh){c.fillStyle='rgba(0,0,0,.08)';for(let q=1;q<4;q++){c.fillRect(x+S*q/4,y,Math.max(.5,S*.01),S*a0);c.fillRect(x+S*q/4,y+S*a1,Math.max(.5,S*.01),S*a0)}}
-  const tp=roadTaper(i);if(tp)taperDraw(c,i,x,y,S,tp,sw);
   const lc='#f1d36b',w=Math.max(1,S*.06),cx=x+S/2,cy=y+S/2;c.fillStyle=lc;
   if(!mv&&!mh){if(nb[0])c.fillRect(cx-w/2,y,w,S*.3);if(nb[2])c.fillRect(cx-w/2,y+S*.7,w,S*.3);if(nb[3])c.fillRect(x,cy-w/2,S*.3,w);if(nb[1])c.fillRect(x+S*.7,cy-w/2,S*.3,w)}
   else if(mv!==mh){
@@ -108,7 +91,7 @@ function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}c
     /* where this square sits across the wide road decides each shared edge: the middle edge gets the double yellow line, the others white lane dashes */
     let p=0,q=0,k=i;if(mv){while(p<8&&roadMerge(k)[0]){k-=COLS;p++}k=i;while(q<8&&roadMerge(k)[2]){k+=COLS;q++}}else{while(p<8&&roadMerge(k)[3]){k--;p++}k=i;while(q<8&&roadMerge(k)[1]){k++;q++}}
     const wd=p+q+1,mid=wd>>1,lw2=Math.max(.8,S*.035),o=S*.03;
-    for(const [on,e,d] of mv?[[mN,p,0],[mS,p+1,2]]:[[mW,p,3],[mE,p+1,1]]){if(!on||tp)continue;const yel=e===mid;
+    for(const [on,e,d] of mv?[[mN,p,0],[mS,p+1,2]]:[[mW,p,3],[mE,p+1,1]]){if(!on)continue;const yel=e===mid;
      if(d===0||d===2){const ex0=(nb[3]||mW)?0:a0,ex1=(nb[1]||mE)?1:a1,ey=d===0?y:y+S;
       if(yel){c.fillStyle=lc;c.fillRect(x+S*ex0,d===0?ey+o:ey-o-lw2,S*(ex1-ex0),lw2)}else{c.fillStyle='#f4f4f4';for(const s2 of [.12,.62])c.fillRect(x+S*s2,d===0?ey:ey-lw2/2,S*.25,lw2/2)}}
      else{const ey0=(nb[0]||mN)?0:a0,ey1=(nb[2]||mS)?1:a1,ex=d===3?x:x+S;
