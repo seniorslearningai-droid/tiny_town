@@ -141,7 +141,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18q</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.18r</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1189,7 +1189,7 @@ const P=(x,y,z=0)=>[GM[0]*x+GM[2]*y+GM[4],GM[1]*x+GM[3]*y+GM[5]-z*ZK];
 function unP(mx,my){const [a,b,c2,d,e,f]=GM,det=a*d-b*c2,X=mx-e,Y=my-f;return [(d*X-c2*Y)/det,(a*Y-b*X)/det]}
 function rotateView(d){ANGT+=d*Math.PI/2}
 function fit(){const co=Math.abs(Math.cos(ANGT)),si=Math.abs(Math.sin(ANGT));S0=Math.min(W/(COLS*co+ROWS*si),H/(TILT*(COLS*si+ROWS*co)+1.2))*.96;S=S0;ZT=0;ox=W/2;oy=H/2+S*.5}
-const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H;dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H;if(r.width<2||r.height<2)return;dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
  if(!(W0>0&&H0>0&&S>1&&S0)){fit();return}const s0=S,x0=ox,y0=oy,z0=ZT;fit();S=Math.max(s0,S0*.8);ZT=z0;ox=x0+(W-W0)/2;oy=y0+(H-H0)/2});
 ro.observe(wrap);
 let ZT=0,ZX=0,ZY=0;function zoomAt(f,mx,my){ZT=clamp(clamp((ZT||S)*f,S*.5,S*2),S0*.8,90);ZX=mx;ZY=my}
@@ -1233,10 +1233,10 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;
  if(drag.m==='paint')endAction();drag=null});
 cv.addEventListener('pointerleave',()=>{if(!drag)hover=null});
 const PANK={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1],a:[1,0],d:[-1,0],w:[0,1],s:[0,-1]},HELD=new Set();
-addEventListener('keyup',e=>{HELD.delete(e.key.length===1?e.key.toLowerCase():e.key)});addEventListener('blur',()=>HELD.clear());
+let ZKEY=0;addEventListener('keyup',e=>{if(ZKEY&&'+=-_'.includes(e.key)){ZKEY=0;ZT=0}HELD.delete(e.key.length===1?e.key.toLowerCase():e.key)});addEventListener('blur',()=>{HELD.clear();if(ZKEY){ZKEY=0;ZT=0}});
 addEventListener('keydown',e=>{const typing=e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'&&!/^(range|checkbox|radio|button|file)$/.test(e.target.type);if(e.target.tagName==='INPUT'&&e.target.type==='range'&&e.key.startsWith('Arrow'))return;if(typing&&e.key!=='Escape')return;const k=e.key,kk=k.length===1?k.toLowerCase():k;
  if(PANK[kk]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){HELD.add(kk);e.preventDefault();return}
- if(!e.ctrlKey&&!e.metaKey&&(k==='+'||k==='=')){zoomAt(1.44,W/2,H/2);return}if(!e.ctrlKey&&!e.metaKey&&(k==='-'||k==='_')){zoomAt(1/1.44,W/2,H/2);return}
+ if(!e.ctrlKey&&!e.metaKey&&(k==='+'||k==='='||k==='-'||k==='_')){e.preventDefault();const f=k==='+'||k==='='?1.44:1/1.44;if(e.repeat){ZKEY=1;ZT=clamp(S*Math.pow(f,.35),S0*.8,90);ZX=W/2;ZY=H/2}else{ZKEY=0;zoomAt(f,W/2,H/2)}return}
  if(!e.ctrlKey&&!e.metaKey&&(k==='0'||k==='Home')){fit();return}
  if(k===' '){setSpeed(st.speed?0:1);e.preventDefault()}else if(k==='Escape'){if(!$('#advH').hidden){$('#advH').hidden=true}else if(!$('#cities').hidden){$('#cities').hidden=true}else if(!$('#modal').hidden){$('#modal').hidden=true}else if(drag&&drag.m!=='pan'){if(drag.m==='paint'){endAction();undo(true)}drag=null;toast('Cancelled.')}else if(tool!=='inspect')selectTool('inspect');else closeInspect()}
  else if(!e.ctrlKey&&!e.metaKey&&(k==='f'||k==='F'))toggleFS();
