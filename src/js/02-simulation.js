@@ -257,7 +257,7 @@ function tick0(){INDC.clear();countFP();
  const k=st.tax/100*4.5*dodge,svcUp=blds.reduce((a,b)=>a+(b&&B[b.t].up>0?B[b.t].up:0),0)+PCOMP.reduce((a,C)=>a+(C.type>=8?utilOut(C)*UCOST[C.type]:C.type>=3&&C.stage?Math.max(0,B[PZK[C.type]].up)*zScale(C):0),0),biz=blds.reduce((a,b)=>a+(b&&B[b.t].up<0?-B[b.t].up:0),0)+PCOMP.reduce((a,C)=>a+(C.type>=3&&C.stage&&B[PZK[C.type]].up<0?-B[PZK[C.type]].up*zScale(C):0),0);
  const tf=st.tax/9;let tour=0,hN=0;for(let i=0;i<N;i++)if(her[i]&&anc[i]===i&&kind[i]===3&&lv[i])hN++;tour+=hN*2;for(const C of PCOMP)if(C.type>=3&&C.stage)tour+=(B[PZK[C.type]].tour||0)*zScale(C);for(const b of blds)if(b){tour+=B[b.t].tour||0;if(b.t==='park'&&b.pier)tour+=6}
  tour*=(.4+happy/100)*(air?1.6:1)*(act?1.2:1);
- const inc0={homes:hInc*k,sales:(cS+cO*.4+svc*.5)*.3*k*(.6+happy/120),offices:cO*.3*k*(.5+avgEdu/60),cprop:cPv*.05*k,industry:ji*.38*k,tourism:tour,
+ const inc0={homes:hInc*k*.6,sales:(cS+cO*.4+svc*.5)*.3*k*(.6+happy/120),offices:cO*.3*k*(.5+avgEdu/60),cprop:cPv*.05*k,industry:ji*1.1*k,tourism:tour*3*(1+pop/50000),
   exports:ji*.35*Math.min(1.6,(blds.some(b=>b&&b.t==='seaport')?1:0)+PCOMP.reduce((a,C)=>a+(C.type===2?C.stage*.3:0),0)),power:Math.min(250,Math.max(0,U.sup.pw-U.use.pw)*.06),business:biz},inc={...inc0,tourism:inc0.tourism*tf,exports:inc0.exports*tf,business:inc0.business*tf};
  let loanPay=0;st.loans=(st.loans||[]).filter(l=>{loanPay+=l.pay;return --l.left>0});
  const ramp=.15+.85*Math.min(1,pop/20000),Uu=U.use||{}; // running a big city costs more per person than a village
