@@ -240,18 +240,25 @@ function genTerrain(){HF=hillField();const hAt=(x,y)=>HF[clamp(Math.floor(y),0,R
      ba+=((w2+sg*.35-ba+Math.PI*3)%(Math.PI*2)-Math.PI)*.05+(R()-.5)*.06;if(Math.hypot(gx,gy)>.005)ba+=((Math.atan2(-gy,-gx)-ba+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(.14,Math.hypot(gx,gy)*1.8);
      bx+=Math.cos(ba)*.35;by+=Math.sin(ba)*.35;dp.push([bx,by]);const i=T(Math.floor(bx),Math.floor(by));if(k>10&&i>=0&&ter[i]&&!pts.some(([qx,qy])=>Math.hypot(qx-bx,qy-by)<4)){ok=true;break}}
     if(ok)dp.forEach(([px,py])=>disc(px,py,bw))}}
-  // lakes made of a few overlapping blobs, plus small ponds
+  // lakes: a wandering trail of round blobs of different sizes that leans downhill, so every lake has its own long, lobed shape; plus small ponds
   const lowSpot=()=>{let b=null,bv=9;for(let k=0;k<10;k++){const px=4+R()*(COLS-8),py=4+R()*(ROWS-8),v=hAt(px,py);if(v<bv){bv=v;b=[px,py]}}return b};
-  const lakes=1+(R()*2|0);for(let l=0;l<lakes;l++){const [cx,cy]=lowSpot();for(let b=0;b<4;b++){const ex=cx+(R()-.5)*5,ey=cy+(R()-.5)*4,rx=1.5+R()*2.5,ry=1.3+R()*2;
-   for(let y=Math.floor(ey-ry);y<=ey+ry;y++)for(let x=Math.floor(ex-rx);x<=ex+rx;x++)if(((x+.5-ex)/rx)**2+((y+.5-ey)/ry)**2<1)W(x,y)}}
+  const lakes=1+(R()*2|0);for(let l=0;l<lakes;l++){let [x,y]=lowSpot(),a=R()*6.283;const steps=4+(R()*10|0),big=1.3+R()*1.7;
+   for(let s=0;s<steps;s++){disc(x,y,big*(.45+R()*.8));if(R()<.3)disc(x+(R()-.5)*3,y+(R()-.5)*3,.8+R()*1.2); /* a side bay now and then */
+    let ba=a,bh=9;for(const t of [-.9,-.3,.3,.9]){const c=a+t+(R()-.5)*.5,h=hAt(x+Math.cos(c)*2,y+Math.sin(c)*2)+R()*.08;if(h<bh){bh=h;ba=c}}a=ba;
+    const d=1.1+R()*1.4;x=clamp(x+Math.cos(a)*d,2,COLS-3);y=clamp(y+Math.sin(a)*d,2,ROWS-3)}}
   for(let p=0;p<2+(R()*4|0);p++){const [px,py]=lowSpot();disc(px,py,.7+R()*.6)}
   fixWater(ter,null,COLS,ROWS);let n=0;for(let i=0;i<N;i++)n+=ter[i];if(GENW!=null||n<N*.4&&n>N*.08)break}if(GENW!=null)waterTo(GENW)}
 /* bring the water to a chosen share of the map: too much, and the squares nearest the shore dry up first (streams and ponds go before the sea);
    too little, and the sea, lakes and river spread into the lowest ground next to them */
-function waterTo(p){const R=Math.random,tN=Math.round(N*p),nb=[[1,0],[-1,0],[0,1],[0,-1]];for(let pass=0;pass<3;pass++){let n=0;for(let i=0;i<N;i++)n+=ter[i];if(Math.abs(n-tN)<N*.005)break;
- const d=new Int16Array(N).fill(9999),q=[],grow=n<tN;for(let i=0;i<N;i++)if(grow?ter[i]:!ter[i]){d[i]=0;q.push(i)}
- for(let h=0;h<q.length;h++){const j=q[h],x=j%COLS,y=(j/COLS)|0;for(const [a,b] of nb){const k=T(x+a,y+b);if(k>=0&&d[k]>d[j]+1){d[k]=d[j]+1;q.push(k)}}}
- const L=[];for(let i=0;i<N;i++)if(grow?!ter[i]:ter[i])L.push([grow?d[i]+HF[i]*3+R()*1.5:d[i]+R()*.9,i]);L.sort((a,b)=>a[0]-b[0]);
+function waterTo(p){const R=Math.random,tN=Math.round(N*p);
+ const wv=[0,1,2,3].map(()=>{const a=R()*6.283,f=.18+R()*.35;return [Math.cos(a)*f,Math.sin(a)*f,R()*6.283]}),NZ=new Float32Array(N);
+ for(let i=0;i<N;i++){const x=i%COLS,y=(i/COLS)|0;let v=0;for(const [fx,fy,ph] of wv)v+=Math.sin(x*fx+y*fy+ph);NZ[i]=v}for(let pass=0;pass<3;pass++){let n=0;for(let i=0;i<N;i++)n+=ter[i];if(Math.abs(n-tN)<N*.005)break;
+ /* distance to the nearest water (or land), counting diagonal steps as 1.41, in two sweeps over the map: round shores, not diamonds */
+ const d=new Float32Array(N).fill(1e9),grow=n<tN,D2=Math.SQRT2;for(let i=0;i<N;i++)if(grow?ter[i]:!ter[i])d[i]=0;
+ const at=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS?1e9:d[y*COLS+x];
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const i=y*COLS+x;d[i]=Math.min(d[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+D2,at(x+1,y-1)+D2)}
+ for(let y=ROWS-1;y>=0;y--)for(let x=COLS-1;x>=0;x--){const i=y*COLS+x;d[i]=Math.min(d[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+D2,at(x-1,y+1)+D2)}
+ const L=[];for(let i=0;i<N;i++)if(grow?!ter[i]:ter[i])L.push([grow?d[i]+HF[i]*3+NZ[i]*1.3+R()*1.2:d[i]+NZ[i]*.8+R()*.9,i]);L.sort((a,b)=>a[0]-b[0]);
  for(let k=0;k<Math.abs(n-tN)&&k<L.length;k++)ter[L[k][1]]=grow?1:0;fixWater(ter,null,COLS,ROWS)}}
 
 
