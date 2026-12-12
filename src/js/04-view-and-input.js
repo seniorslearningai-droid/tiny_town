@@ -62,7 +62,7 @@ addEventListener('keydown',e=>{const typing=e.target.tagName==='TEXTAREA'||e.tar
  if(PANK[kk]&&!e.ctrlKey&&!e.metaKey&&!e.altKey){HELD.add(kk);e.preventDefault();return}
  if(!e.ctrlKey&&!e.metaKey&&(k==='+'||k==='='||k==='-'||k==='_')){e.preventDefault();const f=k==='+'||k==='='?1.44:1/1.44;if(e.repeat){ZKEY=1;ZT=clamp(S*Math.pow(f,.35),S0*.8,90);ZX=W/2;ZY=H/2}else{ZKEY=0;zoomAt(f,W/2,H/2)}return}
  if(!e.ctrlKey&&!e.metaKey&&(k==='0'||k==='Home')){fit();return}
- if(k===' '){setSpeed(st.speed?0:1);e.preventDefault()}else if(k==='Escape'){if(!$('#advH').hidden){$('#advH').hidden=true}else if(!$('#cities').hidden){$('#cities').hidden=true}else if(!$('#modal').hidden){$('#modal').hidden=true}else if(drag&&drag.m!=='pan'){if(drag.m==='paint'){endAction();undo(true)}drag=null;toast('Cancelled.')}else if(tool!=='inspect')selectTool('inspect');else closeInspect()}
+ if(k===' '){setSpeed(st.speed?0:1);e.preventDefault()}else if(k==='Escape'){if(!$('#nameDlg').hidden){if(!$('#nNo').hidden)$('#nNo').click() /* same as Cancel: back to the city being played; the very first window has no Cancel */}else if(!$('#advH').hidden){$('#advH').hidden=true}else if(!$('#cities').hidden){$('#cities').hidden=true}else if(!$('#modal').hidden){$('#modal').hidden=true}else if(drag&&drag.m!=='pan'){if(drag.m==='paint'){endAction();undo(true)}drag=null;toast('Cancelled.')}else if(tool!=='inspect')selectTool('inspect');else closeInspect()}
  else if(!e.ctrlKey&&!e.metaKey&&(k==='f'||k==='F'))toggleFS();
  else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(k==='l'||k==='L'))selectTool('inspect');
  else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(k==='b'||k==='B'))selectTool('bulldoze');
