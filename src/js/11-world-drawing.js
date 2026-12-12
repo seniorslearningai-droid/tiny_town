@@ -77,19 +77,21 @@ function drawRoad(c,i,x,y,S,k){if(k===1&&den[i]===2){drawHwy(c,i,x,y,S);return}c
  else{if(!ter[i])Rc(c,x,y,S,S,'#b2bd68');const cx=x+S/2,cy=y+S/2,arms=nb.some(Boolean)?nb:[true,false,true,false],g=S*.42;
   for(let d=0;d<4;d++)if(arms[d]){const [a,b]=[[0,-1],[1,0],[0,1],[-1,0]][d];c.save();c.translate(cx,cy);c.rotate(Math.atan2(b,a));
    Rc(c,0,-g/2,S/2+.5,g,'#b9a68e');for(let q=0;q<3;q++)Rc(c,q*S/6+S*.03,-g*.5,S*.05,g,'#6d4c33');Rc(c,0,-g*.3,S/2+.5,Math.max(1,S*.05),'#666');Rc(c,0,g*.25,S/2+.5,Math.max(1,S*.05),'#666');c.restore()}}}
-let lastT=performance.now(),acc=0;
+let lastT=performance.now(),acc=0,TKNEXT=0;
 const VIS=new Uint8Array(N),DEP=new Float32Array(N);let ORD=null,ORDA=null;
 function order(){if(ORD&&ORDA===ANG)return ORD;ORDA=ANG;const co=Math.cos(ANG),si=Math.sin(ANG);
  for(let i=0;i<N;i++)DEP[i]=si*(i%COLS+.5)+co*(((i/COLS)|0)+.5);ORD=Array.from({length:N},(_,i)=>i).sort((a,b)=>DEP[a]-DEP[b]);return ORD}
 // a big building is drawn when we reach its front-most tile
 const frontT=(x,y,w,h)=>{let best=-1,bd=-1e9;for(const [a,b] of [[x,y],[x+w-1,y],[x,y+h-1],[x+w-1,y+h-1]]){const j=T(a,b);if(j>=0&&DEP[j]>bd){bd=DEP[j];best=j}}return best};
 /* the city itself, without anything that sits on top (coins, warnings, overlays, the tool preview) */
-function drawWorld(c,t){
+function drawWorld(c,t){const g=drawWorldG(c,t,null,VIS);while(!g.next().done){}}
+/* the whole-world drawing; it can pause between squares (dl = {t: deadline}) so a big zoomed-out picture can be redrawn a little each frame */
+function* drawWorldG(c,t,dl,vis){let yc=0;
  BOXES=[];BBM=null;setM(c,SCR);c.fillStyle=NIGHT?'#173a5c':'#2f7fb8';c.fillRect(0,0,W,H);
  box3(c,0,0,COLS*S,ROWS*S,-S*.6,S*.6,'#b9c46b','#a07a52',0);setM(c,GM);
- for(let i=0;i<N;i++){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);VIS[i]=p[0]>-S*4&&p[0]<W+S*4&&p[1]>-S*3&&p[1]<H+S*8?1:0}
+ for(let i=0;i<N;i++){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);vis[i]=p[0]>-S*4&&p[0]<W+S*4&&p[1]>-S*3&&p[1]<H+S*8?1:0}
  const ord=order();VG=GM;
- for(const i of ord){if(!VIS[i])continue;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
+ for(const i of ord){if(!vis[i])continue;if(dl&&++yc%32===0&&performance.now()>dl.t)yield;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
   if(elev[i]&&(!x||!y||x===COLS-1||y===ROWS-1))edgeWall(c,i);if(!ter[i]&&!FLAT[i])slopeGround(c,i);atT(c,i);if(!ter[i]&&FLAT[i]&&elev[i])Rc(c,px,py,S+.5,S+.5,LVC[elev[i]]);
   if(ter[i]){Rc(c,px,py,S+.5,S+.5,'#3a9ad9');const w=Math.sin(t*1.5+x*1.3+y*.7);if(w>.3)Rc(c,px+S*.2,py+S*(.3+w*.2),S*.3,Math.max(1,S*.05),'#7cc4f0');
    for(const [a,b,rx,ry,rw,rh] of [[0,-1,0,0,1,.1],[0,1,0,.9,1,.1],[-1,0,0,0,.1,1],[1,0,.9,0,.1,1]]){const j=T(x+a,y+b);if(j>=0&&!ter[j])Rc(c,px+rx*S,py+ry*S,rw*S,rh*S,'#e8d9a0')}}
@@ -102,9 +104,9 @@ function drawWorld(c,t){
   else if(kind[i]===3){const z=zt[i],dn=den[i]?1:0;Rc(c,px,py,S+.5,S+.5,ZG[z][dn]);
    if(!lv[i]){c.strokeStyle=ZM[z][dn];if(dn)Rc(c,px+S*.4,py+S*.4,S*.2,S*.2,ZM[z][1]);c.lineWidth=Math.max(1,S*.07);c.setLineDash([S*.15,S*.1]);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([])}}}
  setG(VG);setM(c,GM);
- if(S>6)for(let i=0;i<N;i++)if(VIS[i]&&litter[i]&&(atT(c,i),1))trash(c,(i%COLS)*S,((i/COLS)|0)*S,S,i,litter[i]);
+ if(S>6)for(let i=0;i<N;i++)if(vis[i]&&litter[i]&&(atT(c,i),1))trash(c,(i%COLS)*S,((i/COLS)|0)*S,S,i,litter[i]);
  setG(VG);setM(c,GM);LIT=NIGHT?[]:null;queueShips(c,t);
- for(const i of ord){if(!VIS[i])continue;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
+ for(const i of ord){if(!vis[i])continue;if(dl&&++yc%16===0&&performance.now()>dl.t)yield;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
   {const di=VG[1]*(px+S/2)+VG[3]*(py+S/2);while(PQ.length&&PQ[0].d<=di)runQ(c,PQ.shift())}
   atT(c,i);
   if((kind[i]===1||kind[i]===2)&&ter[i]){drawBridge(c,i,px,py,S);atT(c,i)}
@@ -149,13 +151,24 @@ function calcVIS(){for(let i=0;i<N;i++){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5
 /* zoomed out, the whole city is drawn once into a picture and that picture is shown each frame, so a wide view stays smooth.
    It is redrawn straight away when the player changes the city, and at most a few times a second as the city grows by itself.
    Planes and fires still move on top. Zoomed in, the city is drawn live as before. */
-let WV=0,UV=0;const WC={cv:null,key:'',dx:0,dy:0,at:0,wv:-1,uv:-1},WCMAX=16;
-function wcDrop(){if(WC.cv){WC.cv.width=WC.cv.height=0;WC.cv=null}WC.key=''}
+let WV=0,UV=0;const WC={cv:null,key:'',dx:0,dy:0,at:0,wv:-1,uv:-1,job:null},WCMAX=16;
+/* drawing state that the background redraw keeps separate from the live view between its slices */
+const WCG=()=>[ox,oy,W,H,GM,GMA,BOXES,BBM,VG,LIT,PQ,DEFQ,DEFD,CURM,AGEF,TINT],WCS=a=>{[ox,oy,W,H,GM,GMA,BOXES,BBM,VG,LIT,PQ,DEFQ,DEFD,CURM,AGEF,TINT]=a};
+function wcDrop(){if(WC.cv){WC.cv.width=WC.cv.height=0;WC.cv=null}WC.key='';wcJobDrop()}
+function wcJobDrop(){const j=WC.job;if(j){j.cv.width=j.cv.height=0;WC.job=null}}
+/* one slice of the background redraw: about 8 ms of drawing in its own state, then the live view's state is put back */
+function wcJobStep(now){const j=WC.job,live=WCG();WCS(j.st);j.dl.t=performance.now()+8;let done=false;try{done=j.gen.next().done;if(done)nightShade(j.g)}catch(e){done=null}finally{j.st=WCG();WCS(live)}
+ if(done===null){wcJobDrop();return}if(done){const old=WC.cv;WC.cv=j.cv;WC.key=j.key;WC.uv=j.uv;WC.wv=j.wv;WC.at=now;WC.dx=j.dx;WC.dy=j.dy;WC.job=null;if(old)old.width=old.height=0}}
 function worldCache(c,t,now){if(!(S<=WCMAX&&ANG===ANGT&&W>0)){wcDrop();return false}
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [a,b] of [[0,0],[COLS*S,0],[0,ROWS*S],[COLS*S,ROWS*S]]){const p=P(a,b);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
  x0-=S*4;x1+=S*4;y0-=S*18;y1+=S*4;const bw=Math.ceil(x1-x0),bh=Math.ceil(y1-y0);if(bw*DPR>8192||bh*DPR>8192||bw*bh*DPR*DPR>16e6){wcDrop();return false} /* keep the picture under about 64 MB */
  const key=[S,ANG,NIGHT,DPR,bw,bh,FLATV].join() /* flat view is cached too, so it stays fast zoomed out */;
- if(key!==WC.key||WC.uv!==UV||WC.wv!==WV&&now-WC.at>400){if(!WC.cv)WC.cv=document.createElement('canvas');const cc=WC.cv,cw=Math.ceil(bw*DPR),ch=Math.ceil(bh*DPR);if(cc.width!==cw||cc.height!==ch){cc.width=cw;cc.height=ch}const g=cc.getContext('2d');
+ if(WC.job&&(WC.job.key!==key||WC.job.uv!==UV))wcJobDrop();
+ if(key===WC.key&&WC.uv===UV&&WC.wv!==WV&&now-WC.at>400&&WC.cv){ /* only time has passed: rebuild in the background and keep showing the current picture */
+  if(!WC.job){const cv2=document.createElement('canvas');cv2.width=WC.cv.width;cv2.height=WC.cv.height;const g=cv2.getContext('2d'),live=WCG(),dx0=x0-ox,dy0=y0-oy;ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());BOXES=[];BBM=null;PQ=[];DEFQ=null;DEFD=new Set();CURM=null;AGEF=1;TINT=null;const st0=WCG();WCS(live);
+   WC.job={cv:cv2,g,key,uv:UV,wv:WV,dx:dx0,dy:dy0,dl:{t:0},st:st0,gen:null};const j=WC.job;const l2=WCG();WCS(j.st);try{j.gen=drawWorldG(g,t,j.dl,new Uint8Array(N))}finally{j.st=WCG();WCS(l2)}}
+  wcJobStep(now)}
+ else if(key!==WC.key||WC.uv!==UV){wcJobDrop();if(!WC.cv)WC.cv=document.createElement('canvas');const cc=WC.cv,cw=Math.ceil(bw*DPR),ch=Math.ceil(bh*DPR);if(cc.width!==cw||cc.height!==ch){cc.width=cw;cc.height=ch}const g=cc.getContext('2d');
   const sv=[ox,oy,W,H];ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());try{drawWorld(g,t);nightShade(g)}finally{[ox,oy,W,H]=sv;setG(viewM())}
   WC.key=key;WC.uv=UV;WC.wv=WV;WC.at=now;WC.dx=x0-ox;WC.dy=y0-oy}
  setM(c,SCR);c.fillStyle=NIGHT?'#173a5c':'#2f7fb8';c.fillRect(0,0,W,H);c.setTransform(1,0,0,1,0,0);c.drawImage(WC.cv,Math.round((ox+WC.dx)*DPR),Math.round((oy+WC.dy)*DPR));
@@ -163,7 +176,7 @@ function worldCache(c,t,now){if(!(S<=WCMAX&&ANG===ANGT&&W>0)){wcDrop();return fa
 
 function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear();
  if(HELD.size){let mx=0,my=0;for(const k of HELD){mx+=PANK[k][0];my+=PANK[k][1]}const v=Math.min(dt,50)*.75;ox+=mx*v;oy+=my*v}
- const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;while(acc>=iv){acc-=iv;tick();WV++}}
+ const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;if(performance.now()>=TKNEXT)while(acc>=iv){acc-=iv;const a0=performance.now();tick();WV++;const d=performance.now()-a0;if(d>20){TKNEXT=performance.now()+d;acc=Math.min(acc,iv);break}}} /* a big city whose months take a while to work out gets them no faster than half the time, so the screen keeps moving */
  NIGHT=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
  DPR=dpr;if(W>0&&!(S>1&&isFinite(ox)&&isFinite(oy)))fit();
  if(ANG!==ANGT){setG(viewM());const w=unP(W/2,H/2),d=ANGT-ANG;ANG=Math.abs(d)<.004?ANGT:ANG+d*Math.min(1,dt/120);setG(viewM());const p=P(w[0],w[1]);ox+=W/2-p[0];oy+=H/2-p[1]}

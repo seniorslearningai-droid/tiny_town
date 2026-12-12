@@ -198,12 +198,12 @@ function beginAction(){pre={a:Object.fromEntries(Object.entries(UA()).map(([k,v]
 function endAction(){if(!pre)return;const cur=UA(),tiles=[];
  for(let i=0;i<N;i++)for(const k in cur)if(cur[k][i]!==pre.a[k][i]){tiles.push(i);break}
  const removed=pre.b.map((b,id)=>b&&!blds[id]?id:-1).filter(id=>id>=0);
- if(tiles.length||removed.length||blds.length>pre.n){undos.push({tiles:tiles.map(i=>[i,Object.fromEntries(Object.keys(cur).map(k=>[k,pre.a[k][i]]))]),n:pre.n,removed:removed.map(id=>[id,pre.b[id]]),cost:pre.money-st.money});
+ if(tiles.length||removed.length||blds.length>pre.n){undos.push({tiles:tiles.map(i=>[i,Object.fromEntries(Object.keys(cur).map(k=>[k,pre.a[k][i]]))]),n:pre.n,m:blds.length,removed:removed.map(id=>[id,pre.b[id]]),cost:pre.money-st.money});
   if(undos.length>30)undos.shift()}
  pre=null;$('#undoBtn').disabled=!undos.length}
 function undo(quiet){const u=undos.pop();$('#undoBtn').disabled=!undos.length;if(!u){if(!quiet)toast('Nothing to undo.');return}
  const cur=UA();for(const [i,v] of u.tiles)for(const k in v)cur[k][i]=v[k];
- for(let id=u.n;id<blds.length;id++)blds[id]=null;for(const [id,b] of u.removed)blds[id]=b;
+ for(let id=u.n;id<(u.m??blds.length);id++)blds[id]=null;for(const [id,b] of u.removed)blds[id]=b;fixBlds(); /* only buildings made by this action go; ones the city built since stay */
  st.money+=u.cost;dirty();if(!quiet)toast(u.cost>0?'Undone. Refunded '+fmt(u.cost)+'.':'Undone.')}
 function selectTool(k){tool=k;cat=CATS.findIndex(c=>c[1].includes(k));buildTools()}
 $('#tlist').onclick=e=>{const b=e.target.closest('.tool');if(!b||b.disabled)return;tool=b.dataset.t;
@@ -329,4 +329,7 @@ function place(t,x,y){const d=B[t];
  if(!st.seen[t]){st.seen[t]=1;news(`Ribbon cut on the first ${d.n.toLowerCase()}!`)}dirty();if(t==='station'){const b=blds[id];if(!b.comps||!b.comps.size)toast('Station built. Draw a railway into either end of its track to connect it.')}}
 function fitsIgnoringRail(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}return true}
 function steepAt(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i>=0&&!ter[i]&&!FLAT[i])return true}return false}
+/* keep buildings and their squares in step: a square marked as built with no building is cleared, and a building whose squares are gone is removed (older saves could have these after an undo) */
+function fixBlds(){let n=0;for(let i=0;i<N;i++)if(kind[i]===4&&!blds[bid[i]]){kind[i]=0;bid[i]=-1;n++}
+ blds.forEach((b,id)=>{if(!b)return;let ok=true;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);if(i<0||kind[i]!==4||bid[i]!==id)ok=false}if(ok)return;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);if(i>=0&&kind[i]===4&&bid[i]===id){kind[i]=b.pk?6:0;bid[i]=-1}}blds[id]=null;n++});return n}
 function removeB(id){const b=blds[id];if(!b)return;for(let dy=0;dy<b.s;dy++)for(let dx=0;dx<b.s;dx++){const i=T(b.x+dx,b.y+dy);kind[i]=b.pk?6:0;bid[i]=-1;age[i]=0}blds[id]=null;dirty()}
