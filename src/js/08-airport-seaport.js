@@ -128,6 +128,15 @@ function apMono(c,C,u,y,S,t){const ZM=S*.72,a=y.mono.a,b=y.mono.m0+1,v=y.tr,[px0
  const len=1.5,span=b+1-a-len;if(span<=0)return;const q=(t*.05)%2,f0=q<1?q:2-q,f=clamp((f0-.12)/.76,0,1),pos=a+span*(f*f*(3-2*f));
  for(let k=0;k<3;k++){const c0=pos+k*.5,cu=Math.floor(c0+.25);if(cu!==u)continue;const [x,yy,w,h]=pRect(C,u,v,c0-u+.03,.8,.44,.12);box3(c,x,yy,w,h,ZM,S*.16,'#ffffff','#e5484d',0);
   const [wx,wy,ww,wh]=pRect(C,u,v,c0-u+.06,.79,.38,.14);box3(c,wx,wy,ww,wh,ZM+S*.08,S*.05,'#2f3a45','#9cc8e8',0)}}
+/* an open-sided car park: concrete decks on pillars with cars parked on every level, a ramp, and a big blue P sign */
+function apCarPark(c,C,u,v,S,n){const hz=S*.14,R=(a,b,w,d)=>pRect(C,u,v,a,b,w,d);const [px,py]=pXY(C,u,v);Rc(c,px,py,S+.5,S+.5,'#6b7178');
+ for(let l=0;l<n;l++){const z=l*hz,[x,y,w,h]=R(.06,.08,.88,.84);if(l)box3(c,x,y,w,h,z-S*.025,S*.025,'#c4c9ce','#9aa3ab',0);
+  for(let k=0;k<8;k++)if(hh(C.k+u*7+v*3+l*11+k,29)<.75-l*.08){const [a,b,ww,dd]=R(.12+(k%4)*.2,.16+((k/4)|0)*.42,.14,.24);box3(c,a,b,ww,dd,z,S*.05,CARC[(u+k+l)%CARC.length],'#555',0)}
+  for(const [a,b] of [[.08,.1],[.9,.1],[.08,.9],[.9,.9],[.5,.1],[.5,.9]]){const [qx,qy]=R(a,b,0,0);seg(c,P(qx,qy,z),P(qx,qy,z+hz),'#9aa3ab',Math.max(1,S*.03))}}
+ const [x,y,w,h]=R(.06,.08,.88,.84);box3(c,x,y,w,h,n*hz-S*.03,S*.03,'#d9dde2','#aab3bd',0);
+ for(let k=0;k<6;k++)if(hh(C.k+u*5+v+k,30)<.5){const [a,b,ww,dd]=R(.12+(k%3)*.28,.18+((k/3)|0)*.42,.14,.24);box3(c,a,b,ww,dd,n*hz,S*.05,CARC[(u+k)%CARC.length],'#555',0)}
+ const [sx,sy]=R(.12,.12,0,0),top=n*hz+S*.06;seg(c,P(sx,sy,n*hz),P(sx,sy,top+S*.12),'#5d636a',Math.max(1,S*.025));const p=P(sx,sy,top+S*.12);
+ scr(c,()=>{const r=Math.max(3,S*.1);c.fillStyle='#2f6fd0';c.fillRect(p[0]-r,p[1]-r*2,r*2,r*2);if(r>=5){c.fillStyle='#fff';c.font='bold '+Math.round(r*1.6)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('P',p[0],p[1]-r)}})}
 function apLife4(c,C,u,v,r,y,S,t,last){const m=((st.month%12)+12)%12,winter=m===11||m<=1,wd=(du,dv)=>C.horiz?[du,dv]:[dv,du];
  if(NIGHT&&r==='run'){for(const fv of [.14,.84]){const [lx,ly]=pRect(C,u,v,.5,fv,0,0);sdot(c,P(lx,ly,S*.02),Math.max(1,S*.03),'#fff3a0')}
   if(u===0||u===C.L-1)for(let q=0;q<4;q++){const on=((t*8)|0)%4===q,[lx,ly]=pRect(C,u,v,u===0?.8-q*.2:.2+q*.2,.49,0,0);sdot(c,P(lx,ly,S*.03),Math.max(1,S*(on?.06:.025)),on?'#ffffff':'#ffd27a')}}
@@ -268,15 +277,13 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
    if((v-pc.v0)%2===0&&hh(C.k+u*3+v,26)<.6){const [tx,ty]=pRect(C,u,v,.5,.18,0,0);box3(c,tx-S*.05,ty-S*.04,S*.1,S*.08,0,S*.06,'#f5c518','#d9a800',0)}}
   else if(r==='cargo'){const [x,y]=pRect(C,u,v,.5,.5,0,0);if(hh(C.k+u*5,22)<.6){plane(c,x,y,S*.95,dirx,diry,0,'#6b4f37',0)}else{for(let k=0;k<4;k++){const [cx,cy]=pRect(C,u,v,.15+k*.2,.25,0,0);box3(c,cx,cy,S*.14,S*.12,0,S*.1,['#8a6a4c','#c9a227','#5d6670','#e5484d'][(k+u)%4],'#555',0)}}}
   else if(s>=2&&r==='taxi'&&v>1&&v===C.W-2&&Math.floor(apTaxi(C,v,t).pu)===u){const q=apTaxi(C,v,t),[x,y]=pRect(C,u,v,q.pu-u,.5,0,0);plane(c,x,y,S*.85,dirx*q.sg,diry*q.sg,0,cl,0)}
-  else if(r==='mstorey'){const [x,y,w,h]=pRect(C,u,v,.06,.08,.88,.84),hz=S*.5;box3(c,x,y,w,h,0,hz,'#c4c9ce','#9aa3ab',1);faceDo(c,x,y,w,h,()=>{c.fillStyle='#4a5058';for(let k=0;k<4;k++)c.fillRect(x,y+h-hz+k*hz/4+S*.04,w,S*.05)});
-   for(let k=0;k<6;k++)if(hh(C.k+u*7+v+k,29)<.65){const [a,b,ww,hh2]=pRect(C,u,v,.14+(k%3)*.26,.2+((k/3)|0)*.36,.14,.22);box3(c,a,b,ww,hh2,hz,S*.04,CARC[(u+k)%CARC.length],'#555',0)}
-   const [sx,sy]=pRect(C,u,v,.1,.1,0,0);box3(c,sx,sy,S*.12,S*.12,hz,S*.16,'#3d8bfd','#2f6fd0',0)}
+  else if(r==='mstorey')apCarPark(c,C,u,v,S,4)
   else if((r==='lane'||r==='stand')&&u%4===2&&hh(C.k+u*3+v,25)<.5){const [mx,my]=pRect(C,u,v,.9,.05,0,0);seg(c,P(mx,my,0),P(mx,my,S*.9),'#8a939c',Math.max(1,S*.025));box3(c,mx-S*.06,my-S*.03,S*.12,S*.06,S*.9,S*.04,'#d9dde2','#9aa3ab',0);if(NIGHT){const q=P(mx,my,S*.88);scr(c,()=>{c.fillStyle='rgba(255,246,194,.5)';c.beginPath();c.arc(q[0],q[1]+S*.15,S*.25,0,7);c.fill()})}}
   else if(r==='lane'&&hh(C.k*5+u*7+v,23)<.12){const [x,y]=pXY(C,u,v),m=((t*.15+u*.37)%1);const cx=C.horiz?x+m*S:x+.5*S,cy=C.horiz?y+.5*S:y+m*S;box3(c,cx-S*.07,cy-S*.05,S*.14,S*.1,0,S*.08,'#f5c518','#d9a800',0)}
   else if(r==='tower'){const y0=apLay(C),key=-1-C.k;if(!DEFD.has(key)){DEFD.add(key);
     const [x1,y1]=pXY(C,y0.tu,y0.top),[x2,y2]=pXY(C,y0.tu+y0.tw-1,y0.tr),cx=(x1+x2)/2+S/2,cy=(y1+y2)/2+S/2,k=y0.tw;
     PQ.push({d:GM[1]*cx+GM[3]*cy,k:PQ.length,fn:()=>apTower(c,cx,cy,s,t,k),tint:TINT,gm:GM});PQ.sort((p,q)=>p.d-q.d||p.k-q.k)}}
-  else if(r==='garage'){const [x,y,w,h]=pRect(C,u,v,.06,.1,.88,.8);box3(c,x,y,w,h,0,S*.4,'#b0b8c0','#9aa3ab',1);faceDo(c,x,y,w,h,()=>{c.fillStyle='#5d636a';for(let k=0;k<4;k++)c.fillRect(x,y+h-S*.4+k*S*.1+S*.03,w,S*.04)})}
+  else if(r==='garage')apCarPark(c,C,u,v,S,3)
   else if(r==='heli'){const k=apLay(C).heli.findIndex(h=>h[0]===u&&h[1]===v),h=heliSt(C,k,t);if(h&&h.pad)heliDraw(c,h)}
   else if(r==='apron'&&hh(C.k*3+u*5+v,8)<(v===apLay(C).top-1?.3:.06)){const [x,y]=pXY(C,u,v),m=Math.sin(t*.5+u*1.7+v)*.22;
    for(let k=0;k<3;k++){const a=.5+m-k*.17,cx=C.horiz?x+a*S:x+.5*S,cy=C.horiz?y+.5*S:y+a*S,hw=S*.065;box3(c,cx-hw,cy-hw,hw*2,hw*2,0,S*(k?.07:.1),k?'#9fb4c8':'#f5c518',k?'#6f8296':'#d9a800',0);
