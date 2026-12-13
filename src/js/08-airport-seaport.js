@@ -42,6 +42,9 @@ function apTower(c,cx,cy,s,t,k){const m=k===2?1.75:1,th=S*(s===1?.55:.75+s*.2)*(
  const top=th+S*.17*m;box3(c,cx-cw*1.05,cy-cw*1.05,cw*2.1,cw*2.1,top,S*.025,'#4a5560','#4a5560',0);seg(c,P(cx,cy,top),P(cx,cy,top+S*.22*m),'#5d6670',Math.max(1,S*.02*m));
  if(s>=3){const a=t*2,rx=Math.cos(a)*S*.1*m,ry=Math.sin(a)*S*.1*m;seg(c,P(cx-rx,cy-ry,top+S*.08*m),P(cx+rx,cy+ry,top+S*.08*m),'#e6e8ea',Math.max(1.2,S*.035*m))}
  if((t*2|0)%2){const q=P(cx,cy,top+S*.22*m);scr(c,()=>{c.fillStyle='#e5484d';c.fillRect(q[0]-2,q[1]-2,4,4)})}}
+/* a large airport's four airlines (made-up names): the first two fly from terminal 1, the others from terminal 2; their colours go on tails, check-in signs and gates */
+const AIRL=[['LARKAIR','#e5484d'],['TEALSKY','#14a3a3'],['POPJET','#f28c28'],['HONEYWING','#e8a91c'],['BLUEFINCH','#3d8bfd'],['PLUMLINE','#7a5cd6'],['FERNWAY','#3fb85c'],['CLOUDBERRY','#c2185b']];
+function apAir(C){if(C.air)return C.air;const o=AIRL.map((a,k)=>[hh(C.k*3+k,49),a]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);return C.air=o.slice(0,4)}
 function apPiers(C,y){const top=y.top,v0=Math.max(top-4,3);if(top-1<v0)return null;if(y.mono){const m=y.mono;return top-1>=v0+2?{cols:[Math.floor((y.t0+m.m0-1)/2),Math.floor((m.m0+2+y.t0+y.span-1)/2)],v0,sat:1}:null}const cols=[];for(let k=0;;k++){const cu=y.t0+1+k*4;if(cu+1>=y.t0+y.span||cu+1>=C.L-1)break;cols.push(cu)}if(!cols.length&&y.span>=3)cols.push(y.t0+1);return cols.length?{cols,v0}:null}
 /* one plane's round trip: it waits in front of the terminal, taxis out across the grass, lines up, speeds down the runway
    and climbs away; a little later it comes back in to land, slows down, and taxis back to the terminal */
@@ -50,12 +53,12 @@ function apFP(C){if(Object.prototype.hasOwnProperty.call(C,'fp')&&C.fp.s===C.sta
  add([um,vl,0],[um,vl,0],6,0,[-1,0]);tx([um,vl,0],[a,vl,0]);tx([a,vl,0],[a,1.5,0]);tx([a,1.5,0],[a,.5,0]);add([a,.5,0],[a,.5,0],1.2,0,[1,0]);
  add([a,.5,0],[L*.6,.5,0],5,1);add([L*.6,.5,0],[L+8,.5,4],4,0);add(null,null,6,0);add([-8,.5,4],[a,.5,0],6,0);add([a,.5,0],[b,.5,0],6,2);
  tx([b,.5,0],[b,1.5,0]);tx([b,1.5,0],[b,vl,0]);tx([b,vl,0],[um,vl,0]);let T0=0;for(const g of sg){g.t0=T0;T0+=g.d}return C.fp={s:C.stage,sg,T:T0}}
-function apFly(c,C,u,v,S,t){const f=apFP(C),tc=((t+C.k*7.3)%f.T+f.T)%f.T;let g=null;for(const q of f.sg)if(tc>=q.t0&&tc<q.t0+q.d){g=q;break}if(!g||!g.p)return;
+function apFly(c,C,u,v,S,t,col){const f=apFP(C),tc=((t+C.k*7.3)%f.T+f.T)%f.T;let g=null;for(const q of f.sg)if(tc>=q.t0&&tc<q.t0+q.d){g=q;break}if(!g||!g.p)return;
  let p=(tc-g.t0)/g.d;p=g.e===1?p*p:g.e===2?1-(1-p)*(1-p):p; /* speeds up for take-off, slows down after landing */
  const U=g.p[0]+(g.q[0]-g.p[0])*p,V=g.p[1]+(g.q[1]-g.p[1])*p,Zt=g.p[2]+(g.q[2]-g.p[2])*p;
  if(Math.min(C.L-1,Math.max(0,Math.floor(U)))!==u||Math.min(C.W-1,Math.max(0,Math.floor(V)))!==v)return; /* drawn with the square under it (or the nearest edge square once it is off the field) */
  let du=g.q[0]-g.p[0],dv=g.q[1]-g.p[1];if(g.dir)[du,dv]=g.dir;const n=Math.hypot(du,dv)||1;du/=n;dv/=n;
- const [x,y]=pRect(C,0,0,U,V,0,0);plane(c,x,y,S*.85,C.horiz?du:dv,C.horiz?dv:du,Zt*S,['#e5484d','#3d8bfd','#3fb85c'][Math.abs(C.k|0)%3],0)}
+ const [x,y]=pRect(C,0,0,U,V,0,0);plane(c,x,y,S*.85,C.horiz?du:dv,C.horiz?dv:du,Zt*S,col||['#e5484d','#3d8bfd','#3fb85c'][Math.abs(C.k|0)%3],0)}
 function apTaxi(C,v,t){const k=v===1?0:v===C.W-2?1:2,sp=[.03,.026,.02][k],p=((t*sp+C.k*.37+k*.41)%1)*(C.L+3)-1.5;return {pu:k===0?p:C.L-1-p,sg:k===0?1:-1}}
 /* a small airfield fills its spare grass with general aviation: rows of small hangars, tied-down light planes, a flying school, fuel, a helipad and a car park */
 function apGA(C,u,v,y){if(v<=1)return 'grass';const L=C.L;if(v>y.tr)return u%4===3?'carpark':'thangar';if(v===2&&u===1)return 'heli1';if(v===2&&u===L-2)return 'school';if(v===y.tr-1&&u===y.t0+2)return 'fuel1';if(v===2)return 'thangar';return 'gapark'}
@@ -64,7 +67,7 @@ function apRole(C,u,v){const s=C.stage,L=C.L,W=C.W;if(v===0)return 'run';const y
  if(inB&&u>=y.tu&&u<y.tu+y.tw)return 'tower';
  if(s===1){if(v!==tr)return apGA(C,u,v,y);const k=u-y.t0;return k===0?'term':k===1?'hangar':k===2?'sock':k>2&&u<y.e?'plane':'thangar'}
  const span=y.span,t0=y.t0,mo=y.mono;if(mo&&inB&&(u===mo.m0||u===mo.m0+1))return v===tr?'monost':'tplaza';if(inB&&u>=t0&&u<t0+span)return 'term';if(y.heli.some(h=>h[0]===u&&h[1]===v))return 'heli';
- if(v===tr){if(u>=L-2)return mo?(u===L-1?'mhang':'mhang0'):'hangar';if(s===4&&u===0)return 'garage';if(s>=3&&u===t0+span)return 'fuel'}
+ if(v===tr){if(u>=L-2)return mo?(u===L-1?'mhang':'mhang0'):'hangar';if(s===4&&u===0)return mo?'lstay':'garage';if(s>=3&&u===t0+span)return 'fuel'}
  if(mo&&inB&&u===mo.a)return v===tr?'monost':'hotel';if(mo&&inB&&v<tr&&u===t0+span)return 'mstorey';if(mo&&inB&&u===mo.a-1&&v<tr)return 'rental';
  if(s>=3&&inB&&(u<y.tu||u>t0+span&&u<L-4))return u===y.tu-1||u===t0+span+1?'mstorey':'park';
  if(mo){const pc=apPiers(C,y);if(pc&&v>=pc.v0&&v<top&&u<=pc.cols[0]-3)return v===top-1?'cshed':v===top-2?'cdolly':v===top-3&&u%2===0&&u+1<=pc.cols[0]-3?'freight':'capron'}
@@ -77,11 +80,15 @@ function apRole(C,u,v){const s=C.stage,L=C.L,W=C.W;if(v===0)return 'run';const y
 /* large airport extras: an airport hotel, a car rental lot, monorail stations and the plaza between the two terminals */
 function apExtra(c,C,u,v,r,S,t,i){
  if(r==='sat'){/* round satellite terminal: a glass drum with a white roof, jet bridges going out all round and planes parked nose-in at each one; the walkway joins on the terminal side */
-  const [cx,cy]=pRect(C,u,v,.5,0,0,0),A=[0,1,2,3,4,5].map(k=>(k*60+30)*Math.PI/180).filter(a=>Math.sin(a)<.9),wd=(du,dv)=>C.horiz?[du,dv]:[dv,du],cl=k=>['#e5484d','#3d8bfd','#3fb85c','#7a5cd6','#e8a91c','#14a3a3'][(hh(C.k+u*3+k,31)*6)|0];
-  const gate=(a,k)=>{const cs=Math.cos(a),sn=Math.sin(a),[b0x,b0y]=pRect(C,u,v,.5+cs*.42,sn*.42,0,0),[b1x,b1y]=pRect(C,u,v,.5+cs*.9,sn*.9,0,0);seg(c,P(b0x,b0y,S*.13),P(b1x,b1y,S*.13),'#c9d2da',Math.max(1.5,S*.07));
+  const [cx,cy]=pRect(C,u,v,.5,0,0,0),A=[0,1,2,3,4,5].map(k=>(k*60+30)*Math.PI/180).filter(a=>Math.sin(a)<.9),wd=(du,dv)=>C.horiz?[du,dv]:[dv,du],AL=apAir(C),ab=u===apLay(C).pc.cols[0]?0:2,cl=k=>AL[ab+(k%2)][1];
+  const gate=(a,k)=>{const cs=Math.cos(a),sn=Math.sin(a),[b0x,b0y]=pRect(C,u,v,.5+cs*.42,sn*.42,0,0);
    /* each gate goes round a cycle: pushed back by a tug, empty, the next plane taxis in, then fuel truck and baggage carts while it waits */
    const at=(rr,lat)=>pRect(C,u,v,.5+cs*rr-sn*lat,sn*rr+cs*lat,0,0),ph=((t*.025+hh(C.k+u*7+k,33))%1+1)%1,ez=q=>q*q*(3-2*q);let d=-1,tug=false;
    if(ph<.2){d=ez(ph/.2)*.75;tug=true}else if(ph<.32)d=-1;else if(ph<.45)d=(1-ez((ph-.32)/.13))*.75;else d=0;
+   /* the jet bridge swings out to the door once the plane has stopped, and pulls back in before it is pushed back */
+   const ex=d===0&&ph>=.45?(ph<.49?ez((ph-.45)/.04):ph>.95?ez((1-ph)/.05):1):0,re=.58+.32*ex,[b1x,b1y]=pRect(C,u,v,.5+cs*re,sn*re,0,0);seg(c,P(b0x,b0y,S*.13),P(b1x,b1y,S*.13),'#c9d2da',Math.max(1.5,S*.07));
+   box3(c,b1x-S*.04,b1y-S*.04,S*.08,S*.08,S*.06,S*.1,'#e9eef2','#aab3bd',0);seg(c,P(b1x,b1y,0),P(b1x,b1y,S*.07),'#5d636a',Math.max(1,S*.025));
+   const [gx,gy]=pRect(C,u,v,.5+cs*.5,sn*.5,0,0);box3(c,gx-S*.03,gy-S*.03,S*.06,S*.06,S*.2,S*.05,cl(k),shade(cl(k),-.2),0);
    if(d>=0&&hh(C.k+u*7+k,32)<.85){const [px2,py2]=at(1.12+d,0),[dx,dy]=wd(cs,sn);plane(c,px2,py2,S*.66,dx,dy,0,cl(k),0);
     if(tug){const [tx,ty]=at(1.12+d-.42,0);box3(c,tx-S*.05,ty-S*.05,S*.1,S*.1,0,S*.06,'#f5c518','#c9a00f',0)}
     if(d===0){if(ph>.5&&ph<.72){const [fx,fy]=at(1.05,.42);box3(c,fx-S*.08,fy-S*.06,S*.16,S*.12,0,S*.1,'#f2f2f2','#c9ced3',0);box3(c,fx-S*.04,fy-S*.05,S*.08,S*.1,S*.1,S*.03,'#3d8bfd','#2f6fd0',0)}
@@ -94,7 +101,15 @@ function apExtra(c,C,u,v,r,S,t,i){
  if(r==='hotel'){const [x,y,w,h]=pRect(C,u,v,.14,.14,.72,.72),th=S*1.7;box3(c,x,y,w,h,0,th,'#ece6da','#6fa8d6',1);owins(c,x,y,w,h,0,th,1,NIGHT?'#ffe9a8':'#dff0fb');
   box3(c,x-S*.03,y-S*.03,w+S*.06,h+S*.06,th,S*.06,'#c9ced3','#9aa3ab',0);box3(c,x+w*.25,y+h*.25,w*.5,h*.5,th+S*.06,S*.14,'#e5484d','#c33a3f',0);
   const [ex,ey,ew,eh]=pRect(C,u,v,.3,.86,.4,.1);box3(c,ex,ey,ew,eh,S*.14,S*.02,'#e5484d','#c33a3f',0);return}
- if(r==='rental'){const [x,y,w,h]=pRect(C,u,v,.1,.08,.42,.3),th=S*.18;box3(c,x,y,w,h,0,th,'#ffffff','#e8eef2',1);box3(c,x,y,w,h,th,S*.05,'#f5c518','#d9a800',0);
+ if(r==='lstay'){/* long-stay car park: rows of parked cars and a shuttle bus that calls at its shelter and runs to the terminals */
+  for(let k=0;k<8;k++)if(hh(C.k+u*3+k,48)<.8){const [a,b,ww,dd]=pRect(C,u,v,.08+(k%4)*.22,.06+((k/4)|0)*.3,.14,.22);box3(c,a,b,ww,dd,0,S*.06,CARC[(k+u)%CARC.length],'#555',0)}
+  const [sx,sy,sw,sh]=pRect(C,u,v,.55,.9,.32,.06);box3(c,sx,sy,sw,sh,0,S*.15,'#cfe9f7','#9cc8e8',0);box3(c,sx-S*.01,sy-S*.02,sw+S*.02,sh+S*.04,S*.15,S*.02,'#3d8bfd','#2f6fd0',0);
+  const ph=((t*.05+C.k*.3)%1+1)%1;let bu=null;if(ph<.3)bu=1.05-(ph/.3)*.75;else if(ph<.6)bu=.3;else if(ph<.85)bu=.3-((ph-.6)/.25)*1.4;
+  if(bu!=null&&bu>=-.02&&bu<=.6){const [bx,by,bw,bh]=pRect(C,u,v,bu,.68,.4,.14);box3(c,bx,by,bw,bh,S*.02,S*.14,'#ffffff','#3fb85c',0);const [wx,wy,ww,wh]=pRect(C,u,v,bu+.02,.67,.36,.16);box3(c,wx,wy,ww,wh,S*.09,S*.03,'#2f3a45','#9cc8e8',0)}
+  const [px2,py2]=pRect(C,u,v,.92,.62,0,0);seg(c,P(px2,py2,0),P(px2,py2,S*.36),'#5d636a',Math.max(1,S*.025));const q=P(px2,py2,S*.36);
+  scr(c,()=>{const r=Math.max(3,S*.1);c.fillStyle='#2f6fd0';c.fillRect(q[0]-r,q[1]-r*2,r*2,r*2);if(r>=5){c.fillStyle='#fff';c.font='bold '+Math.round(r*1.6)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('P',q[0],q[1]-r)}if(S>=60){c.font='700 '+Math.round(S*.07)+'px sans-serif';c.fillStyle='#2f6fd0';c.fillText('LONG STAY',q[0],q[1]-r*2-S*.05)}});return}
+ if(r==='rental'){for(let k=0;k<8;k++)if(hh(C.k+u*5+k,50)<.85){const [a,b,ww,dd]=pRect(C,u,v,.08+(k%4)*.22,.45+((k/4)|0)*.27,.14,.2);box3(c,a,b,ww,dd,0,S*.06,['#ffffff','#f5c518','#d9dde2'][k%3],'#777',0)}
+  const [x,y,w,h]=pRect(C,u,v,.1,.08,.42,.3),th=S*.18;box3(c,x,y,w,h,0,th,'#ffffff','#e8eef2',1);box3(c,x,y,w,h,th,S*.05,'#f5c518','#d9a800',0);
   for(const fu of [.62,.78]){const [fx,fy]=pRect(C,u,v,fu,.16,0,0);seg(c,P(fx,fy,0),P(fx,fy,S*.3),'#9aa3ab',Math.max(1,S*.015));box3(c,fx,fy,S*.08,S*.01,S*.24,S*.06,fu<.7?'#f5c518':'#3fb85c','#888',0)}return}
  if(r==='tplaza'){/* airport rail station: an open cut between the two terminals with platforms, a train that comes out from under one terminal and runs on under the other, and an arched glass roof */
   const y0=apLay(C),a=y0.mono.m0,b=a+2,ph=((t*.03)%1+1)%1,ez=q=>q*q*(3-2*q),tl=1.6;let p0;if(ph<.25)p0=a-tl+ez(ph/.25)*(tl+.2);else if(ph<.6)p0=a+.2;else if(ph<.85)p0=a+.2+ez((ph-.6)/.25)*(b-a-.2+.05);else p0=-99;
@@ -138,6 +153,22 @@ function apCarPark(c,C,u,v,S,n){const hz=S*.14,R=(a,b,w,d)=>pRect(C,u,v,a,b,w,d)
  const [sx,sy]=R(.12,.12,0,0),top=n*hz+S*.06;seg(c,P(sx,sy,n*hz),P(sx,sy,top+S*.12),'#5d636a',Math.max(1,S*.025));const p=P(sx,sy,top+S*.12);
  scr(c,()=>{const r=Math.max(3,S*.1);c.fillStyle='#2f6fd0';c.fillRect(p[0]-r,p[1]-r*2,r*2,r*2);if(r>=5){c.fillStyle='#fff';c.font='bold '+Math.round(r*1.6)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('P',p[0],p[1]-r)}})}
 function apLife4(c,C,u,v,r,y,S,t,last){const m=((st.month%12)+12)%12,winter=m===11||m<=1,wd=(du,dv)=>C.horiz?[du,dv]:[dv,du];
+ if(r==='grass'&&v===2&&u===3){/* airport fire station beside the runway: two bays, fire engines, and now and then a drill with lights flashing */const R=(a,b,w,d)=>pRect(C,u,v,a,b,w,d);let [x,yy,w,h]=R(.12,.4,.76,.48);box3(c,x,yy,w,h,0,S*.28,'#f2f2f2','#d9dde2',1);box3(c,x,yy,w,h,S*.28,S*.04,'#e5484d','#c33a3f',0);
+  for(let q=0;q<2;q++){[x,yy,w,h]=R(.18+q*.36,.38,.28,.03);box3(c,x,yy,w,h,0,S*.2,'#3a3f45','#2b2f36',0)}
+  const drill=((t*.02+C.k)%1)<.25;for(let q=0;q<2;q++){const out=drill&&q===0?.12:0;[x,yy,w,h]=R(.2+q*.36,.08-out,.24,.24);box3(c,x,yy,w,h,S*.02,S*.12,'#e5484d','#c33a3f',0);if(drill&&q===0){const on=(t*6|0)%2;box3(c,x+w*.2,yy+h*.3,w*.6,h*.3,S*.14,S*.03,on?'#3d8bfd':'#e5484d','#999',0)}}
+  if(S>=60){const [lx,ly]=R(.5,.4,0,0),q=P(lx,ly,S*.22);scr(c,()=>{c.fillStyle='#e5484d';c.font='700 '+Math.round(S*.07)+'px sans-serif';c.textAlign='center';c.fillText('FIRE',q[0],q[1])})}}
+ if(r==='grass'&&v===2&&u===C.L-3){/* windsock: an orange and white cone that swings with the wind */const [sx,sy]=pRect(C,u,v,.5,.5,0,0),H=S*.5;seg(c,P(sx,sy,0),P(sx,sy,H),'#d9dde2',Math.max(1,S*.025));
+  const w=.8+.5*Math.sin(t*.15)+.1*Math.sin(t*1.7),fl=.85+.15*Math.sin(t*2.3),dx=Math.cos(w)*S*.07*fl,dy=Math.sin(w)*S*.07*fl;for(let q=0;q<4;q++)seg(c,P(sx+dx*q,sy+dy*q,H-q*S*.01),P(sx+dx*(q+1),sy+dy*(q+1),H-(q+1)*S*.01),q%2?'#ffffff':'#f28c28',Math.max(1,S*(.07-q*.012)))}
+ if(r==='run'&&v===0&&u===0){/* approach lights: bars of lights on posts leading in to the runway end */for(let q=0;q<4;q++){const fu=-.12-q*.22;for(let k=0;k<5;k++){const [lx,ly]=pRect(C,u,v,fu,.3+k*.1,0,0);if(k===2)seg(c,P(lx,ly,0),P(lx,ly,S*.08),'#8a939c',Math.max(1,S*.02));const on=NIGHT&&((t*8)|0)%4===3-q;sdot(c,P(lx,ly,S*.08),Math.max(1,S*(on?.05:.022)),NIGHT?(on?'#ffffff':'#ffd27a'):'#c9ced3')}
+  const [ax,ay]=pRect(C,u,v,fu,.3,0,0),[bx,by]=pRect(C,u,v,fu,.7,0,0);seg(c,P(ax,ay,S*.08),P(bx,by,S*.08),'#8a939c',Math.max(1,S*.015))}}
+ if(r==='run'&&v===0&&u===C.L-1){/* blast fence behind the runway end: slanted slats that turn jet blast upwards */for(let q=0;q<9;q++){const [ax,ay]=pRect(C,u,v,1.06,.12+q*.095,0,0),[bx,by]=pRect(C,u,v,1.16,.12+q*.095,0,0);seg(c,P(ax,ay,0),P(bx,by,S*.22),'#b9c0c7',Math.max(1,S*.05))}
+  const [ax,ay]=pRect(C,u,v,1.16,.1,0,0),[bx,by]=pRect(C,u,v,1.16,.9,0,0);seg(c,P(ax,ay,S*.22),P(bx,by,S*.22),'#8a939c',Math.max(1,S*.02))}
+ if(r==='term'&&v===y.tr){/* check-in signs in each airline's colour, and a departures board, on the front of the terminals */const T2=u>y.mono.m0+1,th=S*(.4+4*.12)*(T2?1.12:1),A=apAir(C);
+  if(u===y.t0||u===y.mono.m0+2){const [ax,ay]=pRect(C,u,v,.12,.6,0,0),[bx,by]=pRect(C,u,v,.88,.6,0,0),z0=th*.52,hb=S*.22;setM(c,SCR);poly(c,[P(ax,ay,z0),P(bx,by,z0),P(bx,by,z0+hb),P(ax,ay,z0+hb)],'#1d2026');
+   for(let k=0;k<5;k++){const z=z0+hb*(.15+k*.17);for(let q=0;q<4;q++){const f0=.15+q*.18,on=hh(k*5+q+((t*.5)|0)*3,51)<.85;if(!on)continue;const [p1x,p1y]=pRect(C,u,v,f0,.6,0,0),[p2x,p2y]=pRect(C,u,v,f0+.13,.6,0,0);seg(c,P(p1x,p1y,z),P(p2x,p2y,z),q===3?(hh(k+((t*.2)|0),52)<.2?'#e5484d':'#7fff8a'):'#ffd27a',Math.max(.8,S*.018))}}
+   if(S>=60){const p=P((ax+bx)/2,(ay+by)/2,z0+hb+S*.05);scr(c,()=>{c.fillStyle='#1d2026';c.font='700 '+Math.round(S*.06)+'px sans-serif';c.textAlign='center';c.fillText('DEPARTURES',p[0],p[1])})}}
+  else{const al=A[(T2?2:0)+(u%2)],[ax,ay]=pRect(C,u,v,.2,.6,0,0),[bx,by]=pRect(C,u,v,.8,.6,0,0),z0=th*.62,hb=S*.08;setM(c,SCR);poly(c,[P(ax,ay,z0),P(bx,by,z0),P(bx,by,z0+hb),P(ax,ay,z0+hb)],al[1]);
+   if(S>=60){const p=P((ax+bx)/2,(ay+by)/2,z0+hb*.25);scr(c,()=>{c.fillStyle='#ffffff';c.font='700 '+Math.round(S*.055)+'px sans-serif';c.textAlign='center';c.fillText(al[0],p[0],p[1])})}}}
  if(NIGHT&&r==='run'){for(const fv of [.14,.84]){const [lx,ly]=pRect(C,u,v,.5,fv,0,0);sdot(c,P(lx,ly,S*.02),Math.max(1,S*.03),'#fff3a0')}
   if(u===0||u===C.L-1)for(let q=0;q<4;q++){const on=((t*8)|0)%4===q,[lx,ly]=pRect(C,u,v,u===0?.8-q*.2:.2+q*.2,.49,0,0);sdot(c,P(lx,ly,S*.03),Math.max(1,S*(on?.06:.025)),on?'#ffffff':'#ffd27a')}}
  if(r==='term'&&v===y.top&&(u===y.t0||u===y.t0+1)){/* viewing terrace on the roof of terminal 1 */const th=S*(.4+4*.12),[ax,ay]=pRect(C,u,v,0,.14,0,0),[bx,by]=pRect(C,u,v,1,.14,0,0);seg(c,P(ax,ay,th+S*.07),P(bx,by,th+S*.07),'#e9eef2',Math.max(1,S*.02));
@@ -159,9 +190,14 @@ function portGround(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3
     if(u===1||u===C.L-2)for(const fv of [.28,.62]){const [a4,b4,w4,h4]=pRect(C,u,v,.2,fv,.6,.1);Rc(c,a4,b4,w4,h4,'#ffffff')}
     if(u===2||u===C.L-3)for(const fv of [.3,.36,.58,.64]){const [a4,b4,w4,h4]=pRect(C,u,v,.3,fv,.35,.03);Rc(c,a4,b4,w4,h4,'#ffffff')}
     if(u===0||u===C.L-1)for(let k=0;k<5;k++){const [a2,b2,w2,h2]=pRect(C,u,v,u===0?.08:.72,.18+k*.13,.2,.06);Rc(c,a2,b2,w2,h2,'#ffffff')}
+    /* runway numbers at each end, written to be read by a pilot coming in to land; on two runways, left and right */
+    if((u===0||u===C.L-1)&&S>=12){const y0=apLay(C),a=u===0,hz=C.horiz,num=hz?(a?'09':'27'):(a?'18':'36'),suf=y0.rw2?((v>0)===a?'R':'L'):'',[nx,ny]=pRect(C,u,v,a?.6:.4,.5,0,0);
+     setM(c,GM);c.save();c.translate(nx,ny);c.rotate(hz?(a?Math.PI/2:-Math.PI/2):(a?Math.PI:0));c.fillStyle='#ffffff';c.font='700 '+(S*.24)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(num+suf,0,0);c.restore()}
     if(((t*2|0)+u)%3===0)for(const fv of [.14,.84]){const [a3,b3]=pRect(C,u,v,.5,fv,0,0);Rc(c,a3-S*.02,b3-S*.02,S*.04,S*.04,'#fff3a0')}}}
   else if(r==='taxi'){const [x,y,w,h]=pRect(C,u,v,0,.25,1.02,.5);Rc(c,x,y,w,h,'#5d636a');for(const fv of [.27,.73]){const [la,lb]=pRect(C,u,v,.5,fv,0,0);Ci(c,la,lb,Math.max(.8,S*.022),'#4a7dff')}const [a,b,ww,hh2]=pRect(C,u,v,0,.49,1,.03);Rc(c,a,b,ww,hh2,'#f5c518');
-   const sp=[];if(u===1||u===C.L-2)sp.push(v>1?.7:-.1);if(v===1&&(u===1||u===C.L-2||C.L>=14&&u===(C.L>>1)))sp.push(.7);for(const fv of sp){const [a2,b2,w2,h2]=pRect(C,u,v,.3,fv,.4,.4);Rc(c,a2,b2,w2,h2,'#5d636a')}}
+   const sp=[];if(u===1||u===C.L-2)sp.push(v>1?.7:-.1);if(v===1&&(u===1||u===C.L-2||C.L>=14&&u===(C.L>>1)))sp.push(.7);for(const fv of sp){const [a2,b2,w2,h2]=pRect(C,u,v,.3,fv,.4,.4);Rc(c,a2,b2,w2,h2,'#5d636a')}
+   /* holding lines: two solid and two dashed yellow lines across each taxiway that joins a runway; planes wait behind them */
+   if(S>=8)for(const fv of sp){if(!(fv<0||v>1))continue;const up=fv<0;for(const [o,dash] of [[0,1],[.035,1],[.075,0],[.11,0]]){const vv=up?.0+o:1.0-o-.018;if(!dash){const [a5,b5,w5,h5]=pRect(C,u,v,.3,vv,.4,.018);Rc(c,a5,b5,w5,h5,'#f5c518')}else for(let q=0;q<4;q++){const [a5,b5,w5,h5]=pRect(C,u,v,.31+q*.1,vv,.06,.018);Rc(c,a5,b5,w5,h5,'#f5c518')}}}}
   else if(r==='taxc'){const [x,y,w,h]=pRect(C,u,v,.25,-.02,.5,1.04);Rc(c,x,y,w,h,'#5d636a');const [a,b,ww,hh2]=pRect(C,u,v,.485,0,.03,1.02);Rc(c,a,b,ww,hh2,'#f5c518');for(const fu of [.27,.73]){const [la,lb]=pRect(C,u,v,fu,.5,0,0);Ci(c,la,lb,Math.max(.8,S*.022),'#4a7dff')}}
   else if(s===1&&(r==='tower'||r==='term')){const [x,y,w,h]=pRect(C,u,v,.08,.08,.84,.84);Rc(c,x,y,w,h,'#cdbf98')}
   else if(r==='heli'){Rc(c,px+S*.02,py+S*.02,S*.96,S*.96,'#8f969d');const [hx,hy]=pXY(C,u,v),mx=hx+S*.5,my=hy+S*.5;Ci(c,mx,my,S*.42,'#3a4048');Ci(c,mx,my,S*.38,'#f5c518');Ci(c,mx,my,S*.33,'#3a4048');
@@ -169,7 +205,7 @@ function portGround(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3
    if((t*1.5|0)%2)for(const [a,b] of [[-.42,0],[.42,0],[0,-.42],[0,.42]])Ci(c,mx+S*a,my+S*b,S*.035,'#7fff8a')}
   else if(r==='tplaza'){Rc(c,px,py,S+.5,S+.5,'#dcd5c6');for(const [fu,fv] of [[.08,.1],[.62,.1],[.08,.62],[.62,.62]]){const [a,b,ww,hh2]=pRect(C,u,v,fu,fv,.3,.28);Rc(c,a,b,ww,hh2,'#6cc456')}}
   else if(r==='monost'){Rc(c,px,py,S+.5,S+.5,'#c9ccd0');const [gx,gy,gw,gh]=pRect(C,u,v,0,.6,1.02,.4);Rc(c,gx,gy,gw,gh,'#5d636a');const [lx2,ly2,lw2,lh2]=pRect(C,u,v,0,.7,1.02,.01);Rc(c,lx2,ly2,lw2,lh2,'#e8e8e8')}
-  else if(s>=2&&(r==='park'||r==='rental')){Rc(c,px,py,S+.5,S+.5,'#6b7178');for(let k=0;k<=4;k++)for(const fv of [.08,.62]){const [a,b,ww,hh2]=pRect(C,u,v,.06+k*.22,fv,.015,.3);Rc(c,a,b,ww,hh2,'#e8e8e8')}
+  else if(s>=2&&(r==='park'||r==='rental'||r==='lstay')){Rc(c,px,py,S+.5,S+.5,'#6b7178');for(let k=0;k<=4;k++)for(const fv of [.08,.62]){const [a,b,ww,hh2]=pRect(C,u,v,.06+k*.22,fv,.015,.3);Rc(c,a,b,ww,hh2,'#e8e8e8')}
    for(let k=0;k<4;k++)for(const [fv,q] of [[.1,0],[.64,1]])if(hh(C.k+u*13+v*7+k*3+q,27)<.75){const [a,b,ww,hh2]=pRect(C,u,v,.1+k*.22,fv+.02,.14,.24);Rc(c,a,b,ww,hh2,CARC[(u+v+k+q)%CARC.length]);const [a2,b2,w2,h2]=pRect(C,u,v,.12+k*.22,fv+.06,.1,.07);Rc(c,a2,b2,w2,h2,'#bfe0ff')}
    const [la,lb,lw2,lh2]=pRect(C,u,v,0,.5,1,.012);Rc(c,la,lb,lw2,lh2,'rgba(255,255,255,.35)')}
   else if(s>=2&&r!=='grass'&&r!=='sock'){Rc(c,px,py,S+.5,S+.5,r==='lane'?'#868b92':r==='term'||r==='tower'?'#c9ccd0':'#bfc2c6');if((u+v)%3===0){const [a5,b5,w5,h5]=pRect(C,u,v,0,0,1,.012);Rc(c,a5,b5,w5,h5,'rgba(0,0,0,.05)')}if(r==='gate'){const [a,b,ww,hh2]=pRect(C,u,v,.49,.05,.025,.9);Rc(c,a,b,ww,hh2,'#f5c518');const [a2,b2,w2,h2]=pRect(C,u,v,.35,.82,.3,.03);Rc(c,a2,b2,w2,h2,'#f5c518')}
@@ -233,9 +269,9 @@ function zoneLife(c,C,i,px,py,S,t){const r=k=>hh(i,900+k),X=f=>px+S*f,Y=f=>py+S*
 function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){zObj(c,C,i,px,py,S,t);return}const s=C.stage;let [u,v]=pUV(C,i),bd=false;if(C.type===1&&s)[C,u,v,bd]=apIn(C,i);if(bd){apFence(c,i,px,py,S);return}const dirx=C.horiz?1:0,diry=C.horiz?0:1;
  if(C.cons&&s>0&&hh(i,4)<.35){for(let k=0;k<3;k++){const cx=px+S*(.25+k*.25),cy=py+S*.8;withBB(c,cx,cy,()=>{c.fillStyle='#ff8a3d';c.beginPath();c.moveTo(cx-S*.035,cy);c.lineTo(cx,cy-S*.09);c.lineTo(cx+S*.035,cy);c.fill();Rc(c,cx-S*.02,cy-S*.05,S*.04,S*.012,'#fff')})}
   seg(c,P(px+S*.3,py+S*.4,0),P(px+S*.3,py+S*.4,S*.5),'#f2b705',Math.max(1,S*.04));seg(c,P(px+S*.3,py+S*.4,S*.5),P(px+S*.8,py+S*.3,S*.6),'#f2b705',Math.max(1,S*.03))}
- if(C.type===1){if(!s)return;if(s>=2&&t)apFly(c,C,u,v,S,t);const r=apRole(C,u,v),cl=['#e5484d','#3d8bfd','#3fb85c','#7a5cd6','#e8a91c','#14a3a3'][(hh(C.k+u,9)*6)|0];
+ if(C.type===1){if(!s)return;if(s>=2&&t){/* a large airport runs three flights round the full trip (gate, taxi, take-off, landing, back); how many fly each round comes in busy and quiet waves */const n=s===4&&apLay(C).mono?3:1,f=apFP(C),A=n>1?apAir(C):null;for(let k=0;k<n;k++){const tt=t+k*f.T/n,cy=Math.floor((tt+C.k*7.3)/f.T);if(k&&hh(cy*13+k*7+C.k,47)>.45+.45*Math.sin(cy*.9+k))continue;apFly(c,C,u,v,S,tt,A?A[(cy+k)%4][1]:null)}}const r=apRole(C,u,v),cl=['#e5484d','#3d8bfd','#3fb85c','#7a5cd6','#e8a91c','#14a3a3'][(hh(C.k+u,9)*6)|0];
   if(r==='gapark'){const n=hh(i,616)<.35?0:hh(i,616)<.8?1:2;for(let k=0;k<n;k++){const [x,y]=pXY(C,u,v),ox=n===1?.5:.28+k*.44,cl2=['#ffffff','#e5484d','#f5c518','#3d8bfd'][(hh(i,617+k)*4)|0];plane(c,x+S*(C.horiz?ox:.5),y+S*(C.horiz?.5:ox),S*.36,dirx,diry,0,cl2,true)}return}
-  if(r==='hotel'||r==='rental'||r==='monost'||r==='tplaza'||r==='sat'||r==='cshed'||r==='cdolly'||r==='capron'||r==='freight'||r==='mhang'||r==='mhang0'){apExtra(c,C,u,v,r,S,t,i);return}
+  if(r==='hotel'||r==='rental'||r==='lstay'||r==='monost'||r==='tplaza'||r==='sat'||r==='cshed'||r==='cdolly'||r==='capron'||r==='freight'||r==='mhang'||r==='mhang0'){apExtra(c,C,u,v,r,S,t,i);return}
   if(r==='thangar'){const [x,y,w,h]=pRect(C,u,v,.06,.2,.88,.6),th=S*.16;box3(c,x,y,w,h,0,th,'#d7dce1','#b9c0c7',1);box3(c,x,y,w,h,th,S*.02,'#8a949e','#77808a',0);doors(c,x,y,w,h,th,3,'#6d747c');return}
   if(r==='carpark'){for(let k=0;k<3;k++)if(hh(i,620+k)<.75){const cx2=px+S*(.12+k*.25),cy2=py+S*.15;miniCar(c,cx2,cy2,S*.12,S*.2,CARC[(i+k)%CARC.length],0)}return}
   if(r==='fuel1'){const cx2=px+S*.3,cy2=py+S*.4;cyl(c,cx2,cy2,S*.13,S*.2,'#f2f2f2');cyl(c,cx2,cy2,S*.13,S*.05,'#e5484d',1,S*.2);box3(c,px+S*.6,py+S*.55,S*.1,S*.08,0,S*.12,'#e5484d','#c33a3f',0);if(hh(i,618)<.6)truck(c,px+S*.5,py+S*.15,S*.8,'#f5c518',C.horiz?0:1);return}
