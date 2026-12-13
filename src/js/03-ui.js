@@ -213,6 +213,9 @@ function ui(){
  $('#sPop').textContent=st.pop.toLocaleString('en-US');
  $('#sHappy').textContent=st.pop?Math.round(st.happy)+' / 100':'–';{const f=$('#hFill');f.style.width=(st.pop?st.happy:0)+'%';f.style.background=st.happy<35?'#ff6b6b':st.happy<60?'#f5c518':'#5fd37a'}
  $('#rank').textContent=RANKS[rankOf(st.peak)][1];{const r=rankOf(st.peak),nx=RANKS[r+1];if(nx){const lo=RANKS[r][0];$('#sGoal').textContent=`${nx[1]} at ${nx[0].toLocaleString('en-US')}`;$('#gFill').style.width=clamp((st.pop-lo)/(nx[0]-lo),0,1)*100+'%'}else{$('#sGoal').textContent='Top rank!';$('#gFill').style.width='100%'}}
+ /* the numbers up top only ever get wider: in this font a 1 is much narrower than an 8, so without this the header could re-wrap
+    as money changes and push the map up or down while you build */
+ for(const id of ['sDate','sMoney','sPop','sGoal','sHappy']){const e=$('#'+id),w=Math.ceil(e.getBoundingClientRect().width);if(w>(e._mw||0)){e._mw=w;e.style.minWidth=w+'px'}}
  for(const [k,col] of [['R','var(--r)'],['C','var(--c)'],['I','var(--i)']]){const v=D[k],b=$('#d'+k);
   b.style.background=v<0?'var(--bad)':col;b.style.height=Math.abs(v)*50+'%';b.style.top=v>=0?(50-v*50)+'%':'50%'}
  const rows=[['Power','pw','#f5c518'],['Water','wa','#4aa8e8'],['Sewage','sw','#8a9a5b'],['Garbage','gb','#a0805a']];

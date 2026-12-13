@@ -150,7 +150,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19k</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19l</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
@@ -1065,6 +1065,9 @@ function ui(){
  $('#sPop').textContent=st.pop.toLocaleString('en-US');
  $('#sHappy').textContent=st.pop?Math.round(st.happy)+' / 100':'–';{const f=$('#hFill');f.style.width=(st.pop?st.happy:0)+'%';f.style.background=st.happy<35?'#ff6b6b':st.happy<60?'#f5c518':'#5fd37a'}
  $('#rank').textContent=RANKS[rankOf(st.peak)][1];{const r=rankOf(st.peak),nx=RANKS[r+1];if(nx){const lo=RANKS[r][0];$('#sGoal').textContent=`${nx[1]} at ${nx[0].toLocaleString('en-US')}`;$('#gFill').style.width=clamp((st.pop-lo)/(nx[0]-lo),0,1)*100+'%'}else{$('#sGoal').textContent='Top rank!';$('#gFill').style.width='100%'}}
+ /* the numbers up top only ever get wider: in this font a 1 is much narrower than an 8, so without this the header could re-wrap
+    as money changes and push the map up or down while you build */
+ for(const id of ['sDate','sMoney','sPop','sGoal','sHappy']){const e=$('#'+id),w=Math.ceil(e.getBoundingClientRect().width);if(w>(e._mw||0)){e._mw=w;e.style.minWidth=w+'px'}}
  for(const [k,col] of [['R','var(--r)'],['C','var(--c)'],['I','var(--i)']]){const v=D[k],b=$('#d'+k);
   b.style.background=v<0?'var(--bad)':col;b.style.height=Math.abs(v)*50+'%';b.style.top=v>=0?(50-v*50)+'%':'50%'}
  const rows=[['Power','pw','#f5c518'],['Water','wa','#4aa8e8'],['Sewage','sw','#8a9a5b'],['Garbage','gb','#a0805a']];
@@ -1265,8 +1268,13 @@ const P=(x,y,z=0)=>[GM[0]*x+GM[2]*y+GM[4],GM[1]*x+GM[3]*y+GM[5]-z*ZK];
 function unP(mx,my){const [a,b,c2,d,e,f]=GM,det=a*d-b*c2,X=mx-e,Y=my-f;return [(d*X-c2*Y)/det,(a*Y-b*X)/det]}
 function rotateView(d){ANGT+=d*Math.PI/2}
 function fit(){const co=Math.abs(Math.cos(ANGT)),si=Math.abs(Math.sin(ANGT));S0=Math.min(W/(COLS*co+ROWS*si),H/(TILT*(COLS*si+ROWS*co)+1.2))*.96;S=S0;ZT=0;ox=W/2;oy=H/2+S*.5}
-const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H;if(r.width<2||r.height<2)return;dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
- if(!(W0>0&&H0>0&&S>1&&S0)){fit();return}const s0=S,x0=ox,y0=oy,z0=ZT;fit();S=Math.max(s0,S0*.8);ZT=z0;ox=x0+(W-W0)/2;oy=y0+(H-H0)/2});
+let MPOS=null; /* where the map's top-left corner was on the page */
+/* the map moved on the page without changing size (something above it got taller or shorter): move the view the other way so the city stays still on the screen */
+function keepPlace(){const r=wrap.getBoundingClientRect();if(Math.abs(r.width-W)>.5||Math.abs(r.height-H)>.5)return;if(MPOS){ox-=r.left-MPOS[0];oy-=r.top-MPOS[1]}MPOS=[r.left,r.top]}
+const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H,t0=MPOS;MPOS=[r.left,r.top];if(r.width<2||r.height<2)return;dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+ if(!(W0>0&&H0>0&&S>1&&S0)){fit();return}const s0=S,x0=ox,y0=oy,z0=ZT;fit();S=Math.max(s0,S0*.8);ZT=z0;ox=x0+(W-W0)/2;oy=y0+(H-H0)/2;
+ /* only the top edge moved (the header above got taller or shorter): keep the city still on the screen instead of re-centring it */
+ if(t0&&W===W0&&Math.abs(r.bottom-(t0[1]+H0))<1){ox=x0;oy=y0-(r.top-t0[1])}});
 ro.observe(wrap);
 let ZT=0,ZX=0,ZY=0;function zoomAt(f,mx,my){ZT=clamp(clamp((ZT||S)*f,S*.5,S*2),S0*.8,90);ZX=mx;ZY=my}
 function zoomStep(dt){if(!ZT)return;const r=ZT/S;if(Math.abs(r-1)<.003){zoomNow(ZT/S,ZX,ZY);ZT=0;return}zoomNow(Math.pow(r,Math.min(.5,dt/80)),ZX,ZY)}
@@ -4919,7 +4927,7 @@ function frame(now){const dt=now-lastT;lastT=now;const t=now/1000;TT=t;PSC.clear
  if(HELD.size){let mx=0,my=0;for(const k of HELD){mx+=PANK[k][0];my+=PANK[k][1]}const v=Math.min(dt,50)*.75;ox+=mx*v;oy+=my*v}
  const iv=[0,1000,333,100,33][st.speed];if(iv){acc+=dt;if(acc>iv*3)acc=iv;if(performance.now()>=TKNEXT)while(acc>=iv){acc-=iv;const a0=performance.now();tick();WV++;const d=performance.now()-a0;if(d>20){TKNEXT=performance.now()+d;acc=Math.min(acc,iv);break}}} /* a big city whose months take a while to work out gets them no faster than half the time, so the screen keeps moving */
  NIGHT=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
- DPR=dpr;if(W>0&&!(S>1&&isFinite(ox)&&isFinite(oy)))fit();
+ DPR=dpr;keepPlace();if(W>0&&!(S>1&&isFinite(ox)&&isFinite(oy)))fit();
  zoomStep(dt);
  if(ANG!==ANGT){setG(viewM());const w=unP(W/2,H/2),d=ANGT-ANG;ANG=Math.abs(d)<.004?ANGT:ANG+d*Math.min(1,dt/120);setG(viewM());const p=P(w[0],w[1]);ox+=W/2-p[0];oy+=H/2-p[1]}
  setG(viewM());

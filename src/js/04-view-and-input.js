@@ -13,8 +13,13 @@ const P=(x,y,z=0)=>[GM[0]*x+GM[2]*y+GM[4],GM[1]*x+GM[3]*y+GM[5]-z*ZK];
 function unP(mx,my){const [a,b,c2,d,e,f]=GM,det=a*d-b*c2,X=mx-e,Y=my-f;return [(d*X-c2*Y)/det,(a*Y-b*X)/det]}
 function rotateView(d){ANGT+=d*Math.PI/2}
 function fit(){const co=Math.abs(Math.cos(ANGT)),si=Math.abs(Math.sin(ANGT));S0=Math.min(W/(COLS*co+ROWS*si),H/(TILT*(COLS*si+ROWS*co)+1.2))*.96;S=S0;ZT=0;ox=W/2;oy=H/2+S*.5}
-const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H;if(r.width<2||r.height<2)return;dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
- if(!(W0>0&&H0>0&&S>1&&S0)){fit();return}const s0=S,x0=ox,y0=oy,z0=ZT;fit();S=Math.max(s0,S0*.8);ZT=z0;ox=x0+(W-W0)/2;oy=y0+(H-H0)/2});
+let MPOS=null; /* where the map's top-left corner was on the page */
+/* the map moved on the page without changing size (something above it got taller or shorter): move the view the other way so the city stays still on the screen */
+function keepPlace(){const r=wrap.getBoundingClientRect();if(Math.abs(r.width-W)>.5||Math.abs(r.height-H)>.5)return;if(MPOS){ox-=r.left-MPOS[0];oy-=r.top-MPOS[1]}MPOS=[r.left,r.top]}
+const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H,t0=MPOS;MPOS=[r.left,r.top];if(r.width<2||r.height<2)return;dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+ if(!(W0>0&&H0>0&&S>1&&S0)){fit();return}const s0=S,x0=ox,y0=oy,z0=ZT;fit();S=Math.max(s0,S0*.8);ZT=z0;ox=x0+(W-W0)/2;oy=y0+(H-H0)/2;
+ /* only the top edge moved (the header above got taller or shorter): keep the city still on the screen instead of re-centring it */
+ if(t0&&W===W0&&Math.abs(r.bottom-(t0[1]+H0))<1){ox=x0;oy=y0-(r.top-t0[1])}});
 ro.observe(wrap);
 let ZT=0,ZX=0,ZY=0;function zoomAt(f,mx,my){ZT=clamp(clamp((ZT||S)*f,S*.5,S*2),S0*.8,90);ZX=mx;ZY=my}
 function zoomStep(dt){if(!ZT)return;const r=ZT/S;if(Math.abs(r-1)<.003){zoomNow(ZT/S,ZX,ZY);ZT=0;return}zoomNow(Math.pow(r,Math.min(.5,dt/80)),ZX,ZY)}
