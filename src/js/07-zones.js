@@ -20,11 +20,28 @@ const zScale=C=>C.stage/4*Math.min(1.8,Math.max(.6,Math.sqrt(C.tiles.length/16))
 function zoneFx(){for(const C of PCOMP){if(C.type<3||!C.stage)continue;const d=C.type>=8?utilFx(C):B[PZK[C.type]];let sx=0,sy=0;for(const j of C.tiles){sx+=j%COLS+.5;sy+=((j/COLS)|0)+.5}const n=C.tiles.length,cx=sx/n,cy=sy/n;
  const sz=Math.min(1.7,Math.max(.8,Math.sqrt(n/16))),r=d.r*(.7+.1*C.stage)*sz,k=.45+.15*C.stage;for(const f in d.fx)(d.soft?stampSoft:stamp)(M[f],cx,cy,r,d.fx[f]*k)}}
 /* split the zone into squares: one main attraction first, then smaller ones; leftover squares become paths and gardens */
-function zLayout(C){const set=new Set(C.tiles),used=new Set(),B2=[];const fit=(x,y,k)=>{for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const j=T(x+dx,y+dy);if(j<0||x+dx>=COLS||!set.has(j)||used.has(j))return false}return true};
+/* a mega zoo (64 squares or more) is laid out like a big real zoo: two main paths cross it, and each quarter is a themed area with its own animals */
+const ZAREA=[{n:'AFRICA',col:'#e8a91c',v:[13,0,1,6,10]},{n:'ASIA',col:'#e5484d',v:[11,7,9,8]},{n:'OCEANS',col:'#3d8bfd',v:[16,2,4,15]},{n:'WILD GARDEN',col:'#3fb85c',v:[17,12,3,5,14]}];
+const zArea=(C,x,y)=>ZAREA[((x>C.zq.mx?1:0)+(y>C.zq.my?2:0)+C.zq.rot)%4];
+/* the main paths of a mega zoo: lamps with banners in the colour of the area beside them, benches, kiosks and visitors; where they cross, a fountain and a signpost to the four areas */
+function zooPath(c,C,i,px,py,S,t){const x=i%COLS,y=(i/COLS)|0,{mx,my}=C.zq;
+ if(x===mx&&y===my){cyl(c,px+S*.5,py+S*.5,S*.34,S*.06,'#cfd6dc');cyl(c,px+S*.5,py+S*.5,S*.28,S*.02,'#64b8ec',0,S*.06);cyl(c,px+S*.5,py+S*.5,S*.06,S*.2,'#e9eef2',0,S*.06);const j=Math.abs(Math.sin(t*3))*S*.1;sdot(c,P(px+S*.5,py+S*.5,S*.3+j),Math.max(1.2,S*.035),'#e6f6ff');
+  const sx=px+S*.85,sy=py+S*.85;seg(c,P(sx,sy,0),P(sx,sy,S*.5),'#6b4a30',Math.max(1,S*.03));[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b],k)=>{const A=zArea(C,mx+a,my+b),q=P(sx,sy,S*(.46-k*.09));scr(c,()=>{c.fillStyle=A.col;c.fillRect(q[0]+(a<0?-S*.3:0),q[1]-S*.035,S*.3,S*.07);c.fillStyle='#fff';c.font='700 '+Math.max(4,S*.05)+'px Fredoka';c.textAlign='center';c.fillText(A.n,q[0]+(a<0?-S*.15:S*.15),q[1]+S*.018)})});return}
+ const vert=x===mx,A1=vert?zArea(C,x-1,y):zArea(C,x,y-1),A2=vert?zArea(C,x+1,y):zArea(C,x,y+1),k=hh(i,84);
+ for(const [f,A] of [[.1,A1],[.9,A2]])if((x+y)%2===0){const lx=vert?px+S*f:px+S*.5,ly=vert?py+S*.5:py+S*f;uLamp(c,lx,ly,S,t);const q=P(lx,ly,S*.32);scr(c,()=>{c.fillStyle=A.col;c.fillRect(q[0]+S*.01,q[1]-S*.02,S*.06,S*.1)})}
+ if(k<.25){const bx=vert?px+S*.12:px+S*.4,by=vert?py+S*.4:py+S*.12;box3(c,bx,by,S*.2,S*.2,0,S*.18,'#ffffff','#e8eef2',1);box3(c,bx-S*.02,by-S*.02,S*.24,S*.24,S*.18,S*.04,A1.col,shade(A1.col,-.2),0)}else if(k<.5)uBench(c,vert?px+S*.12:px+S*.5,vert?py+S*.5:py+S*.12,S);
+ for(let q=0;q<2;q++){const u=((t*.05*(q?1:-1)+hh(i+q,85))%1+1)%1,wx=vert?px+S*(.38+q*.24):px+u*S,wy=vert?py+u*S:py+S*(.38+q*.24);zPpl(c,wx,wy,S,CROWD[(i+q)%CROWD.length])}}
+/* a picnic spot: tables with benches on the grass, umbrellas, a barbecue and families */
+function zPicnic(c,px,py,S,t,i){Rc(c,px+S*.04,py+S*.04,S*.92,S*.92,'#7fcf5f');for(const [fx,fy] of [[.28,.3],[.7,.62]]){const tx=px+S*fx,ty=py+S*fy;box3(c,tx-S*.14,ty-S*.13,S*.28,S*.04,0,S*.05,'#a0703f','#7d5530',0);box3(c,tx-S*.14,ty+S*.09,S*.28,S*.04,0,S*.05,'#a0703f','#7d5530',0);box3(c,tx-S*.14,ty-S*.07,S*.28,S*.14,S*.09,S*.02,'#b8844f','#8a5f3a',0);zUmb(c,tx,ty,S*.5,['#e5484d','#3d8bfd','#f5c518'][(i+fx*10|0)%3],t);for(let q=0;q<2;q++)zPpl(c,tx-S*.08+q*S*.16,ty+S*.16,S,CROWD[(i+q)%CROWD.length])}
+ box3(c,px+S*.68,py+S*.18,S*.1,S*.1,0,S*.1,'#2b2f36','#1d2026',0);for(let q=0;q<3;q++){const pp=P(px+S*.73,py+S*.22,S*.14+((t*.6+q/3)%1)*S*.3);c.globalAlpha=.4;sdot(c,pp,Math.max(1,S*.03),'#dddddd');c.globalAlpha=1}treeAt(c,px+S*.15,py+S*.82,S*.12)}
+function zLayout(C){const set=new Set(C.tiles),used=new Set(),B2=[];C.mainP=null;
+ if(C.type===4&&C.tiles.length>=64){let x0=1e9,x1=-1,y0=1e9,y1=-1;for(const j of C.tiles){const x=j%COLS,y=(j/COLS)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const mx=(x0+x1)>>1,my=(y0+y1)>>1;C.zq={mx,my,rot:(hh(C.tiles[0],83)*4)|0};C.mainP=new Set();for(const j of C.tiles){const x=j%COLS,y=(j/COLS)|0;if(x===mx||y===my){used.add(j);C.mainP.add(j)}}}const fit=(x,y,k)=>{for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const j=T(x+dx,y+dy);if(j<0||x+dx>=COLS||!set.has(j)||used.has(j))return false}return true};
  const take=(x,y,k)=>{const b={x,y,k,tiles:[]};for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const j=T(x+dx,y+dy);used.add(j);b.tiles.push(j)}B2.push(b)};
- const ord=[...C.tiles].sort((a,b)=>a-b);let main=0;const n0=C.tiles.length,mk=C.type>=6?(n0>=64?[6,5,4,3]:n0>=36?[5,4,3]:[4,3]):[4,3];for(const k of mk)if(!main)for(const j of ord){const x=j%COLS,y=(j/COLS)|0;if(fit(x,y,k)){take(x,y,k);main=1;break}}
+ const ord=[...C.tiles].sort((a,b)=>a-b);let main=0;const n0=C.tiles.length,mk=C.type>=6?(n0>=64?[6,5,4,3]:n0>=36?[5,4,3]:[4,3]):C.mainP?[3]:[4,3];for(const k of mk)if(!main)for(const j of ord){const x=j%COLS,y=(j/COLS)|0;if(fit(x,y,k)){take(x,y,k);main=1;break}}
  for(const k of [3,2])for(const j of ord){const x=j%COLS,y=(j/COLS)|0;if(fit(x,y,k)&&(k===2||hh(j,77)<.5))take(x,y,k)}
- B2.forEach((b,n)=>{b.main=n===0;b.v=(hh(b.x*31+b.y*17,78)*6)|0});const mods=B2.slice(1);const NV=C.type===4&&mods.length>=6?16:C.type===3||C.type===4||C.type===5||C.type===11?12:C.type>=6?8:6;mods.forEach((b,n)=>{b.v=(n+((hh(C.tiles[0],79)*NV)+rbn[b.tiles[0]]|0))%NV;b.redo=rdv[b.tiles[0]]>0});
+ B2.forEach((b,n)=>{b.main=n===0;b.v=(hh(b.x*31+b.y*17,78)*6)|0});const mods=B2.slice(1);const NV=C.type===4&&mods.length>=6?(C.mainP?18:16):C.type===3||C.type===4||C.type===5||C.type===11?12:C.type>=6?8:6;mods.forEach((b,n)=>{b.v=(n+((hh(C.tiles[0],79)*NV)+rbn[b.tiles[0]]|0))%NV;b.redo=rdv[b.tiles[0]]>0});
+ if(C.mainP){const cnt=new Map();for(const b of mods){const A=zArea(C,b.x+(b.k-1)/2,b.y+(b.k-1)/2),n=cnt.get(A)||0;cnt.set(A,n+1);const m=n+rbn[b.tiles[0]];b.v=A.v[m<A.v.length?m:1+(m-1)%(A.v.length-1)]}}
  const built=C.stage?1+Math.ceil(mods.length*(C.stage-1)/3):0;C.blocks=B2;C.bAt=new Map();B2.forEach((b,n)=>{b.on=n<built;for(const j of b.tiles)C.bAt.set(j,b)})}
 const ZGR={8:['#b9bcb4','#d9d2c0'],9:['#a9cfe0','#d9d2c0'],10:['#a8b48a','#d9d2c0'],11:['#b8a98a','#d9d2c0'],3:['#7fcf5f','#e9dcc0'],4:['#d8bd68','#b9773f'],5:['#8bd46a','#e8d5b0'],6:['#5b4a7a','#d9c38a'],7:['#8fcf6a','#c9ccd1']},ZEM={8:['#fff3c4','#c99a00'],9:['#dff1fb','#2a8fd0'],10:['#e8eedb','#6b7a3a'],11:['#efe6d6','#8a6a3a'],3:['#dde8f6','#3d6fb8'],4:['#f6e7bf','#b9773f'],5:['#fbe3ef','#d6457a'],6:['#efe3fb','#7a3fbf'],7:['#e3f1fb','#2a6cd0']};
 /* collegiate building parts shared by the university hall and its campus: a brick range on a stone plinth with quoins, two rows of arched sash windows, a stone cornice, an arched door with steps, chimneys and a small white cupola; plus lamp posts, benches and a bronze statue */
@@ -57,7 +74,8 @@ function tpKiosk(c,x,y,S,col,kind){box3(c,x,y,S*.22,S*.16,0,S*.16,'#ffffff','#e6
  if(kind===1){const p=P(x+S*.11,y+S*.08,S*.32);sdot(c,p,Math.max(2,S*.07),'#f5c518');sdot(c,P(x+S*.11,y+S*.08,S*.36),Math.max(1.2,S*.04),'#e5484d')}else if(kind===2){const p=P(x+S*.11,y+S*.08,S*.3);sdot(c,p,Math.max(2,S*.06),'#ff8fa3')}}
 function tpLamp(c,x,y,S,t){seg(c,P(x,y,0),P(x,y,S*.34),'#2b2f36',Math.max(1,S*.025));sdot(c,P(x,y,S*.36),Math.max(1.3,S*.045),'#ffe9a8');for(const s2 of [-1,1])sdot(c,P(x+s2*S*.05,y,S*.26),Math.max(1.2,S*.04),'#ff8fa3')}
 function zGround(c,C,i,px,py,S){if(!C.stage){const [f,s2]=ZEM[C.type];Rc(c,px,py,S+.5,S+.5,f);c.strokeStyle=s2;c.lineWidth=Math.max(1,S*.06);c.setLineDash([S*.15,S*.1]);setM(c,GM);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([]);CURM=null;return}
- const [g,p]=ZGR[C.type];Rc(c,px,py,S+.5,S+.5,g);const b=C.bAt.get(i);if(b&&b.on)return;const x=i%COLS,y=(i/COLS)|0,inn=(dx,dy)=>{const j=T(x+dx,y+dy);return j>=0&&PCI[j]===PCI[i]};
+ const [g,p]=ZGR[C.type];Rc(c,px,py,S+.5,S+.5,g);const b=C.bAt.get(i);if(b&&b.on)return;
+ if(C.mainP&&C.mainP.has(i)){Rc(c,px,py,S+.5,S+.5,'#e9dcb8');const x=i%COLS,y=(i/COLS)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=T(x+dx,y+dy);if(j>=0&&C.mainP.has(j))continue;Rc(c,dx>0?px+S*.94:px,dy>0?py+S*.94:py,dx?S*.06:S+.5,dy?S*.06:S+.5,'#7fc65a')}if((x+y)%2)Rc(c,px+S*.3,py+S*.3,S*.4,S*.4,'#e2d2a8');return}const x=i%COLS,y=(i/COLS)|0,inn=(dx,dy)=>{const j=T(x+dx,y+dy);return j>=0&&PCI[j]===PCI[i]};
  Rc(c,px+S*.38,py+S*.38,S*.24,S*.24,p);if(inn(1,0))Rc(c,px+S*.5,py+S*.38,S*.5+.5,S*.24,p);if(inn(-1,0))Rc(c,px,py+S*.38,S*.5,S*.24,p);if(inn(0,1))Rc(c,px+S*.38,py+S*.5,S*.24,S*.5+.5,p);if(inn(0,-1))Rc(c,px+S*.38,py,S*.24,S*.5,p)}
 /* a brick campus wall with stone caps round the university, with gate piers where it meets a road */
 function zWall(c,C,i,px,py,S,front){const x=i%COLS,y=(i/COLS)|0,h=S*.16,e=0,tk=S*.05;
@@ -71,6 +89,7 @@ function zObj2(c,C,i,px,py,S,t){const b=C.bAt.get(i);
  if(b&&b.on){if(i!==frontT(b.x,b.y,b.k,b.k))return;const x=b.x*S,y=b.y*S,W=b.k*S;if(b.redo||C.cons&&b===C.blocks[Math.min(C.blocks.length-1,C.blocks.filter(q=>q.on).length-1)]){zBuild(c,x,y,W,S,t);return}
   if(b.main){if(C.type===3){Rc(c,x,y,W,W,'#7fcf5f');bld(c,'univ',x+S*.07,y+S*.07,S,t,-1,W-S*.14)}else bld(c,C.type>=8?utilMain(C):PZK[C.type],x,y,S,t,-1,W);return}zMod(c,C.type,b.v,x,y,W,S,t,b.x*7+b.y);return}
  if(b&&!b.on){if(i===frontT(b.x,b.y,b.k,b.k)){const x=b.x*S,y=b.y*S,W=b.k*S;Rc(c,x+S*.08,y+S*.08,W-S*.16,W-S*.16,'#c9b98a');yardFence(c,x,y,W,W,S,5,x+W*.4,x+W*.6)}return}
+ if(C.type===4&&C.mainP){if(C.mainP.has(i)){zooPath(c,C,i,px,py,S,t);return}if(hh(i,82)<.45){zPicnic(c,px,py,S,t,i);return}}
  const v=hh(i,81),cx=px+S*.18,cy=py+S*.2;if(C.type===3){
   if(v<.3){treeAt(c,cx,cy,S*.14);uLamp(c,px+S*.8,py+S*.8,S,t);shrub(c,px+S*.75,py+S*.25,S*.06)}
   else if(v<.48){treeAt(c,px+S*.2,py+S*.8,S*.12);uBench(c,px+S*.66,py+S*.22,S);uLamp(c,px+S*.85,py+S*.15,S,t);sdot(c,P(px+S*.6,py+S*.22,S*.08),Math.max(1,S*.03),'#3d8bfd')}
@@ -183,12 +202,25 @@ function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
   setM(c,GM);c.fillStyle='#e3d3a8';c.beginPath();c.ellipse(X(.66),Y(.6),W*.24,W*.16,0,0,7);c.fill();c.fillStyle='#4f9ab5';c.beginPath();c.ellipse(X(.66),Y(.6),W*.18,W*.11,0,0,7);c.fill();CURM=null;
   D.add(X(.35),Y(.25),()=>{box3(c,X(.08),Y(.1),W*.55,W*.28,0,W*.16,'#e9dcc0','#7fb8a0',1);box3(c,X(.06),Y(.08),W*.59,W*.32,W*.16,W*.04,'#3f8f3a','#2f7a30',0);faceDo(c,X(.08),Y(.1),W*.55,W*.28,()=>{c.fillStyle='rgba(170,220,200,.85)';c.fillRect(X(.12),Y(.38)-W*.13,W*.47,W*.09)})});
   still('croc',.55,.55,1,.7,0);still('croc',.8,.68,-1,.6,2);wander('croc',.66,.6,.08,.04,.04,1,.5);tree(.15,.6,.13);walk();sign('REPTILES')}
- else{/* penguin show: rows of seats facing a pool where penguins dive and leap, with a keeper throwing fish */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#cfe3ee');
+ else if(v===15){/* penguin show: rows of seats facing a pool where penguins dive and leap, with a keeper throwing fish */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#cfe3ee');
   RR(c,X(.1),Y(.1),W*.8,W*.36,S*.08,'#e9f4fa');RR(c,X(.14),Y(.13),W*.72,W*.3,S*.06,'#3fa0d8');
   for(let k=0;k<3;k++){const fy=.52+k*.09;D.add(X(.5),Y(fy),()=>{box3(c,X(.12),Y(fy),W*.76,W*.07,0,W*(.03+k*.03),'#3d8bfd','#2f6fd0',0);for(let q=0;q<7;q++)if(hh(sd+k*9+q,893)<.7)D0p(X(.16+q*.11),Y(fy+.03),W*(.06+k*.03))})}
   const D0p=(px,py,z)=>{const q=P(px,py,z);scr(c,()=>{c.fillStyle=CROWD[((px*7+py)|0)%CROWD.length];c.fillRect(q[0]-S*.02,q[1]-S*.06,S*.04,S*.05);c.fillStyle='#f1c27d';c.beginPath();c.arc(q[0],q[1]-S*.08,S*.02,0,7);c.fill()})};
   for(let k=0;k<3;k++){const ph=t*1.6+k*2.1,j=Math.max(0,Math.sin(ph))*W*.12;still('peng',.3+k*.2,.28,k%2?1:-1,.5,k,j)}still('peng',.82,.2,-1,.5,4);
-  D.add(X(.88),Y(.3),()=>zPpl(c,X(.88),Y(.3),S,'#2f6b4a'));walk();sign('PENGUIN SHOW')}}
+  D.add(X(.88),Y(.3),()=>zPpl(c,X(.88),Y(.3),S,'#2f6b4a'));walk();sign('PENGUIN SHOW')}
+ else if(v===16){/* dolphin show: a big blue show pool with a stage and a trainer, dolphins leaping through a hoop, and a curved grandstand full of people */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#d9e6ee');
+  RR(c,X(.08),Y(.07),W*.84,W*.42,S*.1,'#f2f6f8');RR(c,X(.11),Y(.1),W*.78,W*.36,S*.08,'#1f8fd6');RR(c,X(.14),Y(.13),W*.72,W*.3,S*.07,'#2fa6e8');
+  D.add(X(.5),Y(.08),()=>{box3(c,X(.3),Y(.06),W*.4,W*.06,0,W*.06,'#ffffff','#cfd5db',0);zPpl(c,X(.5),Y(.09),S,'#1f6fb8');seg(c,P(X(.68),Y(.27),W*.06),P(X(.68),Y(.27),W*.26),'#9aa3ab',lw2)});
+  {const q=P(X(.68),Y(.27),W*.3);D.add(X(.68),Y(.27),()=>scr(c,()=>{c.strokeStyle='#f5c518';c.lineWidth=Math.max(1.2,S*.03);c.beginPath();c.ellipse(q[0],q[1],W*.05,W*.06,0,0,7);c.stroke()}))}
+  for(let k=0;k<3;k++){const ph=(t*.35+k/3)%1,fx=.25+ph*.5,j=Math.sin(ph*Math.PI)*W*.25,fy=.27+(k-1)*.06;D.add(X(fx),Y(fy),()=>{const a=P(X(fx-.04),Y(fy),Math.max(0,j-W*.03)),b2=P(X(fx+.04),Y(fy),j);scr(c,()=>{c.strokeStyle='#5f7d96';c.lineCap='round';c.lineWidth=Math.max(2,S*.08);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b2[0],b2[1]);c.stroke();c.fillStyle='#dbe6ee';c.beginPath();c.arc(b2[0],b2[1]+S*.01,Math.max(.8,S*.02),0,7);c.fill()})})}
+  for(let r=0;r<3;r++){const fy=.52+r*.1;D.add(X(.5),Y(fy),()=>{box3(c,X(.1-r*.02),Y(fy),W*(.8+r*.04),W*.08,0,W*(.04+r*.04),'#e5e8eb','#bfc5cb',0);for(let q=0;q<9;q++)if(hh(sd+r*11+q,894)<.75){const p2=P(X(.14+q*.09),Y(fy+.04),W*(.05+r*.04));scr(c,()=>{c.fillStyle=CROWD[(sd+r+q)%CROWD.length];c.fillRect(p2[0]-S*.02,p2[1]-S*.06,S*.04,S*.05);c.fillStyle='#f1c27d';c.beginPath();c.arc(p2[0],p2[1]-S*.08,S*.02,0,7);c.fill()})}})}
+  walk();sign('DOLPHIN SHOW')}
+ else{/* picnic grove: shady lawn with picnic tables, umbrellas, a barbecue shelter and a playground */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#7fcf5f');
+  for(const [fx,fy] of [[.12,.12],[.88,.15],[.12,.7],[.5,.12],[.88,.7]])tree(fx,fy,.14);
+  for(const [fx,fy] of [[.3,.32],[.62,.3],[.3,.6],[.62,.6]])D.add(X(fx),Y(fy),()=>{box3(c,X(fx)-S*.14,Y(fy)-S*.13,S*.28,S*.04,0,S*.05,'#a0703f','#7d5530',0);box3(c,X(fx)-S*.14,Y(fy)+S*.09,S*.28,S*.04,0,S*.05,'#a0703f','#7d5530',0);box3(c,X(fx)-S*.14,Y(fy)-S*.07,S*.28,S*.14,S*.09,S*.02,'#b8844f','#8a5f3a',0);zUmb(c,X(fx),Y(fy),S*.5,['#e5484d','#3d8bfd','#f5c518','#3fb85c'][((fx+fy)*10|0)%4],t);zPpl(c,X(fx)+S*.06,Y(fy)+S*.17,S,CROWD[((fx*13+fy*7)|0)%CROWD.length])});
+  D.add(X(.8),Y(.42),()=>{for(const [a,b] of [[.72,.36],[.88,.36],[.72,.5],[.88,.5]])seg(c,P(X(a),Y(b),0),P(X(a),Y(b),W*.12),'#6b4a30',lw2);box3(c,X(.7),Y(.34),W*.2,W*.18,W*.12,W*.03,'#c0392b','#a93226',0);box3(c,X(.77),Y(.41),S*.1,S*.08,0,S*.1,'#2b2f36','#1d2026',0)});
+  for(let q=0;q<3;q++){const pp=P(X(.8),Y(.45),W*.17+((t*.6+q/3)%1)*S*.3);D.add(X(.8),Y(.46),()=>{c.globalAlpha=.4;sdot(c,pp,Math.max(1,S*.03),'#dddddd');c.globalAlpha=1})}
+  walk();sign('PICNIC GROVE')}}
 /* ---------- utility zones: power, water, sewage and waste grow in stages; bigger zones give more, and a more educated city builds cleaner ---------- */
 let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:675,wa:495,sw:509,gb:216},UCOST={8:.03,9:.004,10:.01,11:.05};
 function utilZones(sup){let es=0,en=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]){es+=M.edu[i];en++}EDUAVG=en?es/en:0;ETIER=EDUAVG<35?0:EDUAVG<60?1:2;
