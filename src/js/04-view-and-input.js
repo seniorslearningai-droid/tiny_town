@@ -12,6 +12,8 @@ function viewM(){const co=Math.cos(ANG),si=Math.sin(ANG),C1=COLS*S/2,C2=ROWS*S/2
 const P=(x,y,z=0)=>[GM[0]*x+GM[2]*y+GM[4],GM[1]*x+GM[3]*y+GM[5]-z*ZK];
 function unP(mx,my){const [a,b,c2,d,e,f]=GM,det=a*d-b*c2,X=mx-e,Y=my-f;return [(d*X-c2*Y)/det,(a*Y-b*X)/det]}
 function rotateView(d){ANGT+=d*Math.PI/2}
+let VIEWR=null; /* a view to bring back once the map has its size */
+function restoreView(){const v=VIEWR;VIEWR=null;ANG=ANGT=v.ang;fit();S=clamp(S0*v.z,S0*.8,90);setG(viewM());const p=P(clamp(v.cx,-5,COLS+5)*S,clamp(v.cy,-5,ROWS+5)*S);ox+=W/2-p[0];oy+=H/2-p[1];if(!!v.flat!==FLATV)toggleFlat()}
 function fit(){const co=Math.abs(Math.cos(ANGT)),si=Math.abs(Math.sin(ANGT));S0=Math.min(W/(COLS*co+ROWS*si),H/(TILT*(COLS*si+ROWS*co)+1.2))*.96;S=S0;ZT=0;ox=W/2;oy=H/2+S*.5}
 let MPOS=null; /* where the map's top-left corner was on the page */
 /* the map moved on the page without changing size (something above it got taller or shorter): move the view the other way so the city stays still on the screen */
