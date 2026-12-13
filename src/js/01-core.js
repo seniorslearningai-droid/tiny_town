@@ -136,7 +136,8 @@ const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bulldoze']],[
  ['Fun',['PK','CZ','SZ','ZZ','TZ']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;
-const RANKS=[[0,'Hamlet'],[300,'Village'],[800,'Town'],[1500,'City'],[3000,'Big city'],[6000,'Metropolis'],[12000,'Megacity'],[25000,'Capital']],RANKCASH=[0,5000,10000,15000,25000,40000,60000,100000];
+/* early ranks take a while; the gaps close up toward the top */
+const RANKS=[[0,'Hamlet'],[500,'Village'],[1400,'Town'],[2600,'City'],[4500,'Big city'],[7500,'Metropolis'],[13000,'Megacity'],[25000,'Capital']],RANKCASH=[0,5000,10000,15000,25000,40000,60000,100000];
 const POP=[0,8,16,26,36],POPH=[0,28,65,120,200],JC=[0,4,12,30,55],JI=[0,6,16,36,36],JCH=[0,10,26,55,90],JIH=[0,14,34,64,64];
 // tiles that share one big building: anc = top-left tile, lw x lh = lot size (stored on the top-left tile)
 const rectT=a=>{const ax=a%COLS,ay=(a/COLS)|0,r=[];for(let dy=0;dy<lh[a];dy++)for(let dx=0;dx<lw[a];dx++)r.push(T(ax+dx,ay+dy));return r};
@@ -202,7 +203,7 @@ for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
  tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
- st={money:40000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
+ st={money:50000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
   for(let y=Math.max(0,cy-r|0);y<=Math.min(ROWS-1,cy+r);y++)for(let x2=Math.max(0,cx-r|0);x2<=Math.min(COLS-1,cx+r);x2++){const i=y*COLS+x2;if(!ter[i]&&Math.hypot(x2-cx,y-cy)<r&&Math.random()<.75)tree[i]=1}}

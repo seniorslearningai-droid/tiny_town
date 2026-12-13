@@ -150,12 +150,12 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19l</small></div>
+ <div class="brand"><h1>Tinytown</h1><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19m</small></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
-  <div class="st"><span>Money</span><b id="sMoney">$20,000</b></div>
+  <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
   <div class="st"><span>People</span><b id="sPop">0</b></div>
-  <div class="st" title="Reach the next rank for a cash grant and new buildings"><span>Next goal</span><b id="sGoal">Village at 300</b><i class="hbar"><i id="gFill" style="background:#ffd23f"></i></i></div>
+  <div class="st" title="Reach the next rank for a cash grant and new buildings"><span>Next goal</span><b id="sGoal">Village at 500</b><i class="hbar"><i id="gFill" style="background:#ffd23f"></i></i></div>
   <div class="st stclick" id="happyBox" title="Click to see what makes people happy or unhappy" role="button" tabindex="0"><span>Happiness ›</span><b id="sHappy">–</b><i class="hbar"><i id="hFill"></i></i></div>
  </div>
  <div class="speed" role="group" aria-label="Game speed">
@@ -187,7 +187,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
   <section class="util"><h2>Utilities</h2><div id="util"></div></section>
   <section class="taxsec"><h2>Taxes <button type="button" class="qhelp" id="taxQ" aria-expanded="false" aria-controls="taxPop" aria-label="How taxes work" title="How taxes work">?</button></h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
    <div class="qpop" id="taxPop" role="dialog" aria-label="How taxes work" hidden><button type="button" class="x" id="taxPopX" aria-label="Close">×</button><p class="hint">Raising taxes brings in more money right away, but over the next year or two people and firms drift away and income falls. Cutting taxes costs money at first, then the city grows and earns it back.</p><p class="hint" id="taxOk"></p></div></section>
-  <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $20,000</button><p class="hint" id="loanHint">Pay back $220 a month for 10 years.</p></section>
+  <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $50,000</button><p class="hint" id="loanHint">Pay back $550 a month for 10 years.</p></section>
   <section><h2>City</h2><dl class="kv" id="kv"></dl></section>
   <section><h2>Map view</h2><div class="ovl" id="ovl"></div></section>
   <section><h2>News</h2><ul class="news" id="news"></ul></section>
@@ -353,7 +353,8 @@ const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bulldoze']],[
  ['Fun',['PK','CZ','SZ','ZZ','TZ']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;
-const RANKS=[[0,'Hamlet'],[300,'Village'],[800,'Town'],[1500,'City'],[3000,'Big city'],[6000,'Metropolis'],[12000,'Megacity'],[25000,'Capital']],RANKCASH=[0,5000,10000,15000,25000,40000,60000,100000];
+/* early ranks take a while; the gaps close up toward the top */
+const RANKS=[[0,'Hamlet'],[500,'Village'],[1400,'Town'],[2600,'City'],[4500,'Big city'],[7500,'Metropolis'],[13000,'Megacity'],[25000,'Capital']],RANKCASH=[0,5000,10000,15000,25000,40000,60000,100000];
 const POP=[0,8,16,26,36],POPH=[0,28,65,120,200],JC=[0,4,12,30,55],JI=[0,6,16,36,36],JCH=[0,10,26,55,90],JIH=[0,14,34,64,64];
 // tiles that share one big building: anc = top-left tile, lw x lh = lot size (stored on the top-left tile)
 const rectT=a=>{const ax=a%COLS,ay=(a/COLS)|0,r=[];for(let dy=0;dy<lh[a];dy++)for(let dx=0;dx<lw[a];dx++)r.push(T(ax+dx,ay+dy));return r};
@@ -419,7 +420,7 @@ for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
  tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
- st={money:40000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
+ st={money:50000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
   for(let y=Math.max(0,cy-r|0);y<=Math.min(ROWS-1,cy+r);y++)for(let x2=Math.max(0,cx-r|0);x2<=Math.min(COLS-1,cx+r);x2++){const i=y*COLS+x2;if(!ter[i]&&Math.hypot(x2-cx,y-cy)<r&&Math.random()<.75)tree[i]=1}}
@@ -1086,8 +1087,8 @@ function renderBudget(){const b=st.budget;const el=$('#bud');el.innerHTML='';if(
  const row=(n,v,cl,tot)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=n;dd.textContent=(v<0?'−':'+')+fmt(Math.abs(v));dd.className=cl;if(tot){dt.className='tot';dd.classList.add('tot')}el.append(dt,dd)};
  for(const [n,k] of IN)if(b.inc[k]>=1)row(n,b.inc[k],'g');for(const [n,k] of OUT)if(b.cost[k]>=1)row(n,-b.cost[k],'r');
  const net=st.lastIn-st.lastOut;row('Each month',net,net>=0?'g':'r',1);
- const n=(st.loans||[]).length;$('#loanBtn').disabled=n>=3;$('#loanHint').textContent=n?`${n} loan${n>1?'s':''} active. Each pays back $220 a month for 10 years.`:'Pay back $220 a month for 10 years (max 3 loans).'}
-$('#loanBtn').onclick=()=>{if((st.loans||[]).length>=3)return;ask('Borrow $20,000?','You get $20,000 now and pay back $220 every month for 10 years ($26,400 in total).','Borrow',()=>{(st.loans=st.loans||[]).push({left:120,pay:220});st.money+=20000;news('Took out a $20,000 loan.');ui()})};
+ const n=(st.loans||[]).length;$('#loanBtn').disabled=n>=3;$('#loanHint').textContent=n?`${n} loan${n>1?'s':''} active, each paid back monthly for 10 years.`:'Pay back $550 a month for 10 years (max 3 loans).'}
+$('#loanBtn').onclick=()=>{if((st.loans||[]).length>=3)return;ask('Borrow $50,000?','You get $50,000 now and pay back $550 every month for 10 years ($66,000 in total).','Borrow',()=>{(st.loans=st.loans||[]).push({left:120,pay:550});st.money+=50000;news('Took out a $50,000 loan.');ui()})};
 const OV=[['none','Normal'],['lval','Land value'],['crime','Crime'],['pol','Pollution'],['fun','Fun'],['edu','Schools'],['police','Police'],['fire','Fire safety'],['health','Health'],['cong','Traffic'],['util','Power & water']];
 let ov='none';
 $('#ovl').innerHTML=OV.map(([k,n])=>`<button data-ov="${k}" aria-pressed="${k==='none'}">${n}</button>`).join('');
