@@ -392,7 +392,7 @@ function fits(t,x,y){const s=B[t].s;
   return true}
 function place(t,x,y){const d=B[t];
  if(!fits(t,x,y)){toast(steepAt(t,x,y)?'Too steep here: buildings need flat ground.':!fitsIgnoringRail(t,x,y)?'No room here.':t==='station'?'Stations go right next to a railway.':t==='seaport'?'Seaports must touch the water.':'No room here.');return}
- if(!can(d.cost))return;st.money-=d.cost;const id=blds.length,pk=kind[T(x,y)]===6?1:0;blds.push({t,x,y,s:d.s,born:st.month,pk});
+ if(blds.length>=32000){toast('This city has reached the most buildings it can hold.');return}if(!can(d.cost))return;st.money-=d.cost;const id=blds.length,pk=kind[T(x,y)]===6?1:0;blds.push({t,x,y,s:d.s,born:st.month,pk});
  for(let dy=0;dy<d.s;dy++)for(let dx=0;dx<d.s;dx++){const i=T(x+dx,y+dy);if(kind[i]===3)breakLot(i);zt[i]=0;den[i]=0;lv[i]=0;kind[i]=4;bid[i]=id;tree[i]=0;age[i]=0;pline[i]=0}
  if(!st.seen[t]){st.seen[t]=1;news(`Ribbon cut on the first ${d.n.toLowerCase()}!`)}dirty();if(t==='station'){const b=blds[id];if(!b.comps||!b.comps.size)toast('Station built. Draw a railway into either end of its track to connect it.')}}
 function fitsIgnoringRail(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}return true}

@@ -37,7 +37,7 @@ function parseSave(text){if(typeof text!=='string'||!text)throw SE(NOTCITY);if(t
  if(!isObj(d)||!isObj(d.st)||d.kind==null)throw SE(NOTCITY);
  if(d.v!=null&&d.v!==2)throw SE('This city was saved by a newer Tinytown. Press F5 to get the newest game, then try again.');
  const c=d.cols??44,r=d.rows??30;if(!Number.isInteger(c)||!Number.isInteger(r)||c<MAPMIN||r<MAPMIN||c>MAPMAX||r>MAPMAX||c*r>NMAX)throw SE('The map size of this city is not one Tinytown can open.');
- if(!Array.isArray(d.blds)||d.blds.length>5000||d.blds.some(b=>b!==null&&!isObj(b)))throw SE('The buildings in this city are damaged.');
+ if(!Array.isArray(d.blds)||d.blds.length>32000 /* building numbers are 16-bit; bulldozed ones leave an empty slot */||d.blds.some(b=>b!==null&&!isObj(b)))throw SE('The buildings in this city are damaged.');
  if(d.st.seen!=null&&!isObj(d.st.seen))throw SE('This city is damaged.');
  const n=c*r,o={cols:c,rows:r,sz:d.sz===1?1:0,st:d.st,blds:d.blds};
  for(const k of PKEYS){let a=d[k];if(a==null){if(LREQ.includes(k)||(k==='lw'||k==='lh')&&d.anc!=null)throw SE(BADMAP);continue}

@@ -150,7 +150,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19t</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19u</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -254,7 +254,7 @@ function parseSave(text){if(typeof text!=='string'||!text)throw SE(NOTCITY);if(t
  if(!isObj(d)||!isObj(d.st)||d.kind==null)throw SE(NOTCITY);
  if(d.v!=null&&d.v!==2)throw SE('This city was saved by a newer Tinytown. Press F5 to get the newest game, then try again.');
  const c=d.cols??44,r=d.rows??30;if(!Number.isInteger(c)||!Number.isInteger(r)||c<MAPMIN||r<MAPMIN||c>MAPMAX||r>MAPMAX||c*r>NMAX)throw SE('The map size of this city is not one Tinytown can open.');
- if(!Array.isArray(d.blds)||d.blds.length>5000||d.blds.some(b=>b!==null&&!isObj(b)))throw SE('The buildings in this city are damaged.');
+ if(!Array.isArray(d.blds)||d.blds.length>32000 /* building numbers are 16-bit; bulldozed ones leave an empty slot */||d.blds.some(b=>b!==null&&!isObj(b)))throw SE('The buildings in this city are damaged.');
  if(d.st.seen!=null&&!isObj(d.st.seen))throw SE('This city is damaged.');
  const n=c*r,o={cols:c,rows:r,sz:d.sz===1?1:0,st:d.st,blds:d.blds};
  for(const k of PKEYS){let a=d[k];if(a==null){if(LREQ.includes(k)||(k==='lw'||k==='lh')&&d.anc!=null)throw SE(BADMAP);continue}
@@ -1245,7 +1245,7 @@ function fits(t,x,y){const s=B[t].s;
   return true}
 function place(t,x,y){const d=B[t];
  if(!fits(t,x,y)){toast(steepAt(t,x,y)?'Too steep here: buildings need flat ground.':!fitsIgnoringRail(t,x,y)?'No room here.':t==='station'?'Stations go right next to a railway.':t==='seaport'?'Seaports must touch the water.':'No room here.');return}
- if(!can(d.cost))return;st.money-=d.cost;const id=blds.length,pk=kind[T(x,y)]===6?1:0;blds.push({t,x,y,s:d.s,born:st.month,pk});
+ if(blds.length>=32000){toast('This city has reached the most buildings it can hold.');return}if(!can(d.cost))return;st.money-=d.cost;const id=blds.length,pk=kind[T(x,y)]===6?1:0;blds.push({t,x,y,s:d.s,born:st.month,pk});
  for(let dy=0;dy<d.s;dy++)for(let dx=0;dx<d.s;dx++){const i=T(x+dx,y+dy);if(kind[i]===3)breakLot(i);zt[i]=0;den[i]=0;lv[i]=0;kind[i]=4;bid[i]=id;tree[i]=0;age[i]=0;pline[i]=0}
  if(!st.seen[t]){st.seen[t]=1;news(`Ribbon cut on the first ${d.n.toLowerCase()}!`)}dirty();if(t==='station'){const b=blds[id];if(!b.comps||!b.comps.size)toast('Station built. Draw a railway into either end of its track to connect it.')}}
 function fitsIgnoringRail(t,x,y){const s=B[t].s;for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}return true}
