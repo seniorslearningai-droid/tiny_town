@@ -150,7 +150,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19z</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20b</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -2561,7 +2561,8 @@ function zoneFx(){for(const C of PCOMP){if(C.type<3||!C.stage)continue;const d=C
  const sz=Math.min(1.7,Math.max(.8,Math.sqrt(n/16))),r=d.r*(.7+.1*C.stage)*sz,k=.45+.15*C.stage;for(const f in d.fx)(d.soft?stampSoft:stamp)(M[f],cx,cy,r,d.fx[f]*k)}}
 /* split the zone into squares: one main attraction first, then smaller ones; leftover squares become paths and gardens */
 /* a mega zoo (64 squares or more) is laid out like a big real zoo: two main paths cross it, and each quarter is a themed area with its own animals */
-const ZAREA=[{n:'AFRICA',col:'#e8a91c',v:[13,0,1,6,10]},{n:'ASIA',col:'#e5484d',v:[11,7,9,8]},{n:'OCEANS',col:'#3d8bfd',v:[16,2,4,15]},{n:'WILD GARDEN',col:'#3fb85c',v:[17,12,3,5,14]}];
+/* each area has its own exhibits and none is shared, so a mega zoo shows each exhibit once (its showpiece first) */
+const ZAREA=[{n:'AFRICA',col:'#e8a91c',v:[13,0,1,6,10,19,26,24,20]},{n:'ASIA & AUSTRALIA',col:'#e5484d',v:[11,7,9,25,18,3]},{n:'OCEANS',col:'#3d8bfd',v:[16,2,4,15,21,8]},{n:'AMERICAS',col:'#3fb85c',v:[17,22,23,14,12,27,5]}];
 const zArea=(C,x,y)=>ZAREA[((x>C.zq.mx?1:0)+(y>C.zq.my?2:0)+C.zq.rot)%4];
 /* the main paths of a mega zoo: lamps with banners in the colour of the area beside them, benches, kiosks and visitors; where they cross, a fountain and a signpost to the four areas */
 function zooPath(c,C,i,px,py,S,t){const x=i%COLS,y=(i/COLS)|0,{mx,my}=C.zq;
@@ -2676,6 +2677,18 @@ function zAnimal(c,k,px,py,u,f,t,ph,z){const b=P(px,py,z||0);scr(c,()=>{c.save()
  else if(k==='goat'){const g='#c9a27a';legs([-.16,-.06,.08,.16],-.25,.25,.04,'#7a5a3a');E(0,-.38,.24,.13,g);L(.18,-.42,.27,-.55,.07,g);E(.31,-.56,.08,.07,g);L(.28,-.62,.22,-.72,.025,'#5a4a3a');L(.32,-.62,.3,-.73,.025,'#5a4a3a');L(.35,-.5,.35,-.44,.025,'#f4f4f0');eye(.32,-.58)}
  else if(k==='pig'){const p='#f7a8b8';legs([-.14,-.05,.08,.15],-.17,.17,.05,'#e88aa0');E(0,-.3,.28,.17,p);E(.28,-.32,.11,.1,p);E(.38,-.3,.045,.045,'#e88aa0');c.fillStyle='#e88aa0';c.beginPath();c.moveTo(.22*u,-.4*u);c.lineTo(.26*u,-.5*u);c.lineTo(.3*u,-.4*u);c.fill();c.strokeStyle='#e88aa0';c.lineWidth=Math.max(1,.02*u);c.beginPath();c.arc(-.3*u,-.33*u,.04*u,0,5);c.stroke();eye(.31,-.35)}
  else if(k==='kid'){const col=['#e5484d','#3d8bfd','#f5c518'][(ph|0)%3];L(-.04,-.2,-.04,0,.05,'#2b2f36');L(.04,-.2,.04,0,.05,'#2b2f36');E(0,-.35,.09,.16,col);E(0,-.6,.08,.08,'#e8b88a');E(0,-.65,.08,.04,'#5a3a1a')}
+ else if(k==='kang'){c.translate(0,-Math.abs(Math.sin(t*4+ph))*.22*u);const g='#b97a4a',g2='#9a6236';L(-.05,-.08,.2,0,.07,g2);Q(-.12,-.25,-.4,-.15,-.58,0,.07,g);E(0,-.45,.17,.28,g,-.35);E(.06,-.38,.09,.16,'#e0b48a',-.35);L(.12,-.55,.22,-.45,.04,g2);E(.2,-.82,.1,.075,g);E(.29,-.8,.05,.035,g2);L(.15,-.88,.12,-1.02,.045,g);L(.2,-.89,.2,-1.03,.045,g);eye(.24,-.84)}
+ else if(k==='gor'){const g='#2b2f36',g2='#454b54';L(-.16,-.25,-.2,0,.12,g);L(.04,-.25,.06,0,.12,g);E(0,-.42,.3,.26,g);L(.2,-.52,.34+wk,-.04,.13,g);E(-.06,-.45,.16,.12,g2);E(.27,-.72,.14,.14,g);E(.34,-.7,.08,.08,'#5a5f66');eye(.33,-.75)}
+ else if(k==='camel'){const g='#c9a26a',g2='#a8834e';legs([-.25,-.12,.15,.27],-.38,.38,.06,g2);E(0,-.52,.32,.15,g);E(-.1,-.66,.12,.11,g);E(.1,-.67,.12,.11,g);Q(.27,-.5,.47,-.58,.43,-.86,.09,g);E(.5,-.87,.1,.06,g);L(-.32,-.5,-.38,-.32,.03,g2);eye(.5,-.9)}
+ else if(k==='ostr'){const s='#e8b88a';L(-.04,-.46,-.06+wk,0,.035,s);L(.05,-.46,.07-wk,0,.035,s);E(0,-.56,.22,.14,'#2b2f36');E(-.2,-.62,.09,.07,'#f4f4f4');L(.15,-.6,.26,-1.0,.04,s);E(.29,-1.02,.06,.05,s);L(.33,-1.01,.39,-1.0,.025,'#d99a4a');eye(.3,-1.04)}
+ else if(k==='seal'){const g='#5a4a3e',g2='#463a30';E(-.08,-.14,.34,.12,g);E(.24,-.32,.12,.2,g,.3);E(.34,-.54,.1,.08,g);E(.43,-.52,.04,.03,'#2b2f36');E(.2,-.1,.1,.04,g2,.6);E(-.42,-.06,.1,.04,g2);eye(.35,-.58)}
+ else if(k==='wolf'){const g='#8a8f96',g2='#6d737b';legs([-.22,-.1,.12,.24],-.3,.3,.06,g2);Q(-.28,-.42,-.5,-.36,-.55,-.18,.07,g);E(0,-.4,.3,.13,g);E(.02,-.32,.22,.06,'#c9ccd0');E(.33,-.52,.11,.09,g);E(.44,-.49,.07,.04,'#c9ccd0');L(.3,-.6,.29,-.7,.045,g2);L(.36,-.6,.37,-.7,.045,g2);eye(.36,-.54)}
+ else if(k==='bison'){const g='#5a3a22',g2='#3a2412';legs([-.26,-.12,.12,.24],-.26,.26,.09,g2);E(0,-.42,.36,.2,g);E(.16,-.56,.22,.18,'#4a2e18');E(.4,-.38,.13,.14,g2);L(.36,-.5,.4,-.6,.03,'#e8e2d0');E(.42,-.24,.06,.07,g2);eye(.45,-.42)}
+ else if(k==='meer'){const g='#c9a26a';L(-.03,-.08,-.18,0,.03,g);E(0,-.3,.07,.22,g);E(.02,-.25,.04,.12,'#e8cfa0');L(.04,-.4,.09,-.32,.03,g);E(0,-.58,.06,.06,g);E(.03,-.59,.04,.016,'#523218');E(.07,-.57,.03,.02,g);eye(.03,-.6)}
+ else if(k==='redp'){const g='#c0532a',d='#3a2412';legs([-.18,-.08,.1,.2],-.2,.2,.06,d);Q(-.22,-.3,-.45,-.38,-.55,-.15,.1,g);for(const x of [-.38,-.48])L(x,-.33,x-.02,-.25,.035,'#7a3418');E(0,-.3,.24,.12,g);E(.27,-.4,.1,.09,g);E(.33,-.38,.05,.04,'#f4efe6');E(.23,-.5,.04,.04,'#f4efe6');eye(.3,-.42)}
+ else if(k==='cheet'){const g='#e2b25a',d='#3a2a1a';legs([-.24,-.12,.12,.24],-.32,.32,.04,g);Q(-.32,-.42,-.55,-.45,-.6,-.25,.035,g);E(0,-.4,.33,.1,g);for(const [x,y] of [[-.2,-.42],[-.08,-.45],[.05,-.42],[.17,-.45],[-.14,-.36],[.1,-.36]])E(x,y,.025,.02,d);E(.35,-.48,.09,.075,g);L(.38,-.46,.41,-.38,.015,d);eye(.38,-.5)}
+ else if(k==='tort'){const g='#6b5a3a';for(const x of [-.18,.15])L(x,-.06,x,0,.07,'#8a8a6a');E(0,-.16,.3,.16,g);E(0,-.2,.2,.1,'#857048');E(-.08,-.26,.06,.04,'#9a8458');E(.08,-.26,.06,.04,'#9a8458');E(.34,-.12,.07,.06,'#8a8a6a');eye(.37,-.14)}
+ else if(k==='otter'){const g='#6b4a30';L(-.28,-.1,-.5,-.04,.05,g);E(0,-.12,.3,.09,g);E(.05,-.08,.2,.04,'#a07850');E(.3,-.18,.08,.07,g);E(.37,-.16,.04,.03,'#a07850');eye(.32,-.2)}
  else if(k==='parrot'){const cols=[['#e5484d','#3d8bfd'],['#3fb85c','#f5c518'],['#3d8bfd','#f5c518'],['#f28c28','#3fb85c']][(ph|0)%4],fl=Math.sin(t*14+ph)*.18;E(0,0,.16,.07,cols[0]);E(.15,-.03,.06,.05,cols[0]);L(-.15,0,-.3,.05,.04,cols[1]);c.fillStyle=cols[1];c.beginPath();c.moveTo(-.05*u,0);c.lineTo(.02*u,(-.25-fl)*u);c.lineTo(.08*u,0);c.fill();c.fillStyle='#f5c518';c.beginPath();c.moveTo(.2*u,-.04*u);c.lineTo(.25*u,-.01*u);c.lineTo(.2*u,0);c.fill()}
  c.restore()})}
 /* zoo enclosures: each one has its own ground, a fence, a name board, a visitor walk along the front and animals that wander about */
@@ -2755,12 +2768,33 @@ function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
   for(let k=0;k<3;k++){const ph=(t*.35+k/3)%1,fx=.25+ph*.5,j=Math.sin(ph*Math.PI)*W*.25,fy=.27+(k-1)*.06;D.add(X(fx),Y(fy),()=>{const a=P(X(fx-.04),Y(fy),Math.max(0,j-W*.03)),b2=P(X(fx+.04),Y(fy),j);scr(c,()=>{c.strokeStyle='#5f7d96';c.lineCap='round';c.lineWidth=Math.max(2,S*.08);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b2[0],b2[1]);c.stroke();c.fillStyle='#dbe6ee';c.beginPath();c.arc(b2[0],b2[1]+S*.01,Math.max(.8,S*.02),0,7);c.fill()})})}
   for(let r=0;r<3;r++){const fy=.52+r*.1;D.add(X(.5),Y(fy),()=>{box3(c,X(.1-r*.02),Y(fy),W*(.8+r*.04),W*.08,0,W*(.04+r*.04),'#e5e8eb','#bfc5cb',0);for(let q=0;q<9;q++)if(hh(sd+r*11+q,894)<.75){const p2=P(X(.14+q*.09),Y(fy+.04),W*(.05+r*.04));scr(c,()=>{c.fillStyle=CROWD[(sd+r+q)%CROWD.length];c.fillRect(p2[0]-S*.02,p2[1]-S*.06,S*.04,S*.05);c.fillStyle='#f1c27d';c.beginPath();c.arc(p2[0],p2[1]-S*.08,S*.02,0,7);c.fill()})}})}
   walk();sign('DOLPHIN SHOW')}
- else{/* picnic grove: shady lawn with picnic tables, umbrellas, a barbecue shelter and a playground */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#7fcf5f');
+ else if(v===17){/* picnic grove: shady lawn with picnic tables, umbrellas, a barbecue shelter and a playground */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#7fcf5f');
   for(const [fx,fy] of [[.12,.12],[.88,.15],[.12,.7],[.5,.12],[.88,.7]])tree(fx,fy,.14);
   for(const [fx,fy] of [[.3,.32],[.62,.3],[.3,.6],[.62,.6]])D.add(X(fx),Y(fy),()=>{box3(c,X(fx)-S*.14,Y(fy)-S*.13,S*.28,S*.04,0,S*.05,'#a0703f','#7d5530',0);box3(c,X(fx)-S*.14,Y(fy)+S*.09,S*.28,S*.04,0,S*.05,'#a0703f','#7d5530',0);box3(c,X(fx)-S*.14,Y(fy)-S*.07,S*.28,S*.14,S*.09,S*.02,'#b8844f','#8a5f3a',0);zUmb(c,X(fx),Y(fy),S*.5,['#e5484d','#3d8bfd','#f5c518','#3fb85c'][((fx+fy)*10|0)%4],t);zPpl(c,X(fx)+S*.06,Y(fy)+S*.17,S,CROWD[((fx*13+fy*7)|0)%CROWD.length])});
   D.add(X(.8),Y(.42),()=>{for(const [a,b] of [[.72,.36],[.88,.36],[.72,.5],[.88,.5]])seg(c,P(X(a),Y(b),0),P(X(a),Y(b),W*.12),'#6b4a30',lw2);box3(c,X(.7),Y(.34),W*.2,W*.18,W*.12,W*.03,'#c0392b','#a93226',0);box3(c,X(.77),Y(.41),S*.1,S*.08,0,S*.1,'#2b2f36','#1d2026',0)});
   for(let q=0;q<3;q++){const pp=P(X(.8),Y(.45),W*.17+((t*.6+q/3)%1)*S*.3);D.add(X(.8),Y(.46),()=>{c.globalAlpha=.4;sdot(c,pp,Math.max(1,S*.03),'#dddddd');c.globalAlpha=1})}
-  walk();sign('PICNIC GROVE')}}
+  walk();sign('PICNIC GROVE')}
+ /* more exhibits for mega zoos */
+ else if(v===18){/* outback: red sand, gum trees and kangaroos hopping about */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#d98a4a');for(const [fx,fy] of [[.2,.2],[.78,.25],[.3,.7]])tree(fx,fy,.15);rock(.62,.62,.16,.08,'#b8643f');
+  wander('kang',.5,.4,.18,.1,.12,0,.8);wander('kang',.45,.55,.14,.08,.1,2,.7);still('kang',.7,.45,-1,.55,4);walk();sign('OUTBACK')}
+ else if(v===19){/* gorilla forest: a leafy slope with rocks, logs and a gorilla family */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#5fa84a');for(const [fx,fy] of [[.15,.15],[.85,.2],[.2,.6],[.8,.65]])tree(fx,fy,.17);rock(.5,.3,.22,.1,'#8a8f96');
+  D.add(X(.6),Y(.55),()=>box3(c,X(.45),Y(.52),W*.3,W*.05,0,W*.05,'#6b4428','#523218',0));still('gor',.5,.28,1,.8,0,W*.18);still('gor',.35,.55,-1,.7,1);wander('gor',.6,.45,.08,.05,.05,2,.45);walk();sign('GORILLAS')}
+ else if(v===20){/* desert: sand dunes, palms by a small oasis, camels and ostriches */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#e8cf8a');setM(c,GM);c.fillStyle='#dcbf76';for(const [fx,fy,rx] of [[.3,.3,.2],[.7,.6,.16]]){c.beginPath();c.ellipse(X(fx),Y(fy),W*rx,W*rx*.5,0,0,7);c.fill()}c.fillStyle='#5aa8de';c.beginPath();c.ellipse(X(.72),Y(.25),W*.1,W*.06,0,0,7);c.fill();CURM=null;
+  for(const [fx,fy] of [[.82,.2],[.62,.2]])D.add(X(fx),Y(fy),()=>zPalm(c,X(fx),Y(fy),S,t));wander('camel',.4,.45,.12,.08,.05,0,.85);still('camel',.25,.6,1,.75,2);wander('ostr',.6,.55,.14,.1,.09,1,.7);walk();sign('DESERT')}
+ else if(v===21){/* sea lion rocks: a pool with rocky islands, sea lions sunning and otters swimming */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#d9e6ee');RR(c,X(.08),Y(.08),W*.84,W*.66,S*.1,'#3fa0d8');
+  rock(.3,.3,.2,.06,'#9aa0a8');rock(.7,.5,.18,.05,'#9aa0a8');still('seal',.3,.3,1,.7,0,W*.09);still('seal',.7,.5,-1,.65,2,W*.08);wander('seal',.5,.45,.15,.1,.12,1,.55);wander('otter',.4,.6,.12,.06,.2,3,.5);walk();sign('SEA LIONS')}
+ else if(v===22){/* wolf woods: pines, a rocky den and a wolf pack */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#6f9a55');for(const [fx,fy] of [[.15,.15],[.4,.12],[.85,.18],[.18,.62],[.82,.66]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.16,1));rock(.6,.32,.22,.1,'#8a8f96');
+  wander('wolf',.5,.5,.16,.08,.08,0,.7);wander('wolf',.45,.5,.14,.1,.08,1.2,.65);still('wolf',.62,.3,-1,.6,2,W*.15);walk();sign('WOLVES')}
+ else if(v===23){/* bison prairie: tall grass, a wallow and a grazing herd */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#b9c46a');setM(c,GM);c.fillStyle='#a08a5a';c.beginPath();c.ellipse(X(.7),Y(.3),W*.1,W*.06,0,0,7);c.fill();CURM=null;tree(.15,.2,.13);
+  wander('bison',.45,.45,.12,.06,.03,0,.85);still('bison',.3,.6,1,.8,1);still('bison',.68,.58,-1,.7,2);walk();sign('BISON')}
+ else if(v===24){/* meerkat mounds: sandy burrows with meerkats standing guard */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#e3c98a');for(const [fx,fy] of [[.3,.3],[.6,.4],[.4,.62]]){Ci(c,X(fx),Y(fy),W*.08,'#c9a56a');Ci(c,X(fx),Y(fy),W*.03,'#5a3a1a')}rock(.75,.25,.12,.06,'#b8a07a');
+  for(const [fx,fy,f] of [[.33,.34,1],[.27,.35,-1],[.63,.44,1],[.43,.66,-1],[.48,.62,1]])still('meer',fx,fy,f,.6,fx*7);wander('meer',.55,.55,.1,.06,.2,1,.5);walk();sign('MEERKATS')}
+ else if(v===25){/* red panda trees: a big tree with a platform, bamboo and red pandas */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#7fc65a');tree(.4,.35,.22);D.add(X(.6),Y(.45),()=>{for(const [fx,fy] of [[.55,.4],[.7,.4],[.55,.52],[.7,.52]])seg(c,P(X(fx),Y(fy),0),P(X(fx),Y(fy),W*.16),'#8a5a3c',lw2);box3(c,X(.53),Y(.38),W*.2,W*.16,W*.16,W*.02,'#a0703f','#7d5530',0)});
+  still('redp',.62,.46,1,.6,0,W*.18);wander('redp',.4,.6,.1,.06,.06,1,.6);for(const [fx,fy] of [[.82,.25],[.15,.65]])D.add(X(fx),Y(fy),()=>{for(let k=0;k<5;k++)seg(c,P(X(fx)+k*S*.02,Y(fy),0),P(X(fx)+k*S*.02,Y(fy),W*.3),'#5fae3a',Math.max(1,S*.02))});walk();sign('RED PANDAS')}
+ else if(v===26){/* cheetah run: a long grassy run where cheetahs sprint */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#c9c26a');tree(.15,.2,.14);rock(.8,.3,.14,.06,'#b8a07a');
+  wander('cheet',.5,.45,.32,.2,.5,0,.75);still('cheet',.78,.28,-1,.6,2,W*.06);walk();sign('CHEETAHS')}
+ else{/* giant tortoises: a grassy yard with a muddy pond, tortoises plodding and otters in a stream */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#a9c46a');setM(c,GM);c.fillStyle='#5aa8de';c.beginPath();c.ellipse(X(.7),Y(.3),W*.14,W*.08,0,0,7);c.fill();CURM=null;tree(.2,.2,.14);
+  wander('tort',.4,.5,.1,.06,.02,0,.8);still('tort',.6,.6,-1,.75,1);wander('otter',.7,.3,.08,.04,.25,2,.5);walk();sign('TORTOISES')}}
 /* ---------- utility zones: power, water, sewage and waste grow in stages; bigger zones give more, and a more educated city builds cleaner ---------- */
 let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:675,wa:495,sw:509,gb:216},UCOST={8:.03,9:.004,10:.01,11:.05};
 function utilZones(sup){let es=0,en=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]){es+=M.edu[i];en++}EDUAVG=en?es/en:0;ETIER=EDUAVG<35?0:EDUAVG<60?1:2;
@@ -3762,7 +3796,8 @@ function treeImg(R,part,tp){const k=R+'|'+part+'|'+tp+'|'+DPR;let im=TREEC.get(k
  else{ci(cx,by-R*1.5,R*.95,'#2f8a3f');ci(cx-R*.3,by-R*1.8,R*.48,'#46a855')}
  im={cv:cv2,sz,by};if(TREEC.size>400)TREEC.clear(); /* tree pictures for every zoom level would pile up */TREEC.set(k,im);return im}
 const TTP=[0,0,0,1,1,2,3,3,4,5];
-function treeAt(c,x,y,r,tp){const hk=hh(Math.floor(x*.37)+Math.floor(y*.71)*13,7);if(tp==null)tp=TTP[(hk*TTP.length)|0];
+/* a tree's kind and size come from where it stands in map squares, not screen pixels, so zooming never turns a pine into a round tree */
+function treeAt(c,x,y,r,tp){const hk=hh(Math.round(x/S*8+.25)+Math.round(y/S*8+.25)*977,7);if(tp==null)tp=TTP[(hk*TTP.length)|0];
  const R=Math.max(1,Math.round(r*AGEF*.85*(.7+hh(hk*97,8)*.45)*2)/2),p=P(x,y),w=Math.sin(TT*1.3+x*.07+y*.05)*R*.1,b=treeImg(R,0,tp),f=treeImg(R,1,tp),x0=p[0]-b.sz/2,y0=p[1]-b.by;
  if(CURM!==SCR)setM(c,SCR);c.drawImage(b.cv,x0,y0,b.sz,b.sz);c.drawImage(f.cv,x0+w*.6,y0,f.sz,f.sz)}
 function shrub(c,x,y,r,fl){const p=P(x,y);scr(c,()=>{c.fillStyle='rgba(20,50,20,.2)';c.beginPath();c.ellipse(p[0]+r*.3,p[1],r*1.3,r*.45,0,0,7);c.fill();

@@ -125,7 +125,8 @@ function treeImg(R,part,tp){const k=R+'|'+part+'|'+tp+'|'+DPR;let im=TREEC.get(k
  else{ci(cx,by-R*1.5,R*.95,'#2f8a3f');ci(cx-R*.3,by-R*1.8,R*.48,'#46a855')}
  im={cv:cv2,sz,by};if(TREEC.size>400)TREEC.clear(); /* tree pictures for every zoom level would pile up */TREEC.set(k,im);return im}
 const TTP=[0,0,0,1,1,2,3,3,4,5];
-function treeAt(c,x,y,r,tp){const hk=hh(Math.floor(x*.37)+Math.floor(y*.71)*13,7);if(tp==null)tp=TTP[(hk*TTP.length)|0];
+/* a tree's kind and size come from where it stands in map squares, not screen pixels, so zooming never turns a pine into a round tree */
+function treeAt(c,x,y,r,tp){const hk=hh(Math.round(x/S*8+.25)+Math.round(y/S*8+.25)*977,7);if(tp==null)tp=TTP[(hk*TTP.length)|0];
  const R=Math.max(1,Math.round(r*AGEF*.85*(.7+hh(hk*97,8)*.45)*2)/2),p=P(x,y),w=Math.sin(TT*1.3+x*.07+y*.05)*R*.1,b=treeImg(R,0,tp),f=treeImg(R,1,tp),x0=p[0]-b.sz/2,y0=p[1]-b.by;
  if(CURM!==SCR)setM(c,SCR);c.drawImage(b.cv,x0,y0,b.sz,b.sz);c.drawImage(f.cv,x0+w*.6,y0,f.sz,f.sz)}
 function shrub(c,x,y,r,fl){const p=P(x,y);scr(c,()=>{c.fillStyle='rgba(20,50,20,.2)';c.beginPath();c.ellipse(p[0]+r*.3,p[1],r*1.3,r*.45,0,0,7);c.fill();
