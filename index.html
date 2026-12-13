@@ -150,7 +150,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19q</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19r</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -187,7 +187,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
   <section class="util"><h2>Utilities</h2><div id="util"></div></section>
   <section class="taxsec"><h2>Taxes <button type="button" class="qhelp" id="taxQ" aria-expanded="false" aria-controls="taxPop" aria-label="How taxes work" title="How taxes work">?</button></h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
    <div class="qpop" id="taxPop" role="dialog" aria-label="How taxes work" hidden><button type="button" class="x" id="taxPopX" aria-label="Close">×</button><p class="hint">Raising taxes brings in more money right away, but over the next year or two people and firms drift away and income falls. Cutting taxes costs money at first, then the city grows and earns it back.</p><p class="hint" id="taxOk"></p></div></section>
-  <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $50,000</button><p class="hint" id="loanHint">Pay back $550 a month for 10 years.</p></section>
+  <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $100,000</button><p class="hint" id="loanHint">Pay back $1,100 a month for 10 years.</p></section>
   <section><h2>City</h2><dl class="kv" id="kv"></dl></section>
   <section><h2>Map view</h2><div class="ovl" id="ovl"></div></section>
   <section><h2>News</h2><ul class="news" id="news"></ul></section>
@@ -1087,8 +1087,8 @@ function renderBudget(){const b=st.budget;const el=$('#bud');el.innerHTML='';if(
  const row=(n,v,cl,tot)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=n;dd.textContent=(v<0?'−':'+')+fmt(Math.abs(v));dd.className=cl;if(tot){dt.className='tot';dd.classList.add('tot')}el.append(dt,dd)};
  for(const [n,k] of IN)if(b.inc[k]>=1)row(n,b.inc[k],'g');for(const [n,k] of OUT)if(b.cost[k]>=1)row(n,-b.cost[k],'r');
  const net=st.lastIn-st.lastOut;row('Each month',net,net>=0?'g':'r',1);
- const n=(st.loans||[]).length;$('#loanBtn').disabled=n>=5;$('#loanHint').textContent=n?`${n} loan${n>1?'s':''} active, each paid back monthly for 10 years.`:'Pay back $550 a month for 10 years (up to 5 loans).'}
-$('#loanBtn').onclick=()=>{if((st.loans||[]).length>=5)return;ask('Borrow $50,000?','You get $50,000 now and pay back $550 every month for 10 years ($66,000 in total).','Borrow',()=>{(st.loans=st.loans||[]).push({left:120,pay:550});st.money+=50000;news('Took out a $50,000 loan.');ui()})};
+ const n=(st.loans||[]).length;$('#loanBtn').disabled=n>=10;$('#loanHint').textContent=n?`${n} loan${n>1?'s':''} active, each paid back monthly for 10 years.`:'Pay back $1,100 a month for 10 years (up to 10 loans).'}
+$('#loanBtn').onclick=()=>{if((st.loans||[]).length>=10)return;ask('Borrow $100,000?','You get $100,000 now and pay back $1,100 every month for 10 years ($132,000 in total).','Borrow',()=>{(st.loans=st.loans||[]).push({left:120,pay:1100});st.money+=100000;news('Took out a $100,000 loan.');ui()})};
 const OV=[['none','Normal'],['lval','Land value'],['crime','Crime'],['pol','Pollution'],['fun','Fun'],['edu','Schools'],['police','Police'],['fire','Fire safety'],['health','Health'],['cong','Traffic'],['util','Power & water']];
 let ov='none';
 $('#ovl').innerHTML=OV.map(([k,n])=>`<button data-ov="${k}" aria-pressed="${k==='none'}">${n}</button>`).join('');
@@ -5066,7 +5066,7 @@ function checkCity(d){const s=d.st,n=d.cols*d.rows,o={},bad=w=>{throw SE('This c
  o.seen={};if(s.seen!=null){const ks=Object.keys(s.seen);if(ks.length>1000)bad('progress');for(const k of ks)if(/^[A-Za-z0-9_]{1,40}$/.test(k)&&!BADKEY.has(k)&&s.seen[k])o.seen[k]=1}
  o.news=[];if(Array.isArray(s.news))for(const e of s.news.slice(0,6))if(Array.isArray(e)&&Number.isInteger(e[0])&&e[0]>=0&&typeof e[1]==='string')o.news.push([e[0],e[1].slice(0,300)]);
  o.origTree=Array.from(s.origTree);
- if(s.loans!=null){if(!Array.isArray(s.loans)||s.loans.length>5)bad('loans');o.loans=s.loans.map(l=>{if(!isObj(l)||!Number.isInteger(l.left)||l.left<1||l.left>120||!isN(l.pay,0,1e6))bad('loans');return {left:l.left,pay:l.pay}})}
+ if(s.loans!=null){if(!Array.isArray(s.loans)||s.loans.length>10)bad('loans');o.loans=s.loans.map(l=>{if(!isObj(l)||!Number.isInteger(l.left)||l.left<1||l.left>120||!isN(l.pay,0,1e6))bad('loans');return {left:l.left,pay:l.pay}})}
  if(isObj(s.budget)&&isObj(s.budget.inc)&&isObj(s.budget.cost)){const pick=(src,keys)=>{const r={};for(const k of keys)if(src[k]!=null){if(!isN(src[k],-1e15,1e15))bad('budget');r[k]=src[k]}return r};o.budget={inc:pick(s.budget.inc,BIN),cost:pick(s.budget.cost,BOUT)}}
  if(isObj(s.hiD)){o.hiD={1:0,2:0};for(const z of [1,2])if(s.hiD[z]!=null){if(!isN(s.hiD[z],0,1e6))bad('demand');o.hiD[z]=s.hiD[z]}}
  const bl=d.blds.map(b=>{if(b===null)return null;const t=b.t;if(typeof t!=='string'||!Object.hasOwn(B,t))bad('a building');const r={t};

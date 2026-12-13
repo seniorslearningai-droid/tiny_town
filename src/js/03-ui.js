@@ -234,8 +234,8 @@ function renderBudget(){const b=st.budget;const el=$('#bud');el.innerHTML='';if(
  const row=(n,v,cl,tot)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=n;dd.textContent=(v<0?'−':'+')+fmt(Math.abs(v));dd.className=cl;if(tot){dt.className='tot';dd.classList.add('tot')}el.append(dt,dd)};
  for(const [n,k] of IN)if(b.inc[k]>=1)row(n,b.inc[k],'g');for(const [n,k] of OUT)if(b.cost[k]>=1)row(n,-b.cost[k],'r');
  const net=st.lastIn-st.lastOut;row('Each month',net,net>=0?'g':'r',1);
- const n=(st.loans||[]).length;$('#loanBtn').disabled=n>=5;$('#loanHint').textContent=n?`${n} loan${n>1?'s':''} active, each paid back monthly for 10 years.`:'Pay back $550 a month for 10 years (up to 5 loans).'}
-$('#loanBtn').onclick=()=>{if((st.loans||[]).length>=5)return;ask('Borrow $50,000?','You get $50,000 now and pay back $550 every month for 10 years ($66,000 in total).','Borrow',()=>{(st.loans=st.loans||[]).push({left:120,pay:550});st.money+=50000;news('Took out a $50,000 loan.');ui()})};
+ const n=(st.loans||[]).length;$('#loanBtn').disabled=n>=10;$('#loanHint').textContent=n?`${n} loan${n>1?'s':''} active, each paid back monthly for 10 years.`:'Pay back $1,100 a month for 10 years (up to 10 loans).'}
+$('#loanBtn').onclick=()=>{if((st.loans||[]).length>=10)return;ask('Borrow $100,000?','You get $100,000 now and pay back $1,100 every month for 10 years ($132,000 in total).','Borrow',()=>{(st.loans=st.loans||[]).push({left:120,pay:1100});st.money+=100000;news('Took out a $100,000 loan.');ui()})};
 const OV=[['none','Normal'],['lval','Land value'],['crime','Crime'],['pol','Pollution'],['fun','Fun'],['edu','Schools'],['police','Police'],['fire','Fire safety'],['health','Health'],['cong','Traffic'],['util','Power & water']];
 let ov='none';
 $('#ovl').innerHTML=OV.map(([k,n])=>`<button data-ov="${k}" aria-pressed="${k==='none'}">${n}</button>`).join('');
