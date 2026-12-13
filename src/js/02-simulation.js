@@ -45,7 +45,7 @@ function railReach(b){return Math.round(Math.min(195,65*(1+.25*Math.max(0,railN(
 /* station strength: twice the old pull (1.0 to 1.7 for two stations), +20% for each extra connected station; trips near stations can fall by up to 95% */
 function railShare(b){let reach=0;for(const o of blds)if(o&&o!==b&&o.t==='station'&&o.active&&[...o.comps].some(c=>b.comps.has(c)))reach=Math.max(reach,Math.hypot(o.x-b.x,o.y-b.y));return Math.min(4,2*Math.min(.85,.5+reach/80)*(1+.2*Math.max(0,railN(b)-2)))}
 function railNet(){ // which stations share a railway
- const comp=new Int16Array(N).fill(-1);let c=0;
+ const comp=new Int32Array(N).fill(-1);let c=0;
  for(let i=0;i<N;i++)if(isRail(i)&&comp[i]<0){const q=[i];comp[i]=c;while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&isRail(k)&&comp[k]<0){comp[k]=c;q.push(k)}}}c++}
  const sc=new Map();

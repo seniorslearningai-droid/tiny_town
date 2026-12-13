@@ -150,7 +150,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19r</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.19s</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -205,7 +205,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 <div class="modal" id="nameDlg" hidden><div class="card newc" role="dialog" aria-modal="true" aria-labelledby="nT"><h2 id="nT"></h2><p id="nP"></p>
  <input id="nName" maxlength="40" placeholder="City name" aria-label="City name" autocomplete="off">
  <div id="nGen"><div class="nprev"><canvas id="nMap" width="240" height="160" aria-label="Map of the new valley"></canvas></div><div class="ngen"><button type="button" id="nAgain">🎲 Generate</button><span>Press as often as you like to make a new valley.</span></div>
-  <label class="gen sz"><span>Size</span><input type="range" id="nS" min="0" max="4" step="1" value="2"><b id="nSv">Normal</b></label>
+  <label class="gen sz"><span>Size</span><input type="range" id="nS" min="0" max="4" step="1" value="0"><b id="nSv">Normal</b></label>
   <label class="gen"><span>Water</span><input type="range" id="nW" min="0" max="60" step="5" value="20"><b id="nWv">20%</b></label>
   <label class="gen"><span>Hills</span><input type="range" id="nH" min="0" max="60" step="5" value="30"><b id="nHv">30%</b></label>
   <label class="rnd"><input type="checkbox" id="nR"> Random: let the valley surprise me</label></div>
@@ -239,7 +239,7 @@ function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44
  return d}
 /* ---- reading a save safely: a city file may come from another player, so its size, map and numbers are checked before the game uses any of it.
    Step 1 (here) checks the size of the file and the map, then unpacks each map layer with a hard limit; step 2 (checkCity, in the save code) checks the city's numbers and buildings. ---- */
-const SAVEMAX=8e6 /* characters: the biggest real cities are well under 1 MB */,MAPMIN=10,MAPMAX=240,NMAX=32000 /* building and lot numbers are 16-bit */;
+const SAVEMAX=8e6 /* characters: the biggest real cities are well under 1 MB */,MAPMIN=10,MAPMAX=240,NMAX=40000 /* the biggest map is 200x200 */;
 const LAYR={ter:[0,1],el:[0,5],tree:[0,1],kind:[0,6],zt:[0,3],lv:[0,4],tech:[0,4],bid:[-1,32767],fam:[0,255],aban:[0,255],pline:[0,1],den:[0,2],age:[0,65535],anc:[0,0],lw:[1,8],lh:[1,8],cons:[0,255],pz:[0,15],xr:[0,255],bt:[-2147483647,2147483647],her:[0,255],rbn:[0,255],rdv:[0,255],hv:[0,255]},
  LREQ=['ter','tree','kind','zt','lv','tech','bid','fam'];
 class SaveError extends Error{}
@@ -267,7 +267,7 @@ function parseSave(text){if(typeof text!=='string'||!text)throw SE(NOTCITY);if(t
  if(!(Array.isArray(d.st.origTree)&&d.st.origTree.length===n&&d.st.origTree.every(x=>x===0||x===1)))d.st.origTree=Array.from(o.tree);
  const g=growSave(o);if(g.cols*g.rows>NMAX)throw SE('The map size of this city is not one Tinytown can open.');return g}
 /* a new city of another size: the page reloads at that size and reopens the New city window (settings kept for this tab only) */
-const MSIZES=[.5,.75,1,1.5,2],mapDims=k=>{const f=Math.sqrt(MSIZES[k]);return [Math.round(MAPW*f/2)*2,Math.round(MAPH*f/2)*2]},
+const MSIZES=[100,125,150,175,200] /* square maps, squares a side */,mapDims=k=>[MSIZES[k],MSIZES[k]],
  _NEW=(()=>{try{const v=JSON.parse(sessionStorage.getItem('tt-new'));return isObj(v)&&MSIZES.some((_,k)=>mapDims(k)[0]===v.w&&mapDims(k)[1]===v.h)?v:null}catch(e){return null}})();
 const _SV=_NEW?null:(()=>{try{return parseSave((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})())}catch(e){return null}})(),COLS=_NEW?_NEW.w:_SV?(_SV.cols||44):MAPW,ROWS=_NEW?_NEW.h:_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
 const $=s=>document.querySelector(s);
@@ -419,7 +419,7 @@ const M={work:0,shop:0,police:0,fire:0,edu:0,health:0,fun:0,lv:0,pol:0,lval:0,cr
 for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
- tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
+ tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int32Array.from({length:N},(_,i)=>i) /* square numbers go past 32,767 on big maps */;lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
  st={money:50000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
@@ -604,7 +604,7 @@ function railReach(b){return Math.round(Math.min(195,65*(1+.25*Math.max(0,railN(
 /* station strength: twice the old pull (1.0 to 1.7 for two stations), +20% for each extra connected station; trips near stations can fall by up to 95% */
 function railShare(b){let reach=0;for(const o of blds)if(o&&o!==b&&o.t==='station'&&o.active&&[...o.comps].some(c=>b.comps.has(c)))reach=Math.max(reach,Math.hypot(o.x-b.x,o.y-b.y));return Math.min(4,2*Math.min(.85,.5+reach/80)*(1+.2*Math.max(0,railN(b)-2)))}
 function railNet(){ // which stations share a railway
- const comp=new Int16Array(N).fill(-1);let c=0;
+ const comp=new Int32Array(N).fill(-1);let c=0;
  for(let i=0;i<N;i++)if(isRail(i)&&comp[i]<0){const q=[i];comp[i]=c;while(q.length){const j=q.pop(),x=j%COLS,y=(j/COLS)|0;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=T(x+dx,y+dy);if(k>=0&&isRail(k)&&comp[k]<0){comp[k]=c;q.push(k)}}}c++}
  const sc=new Map();
@@ -5104,8 +5104,8 @@ let PREVNAME=null,PREVT=0;
 function drawPreview(){const cv=$('#nMap');cv.width=COLS;cv.height=ROWS;const c=cv.getContext('2d'),w=1,h=1; /* one pixel per square, scaled up sharply */
  for(let i=0;i<N;i++){c.fillStyle=ter[i]?'#3a9ad9':tree[i]?'#4f9a3f':['#b9c46b','#a2b25a','#8c9d4e','#7a8a49','#8d8676','#b5b2a6'][elev[i]]||'#b9c46b';c.fillRect((i%COLS)*w,((i/COLS)|0)*h,Math.ceil(w),Math.ceil(h))}}
 function genPreview(){clearTimeout(PREVT);PREVT=0;const r=$('#nR').checked;GENW=r?null:+$('#nW').value/100;GENH=r?null:+$('#nH').value/100;fresh();GENW=GENH=null;init();showCityName();drawPreview()}
-const curSize=()=>{let b=2,bd=1e9;MSIZES.forEach((_,k)=>{const d=Math.abs(mapDims(k)[0]-COLS);if(d<bd){bd=d;b=k}});return b};
-const sizeSync=()=>{const k=+$('#nS').value,[w,h]=mapDims(k);$('#nSv').textContent=['Half','Smaller','Normal','Bigger','Double'][k]+' · '+w+'×'+h};
+const curSize=()=>{let b=0,bd=1e9;MSIZES.forEach((_,k)=>{const d=Math.abs(mapDims(k)[0]-COLS);if(d<bd){bd=d;b=k}});return b};
+const sizeSync=()=>{const k=+$('#nS').value,[w,h]=mapDims(k);$('#nSv').textContent=w+'×'+h};
 function sizeGo(){sizeSync();const [w,h]=mapDims(+$('#nS').value);if(w===COLS&&h===ROWS)return;
  try{sessionStorage.setItem('tt-new',JSON.stringify({w,h,s:+$('#nS').value,wt:+$('#nW').value,hl:+$('#nH').value,r:$('#nR').checked,name:$('#nName').value,prev:PREVNAME,first:!PREVNAME}))}catch(e){}NOSAVE=1;location.reload()}
 $('#nS').oninput=sizeSync;$('#nS').onchange=sizeGo;

@@ -70,8 +70,8 @@ let PREVNAME=null,PREVT=0;
 function drawPreview(){const cv=$('#nMap');cv.width=COLS;cv.height=ROWS;const c=cv.getContext('2d'),w=1,h=1; /* one pixel per square, scaled up sharply */
  for(let i=0;i<N;i++){c.fillStyle=ter[i]?'#3a9ad9':tree[i]?'#4f9a3f':['#b9c46b','#a2b25a','#8c9d4e','#7a8a49','#8d8676','#b5b2a6'][elev[i]]||'#b9c46b';c.fillRect((i%COLS)*w,((i/COLS)|0)*h,Math.ceil(w),Math.ceil(h))}}
 function genPreview(){clearTimeout(PREVT);PREVT=0;const r=$('#nR').checked;GENW=r?null:+$('#nW').value/100;GENH=r?null:+$('#nH').value/100;fresh();GENW=GENH=null;init();showCityName();drawPreview()}
-const curSize=()=>{let b=2,bd=1e9;MSIZES.forEach((_,k)=>{const d=Math.abs(mapDims(k)[0]-COLS);if(d<bd){bd=d;b=k}});return b};
-const sizeSync=()=>{const k=+$('#nS').value,[w,h]=mapDims(k);$('#nSv').textContent=['Half','Smaller','Normal','Bigger','Double'][k]+' · '+w+'×'+h};
+const curSize=()=>{let b=0,bd=1e9;MSIZES.forEach((_,k)=>{const d=Math.abs(mapDims(k)[0]-COLS);if(d<bd){bd=d;b=k}});return b};
+const sizeSync=()=>{const k=+$('#nS').value,[w,h]=mapDims(k);$('#nSv').textContent=w+'×'+h};
 function sizeGo(){sizeSync();const [w,h]=mapDims(+$('#nS').value);if(w===COLS&&h===ROWS)return;
  try{sessionStorage.setItem('tt-new',JSON.stringify({w,h,s:+$('#nS').value,wt:+$('#nW').value,hl:+$('#nH').value,r:$('#nR').checked,name:$('#nName').value,prev:PREVNAME,first:!PREVNAME}))}catch(e){}NOSAVE=1;location.reload()}
 $('#nS').oninput=sizeSync;$('#nS').onchange=sizeGo;

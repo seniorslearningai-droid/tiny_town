@@ -22,7 +22,7 @@ function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44
  return d}
 /* ---- reading a save safely: a city file may come from another player, so its size, map and numbers are checked before the game uses any of it.
    Step 1 (here) checks the size of the file and the map, then unpacks each map layer with a hard limit; step 2 (checkCity, in the save code) checks the city's numbers and buildings. ---- */
-const SAVEMAX=8e6 /* characters: the biggest real cities are well under 1 MB */,MAPMIN=10,MAPMAX=240,NMAX=32000 /* building and lot numbers are 16-bit */;
+const SAVEMAX=8e6 /* characters: the biggest real cities are well under 1 MB */,MAPMIN=10,MAPMAX=240,NMAX=40000 /* the biggest map is 200x200 */;
 const LAYR={ter:[0,1],el:[0,5],tree:[0,1],kind:[0,6],zt:[0,3],lv:[0,4],tech:[0,4],bid:[-1,32767],fam:[0,255],aban:[0,255],pline:[0,1],den:[0,2],age:[0,65535],anc:[0,0],lw:[1,8],lh:[1,8],cons:[0,255],pz:[0,15],xr:[0,255],bt:[-2147483647,2147483647],her:[0,255],rbn:[0,255],rdv:[0,255],hv:[0,255]},
  LREQ=['ter','tree','kind','zt','lv','tech','bid','fam'];
 class SaveError extends Error{}
@@ -50,7 +50,7 @@ function parseSave(text){if(typeof text!=='string'||!text)throw SE(NOTCITY);if(t
  if(!(Array.isArray(d.st.origTree)&&d.st.origTree.length===n&&d.st.origTree.every(x=>x===0||x===1)))d.st.origTree=Array.from(o.tree);
  const g=growSave(o);if(g.cols*g.rows>NMAX)throw SE('The map size of this city is not one Tinytown can open.');return g}
 /* a new city of another size: the page reloads at that size and reopens the New city window (settings kept for this tab only) */
-const MSIZES=[.5,.75,1,1.5,2],mapDims=k=>{const f=Math.sqrt(MSIZES[k]);return [Math.round(MAPW*f/2)*2,Math.round(MAPH*f/2)*2]},
+const MSIZES=[100,125,150,175,200] /* square maps, squares a side */,mapDims=k=>[MSIZES[k],MSIZES[k]],
  _NEW=(()=>{try{const v=JSON.parse(sessionStorage.getItem('tt-new'));return isObj(v)&&MSIZES.some((_,k)=>mapDims(k)[0]===v.w&&mapDims(k)[1]===v.h)?v:null}catch(e){return null}})();
 const _SV=_NEW?null:(()=>{try{return parseSave((()=>{const c=localStorage.getItem('tt-current');return c&&localStorage.getItem('tt-city:'+c)||localStorage.getItem('tinytown-v1')})())}catch(e){return null}})(),COLS=_NEW?_NEW.w:_SV?(_SV.cols||44):MAPW,ROWS=_NEW?_NEW.h:_SV?(_SV.rows||30):MAPH,N=COLS*ROWS;let NOSAVE=0;
 const $=s=>document.querySelector(s);
@@ -202,7 +202,7 @@ const M={work:0,shop:0,police:0,fire:0,edu:0,health:0,fun:0,lv:0,pol:0,lval:0,cr
 for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
- tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int16Array.from({length:N},(_,i)=>i);lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
+ tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int32Array.from({length:N},(_,i)=>i) /* square numbers go past 32,767 on big maps */;lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
  st={money:50000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
