@@ -49,17 +49,20 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const t=
  else if(tool==='bulldoze')drag={m:'rect',a:t,b:t};
  else if(Z[tool])drag={m:!Z[tool].port&&!Z[tool].park&&kind[T(t.x,t.y)]===1?'along':'rect',a:t,b:t};
  else if(B[tool]){const s=B[tool].s;beginAction();place(tool,t.x-((s-1)>>1),t.y-((s-1)>>1));endAction()}});
-cv.addEventListener('pointermove',e=>{const t=tileAt(e);hover=t;setCtrl(e.ctrlKey||e.metaKey);if(!drag)return;
+/* a press that ended where the map never heard about it (released outside, or the browser took the pointer): drop it so nothing keeps building */
+function dropDrag(){if(drag&&drag.m==='paint')endAction();drag=null}
+cv.addEventListener('pointercancel',dropDrag);
+cv.addEventListener('pointermove',e=>{const t=tileAt(e);hover=t;setCtrl(e.ctrlKey||e.metaKey);if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){dropDrag();return}
  if(drag.m==='pan'){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;ox+=dx;oy+=dy;drag.x=e.clientX;drag.y=e.clientY;drag.mv+=Math.abs(dx)+Math.abs(dy)}
  else if(drag.m==='paint'){let {x,y}=drag.last;while(x!==t.x||y!==t.y){if(Math.abs(t.x-x)>=Math.abs(t.y-y))x+=Math.sign(t.x-x);else y+=Math.sign(t.y-y);paint(T(x,y))}drag.last=t}
  else if(drag.m==='rect'||drag.m==='line'||drag.m==='along')drag.b=t});
-cv.addEventListener('pointerup',e=>{if(!drag)return;
+cv.addEventListener('pointerup',e=>{if(!drag)return;try{ /* whatever happens while building, the press always ends here */
  if(CTRL)cv.style.cursor='grab';
  if(drag.m==='pan'&&drag.mv<6&&(tool==='inspect'||drag.look)&&e.button===0){const i=T(drag.t.x,drag.t.y);if(i>=0)showInspect(i)}
  if(drag.m==='rect'){beginAction();if(tool==='bulldoze')dozeRect(drag.a,drag.b);else if(Z[tool].park)parkRect(drag.a,drag.b);else if(Z[tool].port)portRect(drag.a,drag.b,Z[tool].port);else zoneRect(drag.a,drag.b,Z[tool].z,Z[tool].den||0);endAction()}
  if(drag.m==='line'){beginAction();buildLine(drag.a,drag.b);endAction()}
  if(drag.m==='along'){beginAction();zoneCells(alongCells(drag.a,drag.b,Z[tool].den||0),Z[tool].z,Z[tool].den||0);endAction()}
- if(drag.m==='paint')endAction();drag=null});
+ if(drag.m==='paint')endAction()}finally{drag=null}});
 cv.addEventListener('pointerleave',()=>{if(!drag)hover=null});
 const PANK={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1],a:[1,0],d:[-1,0],w:[0,1],s:[0,-1]},HELD=new Set();
 let ZKEY=0;addEventListener('keyup',e=>{if(ZKEY&&'+=-_'.includes(e.key)){ZKEY=0;ZT=0}HELD.delete(e.key.length===1?e.key.toLowerCase():e.key)});addEventListener('blur',()=>{HELD.clear();if(ZKEY){ZKEY=0;ZT=0}});
