@@ -24,7 +24,7 @@ function zLayout(C){const set=new Set(C.tiles),used=new Set(),B2=[];const fit=(x
  const take=(x,y,k)=>{const b={x,y,k,tiles:[]};for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const j=T(x+dx,y+dy);used.add(j);b.tiles.push(j)}B2.push(b)};
  const ord=[...C.tiles].sort((a,b)=>a-b);let main=0;const n0=C.tiles.length,mk=C.type>=6?(n0>=64?[6,5,4,3]:n0>=36?[5,4,3]:[4,3]):[4,3];for(const k of mk)if(!main)for(const j of ord){const x=j%COLS,y=(j/COLS)|0;if(fit(x,y,k)){take(x,y,k);main=1;break}}
  for(const k of [3,2])for(const j of ord){const x=j%COLS,y=(j/COLS)|0;if(fit(x,y,k)&&(k===2||hh(j,77)<.5))take(x,y,k)}
- B2.forEach((b,n)=>{b.main=n===0;b.v=(hh(b.x*31+b.y*17,78)*6)|0});const mods=B2.slice(1);const NV=C.type===3||C.type===4||C.type===5||C.type===11?12:C.type>=6?8:6;mods.forEach((b,n)=>{b.v=(n+((hh(C.tiles[0],79)*NV)+rbn[b.tiles[0]]|0))%NV;b.redo=rdv[b.tiles[0]]>0});
+ B2.forEach((b,n)=>{b.main=n===0;b.v=(hh(b.x*31+b.y*17,78)*6)|0});const mods=B2.slice(1);const NV=C.type===4&&mods.length>=6?16:C.type===3||C.type===4||C.type===5||C.type===11?12:C.type>=6?8:6;mods.forEach((b,n)=>{b.v=(n+((hh(C.tiles[0],79)*NV)+rbn[b.tiles[0]]|0))%NV;b.redo=rdv[b.tiles[0]]>0});
  const built=C.stage?1+Math.ceil(mods.length*(C.stage-1)/3):0;C.blocks=B2;C.bAt=new Map();B2.forEach((b,n)=>{b.on=n<built;for(const j of b.tiles)C.bAt.set(j,b)})}
 const ZGR={8:['#b9bcb4','#d9d2c0'],9:['#a9cfe0','#d9d2c0'],10:['#a8b48a','#d9d2c0'],11:['#b8a98a','#d9d2c0'],3:['#7fcf5f','#e9dcc0'],4:['#d8bd68','#b9773f'],5:['#8bd46a','#e8d5b0'],6:['#5b4a7a','#d9c38a'],7:['#8fcf6a','#c9ccd1']},ZEM={8:['#fff3c4','#c99a00'],9:['#dff1fb','#2a8fd0'],10:['#e8eedb','#6b7a3a'],11:['#efe6d6','#8a6a3a'],3:['#dde8f6','#3d6fb8'],4:['#f6e7bf','#b9773f'],5:['#fbe3ef','#d6457a'],6:['#efe3fb','#7a3fbf'],7:['#e3f1fb','#2a6cd0']};
 /* collegiate building parts shared by the university hall and its campus: a brick range on a stone plinth with quoins, two rows of arched sash windows, a stone cornice, an arched door with steps, chimneys and a small white cupola; plus lamp posts, benches and a bronze statue */
@@ -164,10 +164,31 @@ function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
  else if(v===10){/* river: hippos wallowing and crocodiles basking on a sandbank among reeds */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#5aa8de');setM(c,GM);c.fillStyle='#e3c98a';c.beginPath();c.ellipse(X(.62),Y(.62),W*.25,W*.12,0,0,7);c.fill();c.fillStyle='#6fb04a';c.beginPath();c.ellipse(X(.2),Y(.2),W*.15,W*.1,0,0,7);c.fill();
   for(const [fx,fy] of [[.3,.38],[.45,.3]]){const bob=Math.sin(t+fx*9)*W*.01;D.add(X(fx),Y(fy),()=>{zAnimal(c,'hippo',X(fx),Y(fy),U*.95,fx<.4?1:-1,t,fx*9,-W*.05+bob);const q=P(X(fx),Y(fy));scr(c,()=>{c.fillStyle='rgba(90,168,222,.85)';c.fillRect(q[0]-U*.6,q[1]-U*.12,U*1.2,U*.2)})})}
   still('croc',.55,.62,1,.9,0);still('croc',.72,.66,-1,.8,2);for(let k=0;k<7;k++){const fx=.1+k*.04;D.add(X(fx),Y(.28),()=>seg(c,P(X(fx),Y(.28),0),P(X(fx)+S*.02,Y(.28),S*.25),'#4f8a3a',Math.max(1,S*.02)))}walk();sign('RIVER')}
- else{/* panda grove: bamboo clumps, a small pagoda shelter and pandas munching */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#7fc65a');
+ else if(v===11){/* panda grove: bamboo clumps, a small pagoda shelter and pandas munching */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#7fc65a');
   for(const [fx,fy] of [[.15,.15],[.85,.2],[.15,.6],[.85,.65]])D.add(X(fx),Y(fy),()=>{for(let k=0;k<6;k++){const ox=Math.cos(k*1.1)*W*.04,oy=Math.sin(k*1.1)*W*.03,h=W*(.35+.1*hh(k,892)),sw=Math.sin(t+k)*S*.02;seg(c,P(X(fx)+ox,Y(fy)+oy,0),P(X(fx)+ox+sw,Y(fy)+oy,h),'#5fae3a',Math.max(1,S*.025));sdot(c,P(X(fx)+ox+sw,Y(fy)+oy,h),Math.max(1.5,S*.05),'#7fcf5f')}});
   D.add(X(.5),Y(.25),()=>{for(const [fx,fy] of [[.4,.15],[.6,.15],[.4,.32],[.6,.32]])seg(c,P(X(fx),Y(fy),0),P(X(fx),Y(fy),W*.18),'#c0392b',Math.max(1,S*.03));box3(c,X(.37),Y(.12),W*.26,W*.23,W*.18,W*.03,'#c0392b','#a93226',0);box3(c,X(.4),Y(.15),W*.2,W*.17,W*.21,W*.06,'#2f6b4a','#24553a',0)});
-  still('panda',.4,.55,1,.85,0);still('panda',.62,.62,-1,.7,2);wander('panda',.55,.45,.06,.03,.05,1,.6);walk();sign('PANDAS')}}
+  still('panda',.4,.55,1,.85,0);still('panda',.62,.62,-1,.7,2);wander('panda',.55,.45,.06,.03,.05,1,.6);walk();sign('PANDAS')}
+ /* the big zoos only: a butterfly house, a safari jeep ride, a reptile house and a penguin show */
+ else if(v===12){/* butterfly house: a glass dome over flower beds with butterflies fluttering inside and out */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#8fd16a');
+  for(let k=0;k<14;k++){const a=k*2.4,r=.3+.08*(k%3);Ci(c,X(.5+Math.cos(a)*r),Y(.45+Math.sin(a)*r*.8),S*.05,['#ff8fa3','#f5c518','#c38bff','#ffffff','#ff6b4a'][k%5])}
+  D.add(X(.5),Y(.45),()=>{for(let k=0;k<6;k++)cyl(c,X(.5),Y(.45),W*(.3-k*.045),W*.055,k%2?'rgba(205,238,250,.6)':'rgba(225,246,252,.6)',0,W*.055*k);seg(c,P(X(.5),Y(.45),W*.33),P(X(.5),Y(.45),W*.4),'#9aa3ab',lw2)});
+  for(let k=0;k<7;k++){const a=t*(.6+k*.07)+k*1.7,px=X(.5+Math.cos(a)*.25),py=Y(.45+Math.sin(a*1.3)*.2),z=W*(.08+.06*Math.abs(Math.sin(t*2+k))),fl=Math.abs(Math.sin(t*14+k));D.add(px,py,()=>{const q=P(px,py,z);scr(c,()=>{c.fillStyle=['#ff6b4a','#f5c518','#3d8bfd','#c38bff','#ff8fa3'][k%5];const s2=Math.max(1.2,S*.035);c.fillRect(q[0]-s2*(.3+fl),q[1]-s2*.5,s2*(.3+fl),s2);c.fillRect(q[0],q[1]-s2*.5,s2*(.3+fl),s2)})})}
+  walk();sign('BUTTERFLIES')}
+ else if(v===13){/* safari ride: a dirt loop through the savanna with an open jeep full of visitors driving round giraffes, zebras, a rhino and elephants */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#d8c27a');
+  setM(c,GM);c.strokeStyle='#b58a52';c.lineWidth=W*.06;c.beginPath();c.ellipse(X(.5),Y(.45),W*.33,W*.27,0,0,7);c.stroke();CURM=null;tree(.5,.42,.18);tree(.2,.2,.12);
+  wander('gir',.62,.42,.08,.05,.05,0,.9);wander('zeb',.38,.5,.07,.05,.07,2,.7);still('rhino',.5,.62,1,.75,1);still('ele',.25,.4,-1,.9,3);
+  {const a=t*.25,px=X(.5+Math.cos(a)*.33),py=Y(.45+Math.sin(a)*.27);D.add(px,py,()=>{box3(c,px-S*.1,py-S*.07,S*.2,S*.14,S*.03,S*.08,'#4f7a3a','#3d6130',0);box3(c,px-S*.1,py-S*.07,S*.2,S*.14,S*.17,S*.015,'#f2e6c4','#d9c79a',0);for(let k=0;k<3;k++)sdot(c,P(px-S*.06+k*S*.06,py,S*.14),Math.max(1,S*.025),'#f1c27d')})}
+  walk();sign('SAFARI RIDE')}
+ else if(v===14){/* reptile house: a low hall with a glass front and a green roof, and crocodiles basking by its outdoor pool */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#9bc46a');
+  setM(c,GM);c.fillStyle='#e3d3a8';c.beginPath();c.ellipse(X(.66),Y(.6),W*.24,W*.16,0,0,7);c.fill();c.fillStyle='#4f9ab5';c.beginPath();c.ellipse(X(.66),Y(.6),W*.18,W*.11,0,0,7);c.fill();CURM=null;
+  D.add(X(.35),Y(.25),()=>{box3(c,X(.08),Y(.1),W*.55,W*.28,0,W*.16,'#e9dcc0','#7fb8a0',1);box3(c,X(.06),Y(.08),W*.59,W*.32,W*.16,W*.04,'#3f8f3a','#2f7a30',0);faceDo(c,X(.08),Y(.1),W*.55,W*.28,()=>{c.fillStyle='rgba(170,220,200,.85)';c.fillRect(X(.12),Y(.38)-W*.13,W*.47,W*.09)})});
+  still('croc',.55,.55,1,.7,0);still('croc',.8,.68,-1,.6,2);wander('croc',.66,.6,.08,.04,.04,1,.5);tree(.15,.6,.13);walk();sign('REPTILES')}
+ else{/* penguin show: rows of seats facing a pool where penguins dive and leap, with a keeper throwing fish */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#cfe3ee');
+  RR(c,X(.1),Y(.1),W*.8,W*.36,S*.08,'#e9f4fa');RR(c,X(.14),Y(.13),W*.72,W*.3,S*.06,'#3fa0d8');
+  for(let k=0;k<3;k++){const fy=.52+k*.09;D.add(X(.5),Y(fy),()=>{box3(c,X(.12),Y(fy),W*.76,W*.07,0,W*(.03+k*.03),'#3d8bfd','#2f6fd0',0);for(let q=0;q<7;q++)if(hh(sd+k*9+q,893)<.7)D0p(X(.16+q*.11),Y(fy+.03),W*(.06+k*.03))})}
+  const D0p=(px,py,z)=>{const q=P(px,py,z);scr(c,()=>{c.fillStyle=CROWD[((px*7+py)|0)%CROWD.length];c.fillRect(q[0]-S*.02,q[1]-S*.06,S*.04,S*.05);c.fillStyle='#f1c27d';c.beginPath();c.arc(q[0],q[1]-S*.08,S*.02,0,7);c.fill()})};
+  for(let k=0;k<3;k++){const ph=t*1.6+k*2.1,j=Math.max(0,Math.sin(ph))*W*.12;still('peng',.3+k*.2,.28,k%2?1:-1,.5,k,j)}still('peng',.82,.2,-1,.5,4);
+  D.add(X(.88),Y(.3),()=>zPpl(c,X(.88),Y(.3),S,'#2f6b4a'));walk();sign('PENGUIN SHOW')}}
 /* ---------- utility zones: power, water, sewage and waste grow in stages; bigger zones give more, and a more educated city builds cleaner ---------- */
 let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',10:'sw',11:'gb'},URATE={pw:675,wa:495,sw:509,gb:216},UCOST={8:.03,9:.004,10:.01,11:.05};
 function utilZones(sup){let es=0,en=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]){es+=M.edu[i];en++}EDUAVG=en?es/en:0;ETIER=EDUAVG<35?0:EDUAVG<60?1:2;
