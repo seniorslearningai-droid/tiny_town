@@ -32,7 +32,7 @@ function checkCity(d){const s=d.st,n=d.cols*d.rows,o={},bad=w=>{throw SE('This c
  o.seen={};if(s.seen!=null){const ks=Object.keys(s.seen);if(ks.length>1000)bad('progress');for(const k of ks)if(/^[A-Za-z0-9_]{1,40}$/.test(k)&&!BADKEY.has(k)&&s.seen[k])o.seen[k]=1}
  o.news=[];if(Array.isArray(s.news))for(const e of s.news.slice(0,6))if(Array.isArray(e)&&Number.isInteger(e[0])&&e[0]>=0&&typeof e[1]==='string')o.news.push([e[0],e[1].slice(0,300)]);
  o.origTree=Array.from(s.origTree);
- if(s.loans!=null){if(!Array.isArray(s.loans)||s.loans.length>3)bad('loans');o.loans=s.loans.map(l=>{if(!isObj(l)||!Number.isInteger(l.left)||l.left<1||l.left>120||!isN(l.pay,0,1e6))bad('loans');return {left:l.left,pay:l.pay}})}
+ if(s.loans!=null){if(!Array.isArray(s.loans)||s.loans.length>5)bad('loans');o.loans=s.loans.map(l=>{if(!isObj(l)||!Number.isInteger(l.left)||l.left<1||l.left>120||!isN(l.pay,0,1e6))bad('loans');return {left:l.left,pay:l.pay}})}
  if(isObj(s.budget)&&isObj(s.budget.inc)&&isObj(s.budget.cost)){const pick=(src,keys)=>{const r={};for(const k of keys)if(src[k]!=null){if(!isN(src[k],-1e15,1e15))bad('budget');r[k]=src[k]}return r};o.budget={inc:pick(s.budget.inc,BIN),cost:pick(s.budget.cost,BOUT)}}
  if(isObj(s.hiD)){o.hiD={1:0,2:0};for(const z of [1,2])if(s.hiD[z]!=null){if(!isN(s.hiD[z],0,1e6))bad('demand');o.hiD[z]=s.hiD[z]}}
  const bl=d.blds.map(b=>{if(b===null)return null;const t=b.t;if(typeof t!=='string'||!Object.hasOwn(B,t))bad('a building');const r={t};
