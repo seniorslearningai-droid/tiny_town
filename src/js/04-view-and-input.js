@@ -164,7 +164,8 @@ function techYard(c,a,x,y,W,H,S,t){const fy=y+H-S*.11,fx=x+W-S*.11,lw2=Math.max(
   const b=P(px,py,0),col=['#2b2f36','#3d8bfd','#ffffff','#7a5cd6','#e5484d','#8a939c'][(a+k)%6];scr(c,()=>{c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(b[0],b[1],S*.03,S*.015,0,0,7);c.fill();c.fillStyle=col;c.fillRect(b[0]-S*.02,b[1]-S*.1,S*.04,S*.08);c.fillStyle='#e8b88a';c.beginPath();c.arc(b[0],b[1]-S*.12,S*.022,0,7);c.fill()})}}
 
 // Pixels per tile. Skip decorative paths entirely in the overview and flat map.
-const DETAIL_ZOOM=48,FINE_ZOOM=66;
+// Two zoom-out clicks from the maximum give 90 × .64² = 36.864 px.
+const DETAIL_ZOOM=36,FINE_ZOOM=66;
 function closeFacade(c,x,y,w,d,z,h){
  const base=y+d-z,top=base-h,trim=Math.min(S*.023,h*.075);
  c.save();

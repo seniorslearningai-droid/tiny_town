@@ -107,6 +107,32 @@ function order(){if(ORD&&ORDA===ANG)return ORD;ORDA=ANG;const co=Math.cos(ANG),s
 const frontT=(x,y,w,h)=>{let best=-1,bd=-1e9;for(const [a,b] of [[x,y],[x+w-1,y],[x,y+h-1],[x+w-1,y+h-1]]){const j=T(a,b);if(j>=0&&DEP[j]>bd){bd=DEP[j];best=j}}return best};
 /* the city itself, without anything that sits on top (coins, warnings, overlays, the tool preview) */
 function drawWorld(c,t){const g=drawWorldG(c,t,null,VIS);while(!g.next().done){}}
+// A large utility pad's nearest corner can be closer than a smaller
+// building in front of it. Paint neighbors along both rear edges first.
+// Keep the visited set local to each map pass or inspector image.
+function drawPortTile(c,i,t,painted,vis){
+ const C=PCOMP[PCI[i]];
+ if(C&&C.type>=8&&C.stage){
+  const b=C.bAt.get(i);
+  if(painted.has(i)||(b&&i!==frontT(b.x,b.y,b.k,b.k)))return;
+  painted.add(i);
+  const view=vis?VG:GM,x=b?b.x:i%COLS,y=b?b.y:Math.floor(i/COLS),n=b?b.k:1;
+  const rear=j=>{
+   if(j<0||kind[j]!==5||painted.has(j))return;
+   const other=PCOMP[PCI[j]];
+   if(!other||other.type<8||!other.stage||(!vis&&other!==C))return;
+   const r=other.bAt.get(j),anchor=r?frontT(r.x,r.y,r.k,r.k):j;
+   if(painted.has(anchor)||vis&&!vis[anchor])return;
+   drawPortTile(c,anchor,t,painted,vis)
+  };
+  for(let k=0;k<n;k++){
+   if(Math.abs(view[1])>1e-8)rear(T(view[1]>0?x-1:x+n,y+k));
+   if(Math.abs(view[3])>1e-8)rear(T(x+k,view[3]>0?y-1:y+n))
+  }
+  if(vis)atT(c,i)
+ }
+ spr(c,()=>portObj(c,i,(i%COLS)*S,Math.floor(i/COLS)*S,S,t))
+}
 /* the whole-world drawing; it can pause between squares (dl = {t: deadline}) so a big zoomed-out picture can be redrawn a little each frame */
 function* drawWorldG(c,t,dl,vis){let yc=0;
  BOXES=[];BBM=null;setM(c,SCR);c.fillStyle=NIGHT?'#173a5c':'#2f7fb8';c.fillRect(0,0,W,H);
@@ -142,13 +168,13 @@ function* drawWorldG(c,t,dl,vis){let yc=0;
    spr(c,()=>drawBig(c,a,(a%COLS)*S,Math.floor(a/COLS)*S,S,t))
   }finally{DEFQ=prev;AGEF=age0}
  }
- setG(VG);setM(c,GM);queueShips(c,t);
+ setG(VG);setM(c,GM);queueShips(c,t);const painted=new Set();
  for(const i of ord){if(!vis[i])continue;if(dl&&++yc%16===0&&performance.now()>dl.t)yield;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
   {const di=VG[1]*(px+S/2)+VG[3]*(py+S/2);while(PQ.length&&PQ[0].d<=di)runQ(c,PQ.shift())}
   atT(c,i);
   if((kind[i]===1||kind[i]===2)&&ter[i]){drawBridge(c,i,px,py,S);atT(c,i)}
   AGEF=1+Math.min(age[i],180)/180*.8;
-  if(kind[i]===5){spr(c,()=>portObj(c,i,px,py,S,t));continue}
+  if(kind[i]===5){drawPortTile(c,i,t,painted,vis);continue}
   if(ter[i]&&SHIPAT.has(i))spr(c,()=>shipAt(c,i,px,py,S,t));
   if(kind[i]===3&&lv[i]&&age[i]>=48&&zt[i]!==3&&lotA(i)<2&&hh(i,6)>.4)treeAt(c,px+S*.1,py+S*.9,S*.09);
   if(tree[i]&&!kind[i]){const n=1+(hh(i,4)*3|0),tr=[];for(let k=0;k<n;k++)tr.push([px+S*(.25+hh(i,k+10)*.5),py+S*(.3+hh(i,k+20)*.5),S*(.16+hh(i,k)*.08)]);
@@ -300,7 +326,7 @@ function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6
    else if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],0,ax,ay,S,a,0));g.restore();ruin(g,ax,ay,S,a,aban[a]>=24)}
    else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],fam[a],ax,ay,S,a,t))}
   else if(kind[i]===4){const b=blds[bid[i]];if(b)spr(g,()=>bld(g,b.t,b.x*S,b.y*S,S,t,bid[i]))}
-  else if(kind[i]===5){const C=PCOMP[PCI[i]];if(C){const set=new Set(C.tiles);for(const j of order())if(set.has(j))spr(g,()=>portObj(g,j,(j%COLS)*S,((j/COLS)|0)*S,S,t))}}
+  else if(kind[i]===5){const C=PCOMP[PCI[i]];if(C){const set=new Set(C.tiles),painted=new Set();for(const j of order())if(set.has(j))drawPortTile(g,j,t,painted,null)}}
  while(PQ.length)runQ(g,PQ.shift());
  }catch(e){}
  PQ=pq0;[DPR,GM,GMA,LIT,BOXES,BBM,CURM,AGEF]=sv;setM(c,GM)}
