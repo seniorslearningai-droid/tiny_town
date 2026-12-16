@@ -68,9 +68,9 @@ const B={
  solar:{n:'Solar farm',s:4,cost:20000,up:100,pw:6000,un:800,d:'Clean and strong, but pricey.'},
  nuclear:{n:'Nuclear plant',s:6,cost:400000,up:600,pw:60000,un:2000,r:5,fx:{ugly:30},d:'Huge, clean power: 10 times a solar farm, with no smog. Its scientists raise education across the whole city (+12), and factories turn into clean tech far more easily. Costs 20 times a solar farm and needs a 6x6 space.'},
  pump:{n:'Water plant',s:4,cost:8000,up:70,wa:14000,d:'Pumps and cleans fresh water for the whole city. Works best down in the valleys, near rivers and lakes.'},
- sewage:{n:'Sewage plant',s:4,cost:6000,up:60,r:6,fx:{pol:20,ugly:45},sw:4000,un:300,d:'Treats wastewater. Villages need one or health drops.'},
- dump:{n:'Landfill',s:2,cost:800,up:10,r:5,fx:{pol:40,ugly:60},gb:500,d:'Takes the garbage. Smelly, so keep it away from homes.'},
- recycle:{n:'Recycling center',s:2,cost:3000,up:30,gb:700,un:800,d:'Takes more garbage than a landfill and stays clean.'},
+ sewage:{n:'Waste treatment plant',s:4,cost:6000,up:60,r:6,fx:{pol:20,ugly:45},waste:4000,un:300,d:'Treats wastewater and adds Waste capacity.'},
+ dump:{n:'Landfill',s:2,cost:800,up:10,r:5,fx:{pol:40,ugly:60},waste:500,d:'Handles waste. Smelly, so keep it away from homes.'},
+ recycle:{n:'Recycling center',s:2,cost:3000,up:30,waste:700,un:800,d:'Takes more waste than a landfill and stays clean.'},
  police:{n:'Police station',s:2,cost:900,up:30,r:12.6,fx:{police:100},d:'Cuts crime and breaks up protests. Strongest right around the station, fading slowly well past the circle. Safer streets raise land value.'},
  firest:{n:'Fire station',s:2,cost:900,up:30,r:18,fx:{fire:100},d:'Puts out fires fast and stops them spreading.'},
  clinic:{n:'Hospital',s:2,cost:2500,up:50,r:20,fx:{health:100},un:300,d:'Keeps people healthy and happy.'},
@@ -116,8 +116,7 @@ Z.ZZ={n:'Zoo zone',port:4,cost:40,un:1500,d:'Paint a zoo zone (at least 3x3). It
 Z.TZ={n:'Theme park zone',port:5,cost:60,un:3000,d:'Paint a theme park zone (at least 3x3). It opens with its first rides and grows in four stages: roller coasters, a big wheel, a drop tower, a log flume, bumper cars and a castle. Bigger parks bring more fun and many more tourists. Needs a road and power.'};
 Z.EZ={n:'Power zone',port:8,cost:30,d:'Paint a power zone (at least 3x3). It starts up quickly and grows in stages: bigger zones make much more power. What gets built depends on how educated the city is: with little schooling it burns coal (cheap but smoky); a well educated city builds solar farms and wind turbines, and a highly educated one adds a clean nuclear plant on big zones.'};
 Z.WZ={n:'Water zone',port:9,cost:30,d:'Paint a water zone (at least 3x3). It grows in stages into a waterworks with pumps, water towers, reservoirs and filter beds. The bigger the zone, the more water it supplies.'};
-Z.XZ={n:'Sewage zone',port:10,cost:60,d:'Paint a sewage zone (at least 3x3). It grows into a treatment works with settling tanks, reed beds and digesters. The bigger the zone, the more sewage it treats. A bit smelly, so keep it away from homes.'};
-Z.GZ={n:'Garbage zone',port:11,cost:25,d:'Paint a garbage zone (at least 3x3) for landfill, recycling and compost. The bigger the zone, the more garbage it takes. A well educated city recycles more, so the zone is cleaner and takes more garbage per square.'};
+Z.GZ={n:'Waste',port:11,cost:43,d:'Paint a Waste zone at least 3x3 beside a road. It treats wastewater and handles solid waste. Larger zones and better education increase capacity.'};
 Z.CZ={n:'Casino zone',port:6,cost:50,un:800,d:'Paint a casino zone (at least 3x3). It opens as a card club and grows into a casino, a casino resort and finally a casino strip as the town grows. The bigger the zone, the bigger the main casino: a 3x3 zone gets a small casino, 4x4 a resort, 6x6 or more a giant one, and the rest fills with hotel towers, pools, a show theatre, a wedding chapel, a fountain lake, a nightclub, a buffet hall and a parking garage. Earns money every month but brings crime nearby: put police close by. Needs a road and power.'};
 Z.SZ={n:'Stadium zone',port:7,cost:60,un:1500,d:'Paint a stadium zone (at least 3x3). It opens as a sports ground and grows into a stadium, a sports park and a mega stadium complex as the town grows. The bigger the zone, the bigger the main ground: a 3x3 zone gets a small ground, 4x4 a full stadium, 6x6 or more a giant bowl, and the rest fills with car parks, a parking garage, tailgate parties, vendor stalls, a team store and ticket office, a shuttle bus terminal, a fan zone with a big screen and an indoor arena. Game days bring fans and tourists; loud crowds nearby. Needs a road and power.'};
 Z.SP={n:'Seaport zone',port:2,cost:50,un:200,d:'Paint it along the shore so it touches the water. It starts as a fishing dock and grows into a cargo wharf, a container port and a mega port as industry grows (bigger zones allow bigger ports). Ships boost industry and exports. Noisy and a bit dirty.'};
@@ -132,7 +131,7 @@ const MISC={pline:{n:'Power line',cost:15,d:'Carries power across empty land and
  road:{n:'Road',cost:25,d:'Zones only grow within 5 tiles of a road. Too few roads cause traffic jams. Lay a second road right beside one and the two join into a wide road that carries twice the cars. Drag across water and it becomes a bridge automatically ($150 a tile over water). Drag to plan a route; it is built when you let go. Esc cancels.'},
  bridge:{n:'Bridge',cost:150,d:'A road that crosses rivers, lakes and bays: $150 a tile over water. Drag from shore to shore; any land along the way becomes ordinary road ($25 a tile).'},
  rail:{n:'Railway',cost:50,d:'Link two train stations. Trains take lots of cars off the roads: up to 85% of trips near each station, more on longer lines. Over water it becomes a rail bridge ($200). It can cross roads (a level crossing). Drag to plan, let go to build.'}};
-const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bulldoze']],['Utilities',['pline','EZ','WZ','XZ','GZ']],['Civic',['police','firest','clinic','school','library','museum','UZ']],
+const CATS=[['Build',['inspect','R','RH','C','CH','I','IH','road','bulldoze']],['Utilities',['pline','EZ','WZ','GZ']],['Civic',['police','firest','clinic','school','library','museum','UZ']],
  ['Fun',['PK','CZ','SZ','ZZ','TZ']],['Travel',['rail','station','AP','SP']]];
 // civic buildings (safety, learning, fun) reach twice as far as their listed radius
 for(const [n,ks] of CATS)if(['Civic','Fun'].includes(n))for(const k of ks)if(B[k]?.r)B[k].r*=2;
@@ -152,8 +151,14 @@ function fixLots(){ // keeps lots tidy after undo, bulldozing or rezoning
  for(let i=0;i<N;i++){const a=anc[i];if(a!==i&&(anc[a]!==a||lw[a]*lh[a]<2||!rectT(a).includes(i))){anc[i]=i;lw[i]=1;lh[i]=1}}}
 function syncLot(a){if(lw[a]*lh[a]<2)return;for(const j of rectT(a))if(j!==a){lv[j]=lv[a];aban[j]=aban[a];tech[j]=tech[a];fam[j]=fam[a];her[j]=her[a];bt[j]=bt[a];hv[j]=hv[a]}}
 const consTot=a=>Math.round(2+lw[a]*lh[a]*.5+(den[a]?2:0)+(lw[a]*lh[a]>=16?12:0)+(ULT(a)?18:0)); // megas take about 2 years to build
-/* how long a building stands before it is rebuilt: 20 to 100 years, fixed per lot */
+// Use the completion date of the current building, not the age of the zoning.
 function lifeY(a){const r=hh(a+(bt[a]||0)*7,611),lux=lv[a]>=4||(lv[a]>=3&&M.lval[a]>75)||(typeof ULT==='function'&&ULT(a));return lux?30+70*r:10+10*r} /* ordinary buildings last 10 to 20 years, luxury ones 30 to 100; each new building rolls its own lifespan */
+const DENSE_WAIT=5*12, STRONG_DEMAND=.6, DISTRICT_WAIT=15*12;
+function buildingOld(a){return st.month-bt[a]>=12*lifeY(a)}
+function canDensify(a,demand){
+ if(cons[a]||her[a]||fire[a]||aban[a])return false;
+ return !lv[a]||buildingOld(a)||(demand>STRONG_DEMAND&&st.month-bt[a]>=DENSE_WAIT)
+}
 function startCons(a){cons[a]=consTot(a);const v=Math.max(1,Math.min(255,M.lval[a]|0));for(const j of lotT(a)){bt[j]=st.month;hv[j]=v}if(!st.seen.cons){st.seen.cons=1;news('Cranes are up! New buildings take a few months to finish.')}}
 // heavy zones may start a big project straight away on empty neighbouring tiles
 const FPC=[{},{},{},{}],FPT=[0,0,0,0];const fpk=(w,h)=>Math.min(w,h)+'x'+Math.max(w,h);
@@ -174,7 +179,7 @@ function bigStart(i,dm=0){const z0=zt[i],C2=[[1,1],[1,2],[2,1],[1,3],[3,1],[2,2]
 /* a negative radius makes the browser throw and the whole frame stops, which freezes the game; turned views can flip a radius, so always draw with its size */
 {const CP=CanvasRenderingContext2D.prototype,el=CP.ellipse,ar=CP.arc;CP.ellipse=function(x,y,rx,ry,...r){return el.call(this,x,y,Math.abs(rx),Math.abs(ry),...r)};CP.arc=function(x,y,r,...q){return ar.call(this,x,y,Math.abs(r),...q)}}
 const BRK=new Set();
-function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
+function tryMerge(a,dm=0){if(!canDensify(a,dm))return false;const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
  // 4x4 mega developments only grow slowly out of an established big lot (3x3 heavy, 2x2 light) that has stood 2 years
  const cap=!dn&&z===1&&cw*ch>=20?Math.max(30,LCAP[Math.min(LCAP.length-1,((hh(a,171)*LCAP.length)|0))]):dn?99:LCAP[Math.min(LCAP.length-1,((hh(a,171)*LCAP.length)|0)+((age[a]/240)|0)+(M.lval[a]>80?7:M.lval[a]>70?5:M.lval[a]>60?2:0))]; /* low density lots settle at a size of their own; very old ones slowly reach for more */
  if(!(z===1&&!dn&&age[a]>=36)&&FPT[z]>20&&(FPC[z][fpk(cw,ch)]||0)<FPT[z]/FPS.length*.9&&Math.random()<.85)return;
@@ -186,8 +191,8 @@ function tryMerge(a,dm=0){const cw=lw[a],ch=lh[a],z=zt[a],dn=den[a];
  pl.sort(()=>Math.random()-.5);
  for(const [x,y] of pl){const A=T(x,y),L=[];let ok=true;
   for(let dy=0;dy<h&&ok;dy++)for(let dx=0;dx<w;dx++){const j=T(x+dx,y+dy);
-   if(kind[j]!==3||zt[j]!==z||den[j]!==dn||fire[j]||aban[j]||her[j]||(lv[j]&&age[j]<3)){ok=false;break}
-   const b=anc[j],bx=b%COLS,by=(b/COLS)|0;if(bx<x||by<y||bx+lw[b]>x+w||by+lh[b]>y+h){if((dn?lw[b]*lh[b]<=Math.max(1,w*h>=16?cw*ch-1:cw*ch/2):lw[b]*lh[b]<=(age[a]>=36?Math.max(1,Math.floor(cw*ch/2)):1))&&b!==a&&(lw[b]*lh[b]===1||st.month-bt[b]>=60))BRK.add(b);else{ok=false;break}}L.push(j)}
+   if(kind[j]!==3||zt[j]!==z||den[j]!==dn||fire[j]||!canDensify(anc[j],dm)){ok=false;break}
+   const b=anc[j],bx=b%COLS,by=(b/COLS)|0;if(bx<x||by<y||bx+lw[b]>x+w||by+lh[b]>y+h){if((dn?lw[b]*lh[b]<=Math.max(1,w*h>=16?cw*ch-1:cw*ch/2):lw[b]*lh[b]<=(age[a]>=36?Math.max(1,Math.floor(cw*ch/2)):1))&&b!==a&&(!lv[b]||buildingOld(b)))BRK.add(b);else{ok=false;break}}L.push(j)}
   if(!ok){BRK.clear();continue}for(const b of BRK)breakLot(b);BRK.clear();const nl=Math.max(...L.map(j=>lv[j]));
   for(const j of L){anc[j]=A;lw[j]=1;lh[j]=1;lv[j]=nl;tech[j]=tech[a];fam[j]=fam[a];aban[j]=0}lw[A]=w;lh[A]=h;for(const j of L)cons[j]=0;if(z!==3){const tb=Math.max(tech[a],dm>.6?3:dm>.35?2:dm>.15?1:0);for(const j of L)tech[j]=tb}startCons(A);
   if(!st.seen.merge){st.seen.merge=1;news('Neighbours combined their lots. Bigger buildings are going up!')}

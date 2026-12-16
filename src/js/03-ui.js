@@ -9,10 +9,9 @@ const FUN=['Local cat elected honorary mayor of Elm Street.','Bakery reports rec
 var TOK=9,SVC=.33;
 function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services (${Math.round(SVC*100)}% coverage), people accept up to ${TOK}% tax. Build police, schools, clinics and fire stations near homes to raise this (up to 15%).`+(st.taxF!=null&&Math.abs(st.taxF-st.tax)>.5?` People still feel it as about ${Math.round(st.taxF)}%; that catches up over the coming months.`:'');$('#tax').style.setProperty('--ok',TOK/20*100+'%')}
 /* shortage messages say only that more is needed: working out how much is part of the game */
-/* power, water, sewage and trash amounts are shown at 1/100 of the game's internal numbers so they stay short */
+/* power, water, and waste amounts are shown at 1/100 of the game's internal numbers so they stay short */
 const uN=x=>{const v=(x||0)/100;return (v>0&&v<10?Math.round(v*10)/10:Math.round(v)).toLocaleString('en-US')};
-function swMsg(){return 'Pipes are backing up: the city makes more sewage than it can treat. Paint more sewage zone next to a road (zones treat more as they grow).'}
-function gbMsg(){return 'Garbage is piling up: the city makes more than it can take away. Paint more garbage zone next to a road (zones take more as they grow).'}
+function wasteMsg(){return 'Waste is piling up. Expand your Waste zone or paint a new one beside a road.'}
 {const q=$('#taxQ'),p=$('#taxPop'),show=v=>{p.hidden=!v;q.setAttribute('aria-expanded',v);if(!v)return;
   /* the popup floats over the page next to the ? button: below it when there is room on screen, otherwise above */
   const qr=q.getBoundingClientRect(),w=Math.min(360,innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(qr.left-12,innerWidth-w-8))+'px';const h=p.offsetHeight;
@@ -28,17 +27,15 @@ function advise(){taxHint();
  else if(U.unconn)m='Some buildings are not connected to power. Draw power lines from a power zone to them (look for the flashing bolts).';
  else if(U.netShort||U.rp<1)m='Brownouts! Some buildings have no power. Make your power zone bigger or paint another one.';
  else if(U.rw<1)m='Taps are running dry. Make your water zone bigger or paint another one.';
- else if(U.use.sw>U.sup.sw*1.5)m=swMsg();
- else if(U.use.gb>U.sup.gb*1.5)m=gbMsg();
+ else if(U.use.waste>U.sup.waste*1.5)m=wasteMsg();
  else if(stats.prot)m=`Protestors are on the streets! They want ${st.why||'a better town'}. Protests bring crime, and police calm them down.`;
  else if(stats.jam>4)m='Traffic jams! Too few roads for all these cars. Add more roads so traffic spreads out, or connect train stations.';
  else if(stats.abN>4)m='Buildings are being abandoned in rough areas. Fix crime, power, water, roads or jobs and people will move back.';
- else if(stats.litN>15)m=U.gbShort?'Garbage is everywhere! Paint a garbage zone or make yours bigger.':'Unhappy people are dropping litter. Cheer them up, and keep spare garbage-zone space so crews can clean.';
+ else if(stats.litN>15)m=U.wasteShort?'Waste is everywhere! Paint a waste zone or make yours bigger.':'Unhappy people are dropping litter. Cheer them up, and keep spare waste-zone space so crews can clean.';
  else if(stats.grafN>10)m='Graffiti is popping up in rough areas. Police and happier residents make it go away.';
  else if(st.money<0)m='We are in the red! Raise taxes a little or cut back on buildings.';
  else if(stats.fires&&!any('firest'))m='Fire! Fire stations put out fires and stop them spreading.';
- else if(U.swShort)m=swMsg();
- else if(U.gbShort)m=gbMsg();
+ else if(U.wasteShort)m=wasteMsg();
  else if(st.pop>150&&!any('school'))m='No schools: kids hang around, crime goes up and wages go down.';
  else if(stats.eduCap>3)m='Shops and offices need educated workers to grow. Build schools near them (offices need even more schooling).';
  else if(stats.crime>40)m='Crime is rising. Police stations help, and so do schools and parks.';
@@ -62,14 +59,13 @@ const ADVHELP=[
  [/^Protestors/,'Protests',['The message above says what people want.','Fix that complaint: often jobs, taxes, safety, clean air or fun.','Police stations calm protests down and stop crime spreading.'],'crime'],
  [/^Traffic jams/,'Traffic',['Open the Traffic map: red roads are jammed.','Add more roads beside busy ones so cars can spread out.','Lay a second road right beside a busy one: together they make a wide road that carries twice the cars.','Train stations and railways take cars off the roads.','Mix homes, shops and jobs close together so trips are short.'],'cong'],
  [/abandoned/,'Abandoned buildings',['Click an abandoned building with Look to see why people left.','Usual causes: crime, no power or water, no road, or no jobs.','Fix the cause and people move back in.'],'crime'],
- [/Garbage|Trash|litter/i,'Garbage',['Paint a garbage zone from the Utilities menu (at least 3x3, next to a road). An educated city recycles, so the zone takes more.','Keep spare space so crews can clean the streets.','Happier people drop less litter: parks and fun help.']],
+ [/Waste|Garbage|Sewage|Trash|litter/i,'Waste',['Paint a waste zone from the Utilities menu (at least 3x3, next to a road). An educated city recycles, so the zone takes more.','Keep spare space so crews can clean the streets.','Happier people drop less litter: parks and fun help.']],
  [/Graffiti/,'Graffiti',['Build police stations near the graffiti.','Parks and fun places make residents happier, and graffiti fades.'],'police'],
  [/in the red/,'Money',['Raise the tax slider a little, up to the rate shown under it. Good police, schools, health care and fire coverage near homes lets you charge more.','Check Budget per month on the right: find big costs and cut back.','Bulldoze services that cover nobody.','You can borrow money, but you must pay it back each month.']],
  [/^Fire!/,'Fire',['Build a fire station (Civic menu) near the fire.','Fire stations cover the area around them: check the Fire safety map for gaps.'],'fire'],
- [/sewage/i,'Sewage',['Paint a sewage zone from the Utilities menu (at least 3x3, next to a road). Bigger zones treat much more.','Keep the Sewage bar below full as the town grows.']],
  [/No schools|educated workers/,'Schools',['Build schools (Civic menu) near homes.','Shops need some schooling and offices need a lot: libraries and universities help.','Check the Schools map for areas with little education.'],'edu'],
  [/^Crime/,'Crime',['Build police stations where the Crime map is red.','Schools, parks and jobs also bring crime down.'],'crime'],
- [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and garbage zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Factories are the worst and their smog spreads the furthest. Workshops near good schools slowly turn into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough garbage zone.</b> When garbage piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Wide roads (two roads side by side) and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
+ [/^Smog/,'Pollution',['<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and waste zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.','<b>Move industry away from homes.</b> Factories are the worst and their smog spreads the furthest. Workshops near good schools slowly turn into clean tech industry.','<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.','<b>Paint enough waste zone.</b> When waste piles up, the whole city gets smoggier.','<b>Ease traffic.</b> Busy roads pollute the homes beside them. Wide roads (two roads side by side) and train stations help.','Open the Pollution map to see where the air is dirty.'],'pol'],
  [/Few families/,'Families',['Paint park zones near homes: families want parks, playgrounds and gardens.','Good schools and low crime also attract families.'],'fun'],
  [/need work|want jobs/,'Jobs',['Zone more industry (yellow) or commercial (blue).','Look at "What people want" on the right to see which zone is in demand.']],
  [/move here|somewhere to shop/,'Demand',['Look at "What people want" on the right.','Zone more of whatever has the tallest bar.','Yellow arrow markers on zones mean nobody wants that kind of zone right now.']],
@@ -88,7 +84,7 @@ const nearT=(i,r,f)=>{const x=i%COLS,y=(i/COLS)|0,o=[];for(let b=-r;b<=r;b++)for
 const tDist=(i,j)=>Math.hypot(i%COLS-j%COLS,((i/COLS)|0)-((j/COLS)|0));
 const RG='<b class="hr">Red</b>',GG='<b class="hg">green</b>';
 function smogHint(){const home=j=>kind[j]===3&&zt[j]===1&&lv[j]&&!aban[j],i=worst(j=>home(j)?M.pol[j]:null);if(i<0)return null;
- const src=j=>kind[j]===3&&zt[j]===3&&lv[j]&&!aban[j]&&!tech[j]||kind[j]===5&&lv[j]&&(pz[j]===8&&!ETIER||pz[j]===10||pz[j]===11||pz[j]<=2)||kind[j]===1&&M.cong[j]>50;
+ const src=j=>kind[j]===3&&zt[j]===3&&lv[j]&&!aban[j]&&!tech[j]||kind[j]===5&&lv[j]&&(pz[j]===8&&!ETIER||pz[j]===11||pz[j]<=2)||kind[j]===1&&M.cong[j]>50;
  const red=nearT(i,7,src).sort((a,b)=>tDist(a,i)-tDist(b,i)).slice(0,80);
  const pick=(c,r)=>nearT(c,r,emptyOK).sort((a,b)=>(M.pol[b]-tDist(b,c)*4)-(M.pol[a]-tDist(a,c)*4)).slice(0,14);let green=pick(i,5);if(!green.length)green=pick(i,9);let at=i;
  /* no room there: find the smokiest empty land beside homes anywhere in the city */
@@ -102,8 +98,8 @@ function trafficHint(){const j=worst(k=>kind[k]===1?M.cong[k]:null);if(j<0||M.co
  for(const r of red){const x=r%COLS,y=(r/COLS)|0,ax=RAX[r],ds=ax===1?[[0,-1],[0,1]]:ax===2?[[-1,0],[1,0]]:[[0,-1],[0,1],[-1,0],[1,0]];for(const [a,b] of ds){const k=T(x+a,y+b);if(emptyOK(k))g.add(k)}}
  const green=[...g].slice(0,60);
  return {red,green,text:RG+' roads are jammed. '+(green.length?'Draw a <b>road</b> along the '+GG+' squares, right beside the busy one: the two join into a wide road that carries twice the cars.':'There is no room beside them for a second road: add roads on other routes, or a train station.'),tool:green.length?'road':'station',at:j}}
-const UZ={pw:['EZ',8,'power'],wa:['WZ',9,'water'],sw:['XZ',10,'sewage'],gb:['GZ',11,'garbage']};
-function utilHint(k){const [zk,port,name]=UZ[k],sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
+const UZ={pw:['EZ',8,'power'],wa:['WZ',9,'water'],waste:['GZ',11,'waste']};
+function utilHint(k){const [zk,port,name]=UZ[k],sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='waste'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
  const red=[];if(k==='pw'||k==='wa')for(let i=0;i<N&&red.length<120;i++)if(kind[i]===3&&lv[i]&&!aban[i]&&!(k==='pw'?pow[i]:wat[i]))red.push(i);
  let green=[];if(need>0){const want=9 /* a starting patch, not the exact amount */,seen=new Set,q=[];for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]===port){seen.add(i);q.push(i)}
   /* grow the zone you already have; with none yet, start a new 3x3 next to a road, away from homes for smoky kinds */
@@ -125,26 +121,25 @@ function serviceHint(k,need,what){const s=B[k].s,r=B[k].r||8,H=[];for(let j=0;j<
  return {red,green,text:RG+`: ${what}. Build a <b>${B[k].n.toLowerCase()}</b> on the ${GG} spot (${fmt(B[k].cost)}): it covers the most of them.`,tool:k,at:green[0]}}
 function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLowerCase()+' ('+fmt(B[k].cost)+')',()=>{selectTool(k);$('#advH').hidden=true}]),go=(i,lab,ovk)=>{if(i>=0)A.push([lab,()=>{$('#advH').hidden=true;if(ovk)$('#ovl').querySelector(`[data-ov="${ovk}"]`)?.click();goTile(i);showInspect(i)}])};
  const home=i=>kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i];
- const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='gb'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
-  F.push(need?(k==='sw'||k==='gb'?`Your city makes more ${name} than it can handle.`:`Your city uses more ${name} than it makes.`)+` Paint more <b>${Z[zk].n.toLowerCase()}</b>. Zones take a few years to grow fully, so give it time before painting even more.`:(k==='sw'||k==='gb'?`Your city handles all its ${name} right now, with a little to spare.`:`Your city makes enough ${name} right now, with a little to spare.`))},
+ const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='waste'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
+  F.push(need?(k==='waste'?`Your city makes more ${name} than it can handle.`:`Your city uses more ${name} than it makes.`)+` Paint more <b>${Z[zk].n.toLowerCase()}</b>. Zones take a few years to grow fully, so give it time before painting even more.`:(k==='waste'?`Your city handles all its ${name} right now, with a little to spare.`:`Your city makes enough ${name} right now, with a little to spare.`))},
   ztool=(k,lab)=>A.push([lab,()=>{selectTool(k);$('#advH').hidden=true}]),
   hint=fn=>A.unshift(['📍 Show me on the map',()=>{const h=fn();if(h)showHint(h);else{$('#advH').hidden=true;toast('Nothing to point at right now.')}}]);
  /* smog first: its message also mentions power and schooling */
  if(/^Smog/.test(m)){const i=worst(j=>home(j)?M.pol[j]:null);if(i>=0){F.push(`The smoggiest homes have pollution <b>${Math.round(M.pol[i])}</b> out of 100.`);
   /* what is near those homes (within 5 squares) that dirties the air */
-  const hx=i%COLS,hy=(i/COLS)|0,c={hi:0,li:0,pw:0,gb:0,sw:0,port:0,road:0,green:0};for(let y=hy-5;y<=hy+5;y++)for(let x=hx-5;x<=hx+5;x++){const j=T(x,y);if(j<0)continue;
-   if(kind[j]===3&&zt[j]===3&&lv[j]&&!aban[j]&&!tech[j])den[j]?c.hi++:c.li++;else if(kind[j]===5&&lv[j]){if(pz[j]===8&&!ETIER)c.pw++;else if(pz[j]===11)c.gb++;else if(pz[j]===10)c.sw++;else if(pz[j]<=2)c.port++}else if(kind[j]===1&&M.traf[j]>40)c.road++;else if(kind[j]===6||kind[j]===4&&blds[bid[j]]?.pk||tree[j]&&!kind[j])c.green++}
-  const near=[[c.hi,'factories'],[c.li,'workshops'],[c.pw,'coal-burning power zone'],[c.gb,'garbage zone'],[c.sw,'sewage zone'],[c.port,'seaport or airport'],[c.road,'busy road']].filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).map(([n,w])=>`<b>${n}</b> square${n>1?'s':''} of ${w}`);
+  const hx=i%COLS,hy=(i/COLS)|0,c={hi:0,li:0,pw:0,waste:0,port:0,road:0,green:0};for(let y=hy-5;y<=hy+5;y++)for(let x=hx-5;x<=hx+5;x++){const j=T(x,y);if(j<0)continue;
+   if(kind[j]===3&&zt[j]===3&&lv[j]&&!aban[j]&&!tech[j])den[j]?c.hi++:c.li++;else if(kind[j]===5&&lv[j]){if(pz[j]===8&&!ETIER)c.pw++;else if(pz[j]===11)c.waste++;else if(pz[j]<=2)c.port++}else if(kind[j]===1&&M.traf[j]>40)c.road++;else if(kind[j]===6||kind[j]===4&&blds[bid[j]]?.pk||tree[j]&&!kind[j])c.green++}
+  const near=[[c.hi,'factories'],[c.li,'workshops'],[c.pw,'coal-burning power zone'],[c.waste,'waste zone'],[c.port,'seaport or airport'],[c.road,'busy road']].filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).map(([n,w])=>`<b>${n}</b> square${n>1?'s':''} of ${w}`);
   F.push(near.length?'Close to them: '+near.join(', ')+'.':'Nothing big pollutes right next to them; the smog drifts in from further away.');
   F.push(c.green<6?'There is almost no park or woodland near them to clean the air.':`There are <b>${c.green}</b> squares of park and woodland near them.`)}
   F.push(ETIER?'Your power zones run clean (solar or nuclear) because the city is educated.':`Your power zones burn <b>coal</b>. They switch to clean solar when average schooling reaches <b>35</b>; it is <b>${Math.round(EDUAVG)}</b> now.`);
-  if(U.gbShort)F.push('Garbage is piling up, which makes the air dirtier <b>everywhere</b>. Paint more garbage zone.');
+  if(U.wasteShort)F.push('Waste is piling up, which makes the air dirtier <b>everywhere</b>. Paint more waste zone.');
   {let hi=0;for(let j=0;j<N;j++)if(kind[j]===3&&zt[j]===3&&den[j]&&lv[j]&&!aban[j])hi++;if(hi)F.push(`The city has <b>${hi}</b> squares of factories, the dirtiest kind of industry.`)}
-  go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones');tool('school');if(U.gbShort)ztool('GZ','Paint a garbage zone');hint(smogHint)}
+  go(i,'Show the smoggiest homes','pol');tool('PK','Paint park zones');tool('school');if(U.wasteShort)ztool('GZ','Paint a waste zone');hint(smogHint)}
  else if(/power/i.test(m)){util('pw','power','EZ');const i=worst(j=>kind[j]===3&&!aban[j]&&(lv[j]||j%3===0)&&!pow[j]?1:null);if(i>=0){F.push('Buildings without power flash a lightning bolt.');go(i,'Show a building with no power','util')}ztool('EZ','Paint a power zone');tool('pline','Draw power lines');hint(()=>utilHint('pw'))}
  else if(/water|Taps/i.test(m)){util('wa','water','WZ');const i=worst(j=>kind[j]===3&&lv[j]&&!wat[j]?1:null);if(i>=0)go(i,'Show a building with no water','util');ztool('WZ','Paint a water zone');hint(()=>utilHint('wa'))}
- else if(/sewage|Pipes/i.test(m)){util('sw','sewage','XZ');ztool('XZ','Paint a sewage zone');hint(()=>utilHint('sw'))}
- else if(/Garbage|Trash|litter/i.test(m)){util('gb','garbage','GZ');ztool('GZ','Paint a garbage zone');hint(()=>utilHint('gb'))}
+ else if(/Waste|Garbage|Sewage|Trash|litter/i.test(m)){util('waste','waste','GZ');ztool('GZ','Paint a waste zone');hint(()=>utilHint('waste'))}
  else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('road','Add roads beside busy ones');tool('station','Build a train station');hint(trafficHint)}
  else if(/abandoned/.test(m)){const i=worst(j=>aban[j]?1+M.crime[j]:null);F.push(`<b>${stats.abN}</b> buildings stand empty. Click one with Look to see why people left.`);go(i,'Show an empty building')}
  else if(/in the red/.test(m)){F.push(`Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${TOK}%</b> with your services.`+(st.tax<TOK?' You can raise taxes a little without people leaving.':' Raising taxes further will make people leave, so cut costs or add services first.'));
@@ -180,15 +175,14 @@ function openHappy(){let w=0;const A={fun:0,police:0,health:0,edu:0,pol:0,crime:
   ['Pollution',-A.pol*.35,A.pol*.35,'PK','Paint park zones','pol','Keep industry and busy roads away from homes; parks and trees clean the air; better schools make power zones cleaner.'],
   ['Crime',-A.crime*.25,A.crime*.25,'police','Build a police station','crime','Add police stations where crime is high; jobs and schools also cut crime.'],
   ['Traffic',-A.traf*.25,A.traf*.25,'road','Add roads beside busy ones','cong','Add roads, wide roads (two side by side) or trains so streets near homes are calmer.'],
-  ['Litter',-A.lit*.15,A.lit*.15,'GZ','Paint a garbage zone',null,'Make sure garbage is collected: paint a garbage zone, or make yours bigger.'],
+  ['Litter',-A.lit*.15,A.lit*.15,'GZ','Paint a waste zone',null,'Expand your Waste zone so crews can clean the streets.'],
   ['No power',-A.nopow*25,A.nopow*25,'pline','Draw power lines','util','Connect every home to a power zone with power lines.'],
   ['No water',-A.nowat*25,A.nowat*25,'WZ','Paint a water zone','util','Make your water zone bigger so every home has water.'],
   ['Graffiti',-A.graf*4,A.graf*4,'police','Build a police station','crime','Police clean up graffiti; happier, busier neighbourhoods get less of it.'],
   ['Taxes',tx,st.tax>TOK?(st.tax-TOK)*4:0,null,null,null,st.tax>TOK?`Tax is ${st.tax}%, above the ${TOK}% people accept with your services. Lower it, or add police, schools, hospitals and fire stations so people accept more.`:`Tax is ${st.tax}%, within the ${TOK}% people accept. Lower taxes would add a little more happiness.`],
   ['Jobs',-un*40,un*40,'I','Zone industry',null,'Zone more industry, shops and offices so everyone has a job.'],
   ['City in debt',st.money<0?-10:0,st.money<0?10:0,null,null,null,'Get back above $0: raise taxes a little, cut costly buildings or take a loan.'],
-  ['Garbage piling up',U.gbShort?-8:0,U.gbShort?8:0,'GZ','Paint a garbage zone',null,'Make your garbage zone bigger, or paint another one.'],
-  ['Sewage backing up',U.swShort?-8:0,U.swShort?8:0,'XZ','Paint a sewage zone',null,'Make your sewage zone bigger, or paint another one.']];
+  ['Waste piling up',U.wasteShort?-8:0,U.wasteShort?8:0,'GZ','Paint a waste zone',null,'Make your waste zone bigger, or paint another one.']];
  const tot=62+R.reduce((a,r)=>a+r[1],0),mx=Math.max(10,...R.map(r=>Math.abs(r[1])));
  $('#aT').textContent='Happiness';$('#aP').textContent=w?`Happiness is ${Math.round(st.happy)} out of 100. Every home starts at 62, then these push it up or down (averaged over all residents):`:'Nobody lives here yet. Once people move in, this shows what makes them happy or unhappy.';
  $('#aF').innerHTML=w?R.filter(r=>Math.abs(r[1])>=.5).sort((a,b)=>b[1]-a[1]).map(r=>`<div class="hrow"><b>${r[0]}</b><i style="width:${Math.round(Math.abs(r[1])/mx*100)}%;background:${r[1]>0?'#3fb85c':'#e5484d'}"></i><span class="${r[1]>0?'hgood':'hbad'}">${r[1]>0?'+':'−'}${Math.abs(r[1]).toFixed(1)}</span></div>`).join(''):'';
@@ -218,7 +212,7 @@ function ui(){
  for(const id of ['sDate','sMoney','sPop','sGoal','sHappy']){const e=$('#'+id),w=Math.ceil(e.getBoundingClientRect().width);if(w>(e._mw||0)){e._mw=w;e.style.minWidth=w+'px'}}
  for(const [k,col] of [['R','var(--r)'],['C','var(--c)'],['I','var(--i)']]){const v=D[k],b=$('#d'+k);
   b.style.background=v<0?'var(--bad)':col;b.style.height=Math.abs(v)*50+'%';b.style.top=v>=0?(50-v*50)+'%':'50%'}
- const rows=[['Power','pw','#f5c518'],['Water','wa','#4aa8e8'],['Sewage','sw','#8a9a5b'],['Garbage','gb','#a0805a']];
+ const rows=[['Power','pw','#f5c518'],['Water','wa','#4aa8e8'],['Waste','waste','#a0805a']];
  $('#util').innerHTML=rows.map(([n,k,c])=>{const s=U.sup?.[k]||0,u=U.use?.[k]||0;
   /* green below 80% used, yellow to 90%, red to 100%, flashing red when the city uses more than it has */const p=s?u/s*100:u?101:0;return meter(n,p,p>100?'#e5484d':p>=90?'#e5484d':p>=80?'#f5c518':'#3fb85c','',p>100?'flash':'')}).join('');
  const kv=[['Jobs',Math.round(stats.jobs||0)],['Out of work',Math.round((stats.unemp||0)*100)+'%'],['Family homes',Math.round((stats.fam||0)*100)+'%'],
@@ -230,7 +224,7 @@ function ui(){
 }
 function renderBudget(){const b=st.budget;const el=$('#bud');el.innerHTML='';if(!b){el.innerHTML='<dt>Press play to collect taxes.</dt><dd></dd>';return}
  const IN=[['Taxes from homes','homes'],['Sales tax (shops)','sales'],['Office income tax','offices'],['Property tax (shops & offices)','cprop'],['Taxes from industry','industry'],['Tourism','tourism'],['Exports (seaport)','exports'],['Selling spare power','power'],['Restaurants & casinos','business']],
-  OUT=[['Building upkeep','services'],['City workers (wages)','staff'],['Running power, water & garbage','utilRun'],['Roads & rail','roads'],['Heritage upkeep','heritage'],['Loan payments','loans']];
+  OUT=[['Building upkeep','services'],['City workers (wages)','staff'],['Running power, water & waste','utilRun'],['Roads & rail','roads'],['Heritage upkeep','heritage'],['Loan payments','loans']];
  const row=(n,v,cl,tot)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=n;dd.textContent=(v<0?'−':'+')+fmt(Math.abs(v));dd.className=cl;if(tot){dt.className='tot';dd.classList.add('tot')}el.append(dt,dd)};
  for(const [n,k] of IN)if(b.inc[k]>=1)row(n,b.inc[k],'g');for(const [n,k] of OUT)if(b.cost[k]>=1)row(n,-b.cost[k],'r');
  const net=st.lastIn-st.lastOut;row('Each month',net,net>=0?'g':'r',1);
@@ -282,7 +276,7 @@ function showInfo(k){const d=info(k),el=$('#tinfo');el.innerHTML='';
  const h=document.createElement('h3');h.textContent=d.n;const p=document.createElement('p');p.textContent=d.d;el.append(h,p);
  const ch=[];if(d.cost)ch.push(['Costs '+fmt(d.cost)+(Z[k]?' a tile':''),'']);
  if(d.up)ch.push([d.up<0?`Earns ${fmt(-d.up)}/mo`:`${fmt(d.up)}/mo upkeep`,d.up<0?'good':'']);
- for(const [a,n] of [['pw','power'],['wa','water'],['sw','sewage'],['gb','trash']])if(d[a])ch.push([`+${uN(d[a])} ${n}`,'good']);
+ for(const [a,n] of [['pw','power'],['wa','water'],['waste','waste']])if(d[a])ch.push([`+${uN(d[a])} ${n}`,'good']);
  if(d.fx)for(const f in d.fx)ch.push([(f==='pol'?(d.fx[f]>0?'+ ':'− '):f==='ugly'?'':'+ ')+FXN[f],(f==='pol'||f==='ugly'||f==='crim')===(d.fx[f]>0)?'bad':'good']);
  if(ch.length){const c=document.createElement('div');c.className='chips';for(const [t,cl] of ch){const s=document.createElement('span');s.className='chip '+cl;s.textContent=t;c.append(s)}el.append(c)}}
 
@@ -348,11 +342,11 @@ function parkRect(a,b){const cells=[];
  dirty();toast('Park zone painted. Parks will appear here near roads.')}
 const PKOPT=[['lawn',2],['grove',2],['monument',1],['park',5],['meadow',4],['playground',4],['rosegarden',2],['fountain',2],['formal',2],['pool',2],['ballfield',2],['track',2],['rink',1]];
 /* slow redevelopment: now and then a university (or, more slowly, any other special zone) tears down one of its older buildings and puts up a different one (it takes about 8 months), and the parks department clears a worn-out park so something new can be built there */
-function zoneRedev(){let ch=0;for(let i=0;i<N;i++)if(rdv[i]){rdv[i]--;if(!rdv[i])ch=1}
- for(const C of PCOMP){const ut=C.type!==3;if(C.type<3||C.stage<2||C.cons||!C.blocks||Math.random()>(ut?1/240:1/90))continue; /* every other special zone (zoo, theme park, casino, stadium, power, water, sewage, waste) modernises too, but more slowly (about once every 20 years each); airports and seaports have no separate blocks to rebuild */const mods=C.blocks.filter(b=>b.on&&!b.main&&!b.redo);if(!mods.length)continue;const b=mods[(Math.random()*mods.length)|0];
-  const bump=()=>{for(const j of b.tiles)rbn[j]=(rbn[j]%250)+1};for(const j of b.tiles)rdv[j]=ut?10:8;bump();const k0=b.x+","+b.y;for(let n=0;n<12;n++){zLayout(C);const nb=C.blocks.find(q=>q.x+","+q.y===k0);if(!nb||!C.blocks.some(q=>q!==nb&&!q.main&&q.v===nb.v))break;bump()}ch=1;if(ut){const kk='lastR'+C.type;if(st.month-(st[kk]??-99)>48){st[kk]=st.month;news({4:'The zoo is rebuilding one of its old enclosures as something new.',5:'The theme park is tearing down an old attraction to build a new one.',6:'The casino is renovating part of its resort.',7:'The stadium district is rebuilding part of its grounds.',8:'The power works is replacing some of its old equipment with something newer.',9:'The waterworks is replacing some of its old equipment with something newer.',10:'The sewage works is replacing some of its old equipment with something newer.',11:'The garbage works is rebuilding part of its site with newer equipment.'}[C.type])}}else if(st.month-(st.lastUR??-99)>36){st.lastUR=st.month;news('The university is replacing one of its old buildings with something new.')}}
+function zoneRedev(){let ch=0;for(let i=0;i<N;i++)if(rdv[i]){rdv[i]--;if(!rdv[i]){bt[i]=st.month;ch=1}}
+ for(const C of PCOMP){const ut=C.type!==3;if(C.type<3||C.stage<2||C.cons||!C.blocks||Math.random()>(ut?1/240:1/90))continue; /* every other special zone (zoo, theme park, casino, stadium, power, water, waste) modernises too, but more slowly (about once every 20 years each); airports and seaports have no separate blocks to rebuild */const mods=C.blocks.filter(b=>b.on&&!b.main&&!b.redo&&b.tiles.every(j=>st.month-bt[j]>=DISTRICT_WAIT));if(!mods.length)continue;const b=mods[(Math.random()*mods.length)|0];
+  const bump=()=>{for(const j of b.tiles)rbn[j]=(rbn[j]%250)+1};for(const j of b.tiles)rdv[j]=ut?10:8;bump();const k0=b.x+","+b.y;for(let n=0;n<12;n++){zLayout(C);const nb=C.blocks.find(q=>q.x+","+q.y===k0);if(!nb||!C.blocks.some(q=>q!==nb&&!q.main&&q.v===nb.v))break;bump()}ch=1;if(ut){const kk='lastR'+C.type;if(st.month-(st[kk]??-99)>48){st[kk]=st.month;news({4:'The zoo is rebuilding one of its old enclosures as something new.',5:'The theme park is tearing down an old attraction to build a new one.',6:'The casino is renovating part of its resort.',7:'The stadium district is rebuilding part of its grounds.',8:'The power works is replacing some of its old equipment with something newer.',9:'The waterworks is replacing some of its old equipment with something newer.',11:'The waste works is rebuilding part of its site with newer equipment.'}[C.type])}}else if(st.month-(st.lastUR??-99)>36){st.lastUR=st.month;news('The university is replacing one of its old buildings with something new.')}}
  if(ch)portsScan();
- const old=[];blds.forEach((b,id)=>{if(b&&b.pk&&age[T(b.x,b.y)]>=180)old.push(id)});
+ const old=[];blds.forEach((b,id)=>{if(b&&b.pk&&age[T(b.x,b.y)]>=DISTRICT_WAIT)old.push(id)});
  if(old.length&&Math.random()<Math.min(.35,old.length/250)){removeB(old[(Math.random()*old.length)|0]);if(st.month-(st.lastPR??-99)>36){st.lastPR=st.month;news('The parks department is clearing a worn-out old park to build something new.')}}}
 function parkGrow(){const cand=[];for(let i=0;i<N;i++)if(kind[i]===6)cand.push(i);if(!cand.length)return;
  const tries=1+Math.min(5,cand.length/25|0);
@@ -371,7 +365,7 @@ function parkGrow(){const cand=[];for(let i=0;i<N;i++)if(kind[i]===6)cand.push(i
 function mergeParks(){const big=PKOPT.map(o=>o[0]).filter(t=>B[t].s===4&&(B[t].un||0)<=st.peak&&st.money>=B[t].cost+1000);if(!big.length)return;
  const small=[];blds.forEach((b,id)=>{if(b&&b.pk&&b.s<=2)small.push(id)});if(!small.length)return;const b0=blds[small[(Math.random()*small.length)|0]];
  for(let oy=b0.y+b0.s-4;oy<=b0.y;oy++)for(let ox=b0.x+b0.s-4;ox<=b0.x;ox++){if(ox<0||oy<0||ox+4>COLS||oy+4>ROWS)continue;const ids=new Set;let ok=true;
-  for(let dy=0;dy<4&&ok;dy++)for(let dx=0;dx<4&&ok;dx++){const i=T(ox+dx,oy+dy);if(ter[i]||!FLAT[i])ok=false;else if(kind[i]===4){const b=blds[bid[i]];if(!b||!b.pk||b.s>2||b.x<ox||b.y<oy||b.x+b.s>ox+4||b.y+b.s>oy+4)ok=false;else ids.add(bid[i])}else if(kind[i]!==6)ok=false}
+  for(let dy=0;dy<4&&ok;dy++)for(let dx=0;dx<4&&ok;dx++){const i=T(ox+dx,oy+dy);if(ter[i]||!FLAT[i])ok=false;else if(kind[i]===4){const b=blds[bid[i]];if(!b||!b.pk||age[T(b.x,b.y)]<DISTRICT_WAIT||b.s>2||b.x<ox||b.y<oy||b.x+b.s>ox+4||b.y+b.s>oy+4)ok=false;else ids.add(bid[i])}else if(kind[i]!==6)ok=false}
   if(!ok||ids.size<2)continue;const t=big[(Math.random()*big.length)|0];ids.forEach(removeB);place(t,ox,oy);if(kind[T(ox,oy)]===4)news(`Small parks joined up into a new ${B[t].n.toLowerCase()}.`);return}}
 function portRect(a,b,pt){const cost1=Object.values(Z).find(z=>z.port===pt).cost;let cells=[];
  for(let y=Math.min(a.y,b.y);y<=Math.max(a.y,b.y);y++)for(let x=Math.min(a.x,b.x);x<=Math.max(a.x,b.x);x++){const i=T(x,y);
@@ -381,7 +375,7 @@ function portRect(a,b,pt){const cost1=Object.values(Z).find(z=>z.port===pt).cost
   for(let h=0;h<q.length;h++){const x=q[h]%COLS,y=(q[h]/COLS)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=T(x+dx,y+dy);if(j>=0&&set.has(j)&&!ok.has(j)){ok.add(j);q.push(j)}}}
   const n0=cells.length;cells=cells.filter(i=>ok.has(i));if(cells.length<n0&&!cells.length){toast('Piers must start from the shore or from a seaport.');return}}
  const cost=cells.reduce((a,i)=>a+cost1*(ter[i]?3:1),0);if(!cells.length){busyMsg(rectCells(a,b));return}if(!can(cost))return;st.money-=cost;
- for(const i of cells){breakLot(i);kind[i]=5;pz[i]=pt;zt[i]=0;den[i]=0;lv[i]=0;aban[i]=0;graf[i]=0;tech[i]=0;fam[i]=0;tree[i]=0;pline[i]=0;age[i]=0;cons[i]=0}
+ for(const i of cells){breakLot(i);kind[i]=5;pz[i]=pt;bt[i]=st.month;rdv[i]=0;zt[i]=0;den[i]=0;lv[i]=0;aban[i]=0;graf[i]=0;tech[i]=0;fam[i]=0;tree[i]=0;pline[i]=0;age[i]=0;cons[i]=0}
  dirty();const C=PCOMP[PCI[cells[0]]];
  if(pt>=3)toast(C&&C.tiles.length<9?'Make the zone at least 3x3 so it can open.':['','','','University zone painted. A campus grows here as the town grows.','Zoo zone painted. It opens as the town grows.','Theme park zone painted. Rides go up as the town grows.'][pt]);else if(pt===2&&C&&!C.quay.length)toast('Seaports must touch the water to grow.');else if(pt===1&&C&&C.tiles.length<30)toast('An airport needs at least 30 squares of zone to open.');else toast(pt===1?'Airport zone painted. It grows as the town grows.':'Seaport zone painted. Ships will come as industry grows.')}
 const openT=i=>!kind[i]||kind[i]===6||kind[i]===3&&!lv[i]&&!cons[i]&&!aban[i]&&!fire[i]; // empty land, or a zone with nothing built yet

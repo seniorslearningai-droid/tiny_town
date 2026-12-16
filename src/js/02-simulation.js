@@ -58,16 +58,18 @@ function railNet(){ // which stations share a railway
 // wind blows harder up high; pumps draw more water down in the valleys
 function hillMul(b,k){const e=elev[T(b.x,b.y)]||0;if(b.t==='wind'&&k==='pw')return 1+.25*e;if(b.t==='pump'&&k==='wa')return e?Math.max(.7,1-.1*e):1.25;return 1}
 function utilities(){
- const sup={pw:0,wa:0,sw:0,gb:0},use={pw:0,wa:0,sw:0,gb:0};
+ const sup={pw:0,wa:0,waste:0},use={pw:0,wa:0,waste:0};
  for(const b of blds){if(!b)continue;const d=B[b.t];const szm=b.s&&b.s<d.s?(b.t==='sewage'?(b.s/d.s)**2:b.t==='solar'||b.t==='pump'?.1:1):1; /* older saves keep their smaller sewage plants and solar farms at their old strength */for(const k in sup)sup[k]+=(d[k]||0)*hillMul(b,k)*szm;
   if(!UTIL.includes(b.t)){use.pw+=d.use??5;use.wa+=d.wuse??3}}
  for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]){const l=Math.max(lv[i],.5),z=zt[i];
-  const dn=den[i]?2.5:1;const ux=ULT(i)?2.5:1;use.pw+=l*(z===1?2:z===2?3:4)*dn*ux;use.wa+=l*(z===2?2:3)*dn*ux;use.gb+=lv[i]*(z===3?3:2)}
+  const dn=den[i]?2.5:1;const ux=ULT(i)?2.5:1;use.pw+=l*(z===1?2:z===2?3:4)*dn*ux;use.wa+=l*(z===2?2:3)*dn*ux;use.waste+=lv[i]*(z===3?3:2)}
  for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]<8){use.pw+=Math.max(lv[i],.3)*5;use.wa+=lv[i]*2}
  utilZones(sup);
- use.sw=st.peak>=300?Math.round(use.wa*.8):0;if(st.peak<150)use.gb=0;
+ // Keep both demand thresholds, with one shared pool of treatment capacity.
+ if(st.peak<150)use.waste=0;
+ if(st.peak>=300)use.waste+=Math.round(use.wa*.8);
  const ratio=k=>use[k]?sup[k]/use[k]:sup[k]?9:0;
- U={sup,use,rp:ratio('pw'),rw:ratio('wa'),swShort:use.sw>sup.sw,gbShort:use.gb>sup.gb};
+ U={sup,use,rp:ratio('pw'),rw:ratio('wa'),wasteShort:use.waste>sup.waste};
  // power travels through connected zones, buildings, roads, railways and power lines; each network shares only its own plants
  const net=new Int32Array(N).fill(-1),nS=[],nU=[];let nn=0;
  const cond=i=>kind[i]===1||kind[i]===2||kind[i]===3||kind[i]===4||kind[i]===5||kind[i]===6||pline[i];
@@ -112,7 +114,7 @@ function maps(){
   if(tree[i]&&!kind[i]){M.pol[i]-=6;stamp(M.nat,x+.5,y+.5,2.5,4)}}
  for(let i=0;i<N;i++)if(kind[i]===3&&anc[i]===i&&lv[i]&&!aban[i]&&zt[i]!==1){const x=i%COLS+lw[i]/2,y=((i/COLS)|0)+lh[i]/2,ar=Math.sqrt(lw[i]*lh[i]);
   stamp(M.work,x,y,9,lv[i]*ar*(den[i]?6:3.5));if(zt[i]===2)stamp(M.shop,x,y,6,lv[i]*ar*(den[i]?5:8))}
- const gp=U.gbShort?15:0;
+ const gp=U.wasteShort?15:0;
  const CL6=[M.police,M.fire,M.edu,M.health,M.fun,M.ugly];
  for(let i=0;i<N;i++){
   for(const m of CL6)m[i]=clamp(m[i],0,100);
@@ -127,7 +129,11 @@ function maps(){
 let NUKE=false;
 function tick(){INTICK=1;try{tick0()}finally{INTICK=0;if(DIRTYQ){DIRTYQ=0;dirty();UV--}}}
 function tick0(){INDC.clear();countFP();
- for(let i=0;i<N;i++)if(cons[i])cons[i]--;
+ for(let i=0;i<N;i++)if(cons[i]){
+  cons[i]--;if(cons[i])continue;
+  if(kind[i]===3)for(const j of lotT(i))bt[j]=st.month;
+  else if(kind[i]===5)bt[i]=st.month;
+ }
  fixLots();utilities();const act=railNet();maps();portsScan();
  if(NUKE)for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===3&&lv[i]&&!tech[i]&&!aban[i]&&anc[i]===i&&M.edu[i]>25&&Math.random()<.04){for(const j of lotT(i))tech[j]=1;dirty()}
  let retP=0,hInc=0,cS=0,cO=0,cPv=0,pop=0,jc=0,ji=0,nR=0,famN=0,eduW=0,lvW=0,hap=0,crimeS=0,crimeN=0,polS=0,fires=0;
@@ -141,7 +147,7 @@ function tick0(){INDC.clear();countFP();
  {let sw=0,ss=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]){const w=popOf(i);sw+=w;ss+=w*(Math.min(100,M.police[i])+Math.min(100,M.edu[i])+Math.min(100,M.health[i])+Math.min(100,M.fire[i]))/400}
   SVC=sw?ss/sw:.33;TOK=Math.round(6+9*SVC)} /* no homes yet: the usual 9% */
  // happiness
- let hw=0;M.hap.fill(0);const broke=st.money<0,TF=st.taxF??st.tax,g=(TF<=TOK?(TOK-TF)*2:-(TF-TOK)*4)-(broke?10:0)-unemp*40-(U.gbShort?8:0)-(U.swShort?8:0);
+ let hw=0;M.hap.fill(0);const broke=st.money<0,TF=st.taxF??st.tax,g=(TF<=TOK?(TOK-TF)*2:-(TF-TOK)*4)-(broke?10:0)-unemp*40-(U.wasteShort?8:0);
  for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]){const w=popOf(i),
   h=62+M.fun[i]*.22+M.police[i]*.08+M.health[i]*.12+M.edu[i]*.1-M.pol[i]*.35-M.crime[i]*.25-(pow[i]?0:25)-(wat[i]?0:25)-M.lit[i]*.15-M.traf[i]*.25-(graf[i]?4:0)+(isRet(i)?8:0);
   M.hap[i]=clamp(h+g,0,100);hap+=w*h;hw+=w}
@@ -157,15 +163,15 @@ function tick0(){INDC.clear();countFP();
   const top=Object.entries(why).sort((a,b)=>b[1]-a[1])[0];if(top)st.why=top[0];
   if(started&&st.month-(st.lastProt??-99)>8){st.lastProt=st.month;news(`Protestors march down the street: "We want ${st.why}!"`)}}
  // unhappy people drop trash, and rough blocks get tagged with graffiti
- const hasBins=U.sup.gb>0,clean=!hasBins?.03:U.gbShort?.05:.18;let litN=0,grafN=0;
+ const hasBins=U.sup.waste>0,clean=!hasBins?.03:U.wasteShort?.05:.18;let litN=0,grafN=0;
  for(let i=0;i<N;i++){if(litter[i]&&Math.random()<clean)litter[i]--;
   if(graf[i]&&(kind[i]!==3||!lv[i]||(Math.random()<M.police[i]/400+(M.hap[i]>60?.05:0))))graf[i]=0;
   if(kind[i]===3&&lv[i]&&!graf[i]&&(M.crime[i]>35||(M.hap[i]&&M.hap[i]<30)||aban[i])&&Math.random()<(aban[i]?.12:.03))graf[i]=1}
  const drop=i=>{const x=i%COLS,y=(i/COLS)|0,j=T(x+((Math.random()*5)|0)-2,y+((Math.random()*5)|0)-2);if(j>=0&&!ter[j]&&kind[j]!==4&&litter[j]<10)litter[j]++};
  for(const i of sad)if(Math.random()<(40-M.hap[i])/60)drop(i);
- if(U.gbShort)for(let i=0;i<N;i++)if(kind[i]===3&&lv[i]&&Math.random()<.04)drop(i);
+ if(U.wasteShort)for(let i=0;i<N;i++)if(kind[i]===3&&lv[i]&&Math.random()<.04)drop(i);
  for(let i=0;i<N;i++){if(litter[i]>2)litN++;if(graf[i])grafN++}
- if(litN>12&&st.month-(st.lastLit??-99)>18){st.lastLit=st.month;news(U.gbShort?'Garbage is overflowing onto the sidewalks!':'Grumpy residents are dropping litter in the streets.')}
+ if(litN>12&&st.month-(st.lastLit??-99)>18){st.lastLit=st.month;news(U.wasteShort?'Waste is overflowing onto the sidewalks!':'Grumpy residents are dropping litter in the streets.')}
  if(grafN>8&&st.month-(st.lastGraf??-99)>18){st.lastGraf=st.month;news('Graffiti is spreading across rough neighbourhoods.')}
  const pc=new Float32Array(N);for(let i=0;i<N;i++)if(prot[i])stamp(pc,i%COLS+.5,((i/COLS)|0)+.5,3,14);
  const TF2=st.taxF??st.tax,tx=(TF2<=TOK?(TOK-TF2)*.05:-Math.pow(TF2-TOK,1.4)*.07)-(broke?.3:0),trains=Math.min(.3,act*.08),airB=blds.some(b=>b&&b.t==='airport'),seaB=blds.some(b=>b&&b.t==='seaport'),airS=PCOMP.reduce((a,C)=>a+(C.type===1?C.stage:0),0),seaS=PCOMP.reduce((a,C)=>a+(C.type===2?C.stage:0),0),
@@ -208,6 +214,8 @@ function tick0(){INDC.clear();countFP();
    if(aban[i]>=48){for(const j of L){aban[j]=0;lv[j]=0;fam[j]=0;graf[j]=0;age[j]=0;litter[j]=Math.min(10,litter[j]+4)}breakLot(i);collapsed++;return}
    if(aban[i]){abN+=L.length;if(aban[i]>=24)crumN+=L.length;return}}
   const eNeed=den[i]?35:15;if(z===2&&lv[i]&&M.edu[i]<eNeed)eduCap+=L.length;
+  if(z===1)fam[i]=lv[i]&&!den[i]&&M.fun[i]>35&&M.crime[i]<40?1:0;
+  if(!canDensify(i,d))return;
   const rich=z===1&&!den[i]&&age[i]>=36;if(ok&&!cons[i]&&(d>-.2||rich)&&lv[i]>=1&&Math.random()<.3+Math.max(0,d)*.7+(rich?.4:0)){if(tryMerge(i,Math.max(0,d)))return;
    /* a single house boxed in by bigger lots is bought up by a neighbour instead */
    if(rich&&lw[i]*lh[i]===1){const x=i%COLS,y=(i/COLS)|0;for(const [a2,b2] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=T(x+a2,y+b2);if(j<0||kind[j]!==3||zt[j]!==1||den[j])continue;const n2=anc[j];if(n2!==i&&lv[n2]&&!cons[n2]&&!aban[n2]&&!her[n2]&&tryMerge(n2,Math.max(0,d)))return}}} // settled neighbours combine lots into bigger buildings
@@ -216,16 +224,16 @@ function tick0(){INDC.clear();countFP();
   let cap=z===3?3:M.lval[i]<30?1:M.lval[i]<55?2:3;if(z===1&&M.crime[i]>65)cap=1;
   if(z===2){if(M.edu[i]<eNeed)cap=1;else if(den[i]&&M.edu[i]<55)cap=Math.min(cap,2)} // commerce needs schooling
   if(z!==3&&cap===3&&age[i]>=(d>.5?30:96)&&M.lval[i]>(d>.5?50:58))cap=4; // strong demand pushes buildings taller sooner
-  if(lv[i]>cap&&Math.random()<.08||(d<-.3&&Math.random()<-d*.15)){if(lv[i])lv[i]--}
-  else if(d>0&&lv[i]<cap&&(!lv[i]||st.month-bt[i]>=36)&&Math.random()<d*.6*(den[i]?.45:1)){let g=i;if(!lv[i]&&(den[i]||z===3)&&lw[i]*lh[i]===1){const A=bigStart(i,d);if(A>=0)g=A}
+  if(lv[i]>cap&&Math.random()<.08||(d<-.3&&Math.random()<-d*.15)){if(lv[i]&&buildingOld(i))lv[i]--}
+  else if(d>0&&lv[i]<cap&&Math.random()<d*.6*(den[i]?.45:1)){let g=i;if(!lv[i]&&(den[i]||z===3)&&lw[i]*lh[i]===1){const A=bigStart(i,d);if(A>=0)g=A}
    lv[g]++;startCons(g);if(z===3)tech[g]=M.edu[i]>(NUKE?25:45)?1:0;else if(den[i]){const tb=d>.6?3:d>.35?2:d>.15?1:0;for(const j of lotT(g))tech[j]=tech[j]>=4?tech[j]:tb}
    if(lv[i]===4&&!st.seen.lv4){st.seen.lv4=1;news('A grand new building rises in an established neighbourhood!')}}
   if(den[i]&&z!==3&&lv[i]>=3&&!cons[i]&&!ULT(i)&&(st.hiD?.[z]||0)>=120&&st.pop>=2000&&d>.2&&M.lval[i]>55&&Math.random()<.12){for(const j of lotT(i))tech[j]=4;startCons(i);
    if(!st.seen.ultra){st.seen.ultra=1;news('Our first ultra-dense supertall tower is going up!')}}
-  if(z===1)fam[i]=lv[i]&&!den[i]&&M.fun[i]>35&&M.crime[i]<40?1:0;}; 
+ };
  for(let i=0;i<N;i++){if(kind[i]!==3||fire[i]||anc[i]!==i)continue;grow(i);syncLot(anc[i])}
  for(let i=0;i<N;i++)if(age[i]<60000)age[i]++;
- /* buildings wear out after 10 to 20 years (luxury ones 30 to 100, sooner when demand is high); they are rebuilt a few at a time, and a few old ones become heritage landmarks */
+ /* buildings wear out after 10 to 20 years (luxury ones 30 to 100); they are rebuilt a few at a time, and a few old ones become heritage landmarks */
  /* older saves made many small houses heritage, which froze whole suburbs; they lose the status so they can merge and rebuild */
  let HERN=0,LOTN=0;for(let i=0;i<N;i++){if(kind[i]!==3||anc[i]!==i)continue;LOTN++;if(her[i]&&zt[i]===1&&!den[i]&&lw[i]*lh[i]<4){for(const j of lotT(i))her[j]=0}else if(her[i])HERN++}const HERMAX=Math.max(3,LOTN*.1);
  if(HERN>HERMAX*1.5){const keep=HERMAX/HERN;HERN=0;for(let i=0;i<N;i++){if(kind[i]!==3||anc[i]!==i||!her[i])continue;if(hh(i,656)>keep){for(const j of lotT(i))her[j]=0}else HERN++}} /* too many landmarks: keep a fair sample, the rest can renew again */
@@ -233,7 +241,7 @@ function tick0(){INDC.clear();countFP();
  const HKEY=i=>zt[i]+'-'+den[i]+'-'+Math.min(4,lv[i])+'-'+(lw[i]*lh[i]<4?0:lw[i]*lh[i]<9?1:lw[i]*lh[i]<20?2:3)+'-'+(zt[i]===3&&tech[i]?1:0)+(ULT(i)?'u':''),HKC=new Map(),HKMAX=Math.max(1,Math.ceil(HERMAX*.15));
  for(let i=0;i<N;i++){if(kind[i]!==3||anc[i]!==i||!her[i])continue;const k=HKEY(i),n=HKC.get(k)||0;if(n>=HKMAX){for(const j of lotT(i))her[j]=0;HERN--}else HKC.set(k,n+1)}
  for(let i=0;i<N;i++){if(kind[i]!==3||anc[i]!==i||!lv[i]||cons[i]||aban[i]||her[i]||fire[i])continue;const z=zt[i],yrs=(st.month-bt[i])/12;
-  if(yrs<lifeY(i)*(1-clamp(dz[z],0,1)*.3)||Math.random()>.04)continue;
+  if(!buildingOld(i)||Math.random()>.04)continue;
   if(yrs>=30&&!(z===1&&!den[i]&&lw[i]*lh[i]<4)&&HERN<HERMAX&&(HKC.get(HKEY(i))||0)<HKMAX&&Math.random()<(.03+(M.lval[i]>70?.06:0)+(lv[i]>=3?.04:0))*(HKC.get(HKEY(i))?1:3)){HERN++;HKC.set(HKEY(i),(HKC.get(HKEY(i))||0)+1);for(const j of lotT(i))her[j]=1;if(st.month-(st.lastHer??-99)>24){st.lastHer=st.month;news(`A ${Math.round(yrs)}-year-old building is now a heritage landmark. The city will look after it for good.`)}}
   else{const L=lotT(i);for(const j of L)rbn[j]=(rbn[j]%250)+1+((Math.random()*3)|0);if(lw[i]*lh[i]>1&&(den[i]||z===3||M.lval[i]>40)){if(dz[z]>.3&&lv[i]<4)lv[i]++;startCons(i);syncLot(i)}else{breakLot(i);for(const j of L)if(lv[j])startCons(j)}
    if(st.month-(st.lastRe??-99)>36){st.lastRe=st.month;news('An old building is being torn down and rebuilt.')}}}
@@ -263,7 +271,7 @@ function tick0(){INDC.clear();countFP();
   exports:ji*.35*Math.min(1.6,(blds.some(b=>b&&b.t==='seaport')?1:0)+PCOMP.reduce((a,C)=>a+(C.type===2?C.stage*.3:0),0)),power:Math.min(250,Math.max(0,U.sup.pw-U.use.pw)*.06),business:biz},inc={...inc0,tourism:inc0.tourism*tf,exports:inc0.exports*tf,business:inc0.business*tf};
  let loanPay=0;st.loans=(st.loans||[]).filter(l=>{loanPay+=l.pay;return --l.left>0});
  const ramp=.15+.85*Math.min(1,pop/20000),Uu=U.use||{}; // running a big city costs more per person than a village
- const cost={services:svcUp*(1+ramp),staff:pop*.6*ramp,utilRun:((Uu.pw||0)*.45+(Uu.wa||0)*.33+(Uu.sw||0)*.26+(Uu.gb||0)*.26)*ramp,roads:roads*(1+2*ramp),heritage:hN*30*(1+ramp),loans:loanPay};
+ const cost={services:svcUp*(1+ramp),staff:pop*.6*ramp,utilRun:((Uu.pw||0)*.45+(Uu.wa||0)*.33+(Uu.waste||0)*.26)*ramp,roads:roads*(1+2*ramp),heritage:hN*30*(1+ramp),loans:loanPay};
  const tin=Object.values(inc).reduce((a,b)=>a+b,0),tout=Object.values(cost).reduce((a,b)=>a+b,0);
  st.money+=tin-tout;st.lastIn=tin;st.lastOut=tout;st.budget={inc,cost};
  if(st.money<0){st.debtM=(st.debtM||0)+1;if(st.debtM===1)news('We are in the red! Workers go unpaid, people are unhappy and fewer want to move here.');
@@ -289,6 +297,6 @@ const WHY={road:'Not growing: too far from a road. Zones need a road within 5 ti
  crime:'Not growing: too much crime here. Build a police station nearby.',smog:'Not growing: the air is too dirty for homes. Move industry away or plant parks.',
  demand:'Not growing: nobody wants this kind of zone right now (see "What people want"). It will fill in as the town grows.'};
 function complaint(i,unemp){return !pow[i]?'power':!wat[i]?'water':M.crime[i]>35?'safe streets':M.pol[i]>35?'clean air':
- M.traf[i]>25?'less traffic':M.edu[i]<25?'schools':st.tax>TOK+2?'lower taxes':unemp>.12?'jobs':M.fun[i]<20?'parks':U.swShort?'working sewers':U.gbShort?'garbage pickup':'a better town'}
+ M.traf[i]>25?'less traffic':M.edu[i]<25?'schools':st.tax>TOK+2?'lower taxes':unemp>.12?'jobs':M.fun[i]<20?'parks':U.wasteShort?'waste collection':'a better town'}
 let FW=[],FWEND=0;
 function celebrate(name,cash,un){FWEND=performance.now()+7000;const el=$('#cele');el.innerHTML=`<b>${name}!</b><span>+${fmt(cash)} grant</span>${un.length?`<small>Unlocked: ${un.join(', ')}</small>`:''}`;el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>el.hidden=true,6000)}
