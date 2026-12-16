@@ -7,8 +7,27 @@ const dir = path.join(__dirname, 'src');
 const read = f => fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n');
 
 // the game's code, in load order: the files share one scope, so order matters
-const js = fs.readdirSync(path.join(dir, 'js')).filter(f => f.endsWith('.js')).sort();
+const scripts = path.join(dir, 'js');
+function inventory(folder) {
+  return fs.readdirSync(folder, {withFileTypes: true}).flatMap(entry => {
+    const file = path.join(folder, entry.name);
+    if (entry.isDirectory()) return inventory(file);
+    return entry.name.endsWith('.js') ? [path.relative(scripts, file).split(path.sep).join('/')] : [];
+  });
+}
+const js = read('scripts.txt').split('\n').map(line => line.trim()).filter(Boolean);
+const remaining = new Set(inventory(scripts));
+const seen = new Set();
+for (const file of js) {
+  if (seen.has(file)) throw new Error('Duplicate script in manifest: ' + file);
+  if (!remaining.delete(file)) throw new Error('Missing script: ' + file);
+  seen.add(file);
+}
+if (remaining.size) throw new Error('Unlisted scripts: ' + [...remaining].join(', '));
 const script = js.map(f => read('js/' + f)).join('\n');
+
+// Check the combined scope before overwriting a playable build.
+new (require('node:vm').Script)(script, {filename: 'Tinytown.js'});
 
 const page = read('page.html');
 if (!page.includes('/*@STYLE@*/') || !page.includes('/*@SCRIPT@*/')) throw new Error('src/page.html is missing a /*@STYLE@*/ or /*@SCRIPT@*/ marker');

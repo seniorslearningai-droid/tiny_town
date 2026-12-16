@@ -33,7 +33,7 @@ The game you play is `index.html`, one file with everything in it. It is built f
 | `src/js/11-world-drawing.js` | drawing the whole city each frame, the Look panel |
 | `src/js/12-save-and-start.js` | game speed, saving, loading, new city |
 
-The script files share one scope and load in name order, so keep the number prefixes.
+The scripts share one scope. Add each JavaScript file under `src/js/` to `src/scripts.txt` in execution order. The build checks nested directories and parses the combined script before writing the page.
 
 After editing, rebuild with [Node.js](https://nodejs.org):
 
