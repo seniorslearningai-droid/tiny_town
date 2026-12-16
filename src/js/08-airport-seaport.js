@@ -559,18 +559,43 @@ function stsCrane(c,px,py,dx,dy,S,t,qi,s){const col=s===4?'#e5484d':'#3d8bfd',sd
  const hz=lh*(.45+.35*Math.abs(Math.sin(t*.9+qi)));seg(c,P(tx,ty,lh-S*.1),P(tx,ty,hz),'#333',Math.max(.6,S*.012));box3(c,tx-S*.1,ty-S*.05,S*.2,S*.1,hz-S*.08,S*.08,CONT[qi%CONT.length],shade(CONT[qi%CONT.length],.15),0)}
 /* a water treatment plant: intake tower, settling tanks with turning arms, filter beds, a pump hall and a water tower */
 function waterPlant(c,x,y,W,S,t){lot(c,x,y,W,'#cdd5c0');Rc(c,x+W*.03,y+W*.03,W*.94,W*.94,'#bfc6b6');Rc(c,x,y+W*.48,W,W*.05,'#a8ae9f');Rc(c,x+W*.48,y,W*.05,W*.48,'#a8ae9f');
+ if(utilityDetail())waterWorksYard(c,x,y,W);
  /* filter beds */
- for(let r=0;r<2;r++)for(let q=0;q<3;q++){const bx=x+W*(.56+q*.135),by=y+W*(.06+r*.2),bw=W*.12,bd=W*.17;box3(c,bx,by,bw,bd,0,S*.08,'#9aa3ab','#8a939c',0);setM(c,roofM(S*.08));Rc(c,bx+bw*.08,by+bd*.08,bw*.84,bd*.84,(t*.5+q+r*2)%6<1?'#7cc4f0':'#3a9ad9');CURM=null}
+ for(let r=0;r<2;r++)for(let q=0;q<3;q++){const bx=x+W*(.56+q*.135),by=y+W*(.06+r*.2),bw=W*.12,bd=W*.17;box3(c,bx,by,bw,bd,0,S*.08,'#9aa3ab','#8a939c',0);setM(c,roofM(S*.08));c.fillStyle=(t*.5+q+r*2)%6<1?'#7cc4f0':'#3a9ad9';c.fillRect(bx+bw*.08,by+bd*.08,bw*.84,bd*.84);
+  if(utilityDetail()){
+   c.fillStyle='rgba(218,249,255,.66)';
+   for(let k=1;k<=5;k++)c.fillRect(bx+bw*(.18+.1*Math.sin(k+t+r)),by+bd*k/6,bw*(.34+.14*(k%2)),S*.017);
+   utilityRail(c,bx,by,bw,bd,S*.08)
+  }CURM=null}
  /* round settling tanks with turning arms */
  for(const [fx,fy] of [[.2,.7],[.44,.8],[.2,.92]].slice(0,2)){const px=x+W*fx,py=y+W*fy,r=W*.13;cyl(c,px,py,r,S*.12,'#9aa3ab');setM(c,roofM(S*.12));c.fillStyle='#4aa8e8';c.beginPath();c.arc(px,py,r*.9,0,7);c.fill();
-  c.strokeStyle='#e6e8ea';c.lineWidth=Math.max(1,S*.03);c.beginPath();const a=t*.4+fx*9;c.moveTo(px-Math.cos(a)*r*.9,py-Math.sin(a)*r*.9);c.lineTo(px+Math.cos(a)*r*.9,py+Math.sin(a)*r*.9);c.stroke();Ci(c,px,py,r*.12,'#d9dde1');CURM=null}
+  c.strokeStyle='#e6e8ea';c.lineWidth=Math.max(1,S*.03);c.beginPath();const a=t*.4+fx*9;c.moveTo(px-Math.cos(a)*r*.9,py-Math.sin(a)*r*.9);c.lineTo(px+Math.cos(a)*r*.9,py+Math.sin(a)*r*.9);c.stroke();c.fillStyle='#d9dde1';c.beginPath();c.arc(px,py,r*.12,0,7);c.fill();
+  if(utilityDetail()){
+   c.lineWidth=1;c.strokeStyle='rgba(186,240,255,.68)';
+   for(const f of [.42,.71]){c.beginPath();c.arc(px,py,r*f,a+.2,a+4.9);c.stroke()}
+   tankWalk(c,px,py,r*.96,S*.12)
+  }CURM=null}
  /* pump hall and offices */
  const hx=x+W*.6,hy=y+W*.58,hw=W*.34,hd=W*.3,h=S*.45;box3(c,hx,hy,hw,hd,0,h,'#c9785a','#b5654a',1);gable(c,hx,hy,hw,hd,h,S*.18,'#6b7580','#59626b','#c9785a');doors(c,hx,hy,hw,hd,h,3,'#5b4636');
  box3(c,x+W*.62,y+W*.9,W*.18,W*.06,0,S*.25,'#e6e2d8','#cfc9bb',1);
  /* water tower */
  const cx=x+W*.22,cy=y+W*.22,lz=S*1.1,tr=S*.32,th=S*.4,lw=Math.max(1,S*.05);for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]])seg(c,P(cx+dx*S*.3,cy+dy*S*.3,0),P(cx+dx*S*.2,cy+dy*S*.2,lz),'#7d868f',lw);
  for(const z of [lz*.35,lz*.7])for(const [p,q] of [[[-1,-1],[1,-1]],[[1,-1],[1,1]],[[1,1],[-1,1]],[[-1,1],[-1,-1]]]){const f=.3-(z/lz)*.09;seg(c,P(cx+p[0]*S*f,cy+p[1]*S*f,z),P(cx+q[0]*S*f,cy+q[1]*S*f,z),'#9aa3ab',Math.max(.6,S*.02))}
+ if(utilityDetail()){
+  seg(c,P(cx,cy,0),P(cx,cy,lz),'#3478ae',S*.085);
+  for(const sign of [-1,1])for(const j of [-1,1]){
+   seg(c,P(cx+sign*.3*S,cy+j*.3*S,0),P(cx-sign*.2*S,cy+j*.2*S,lz),'#637786',S*.025);
+   seg(c,P(cx+j*.3*S,cy+sign*.3*S,0),P(cx+j*.2*S,cy-sign*.2*S,lz),'#637786',S*.025)
+  }
+ }
  cyl(c,cx,cy,tr,th,'#4aa8e8',0,lz);cyl(c,cx,cy,tr*1.01,S*.06,'#f2f4f6',0,lz+th*.45);cyl(c,cx,cy,tr*1.04,S*.12,'#3a7fc0',1,lz+th);
+ if(utilityDetail()){
+  tankWalk(c,cx,cy,tr*1.02,lz+th);
+  servicePipe(c,x,y,W,[[.22,.48],[.2,.57]],'#267bb3');
+  servicePipe(c,x,y,W,[[.3,.78],[.33,.78]],'#267bb3');
+  servicePipe(c,x,y,W,[[.55,.8],[.6,.8]],'#267bb3');
+  return
+ }
  /* pipes joining it all */
  for(const [a,b,c2,d] of [[.22,.22,.22,.7],[.22,.7,.44,.8],[.44,.8,.6,.72],[.6,.2,.6,.6]])seg(c,P(x+W*a,y+W*b,S*.05),P(x+W*c2,y+W*d,S*.05),'#3a7fc0',Math.max(1.2,S*.06))}
 function shipAt(c,wi,px,py,S,t){const e=SHIPAT.get(wi);if(!e||shipPos(e,t))return;const {C,dx,dy}=e,s=C.stage,bob=Math.sin(t*1.2+wi)*S*.01;

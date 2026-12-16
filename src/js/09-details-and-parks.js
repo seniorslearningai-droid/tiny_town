@@ -149,6 +149,11 @@ const CROWD=['#e5484d','#f5c518','#ffffff','#3d8bfd','#f0c8a0','#3fb85c','#7a5cd
 /* nuclear plant: two curved cooling towers with steam, a domed reactor, turbine hall, switchyard, offices and car park, all inside a fence */
 function nuke3d(c,x,y,W,S,t){lot(c,x,y,W,'#c9c6bc');const lw=Math.max(.8,S*.015),D=DS(),X=f=>x+W*f,Y=f=>y+W*f;
  Rc(c,X(.02),Y(.02),W*.96,W*.96,'#bdb9ae');Rc(c,X(.02),Y(.5),W*.96,W*.04,'#9c978b');Rc(c,X(.5),Y(.54),W*.04,W*.44,'#9c978b');
+ if(utilityDetail()){
+  servicePad(c,x,y,W,8);
+  servicePipe(c,x,y,W,[[.2,.26],[.2,.44],[.78,.44],[.78,.28]],'#798997');
+  servicePipe(c,x,y,W,[[.48,.22],[.48,.44],[.35,.44],[.35,.61]],'#5684a1')
+ }
  Rc(c,X(.62),Y(.78),W*.34,W*.18,'#8a8f96');for(let k=0;k<7;k++)Rc(c,X(.63+k*.047),Y(.79),W*.003,W*.16,'#e6e6e6');
  const tower=(fx,fy,r,h,ph)=>{const cx=X(fx),cy=Y(fy),n=10;D.add(cx,cy,()=>{for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n,f=u=>1-.38*Math.sin(Math.PI*Math.pow(u,.8));const rr=r*(f(a)+f(b))/2;
     cyl(c,cx,cy,rr,h/n+.5,k%5===4?'#d3d0c8':'#e4e1d9',0,h*a)}
