@@ -163,11 +163,67 @@ function techYard(c,a,x,y,W,H,S,t){const fy=y+H-S*.11,fx=x+W-S*.11,lw2=Math.max(
  const np=Math.max(3,Math.round((W+H)/S));for(let k=0;k<np;k++){const sp=.03+hh(a+k,731)*.03,u=(t*sp+hh(a+k,732))%1,L=W+H-S*.4,dd=u*L*(k%2?1:-1),d2=((dd%L)+L)%L;let px,py;if(d2<W-S*.2){px=x+S*.1+d2;py=fy}else{px=fx;py=y+H-S*.1-(d2-(W-S*.2))}
   const b=P(px,py,0),col=['#2b2f36','#3d8bfd','#ffffff','#7a5cd6','#e5484d','#8a939c'][(a+k)%6];scr(c,()=>{c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(b[0],b[1],S*.03,S*.015,0,0,7);c.fill();c.fillStyle=col;c.fillRect(b[0]-S*.02,b[1]-S*.1,S*.04,S*.08);c.fillStyle='#e8b88a';c.beginPath();c.arc(b[0],b[1]-S*.12,S*.022,0,7);c.fill()})}}
 
+// Pixels per tile. Skip decorative paths entirely in the overview and flat map.
+const DETAIL_ZOOM=48,FINE_ZOOM=66;
+function closeFacade(c,x,y,w,d,z,h){
+ const base=y+d-z,top=base-h,trim=Math.min(S*.023,h*.075);
+ c.save();
+ for(const m of faceMs({x,y,w,d})){
+  if(Math.abs(m[0])*w<9)continue;
+  setM(c,m);
+  // Recessed foundation, fascia and the shadow immediately below the eaves.
+  c.fillStyle='rgba(21,29,42,.21)';
+  c.fillRect(x,base-2*trim,w,2*trim);
+  c.fillRect(x,top+trim,w,trim*1.35);
+  c.fillStyle='rgba(255,250,232,.48)';
+  c.fillRect(x,top,w,trim);
+  c.fillRect(x+trim,top,trim*.65,h);
+  if(S<FINE_ZOOM)continue;
+  if(h>S*.48&&w>S*.35){
+   // Short rainwater outlet and fasteners at the foot of the downpipe.
+   c.fillStyle='rgba(41,51,60,.52)';
+   c.fillRect(x+w-4*trim,base-2.2*trim,2.5*trim,trim);
+   c.fillStyle='rgba(255,255,250,.66)';
+   c.fillRect(x+w-4*trim,base-2.2*trim,trim*.4,trim)
+  }
+  const pipe=x+w-trim*2.6;
+  c.fillStyle='rgba(30,44,60,.42)';c.fillRect(pipe,top,trim,h);
+  c.fillStyle='rgba(239,245,250,.66)';c.fillRect(pipe,top,trim*.42,h);
+  c.fillStyle='rgba(33,41,50,.55)';
+  for(let j=top+trim*4;j<base-trim;j+=S*.28)c.fillRect(pipe-trim*.35,j,trim*1.7,trim*.42);
+  // Panel joints on taller buildings, behind the glass.
+  if(h>S*.6){
+   c.fillStyle='rgba(12,34,54,.12)';
+   const bays=Math.min(14,Math.ceil(w/(S*.27)));
+   for(let k=1;k<bays;k++)c.fillRect(x+w*k/bays,top+2*trim,.8,h-3*trim)
+  }
+ }
+ c.restore();CURM=SCR
+}
+function roofTrim(c,x,y,w,d,z){
+ const edge=Math.min(w,d)*.065;
+ c.save();setM(c,roofM(z));
+ c.lineWidth=Math.max(.7,S*.012);c.strokeStyle='rgba(23,39,52,.25)';
+ c.strokeRect(x+edge,y+edge,w-edge*2,d-edge*2);
+ c.fillStyle='rgba(255,255,255,.44)';
+ c.fillRect(x,y,w,S*.015);c.fillRect(x,y,S*.015,d);
+ if(S>=FINE_ZOOM&&Math.min(w,d)>S*.42){
+  // Flush ventilation grille with louvres and a sunlit rim.
+  const a=x+w*.14,b=y+d*.16,size=Math.min(S*.14,w*.25,d*.25);
+  c.fillStyle='rgba(18,31,43,.52)';c.fillRect(a,b,size,size);
+  c.fillStyle='rgba(241,247,249,.66)';
+  for(let j=0;j<4;j++)c.fillRect(a,b+j*size*.24,size,size*.09)
+ }
+ c.restore();CURM=SCR
+}
 function box3o(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(TINT){const ta=TINT===ZTN[2]?.36:TINT===ZTN[1]?.36:.27;top=mix(top,TINT,ta);side=mix(side,TINT,ta)}const z1=z0+h;
  if(sh&&!z0&&h>0){const o=h*.45;poly(c,[P(x,y),P(x+w,y),P(x+w+o,y+o*.6),P(x+w+o,y+d+o*.6),P(x+o,y+d+o*.6),P(x,y+d)],'rgba(20,40,20,.2)')}
  for(const [x1,y1,x2,y2,nx,ny] of SIDES(x,y,w,d)){if(GM[1]*nx+GM[3]*ny<=.001)continue;const sx=GM[0]*nx+GM[2]*ny;
   poly(c,[P(x1,y1,z0),P(x2,y2,z0),P(x2,y2,z1),P(x1,y1,z1)],shade(side,-.08-.2*sx))}
- poly(c,[P(x,y,z1),P(x+w,y,z1),P(x+w,y+d,z1),P(x,y+d,z1)],top)}
+ const detail=S>=DETAIL_ZOOM&&!FLATV&&z0>=0&&h>=S*.14&&w>=S*.22&&d>=S*.18;
+ if(detail)closeFacade(c,x,y,w,d,z0,h);
+ poly(c,[P(x,y,z1),P(x+w,y,z1),P(x+w,y+d,z1),P(x,y+d,z1)],top);
+ if(detail)roofTrim(c,x,y,w,d,z1)}
 function block(c,x,y,w,d,h,top,side){BOXES.push({x,y,w,d,h});box3(c,x,y,w,d,0,h,top,side);if(S>9&&h>S*.15)bDetail(c,x,y,w,d,h,top)}
 const LAWNC=['#6fcf55','#7ad35a','#83d867','#8bd46a','#74c95a','#7fce63','#90d870','#78cc4e','#86d25c','#9ad874','#6dd062','#80c95c','#a2d77a','#72c065'];
 /* fence round a yard: 0 none, 1 white picket, 2 hedge, 3 black iron, 4 low stone wall, 5 ranch rails, 6 wooden boards; gap is the drive or gate on the front edge */
@@ -194,6 +250,14 @@ function yardFence(c,x,y,W,H,S,type,g0,g1){if(!type||S<7)return;const e=S*.04,x0
   for(const hz of type===5?[fh*.45,fh*.9]:type===3?[fh*.3,fh*.8]:[fh*.35,fh*.7]){const p0=P(ax,ay,hz),p1=P(bx,by,hz);c.lineWidth=lw*(type===5?1.3:.9);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke()}}})}
 const fenceType=(i,rich)=>{const v=hh(i,601);if(v<.18)return rich?7:8; /* every house has a boundary: low stone or brick walls replace the old open yards */return rich?[1,4,2,1,2,1][(hh(i,602)*6)|0]:[1,1,2,5,6,1,4][(hh(i,602)*7)|0]};
 function hDetail(c,x,y,w,d,h,wall){setM(c,SCR);for(const [x1,y1,x2,y2,nx,ny] of SIDES(x,y,w,d)){if(GM[1]*nx+GM[3]*ny<=.001)continue;const q=u=>[x1+(x2-x1)*u,y1+(y2-y1)*u],L=Math.hypot(x2-x1,y2-y1);
+  if(S>=DETAIL_ZOOM&&!FLATV&&L>=9){
+   const left=q(.36),right=q(.64);
+   seg(c,P(...left,h*.7),P(...right,h*.7),'rgba(32,34,40,.48)',1.8);
+   seg(c,P(...left,h*.76),P(...right,h*.76),'#f2e5cd',1);
+   for(const u of [.23,.77]){
+    seg(c,P(...q(u),h*.4),P(...q(u),h*.78),'rgba(32,51,74,.32)',1)
+   }
+  }
   if(L<S*.15)continue;poly(c,[P(...q(.42),0),P(...q(.58),0),P(...q(.58),h*.62),P(...q(.42),h*.62)],'#7a4e36');
   for(const u of [.14,.68])poly(c,[P(...q(u),h*.4),P(...q(u+.18),h*.4),P(...q(u+.18),h*.78),P(...q(u),h*.78)],'#cfe6f5');
   for(const u of [.14,.68])poly(c,[P(...q(u-.02),h*.37),P(...q(u+.2),h*.37),P(...q(u+.2),h*.41),P(...q(u-.02),h*.41)],'#ffffff')}}
@@ -217,7 +281,8 @@ function house(c,x,y,w,d,h,wall,roof,roof2){if(TINT){roof=mix(roof,TINT,.28);roo
  const Fs=[[[x0,y0,z],[x1,y0,z],[x1,ym,z2],[x0,ym,z2],0,-1],[[x0,y1,z],[x1,y1,z],[x1,ym,z2],[x0,ym,z2],0,1],[[x,y,z],[x,y+d,z],[x,ym,z2],null,-1,0],[[x+w,y,z],[x+w,y+d,z],[x+w,ym,z2],null,1,0]];
  const dp=f=>{let t2=0,n=0;for(let k=0;k<4;k++)if(f[k]){t2+=GM[1]*f[k][0]+GM[3]*f[k][1];n++}return t2/n};Fs.sort((a,b)=>dp(a)-dp(b));
  for(const f of Fs){const pts=f.slice(0,4).filter(Boolean).map(q=>P(q[0],q[1],q[2])),front=GM[1]*f[4]+GM[3]*f[5]>0,sx=GM[0]*f[4]+GM[2]*f[5];
-  poly(c,pts,f[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx))}
+  poly(c,pts,f[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx));
+  if(S>=DETAIL_ZOOM&&!FLATV)roofTiles(c,pts,w,rh)}
  if(S>9){const cw=w*.11;box3(c,x+w*.7,y+d*.25,cw,cw,h+rh*.35,rh*.95,'#8a4f3c','#a85f48',0)}
  if(w>d*1.2)box3(c,x+w*.72,y+d*.25,w*.08,d*.18,h,rh*.95,shade(roof,-.35),'#9a6b52',0);
  Rc(c,x+w*.42,y+d-h*.6,w*.16,h*.6,'#7a5238');wins(c,x+w*.12,y+d-h*.75,w*.22,h*.35,1,1);wins(c,x+w*.66,y+d-h*.75,w*.22,h*.35,1,1)}

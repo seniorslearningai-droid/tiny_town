@@ -654,9 +654,9 @@ const OFR=['#212529','#343a40','#f8f9fa','#e9ecef','#c9ada7','#9a8c98','#4a4e69'
 const OST=['#f2e9e4','#c9ada7','#9a8c98','#e0d5c1','#d8c3a5','#eae0d5','#c6ac8f','#5e503f','#a9927d','#ece4db','#d5dce6','#c3cfdc','#e4e9f0','#b9c6d6','#dde3ea','#e8dcc8','#c9b8a6','#b0b8c0','#f0e8dc','#a9a39a'];
 function owins(c,x,y,w,d,z0,h,ws,col){const S2=S,rows=Math.max(1,Math.round(h/S2*5)),cols=Math.max(1,Math.round(Math.max(w,d)/S2*3)),fy=y+d,y0=fy-z0-h,gw=w/cols,gh=h/rows;
  for(const m of faceMs({x,y,w,d})){setM(c,m);c.fillStyle=col;
-  if(ws===1)for(let r=0;r<rows;r++){const a=x+w*.03,b=y0+r*gh+gh*.3,ww=w*.94,hh2=gh*.42;c.fillRect(a,b,ww,hh2);if(LIT&&hh(b*3+m[4])>.25)LIT.push([m,a,b,ww,hh2])}
-  else if(ws===2)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.3,b=y0+h*.03,ww=gw*.4,hh2=h*.94;c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*5+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
-  else for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y0+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6;c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*7+b+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
+  if(ws===1)for(let r=0;r<rows;r++){const a=x+w*.03,b=y0+r*gh+gh*.3,ww=w*.94,hh2=gh*.42;c.fillRect(a,b,ww,hh2);if(S>=FINE_ZOOM)paneTrim(c,a,b,ww,hh2);if(LIT&&hh(b*3+m[4])>.25)LIT.push([m,a,b,ww,hh2])}
+  else if(ws===2)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.3,b=y0+h*.03,ww=gw*.4,hh2=h*.94;c.fillRect(a,b,ww,hh2);if(S>=FINE_ZOOM)paneTrim(c,a,b,ww,hh2);if(LIT&&hh(a*5+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
+  else for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y0+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6;c.fillRect(a,b,ww,hh2);if(S>=FINE_ZOOM)paneTrim(c,a,b,ww,hh2);if(LIT&&hh(a*7+b+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
   if(S2>=22){const tn=Math.max(.6,S2*.01);
    if(ws===1){c.fillStyle='rgba(40,50,60,.35)';for(let r=0;r<rows;r++){const b=y0+r*gh+gh*.3;for(let k=1;k<cols;k++)c.fillRect(x+k*gw,b,tn,gh*.42)}}
    else if(ws===2){c.fillStyle='rgba(40,50,60,.3)';for(let k=0;k<cols;k++)for(let r=1;r<rows;r++)c.fillRect(x+k*gw+gw*.3,y0+r*gh,gw*.4,tn)}

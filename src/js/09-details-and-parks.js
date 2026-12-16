@@ -104,10 +104,19 @@ function dog0(c,x,y,r,t,dir){const run=Math.sin(t*14)*r*.25;c.fillStyle='rgba(0,
  c.fillStyle='#a0662d';c.beginPath();c.ellipse(x,y-r*.05,r*.8,r*.38,0,0,7);c.fill();Ci(c,x+dir*r*.75,y-r*.45,r*.36,'#a0662d');Ci(c,x+dir*r*.62,y-r*.62,r*.16,'#6b4423');Ci(c,x+dir*r*1.05,y-r*.4,r*.08,'#222')}
 function miniCar(c,x,y,w,h,col,vert){RR(c,x,y,w,h,Math.min(w,h)*.3,col);const g='#bfe0ff';
  if(vert){Rc(c,x+w*.15,y+h*.22,w*.7,h*.18,g);Rc(c,x+w*.15,y+h*.62,w*.7,h*.12,g)}else{Rc(c,x+w*.6,y+h*.15,w*.18,h*.7,g);Rc(c,x+w*.22,y+h*.15,w*.12,h*.7,g)}}
+function paneTrim(c,x,y,w,h){
+ if(w<5||h<4||FLATV)return;
+ const old=c.fillStyle;
+ c.fillStyle='rgba(21,43,66,.42)';c.fillRect(x,y,w,.85);
+ if(w>=8)c.fillRect(x+w*.5-.45,y,.9,h);
+ c.fillStyle='rgba(255,255,248,.63)';c.fillRect(x,y+1,w*.12,h-1);
+ if(h>=8)c.fillRect(x,y+h*.35,w,.7);
+ c.fillStyle=old
+}
 function wins(c,x,y,w,h,cols,rows){const gw=w/cols,gh=h/rows;
  for(const m of auto(x+w/2,y+h/2)){setM(c,m);c.fillStyle='#8fc3e8';
   for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.18,b=y+r*gh+gh*.2,ww=gw*.64,hh2=gh*.6;
-   c.fillRect(a,b,ww,hh2);if(LIT&&hh(a*7+b+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
+   c.fillRect(a,b,ww,hh2);if(S>=FINE_ZOOM)paneTrim(c,a,b,ww,hh2);if(LIT&&hh(a*7+b+m[4])>.3)LIT.push([m,a,b,ww,hh2])}
   if(S>=18){const st=hh(x*2.3+y*1.7,650);if(st>.55){c.fillStyle=['#2f6b4a','#2f4f8a','#7a3b2e','#4a4f58','#8a6a2a'][(st*97|0)%5];for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw,b=y+r*gh+gh*.2;c.fillRect(a+gw*.07,b,gw*.1,gh*.6);c.fillRect(a+gw*.83,b,gw*.1,gh*.6)}}
    else if(st<.3){for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const a=x+k*gw+gw*.16,b=y+r*gh+gh*.8;c.fillStyle='#8a5a3c';c.fillRect(a,b,gw*.68,gh*.09);for(let f=0;f<4;f++){c.fillStyle=['#e5484d','#ff8fd0','#f5c518','#ffffff'][(f+r+k)%4];c.fillRect(a+gw*(.06+f*.16),b-gh*.05,gw*.08,gh*.06)}}}}
   if(S>9){c.fillStyle='rgba(255,255,255,.6)';for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)c.fillRect(x+k*gw+gw*.14,y+r*gh+gh*.8,gw*.72,gh*.07);c.fillStyle='rgba(255,255,255,.28)';for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)c.fillRect(x+k*gw+gw*.18,y+r*gh+gh*.2,gw*.22,gh*.6);c.fillStyle='#8fc3e8'}}}
