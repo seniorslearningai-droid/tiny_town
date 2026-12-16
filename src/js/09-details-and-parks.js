@@ -58,7 +58,7 @@ function seg(c,a,b,col,w){setM(c,SCR);c.strokeStyle=col;c.lineWidth=w;c.beginPat
 function site(c,a,x,y,S,t){const w=lw[a],h=lh[a],W=w*S,H=h*S,ar=w*h,z=zt[a],dn=den[a],tot=consTot(a),p=clamp(1-cons[a]/tot,0,1),sd=hh(a,7);
  const big=dn||ar>=4;
  // ground: dirt, tyre tracks, fence
- Rc(c,x+S*.04,y+S*.04,W-S*.08,H-S*.08,'#c9a46e');Rc(c,x+W*.15,y+H*.55,W*.5,H*.3,'#b48c57');
+ lotSurface(c,x+S*.04,y+S*.04,W-S*.08,H-S*.08,'#c9a46e');Rc(c,x+W*.15,y+H*.55,W*.5,H*.3,'#b48c57');
  const fz=S*.07;for(const [fx,fy,fw,fd] of [[x+S*.03,y+S*.03,W-S*.06,S*.025],[x+S*.03,y+H-S*.055,W-S*.06,S*.025],[x+S*.03,y+S*.03,S*.025,H-S*.06],[x+W-S*.055,y+S*.03,S*.025,H-S*.06]])box3(c,fx,fy,fw,fd,0,fz,'#ff8a3d','#f26b1d',0);
  // building footprint and final height
  const bx=x+W*.2,by=y+H*.18,bw=W*.6,bd=H*.55,lvT=Math.max(1,lv[a]);
@@ -273,7 +273,7 @@ function theme3d(c,x,y,W,S,t){lot(c,x,y,W,'#6dd056');const D=DS(),X=f=>x+W*f,Y=f
  for(let k=0;k<16;k++){const u=(t*.025+k/16)%1,on=k%2,px=on?X(.5)+(k%4<2?-1:1)*W*.012:X(.06+u*.88),py=on?Y(.06+u*.88):Y(.5)+(k%4<2?-1:1)*W*.012;Ci(c,px,py,W*.007,CROWD[k%CROWD.length])}
  for(const [a,b] of [[.04,.04],[.96,.96],[.04,.96],[.5,.04],[.96,.6]])D.add(X(a),Y(b),()=>treeAt(c,X(a),Y(b),W*.035));
  D.run()}
-function lot(c,x,y,w,col){Rc(c,x,y,w,w,col)}
+function lot(c,x,y,w,col){lotSurface(c,x,y,w,w,col)}
 const PARKG='#62b956';
 /* park boundary: one wall round the whole park area (no walls between neighbouring park squares). Each park area is either a stone wall
    with coping and piers, or wrought-iron railings with spear tips on a stone plinth. Gates with grand piers sit where the wall meets a road. */
@@ -331,11 +331,11 @@ function zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1
    yardFence(c,x,y,S,S,S,1,x+S*.42,x+S*.58);{const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}}{const MW=['#fffaf0','#f3ead8','#e8dcc8','#dfe7ef','#f2e2e2','#e6eee0','#d9c3a5','#c9b8a8'];lhouse(c,x+S*.28,y+S*.52,S*.42,S*.24,S*.2,MW[nVar(i,23,MW.length)],r[0],r[1],i,3,t)}treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
   return}
  if(z===1&&dn){ // high density: apartment buildings in many styles
-  Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');zprops(c,'apt',x,y,S,i,t);zmore(c,'apt',x,y,S,i,t,l);treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
+  lotSurface(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');zprops(c,'apt',x,y,S,i,t);zmore(c,'apt',x,y,S,i,t,l);treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
  else if(z===1){ // low density: a house with a yard, a driveway and maybe a pool, playground or dog
   const wall=HWALL[nVar(i,23,HWALL.length)],k2=hh(i,21);
   const k3=hh(i,604),yard=l>=2&&k3<(M.lval[i]>70?.3:.12)?'pool':fm&&k2>.5?'play':['veg','flowers','trees','garden','play','tramp','veg','flowers','trees'][(k2*9)|0]; /* not everyone wants a pool: vegetable plots, flower beds or just trees */
-  Rc(c,x+S*.02,y+S*.02,S*.96,S*.96,LAWNC[(hh(i,600)*LAWNC.length)|0]);if(hh(i,603)<.35)for(let k=1;k<4;k+=2)Rc(c,x+S*.03,y+S*k*.24,S*.94,S*.24,'rgba(255,255,255,.07)');
+  lotSurface(c,x+S*.02,y+S*.02,S*.96,S*.96,LAWNC[(hh(i,600)*LAWNC.length)|0]);if(hh(i,603)<.35)for(let k=1;k<4;k+=2)Rc(c,x+S*.03,y+S*k*.24,S*.94,S*.24,'rgba(255,255,255,.07)');
   Rc(c,x+S*.74,y+S*.6,S*.12,S*.4,'#c4c6c9'); // driveway
   yardFence(c,x,y,S,S,S,fenceType(i,M.lval[i]>65||l>=3),x+S*.72,x+S*.88);
   if(M.lval[i]>65||l>=3){const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}} // waterfront homes in rich areas get a little dock and a boat
@@ -362,7 +362,7 @@ function zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1
   if(hh(i,22)>.45){const p=Math.sin(t*.9+i),dir=Math.cos(t*.9+i)>0?1:-1;dog(c,x+S*(.34+p*.26),y+S*.93,S*.06,t,dir)}
   if(fm){Ci(c,x+S*.62,y+S*.94,S*.04,'#ff6b4a');Ci(c,x+S*.56,y+S*.95,S*.035,'#7a5cd6')}}
  else if(z===2&&dn){const h=S*(.5+l*.3),gl=['#5aa2e6','#2bb3a3','#7f98b3','#3f78b8'][(v*4)|0],rw=m=>Math.max(1,Math.round(h*m/S*5)); // office towers
-  Rc(c,x+S*.04,y+S*.04,S*.92,S*.92,'#d6dbe1');zprops(c,'office',x,y,S,i,t);zmore(c,'office',x,y,S,i,t,l);otower(c,x+S*.18,y+S*.22,S*.64,S*.6,h*(.85+hh(i,59)*.35)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*7+3,l,t)}
+  lotSurface(c,x+S*.04,y+S*.04,S*.92,S*.92,'#d6dbe1');zprops(c,'office',x,y,S,i,t);zmore(c,'office',x,y,S,i,t,l);otower(c,x+S*.18,y+S*.22,S*.64,S*.6,h*(.85+hh(i,59)*.35)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*7+3,l,t)}
  else if(z===2){const sw=SHOPW[(hh(i,61)*SHOPW.length)|0],sw2=SHOPW[(hh(i,63)*SHOPW.length)|0],aw=SHOPA[(hh(i,62)*SHOPA.length)|0],aw2=SHOPA[(hh(i,64)*SHOPA.length)|0],rf=SHOPR[(hh(i,65)*SHOPR.length)|0],gA=OGL[(hh(i,66)*OGL.length)|0],gB=OFR[(hh(i,67)*OFR.length)|0];
   if(l<=2&&hh(i,91)<.85){shop(c,x,y,S,i,l,t);zmore(c,'shop',x,y,S,i,t,l)}
   else if(l===1){
@@ -382,7 +382,7 @@ function zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1
  else{
   if(!tc&&hh(i,98)<.8){indOne(c,x,y,S,i,l,dn,t);return}
   if(dn&&!tc){l=Math.min(3,l+1);for(const [a,b] of [[.84,.18],[.64,.12]]){Ci(c,x+S*a,y+S*b,S*.13,'#7d868f');Ci(c,x+S*a,y+S*b,S*.1,'#c4ccd3')}} // heavy: bigger works and tanks
-  if(tc){Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,'#cfd8cc');techCell(c,x+S*.04,y+S*.04,S*.92,S*.92,S,t,i*7+3,l,0,techV(i));return}
+  if(tc){lotSurface(c,x+S*.03,y+S*.03,S*.94,S*.94,'#cfd8cc');techCell(c,x+S*.04,y+S*.04,S*.92,S*.92,S,t,i*7+3,l,0,techV(i));return}
   if(false){Ci(c,x+S*.7,y+S*.52-S*(.16+l*.07)+S*.14,S*.1,'#3d8bfd');wins(c,x+S*.14,y+S*.92-S*.14,S*.72,S*.1,4,1);return}
   if(l===1){
    if(q===0)block(c,x+S*.15,y+S*.52,S*.7,S*.38,S*.22,'#b7a58b','#ddd2bc');

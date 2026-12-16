@@ -127,7 +127,22 @@ function* drawWorldG(c,t,dl,vis){let yc=0;
    if(!lv[i]){c.strokeStyle=ZM[z][dn];if(dn)Rc(c,px+S*.4,py+S*.4,S*.2,S*.2,ZM[z][1]);c.lineWidth=Math.max(1,S*.07);c.setLineDash([S*.15,S*.1]);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([])}}}
  setG(VG);setM(c,GM);
  if(S>6)for(let i=0;i<N;i++)if(vis[i]&&litter[i]&&(atT(c,i),1))trash(c,(i%COLS)*S,((i/COLS)|0)*S,S,i,litter[i]);
- setG(VG);setM(c,GM);LIT=NIGHT?[]:null;queueShips(c,t);
+ setG(VG);setM(c,GM);LIT=NIGHT?[]:null;
+ // Paint estate ground before neighboring towers. Queue the individual houses,
+ // trees and other raised features at their own depths, not the nearest corner.
+ if(!FLATV)for(const i of ord){
+  if(!vis[i]||kind[i]!==3||zt[i]!==1||den[i]||!lv[i])continue;
+  const a=anc[i];
+  if(lw[a]*lh[a]<2||cons[a]||aban[a]||DEFD.has(a))continue;
+  if(dl&&++yc%8===0&&performance.now()>dl.t)yield;
+  DEFD.add(a);atT(c,a);
+  const prev=DEFQ,age0=AGEF;
+  try{
+   AGEF=1+Math.min(age[a],180)/180*.8;DEFQ=PQ;
+   spr(c,()=>drawBig(c,a,(a%COLS)*S,Math.floor(a/COLS)*S,S,t))
+  }finally{DEFQ=prev;AGEF=age0}
+ }
+ setG(VG);setM(c,GM);queueShips(c,t);
  for(const i of ord){if(!vis[i])continue;if(dl&&++yc%16===0&&performance.now()>dl.t)yield;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
   {const di=VG[1]*(px+S/2)+VG[3]*(py+S/2);while(PQ.length&&PQ[0].d<=di)runQ(c,PQ.shift())}
   atT(c,i);
@@ -141,7 +156,7 @@ function* drawWorldG(c,t,dl,vis){let yc=0;
   if(kind[i]===3&&charred[i]){drawBurnSite(c,px,py,S,i);continue}
   if(FLATV&&kind[i]===3&&lv[i]){spr(c,()=>flatTile(c,i,px,py,S));continue}
   if(kind[i]===3&&lv[i]){const a=anc[i];
-   const dfr=lw[a]*lh[a]>1&&!aban[a]&&!cons[a]&&(den[a]&&zt[a]!==3||zt[a]===3&&!tech[a]);
+   const dfr=lw[a]*lh[a]>1&&!aban[a]&&!cons[a]&&(zt[a]===1||den[a]&&zt[a]===2||zt[a]===3&&!tech[a]);
    if(dfr){if(!DEFD.has(a)){DEFD.add(a);const ax=(a%COLS)*S,ay=((a/COLS)|0)*S;spr(c,()=>{DEFQ=PQ;drawBig(c,a,ax,ay,S,t);DEFQ=null});PQ.sort((p,q)=>p.d-q.d||p.k-q.k)}}
    else if(lw[a]*lh[a]>1){if(i===frontT(a%COLS,(a/COLS)|0,lw[a],lh[a])){const ax=(a%COLS)*S,ay=((a/COLS)|0)*S;
      if(aban[a]){const L=LIT;LIT=null;c.save();c.globalAlpha=.55;spr(c,()=>drawBig(c,a,ax,ay,S,0));c.restore();CURM=null;LIT=L;for(const j of rectT(a))ruin(c,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}

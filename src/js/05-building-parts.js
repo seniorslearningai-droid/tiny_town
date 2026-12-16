@@ -1,7 +1,10 @@
 // ---------- building variety library ----------
 let DEFQ=null,PQ=[],DEFD=new Set();
-const DS=()=>{const L=[];return {add:(px,py,fn)=>L.push([GM[1]*px+GM[3]*py,L.length,fn]),run:()=>{if(DEFQ){const tn=TINT;for(const p of L)DEFQ.push({d:p[0],k:DEFQ.length,fn:p[2],tint:tn,gm:GM});return}L.sort((u,v)=>u[0]-v[0]||u[1]-v[1]);for(const p of L)p[2]()}}};
-function runQ(c,q){BOXES=[];BBM=null;TINT=q.tint;CURM=null;if(q.gm)setG(q.gm);setM(c,GM);q.fn();BOXES=[];BBM=null;TINT=null;setM(c,GM)}
+const DS=()=>{const L=[];return {add:(px,py,fn)=>L.push([GM[1]*px+GM[3]*py,L.length,fn]),run:()=>{if(DEFQ){const tn=TINT;for(const p of L)DEFQ.push({d:p[0],k:DEFQ.length,fn:p[2],tint:tn,gm:GM,ageFactor:AGEF,salt:HSALT});return}L.sort((u,v)=>u[0]-v[0]||u[1]-v[1]);for(const p of L)p[2]()}}};
+function runQ(c,q){BOXES=[];BBM=null;TINT=q.tint;CURM=null;if(q.gm)setG(q.gm);setM(c,GM);
+ const prevAge=AGEF,prevSalt=HSALT;
+ try{AGEF=q.ageFactor??prevAge;HSALT=q.salt??prevSalt;q.fn()}finally{AGEF=prevAge;HSALT=prevSalt}
+ BOXES=[];BBM=null;TINT=null;setM(c,GM)}
 const tc_=col=>TINT&&col[0]==='#'?mix(col,TINT,.3):col;
 // upright cylinder (tanks, silos, chimneys); optional dome
 function cyl(c,px,py,r,h,col,dome=0,z0=0){cylo(c,px,py,r,h,col,dome,z0);const m0=CURM;if(IHD===1&&r>=S*.05&&h>=S*.18){IHD=2;try{hvyCyl(c,px,py,r,h,z0)}finally{IHD=1;if(m0)setM(c,m0)}}}
