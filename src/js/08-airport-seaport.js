@@ -29,13 +29,13 @@ function apFence(c,i,px,py,S){const h=S*.42,o=S*.1,post=Math.max(1,S*.025);
 // a 2x2 control tower and a two-deep terminal; otherwise one row.
 function apLay(C){const s=C.stage;if(Object.prototype.hasOwnProperty.call(C,'lay')&&C.lay.s===s)return C.lay;
  const L=C.L,W=C.W,has=new Set();for(const j of C.tiles){const [u,v]=pUV(C,j);if(u>=0&&v>=0&&u<L&&v<W)has.add(u*64+v)}
- const reserve=C.pad?C.cols[C.cols.length-1]+2:0;
+ const reserve=C.pad?C.cols[C.cols.length-1]+3:0;
  const rw2=s>=2&&W>=9,vmax=rw2?W-3:W-1,minRow=s>=2&&W>=3?2:1,tsp=s===1?1:s===2?3:s===3?Math.max(4,(L*.5)|0):L>=14?L-6-(L>=20?2:0):Math.max(6,L-6);
  const find=(D,need)=>{let best=null;for(let v=vmax;v>=minRow+D-1;v--){const ok=x=>{for(let d=0;d<D;d++)if(!has.has(x*64+v-d))return false;return true};
    for(let u=reserve;u<L;){if(!ok(u)){u++;continue}let e=u;while(e<L&&ok(e))e++;const r={v,a:u,e,len:e-u};if(!best||r.len>best.len&&best.len<need)best=r;u=e}
    if(best&&best.len>=need)break}return best};
  let D=2,tw=2,b=find(2,s===1?4:2+tsp);if(!b||b.len<3){D=1;tw=1;b=find(1,s===1?3:1+tsp)}if(!b){D=1;tw=1;b={v:vmax,a:0,e:L,len:L}}
- if(reserve)b.len-=Math.min(2,b.len-4); // space for hangars
+ if(reserve)b.len-=Math.min(2,Math.max(0,b.len-4)); // space for hangars
  let span,tu,t0;if(s===1){tu=b.a;t0=b.a+tw;span=1}
  else{span=Math.max(1,Math.min(tsp,b.len-tw-(reserve&&b.len>=14?4:0)));tu=b.a+Math.max(0,s===4&&L>=14?b.len-tw-span-1:Math.floor((b.len-tw-span)/2));t0=tu+tw}
  const heli=[],want=s>=4?2:s>=2?1:0,okH=(u,v)=>u>=reserve&&has.has(u*64+v)&&!heli.some(h=>Math.abs(h[0]-u)<2&&Math.abs(h[1]-v)<2);
@@ -65,7 +65,22 @@ function apLay(C){const s=C.stage;if(Object.prototype.hasOwnProperty.call(C,'lay
    lay.strips=[[axis,row,1,0],[C,W-1,-1,.06],[C.transverse,1,1,.5],[C.transverse,arm-2,-1,.56]];
   }
  }
- return C.lay=lay}
+ C.lay=lay;
+ // Reserve complete 2x2 parking sites. A leftover strip becomes a service apron.
+ lay.parking=new Map();
+ const free=new Set(['garage','park','lstay','mstorey','carpark']);
+ for(let v=lay.tr-1;v>=2;v--){
+  if(s!==1&&v!==lay.tr-1)break;
+  for(let u=0;u<L-1;u++){
+   const cells=[[u,v],[u+1,v],[u,v+1],[u+1,v+1]];
+   if(!cells.every(([a,b])=>has.has(a*64+b)&&!lay.parking.has(a*64+b)))continue;
+   const roles=cells.map(([a,b])=>apBaseRole(C,a,b,lay));
+   if(!roles.every(r=>free.has(r)||(s===1&&r==='gapark')))continue;
+   const lot={u,v,role:s===1?'carpark':'garage'};
+   for(const [a,b] of cells)lay.parking.set(a*64+b,lot);
+  }
+ }
+ return lay}
 function apTower(c,cx,cy,s,t,k){const m=k===2?1.75:1,th=S*(s===1?.55:.75+s*.2)*(k===2?1.4:1),cw=S*(s===1?.13:.16+s*.02)*m;
  if(s===1){for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])seg(c,P(cx+a*S*.14*m,cy+b*S*.14*m,0),P(cx+a*S*.08*m,cy+b*S*.08*m,th),'#9aa3ab',Math.max(1,S*.025*m));
   for(const f of [.33,.66])seg(c,P(cx-S*.12*m,cy,th*f),P(cx+S*.12*m,cy,th*f),'#9aa3ab',Math.max(1,S*.018*m));
@@ -95,7 +110,15 @@ function apFly(c,C,u,v,S,t,col){const f=apFP(C),tc=((t+C.k*7.3)%f.T+f.T)%f.T;let
 function apTaxi(C,v,t){const k=v===1?0:v===C.W-2?1:2,sp=[.03,.026,.02][k],p=((t*sp+C.k*.37+k*.41)%1)*(C.L+3)-1.5;return {pu:k===0?p:C.L-1-p,sg:k===0?1:-1}}
 /* a small airfield fills its spare grass with general aviation: rows of small hangars, tied-down light planes, a flying school, fuel, a helipad and a car park */
 function apGA(C,u,v,y){if(v<=1)return 'grass';const L=C.L;if(v>y.tr)return u%4===3?'carpark':'thangar';if(v===2&&u===1)return 'heli1';if(v===2&&u===L-2)return 'school';if(v===y.tr-1&&u===y.t0+2)return 'fuel1';if(v===2)return 'thangar';return 'gapark'}
-function apRole(C,u,v){const s=C.stage,L=C.L,W=C.W,y=apLay(C);
+function apRole(C,u,v){
+ const y=apLay(C),lot=y.parking.get(u*64+v);
+ if(lot&&v>=0&&v<C.W)return lot.role;
+ const role=apBaseRole(C,u,v,y);
+ if(role==='carpark')return 'thangar';
+ if(role==='park'||role==='mstorey'||role==='garage'||role==='lstay')return 'capron';
+ return role
+}
+function apBaseRole(C,u,v,y){const s=C.stage,L=C.L,W=C.W;
  if(C.wing){
   const {row,axis,arm}=C.wing;
   if(C.cols.includes(u)&&v<C.transverse.L)return 'cross';
@@ -122,7 +145,7 @@ function apRole(C,u,v){const s=C.stage,L=C.L,W=C.W,y=apLay(C);
  const span=y.span,t0=y.t0,mo=y.mono;if(mo&&inB&&(u===mo.m0||u===mo.m0+1))return v===tr?'monost':'tplaza';if(inB&&u>=t0&&u<t0+span)return 'term';if(y.heli.some(h=>h[0]===u&&h[1]===v))return 'heli';
  if(v===tr){if(u>=L-2)return mo?(u===L-1?'mhang':'mhang0'):'hangar';if(s===4&&u===0)return mo?'lstay':'garage';if(s>=3&&u===t0+span)return 'fuel'}
  if(mo&&inB&&u===mo.a)return v===tr?'monost':'hotel';if(mo&&inB&&v<tr&&u===t0+span)return 'mstorey';if(mo&&inB&&u===mo.a-1&&v<tr)return 'rental';
- if(C.pad&&inB&&u===y.tu-1)return v===tr?'garage':'apron';
+ if(C.pad&&inB&&u===y.tu-1)return 'garage';
  if(s>=3&&inB&&(u<y.tu||u>t0+span&&u<L-4))return u===y.tu-1||u===t0+span+1?'mstorey':'park';
  if(mo){const pc=apPiers(C,y);if(pc&&v>=pc.v0&&v<top&&u<=pc.cols[0]-3)return v===top-1?'cshed':v===top-2?'cdolly':v===top-3&&u%2===0&&u+1<=pc.cols[0]-3?'freight':'capron'}
  if(mo){const pc=apPiers(C,y);if(pc&&v>=pc.v0&&v<top){if(pc.cols.includes(u))return v===pc.v0?'apron':v===pc.v0+1?'sat':'pier';if(pc.cols.some(c=>Math.abs(c-u)===1))return 'apron'}}
@@ -199,7 +222,7 @@ function apMono(c,C,u,y,S,t){const ZM=S*.72,a=y.mono.a,b=y.mono.m0+1,v=y.tr,[px0
   const [wx,wy,ww,wh]=pRect(C,u,v,c0-u+.06,.79,.38,.14);box3(c,wx,wy,ww,wh,ZM+S*.08,S*.05,'#2f3a45','#9cc8e8',0)}}
 // Open concrete parking decks with twin round ramp towers on the street facade.
 function apCarPark(c,C,u,v,S,n){
- const R=(a,b,w=0,d=0)=>pRect(C,u,v,a,b,w,d),hz=S*.16,slab=S*.055;
+ const R=(a,b,w=0,d=0)=>pRect(C,u,v,2*a,2*b,2*w,2*d),hz=S*.125,slab=S*.045;
  const [x,y,w,d]=R(.04,.05,.92,.5),[px,py]=pXY(C,u,v);
  Rc(c,px,py,S,S,'#777e84');
  const ramps=[R(.265,.62),R(.735,.62)];
@@ -264,12 +287,35 @@ function apRunway(c,C,u,v,S,t,paired,first){const [x,y,w,h]=pRect(C,u,v,0,.12,1.
     if((u===0||u===C.L-1)&&S>=12){const a=u===0,hz=C.horiz,num=hz?(a?'09':'27'):(a?'18':'36'),suf=paired?((v>first)===a?'R':'L'):'',[nx,ny]=pRect(C,u,v,a?.6:.4,.5,0,0);
      setM(c,GM);c.save();c.translate(nx,ny);c.rotate(hz?(a?Math.PI/2:-Math.PI/2):(a?Math.PI:0));c.fillStyle='#ffffff';c.font='700 '+(S*.24)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(num+suf,0,0);c.restore()}
     if(((t*2|0)+u)%3===0)for(const fv of [.14,.84]){const [a3,b3]=pRect(C,u,v,.5,fv,0,0);Rc(c,a3-S*.02,b3-S*.02,S*.04,S*.04,'#fff3a0')}}
+// A paved patrol road follows the fenced perimeter. Join adjacent edge tiles at corners.
+function apServiceRoad(c,C,u,v){
+ const [x,y]=pXY(C,u,v);
+ Rc(c,x+.09*S,y+.09*S,.82*S,.82*S,'#989e9f');
+ for(const [du,dv] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const a=u+du,b=v+dv;
+  if(a<0||a>=C.L||b<0||b>=C.W||a!==0&&a!==C.L-1&&b!==0&&b!==C.W-1)continue;
+  const [tx,ty]=pXY(C,a,b);
+  if(PCI[T(Math.round(tx/S),Math.round(ty/S))]!==C.k)continue;
+  const [rx,ry,rw,rh]=pRect(C,u,v,du<0?0:du?.5:.09,dv<0?0:dv?.5:.09,du?.51:.82,dv?.51:.82);
+  Rc(c,rx,ry,rw,rh,'#989e9f');
+  const [lx,ly,lw,lh]=pRect(C,u,v,.5+du*.31-(du?.11:.014),.5+dv*.31-(dv?.11:.014),du?.22:.028,dv?.22:.028);
+  Rc(c,lx,ly,lw,lh,'#f3efdf')
+ }
+}
 function portGround(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){zGround(c,C,i,px,py,S);return}const s=C.stage;let [u,v]=pUV(C,i),bd=false;if(C.type===1&&s)[C,u,v,bd]=apIn(C,i);
  if(C.type===1){if(!s){Rc(c,px,py,S+.5,S+.5,'#d9d4ea');c.strokeStyle='#7a5cd6';c.lineWidth=Math.max(1,S*.06);c.setLineDash([S*.15,S*.1]);setM(c,GM);c.strokeRect(px+S*.12,py+S*.12,S*.76,S*.76);c.setLineDash([]);CURM=null;return}
-  Rc(c,px,py,S+.5,S+.5,'#5fc24a');if(bd)return;const r=apRole(C,u,v);
+  Rc(c,px,py,S+.5,S+.5,'#5fc24a');if(bd){if(s===4)apServiceRoad(c,C,u,v);return}
+  const r=apRole(C,u,v);
+  if(s===4&&C.wing)Rc(c,px,py,S+.3,S+.3,'#a6adaf');
   if(r==='gapark'||r==='thangar'||r==='carpark'||r==='fuel1'||r==='school'){Rc(c,px,py,S+.5,S+.5,r==='gapark'?'#b9bec4':r==='school'?'#5fc24a':'#a9afb6');if(r==='carpark'){c.fillStyle='#eef1f4';for(let k=1;k<4;k++)c.fillRect(px+S*k*.25,py+S*.1,Math.max(1,S*.02),S*.3)}return}
   if(r==='heli1'){Ci(c,px+S*.5,py+S*.5,S*.36,'#5d636a');return}
-  if(r==='buffer')return;
+  if(r==='buffer'){
+   if(C.wing){
+    const [x,y,w,h]=pRect(C,u,v,0,.35,1,.3);Rc(c,x,y,w,h,'#71787e');
+    const [a,b,d,e]=pRect(C,u,v,.22,.49,.56,.025);Rc(c,a,b,d,e,'#f1d06b')
+   }
+   return
+  }
   if(r==='cross'){
    const y=apLay(C);
    if(v===(C.wing?.row??0)||y.rw2&&v===C.W-1){
@@ -413,7 +459,10 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
    if((v-pc.v0)%2===0&&hh(C.k+u*3+v,26)<.6){const [tx,ty]=pRect(C,u,v,.5,.18,0,0);box3(c,tx-S*.05,ty-S*.04,S*.1,S*.08,0,S*.06,'#f5c518','#d9a800',0)}}
   else if(r==='cargo'){const [x,y]=pRect(C,u,v,.5,.5,0,0);if(hh(C.k+u*5,22)<.6){plane(c,x,y,S*.95,dirx,diry,0,'#6b4f37',0)}else{for(let k=0;k<4;k++){const [cx,cy]=pRect(C,u,v,.15+k*.2,.25,0,0);box3(c,cx,cy,S*.14,S*.12,0,S*.1,['#8a6a4c','#c9a227','#5d6670','#e5484d'][(k+u)%4],'#555',0)}}}
   else if(s>=2&&!C.pad&&r==='taxi'&&v>1&&v===C.W-2&&Math.floor(apTaxi(C,v,t).pu)===u){const q=apTaxi(C,v,t),[x,y]=pRect(C,u,v,q.pu-u,.5,0,0);plane(c,x,y,S*.85,dirx*q.sg,diry*q.sg,0,cl,0)}
-  else if(r==='mstorey'||r==='garage'||r==='park')apCarPark(c,C,u,v,S,s===4?5:4)
+  else if(r==='garage'){
+   const lot=apLay(C).parking.get(u*64+v),[x,y]=pXY(C,lot.u,lot.v);
+   if(i===frontT(Math.round(x/S),Math.round(y/S),2,2))apCarPark(c,C,lot.u,lot.v,2*S,s===4?5:4)
+  }
   else if((r==='lane'||r==='stand')&&u%4===2&&hh(C.k+u*3+v,25)<.5){const [mx,my]=pRect(C,u,v,.9,.05,0,0);seg(c,P(mx,my,0),P(mx,my,S*.9),'#8a939c',Math.max(1,S*.025));box3(c,mx-S*.06,my-S*.03,S*.12,S*.06,S*.9,S*.04,'#d9dde2','#9aa3ab',0);if(NIGHT){const q=P(mx,my,S*.88);scr(c,()=>{c.fillStyle='rgba(255,246,194,.5)';c.beginPath();c.arc(q[0],q[1]+S*.15,S*.25,0,7);c.fill()})}}
   else if(r==='lane'&&!C.wing&&hh(C.k*5+u*7+v,23)<.12){const [x,y]=pXY(C,u,v),m=((t*.15+u*.37)%1);const cx=C.horiz?x+m*S:x+.5*S,cy=C.horiz?y+.5*S:y+m*S;box3(c,cx-S*.07,cy-S*.05,S*.14,S*.1,0,S*.08,'#f5c518','#d9a800',0)}
   else if(r==='tower'){const y0=apLay(C),key=-1-C.k;if(!DEFD.has(key)){DEFD.add(key);

@@ -258,7 +258,10 @@ function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
  else{/* giant tortoises: a grassy yard with a muddy pond, tortoises plodding and otters in a stream */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#a9c46a');setM(c,GM);c.fillStyle='#5aa8de';c.beginPath();c.ellipse(X(.7),Y(.3),W*.14,W*.08,0,0,7);c.fill();CURM=null;tree(.2,.2,.14);
   wander('tort',.4,.5,.1,.06,.02,0,.8);still('tort',.6,.6,-1,.75,1);wander('otter',.7,.3,.08,.04,.25,2,.5);walk();sign('TORTOISES')}}
 /* ---------- utility zones: power, water and waste grow in stages; bigger zones give more, and a more educated city builds cleaner ---------- */
-let ETIER=0,EDUAVG=0;const UKEY={8:'pw',9:'wa',11:'waste'},URATE={pw:675,wa:495,waste:363},UCOST={8:.03,9:.004,11:.022};
+let ETIER=0,EDUAVG=0;
+// More generation from each power zone, with the same upkeep per developed tile.
+const POWER_YIELD=1.15;
+const UKEY={8:'pw',9:'wa',11:'waste'},URATE={pw:675*POWER_YIELD,wa:495,waste:363},UCOST={8:.03/POWER_YIELD,9:.004,11:.022};
 function utilZones(sup){let es=0,en=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]){es+=M.edu[i];en++}EDUAVG=en?es/en:0;ETIER=EDUAVG<35?0:EDUAVG<60?1:2;
  for(const C of PCOMP){if(C.type<8)continue;C.out=utilOut(C);sup[UKEY[C.type]]+=C.out}}
 function utilOut(C){const st2=C.stage-(C.cons?1:0);if(st2<=0)return 0;const n=C.tiles.length,r=URATE[UKEY[C.type]]*(C.type===11&&ETIER?1.35:1);return n*r*st2/4*(1+Math.min(.5,n/200))}
