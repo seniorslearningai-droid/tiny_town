@@ -36,7 +36,7 @@ function run(html, reference = false) {
     );
     let tests = fs
       .readdirSync(__dirname)
-      .filter((f) => f.endsWith('.browser.js'))
+      .filter((f) => f.endsWith('.browser.js') || (!reference && f.endsWith('.current.js')))
       .sort()
       .map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'))
       .join('\n');

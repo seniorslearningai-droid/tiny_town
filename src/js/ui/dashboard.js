@@ -147,10 +147,10 @@ function renderBudget() {
     }
     el.append(dt, dd);
   };
-  for (const [n, k] of IN) if (b.inc[k] >= 1) row(n, b.inc[k], 'g');
-  for (const [n, k] of OUT) if (b.cost[k] >= 1) row(n, -b.cost[k], 'r');
   const net = st.lastIn - st.lastOut;
   row('Each month', net, net >= 0 ? 'g' : 'r', 1);
+  for (const [n, k] of IN) if (b.inc[k] >= 1) row(n, b.inc[k], 'g');
+  for (const [n, k] of OUT) if (b.cost[k] >= 1) row(n, -b.cost[k], 'r');
   const n = (st.loans || []).length;
   $('#loanBtn').disabled = n >= 10;
   $('#loanHint').textContent = n
