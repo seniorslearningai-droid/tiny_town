@@ -40,3 +40,26 @@ node build.js
 `node build.js --check` tells you whether `index.html` is up to date with `src/`.
 
 Rendering starts in `rendering/frame.js`. The map and inspector use `depth-order.js` for footprints and `draw-queue.js` for raised objects. The cache and preview save and restore their drawing state through `rendering/state.js`. Zoom thresholds live in `rendering/detail-levels.js`.
+
+### Common changes
+
+- For a new building, start with the definition in `core/catalog.js`. Add its drawing function in the relevant building or zone file, register it in `buildings/dispatch.js` and check the catalog rendering test.
+- For a utility, keep production and costs in `simulation/utility-zones.js` and consumption in `simulation/utilities.js`. District layouts select the modules in `zones/utility-layout.js`. Power, Water and Waste each have their own drawing file.
+- For a new map layer, allocate it in `core/state.js`. Update PKEYS, validation limits, snapshot encoding and any special expansion defaults in `persistence/codec.js`. Restore it in `persistence/load.js`. Test old cities without the layer and new cities with it.
+- For decorative detail, use `showCloseDetail()` for three-dimensional views. Keep any minimum screen-size checks for the specific feature. Exercise zoom, flat view and previews.
+
+### Development checks
+
+Use Node.js 22 or later and Chrome. Set the CHROME environment variable to the browser executable if it is outside the default location. Tests run in disposable profiles with synthetic cities.
+
+```
+node build.js
+node build.js --check
+node tests/build.js
+node tests/run.js
+node tests/run.js --compare
+```
+
+The optional comparison requires Git history containing 458677e. It renders that build in the same browser and compares pixel checksums and simulation results. Use the ordinary tests alone for intentional gameplay or graphics changes that differ from this reference.
+
+Format JavaScript with Prettier 3.10.3 and the checked-in configuration. Rebuild after formatting. No formatter or package install is needed to play or build the game.

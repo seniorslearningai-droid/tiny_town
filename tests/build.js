@@ -16,7 +16,7 @@ function run(error) {
 }
 try {
   fs.copyFileSync(path.resolve(__dirname, '../build.js'), path.join(cwd, 'build.js'));
-  fs.mkdirSync(path.join(cwd, 'src/js/z'), {recursive: true});
+  fs.mkdirSync(path.join(cwd, 'src/js/z'), { recursive: true });
   write('src/page.html', '/*@STYLE@*//*@SCRIPT@*/');
   write('src/style.css', '');
   write('src/js/z/first.js', '{const first = 1;');
@@ -26,8 +26,11 @@ try {
   run();
   const good = output();
   assert.equal(good, '{\n{const first = 1;\nfirst;}\n}');
-  for (const [list, error] of [[manifest + 'a.js', /Duplicate/], [manifest + 'gone.js', /Missing/],
-    ['a.js', /Unlisted/]]) {
+  for (const [list, error] of [
+    [manifest + 'a.js', /Duplicate/],
+    [manifest + 'gone.js', /Missing/],
+    ['a.js', /Unlisted/],
+  ]) {
     write('src/scripts.txt', list);
     run(error);
     assert.equal(output(), good);
@@ -38,5 +41,5 @@ try {
   assert.equal(output(), good);
   console.log('Build: nested scripts, order, inventory and syntax checks passed');
 } finally {
-  fs.rmSync(cwd, {recursive: true, force: true});
+  fs.rmSync(cwd, { recursive: true, force: true });
 }
