@@ -7,7 +7,7 @@
 /*@STYLE@*/
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20q</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20r</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -57,8 +57,10 @@
  <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser. Use <b>Download file</b> now and then to keep a copy on your computer.</p>
  <div class="row"><button id="cExport">Download file</button><button id="cImport">Open file</button><input type="file" id="cFile" accept=".json,application/json" hidden></div>
  <div class="row"><button id="cClose">Close</button></div></div></div>
-<div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT"><h2 id="aT"></h2><p id="aP"></p><div id="aF" class="advf"></div><ol id="aL"></ol>
- <div class="row advacts" id="aActs"></div><div class="row"><button id="aNo">Close</button><button class="go" id="aMap" hidden>Show on map</button></div></div></div>
+<div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT">
+ <section id="issuePanel" hidden><h2>Advisor <span id="issueCount"></span></h2><div id="issueList" role="group" aria-label="City issues"></div></section>
+ <div id="adviceDetail"><h2 id="aT"></h2><p id="aP"></p><div id="aF" class="advf"></div><ol id="aL"></ol>
+ <div class="row advacts" id="aActs"></div></div><div class="row"><button id="aNo">Close</button><button class="go" id="aMap" hidden>Show on map</button></div></div></div>
 <div class="modal" id="nameDlg" hidden><div class="card newc" role="dialog" aria-modal="true" aria-labelledby="nT"><h2 id="nT"></h2><p id="nP"></p>
  <input id="nName" maxlength="40" placeholder="City name" aria-label="City name" autocomplete="off">
  <div id="nGen"><div class="nprev"><canvas id="nMap" width="240" height="160" aria-label="Map of the new valley"></canvas></div><div class="ngen"><button type="button" id="nAgain">🎲 Generate</button><span>Press as often as you like to make a new valley.</span></div>

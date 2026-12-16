@@ -148,9 +148,32 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 .qpop .x{position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px}
 .tgrp{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:3.6px 0 0 3.6px;line-height:1}
 
+/* The issue list and advice scroll independently. Keep the actions in reach on small screens. */
+.card.advh{display:grid;grid-template-rows:minmax(0,1fr) auto;max-width:510px;max-height:90vh;max-height:90dvh}
+.card.advh:has(#issuePanel:not([hidden])){max-width:790px;height:min(610px,90dvh);grid-template-columns:minmax(210px,32%) minmax(0,1fr);column-gap:22px}
+#issuePanel:not([hidden]){display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding-right:14px;grid-row:1/3}
+#issuePanel h2{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+#issueCount{border-radius:99px;padding:4px 10px;font:800 13px Nunito,sans-serif;background:var(--accent2);color:var(--ink)}
+#issueList,#adviceDetail{overflow:auto;overscroll-behavior:contain;min-width:0;min-height:0}
+#issueList{display:grid;gap:4px;align-content:start;padding-right:4px}
+#issueList button{min-height:38px;text-align:left;background:transparent;padding:8px 12px;font-size:14px;line-height:1.25}
+#issueList button:hover{background:var(--bg)}
+#issueList button[aria-pressed=true]{background:var(--accent2);box-shadow:inset 4px 0 var(--accent)}
+#issueList button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#adviceDetail{padding-right:5px}
+#adviceDetail p{margin:6px 0}
+@media(max-width:650px){
+ .card.advh{padding:16px}
+ .card.advh:has(#issuePanel:not([hidden])){grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
+ #issuePanel:not([hidden]){grid-row:auto;max-height:30vh;border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px;margin-bottom:10px}
+ #issueList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #issuePanel h2{margin-bottom:6px}
+ #issueList button{padding:7px 9px}
+}
+
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20q</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20r</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -200,8 +223,10 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
  <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser. Use <b>Download file</b> now and then to keep a copy on your computer.</p>
  <div class="row"><button id="cExport">Download file</button><button id="cImport">Open file</button><input type="file" id="cFile" accept=".json,application/json" hidden></div>
  <div class="row"><button id="cClose">Close</button></div></div></div>
-<div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT"><h2 id="aT"></h2><p id="aP"></p><div id="aF" class="advf"></div><ol id="aL"></ol>
- <div class="row advacts" id="aActs"></div><div class="row"><button id="aNo">Close</button><button class="go" id="aMap" hidden>Show on map</button></div></div></div>
+<div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT">
+ <section id="issuePanel" hidden><h2>Advisor <span id="issueCount"></span></h2><div id="issueList" role="group" aria-label="City issues"></div></section>
+ <div id="adviceDetail"><h2 id="aT"></h2><p id="aP"></p><div id="aF" class="advf"></div><ol id="aL"></ol>
+ <div class="row advacts" id="aActs"></div></div><div class="row"><button id="aNo">Close</button><button class="go" id="aMap" hidden>Show on map</button></div></div></div>
 <div class="modal" id="nameDlg" hidden><div class="card newc" role="dialog" aria-modal="true" aria-labelledby="nT"><h2 id="nT"></h2><p id="nP"></p>
  <input id="nName" maxlength="40" placeholder="City name" aria-label="City name" autocomplete="off">
  <div id="nGen"><div class="nprev"><canvas id="nMap" width="240" height="160" aria-label="Map of the new valley"></canvas></div><div class="ngen"><button type="button" id="nAgain">🎲 Generate</button><span>Press as often as you like to make a new valley.</span></div>
@@ -3697,192 +3722,217 @@ function wasteMsg() {
     }
   });
 }
+
+function collectAdvice() {
+  const any = (t) => blds.some((b) => b && b.t === t),
+    zones = kind.includes(3),
+    roads = kind.includes(1);
+  const issues = [];
+  const add = (topic, title, message) => issues.push({ topic, title, message });
+  // Priority order drives both the ticker and the list. Distinguish missing service from inadequate capacity.
+  if (!roads) add('roads', 'Build a road', 'Draw a road first. Zones only grow near roads.');
+  if (!zones) add('homes', 'Zone homes', 'Zone some homes (green) next to your road.');
+  if (!U.sup.pw)
+    add(
+      'power',
+      'No power supply',
+      'Nothing grows without power. Open Utilities and paint a power zone (at least 3x3) next to a road.'
+    );
+  if (!U.sup.wa)
+    add('water', 'No water supply', 'People need water. Paint a water zone (at least 3x3) next to a road.');
+  if (U.sup.pw && U.unconn)
+    add(
+      'power',
+      'Power connections',
+      'Some buildings are not connected to power. Draw power lines from a power zone to them (look for the flashing bolts).'
+    );
+  if (U.sup.pw && (U.netShort || U.rp < 1))
+    add(
+      'power',
+      'Power shortage',
+      'Brownouts! Some buildings have no power. Make your power zone bigger or paint another one.'
+    );
+  if (U.sup.wa && U.rw < 1)
+    add('water', 'Water shortage', 'Taps are running dry. Make your water zone bigger or paint another one.');
+  if (U.use.waste > U.sup.waste * 1.5) add('waste', 'Waste capacity', wasteMsg());
+  if (stats.prot)
+    add(
+      'protests',
+      'Protests',
+      `Protestors are on the streets! They want ${st.why || 'a better town'}. Protests bring crime, and police calm them down.`
+    );
+  if (stats.jam > 4)
+    add(
+      'traffic',
+      'Traffic jams',
+      'Traffic jams! Too few roads for all these cars. Add more roads so traffic spreads out, or connect train stations.'
+    );
+  if (stats.abN > 4)
+    add(
+      'abandoned',
+      'Abandoned buildings',
+      'Buildings are being abandoned in rough areas. Fix crime, power, water, roads or jobs and people will move back.'
+    );
+  if (stats.litN > 15)
+    add(
+      'waste',
+      'Street litter',
+      'Unhappy people are dropping litter. Cheer them up, and keep spare waste-zone space so crews can clean.'
+    );
+  if (stats.grafN > 10)
+    add(
+      'graffiti',
+      'Graffiti',
+      'Graffiti is popping up in rough areas. Police and happier residents make it go away.'
+    );
+  if (st.money < 0)
+    add('money', 'Budget deficit', 'We are in the red! Raise taxes a little or cut back on buildings.');
+  if (stats.fires && !any('firest'))
+    add('fire', 'Fire protection', 'Fire! Fire stations put out fires and stop them spreading.');
+  if (U.wasteShort && U.use.waste <= U.sup.waste * 1.5) add('waste', 'Waste capacity', wasteMsg());
+  if (st.pop > 150 && !any('school'))
+    add('schools', 'No schools', 'No schools: kids hang around, crime goes up and wages go down.');
+  if (stats.eduCap > 3)
+    add(
+      'schools',
+      'Worker education',
+      'Shops and offices need educated workers to grow. Build schools near them (offices need even more schooling).'
+    );
+  if (stats.crime > 40)
+    add('crime', 'Crime', 'Crime is rising. Police stations help, and so do schools and parks.');
+  if (stats.pol > 40)
+    add(
+      'smog',
+      'Air pollution',
+      'Smog alert! Paint park zones, and build schools: an educated city runs cleaner power zones.'
+    );
+  if (st.pop > 200 && stats.fam < 0.2)
+    add('families', 'Too few families', 'Few families here. Park zones near homes bring them in.');
+  if (stats.unemp > 0.15)
+    add('jobs', 'Unemployment', 'Lots of people need work. Zone more industry or shops.');
+  if (zones && D.R > 0.5) add('housing', 'Housing demand', 'People want to move here. Zone more homes!');
+  if (D.C > 0.5) add('shops', 'Shop demand', 'Residents want somewhere to shop. Zone more commercial.');
+  if (D.I > 0.5) add('jobs', 'Industrial demand', 'Workers want jobs. Zone more industry.');
+
+  return issues;
+}
+function townTip() {
+  return st.happy > 75
+    ? 'Citizens are delighted with their town.'
+    : FUN[Math.floor(st.month / 6) % FUN.length];
+}
 function advise() {
   taxHint();
-  const any = (t) => blds.some((b) => b && b.t === t),
-    zones = kind.some((k) => k === 3),
-    roads = kind.some((k) => k === 1);
-  let m;
-  if (!roads) m = 'Draw a road first. Zones only grow near roads.';
-  else if (!zones) m = 'Zone some homes (green) next to your road.';
-  else if (!U.sup.pw)
-    m = 'Nothing grows without power. Open Utilities and paint a power zone (at least 3x3) next to a road.';
-  else if (!U.sup.wa) m = 'People need water. Paint a water zone (at least 3x3) next to a road.';
-  else if (U.unconn)
-    m =
-      'Some buildings are not connected to power. Draw power lines from a power zone to them (look for the flashing bolts).';
-  else if (U.netShort || U.rp < 1)
-    m = 'Brownouts! Some buildings have no power. Make your power zone bigger or paint another one.';
-  else if (U.rw < 1) m = 'Taps are running dry. Make your water zone bigger or paint another one.';
-  else if (U.use.waste > U.sup.waste * 1.5) m = wasteMsg();
-  else if (stats.prot)
-    m = `Protestors are on the streets! They want ${st.why || 'a better town'}. Protests bring crime, and police calm them down.`;
-  else if (stats.jam > 4)
-    m =
-      'Traffic jams! Too few roads for all these cars. Add more roads so traffic spreads out, or connect train stations.';
-  else if (stats.abN > 4)
-    m =
-      'Buildings are being abandoned in rough areas. Fix crime, power, water, roads or jobs and people will move back.';
-  else if (stats.litN > 15)
-    m = U.wasteShort
-      ? 'Waste is everywhere! Paint a waste zone or make yours bigger.'
-      : 'Unhappy people are dropping litter. Cheer them up, and keep spare waste-zone space so crews can clean.';
-  else if (stats.grafN > 10)
-    m = 'Graffiti is popping up in rough areas. Police and happier residents make it go away.';
-  else if (st.money < 0) m = 'We are in the red! Raise taxes a little or cut back on buildings.';
-  else if (stats.fires && !any('firest')) m = 'Fire! Fire stations put out fires and stop them spreading.';
-  else if (U.wasteShort) m = wasteMsg();
-  else if (st.pop > 150 && !any('school'))
-    m = 'No schools: kids hang around, crime goes up and wages go down.';
-  else if (stats.eduCap > 3)
-    m =
-      'Shops and offices need educated workers to grow. Build schools near them (offices need even more schooling).';
-  else if (stats.crime > 40) m = 'Crime is rising. Police stations help, and so do schools and parks.';
-  else if (stats.pol > 40)
-    m = 'Smog alert! Paint park zones, and build schools: an educated city runs cleaner power zones.';
-  else if (st.pop > 200 && stats.fam < 0.2) m = 'Few families here. Park zones near homes bring them in.';
-  else if (stats.unemp > 0.15) m = 'Lots of people need work. Zone more industry or shops.';
-  else if (D.R > 0.5) m = 'People want to move here. Zone more homes!';
-  else if (D.C > 0.5) m = 'Residents want somewhere to shop. Zone more commercial.';
-  else if (D.I > 0.5) m = 'Workers want jobs. Zone more industry.';
-  else if (st.happy > 75) m = 'Citizens are delighted with their town.';
-  else m = FUN[((st.month / 6) | 0) % FUN.length];
-  $('#ticker').textContent = m;
-  ADVM = m;
+  const issues = collectAdvice();
+  $('#ticker').textContent = issues[0]?.message ?? townTip();
+  $('#advBtn').title = issues.length ? 'View all city issues (' + issues.length + ')' : 'View city advice';
 }
-let ADVM = '';
-/* detailed help for each advisor message: [test, title, steps, map view to show] */
-const ADVHELP = [
-  [
-    /^Draw a road/,
-    'Getting started',
-    [
+const adviceGuides = {
+  roads: {
+    steps: [
       'Pick Road in the Build menu.',
       'Drag across the map to draw a road.',
       'Zones only grow within 5 squares of a road.',
     ],
-  ],
-  [
-    /^Zone some homes/,
-    'Zone homes',
-    [
+  },
+  homes: {
+    steps: [
       'Pick Houses (green).',
       'Drag beside your road to paint a zone. Dragging along a road zones both sides of it.',
       'Homes need power and water before they grow.',
     ],
-  ],
-  [
-    /^Nothing grows without power|^Brownouts|not connected to power/,
-    'Power',
-    [
+  },
+  power: {
+    steps: [
       'Open the Utilities menu and paint a power zone (at least 3x3) next to a road. Bigger zones make much more power.',
       'The better educated the city, the cleaner the power: coal at first, then wind and solar, then nuclear.',
       'Power reaches buildings through anything that touches: zones, roads and buildings pass it on. Draw power lines across gaps.',
       'Buildings with a flashing lightning bolt have no power.',
       'The Power bar on the right shows what you make and what you use; build more before it fills up.',
     ],
-    'util',
-  ],
-  [
-    /water|Taps/i,
-    'Water',
-    [
+    overlay: 'util',
+  },
+  water: {
+    steps: [
       'Paint a water zone from the Utilities menu (at least 3x3, next to a road). Bigger zones pump much more.',
       'Water zones need power to grow.',
       'Buildings with a flashing water drop have no water.',
       'Keep the Water bar on the right below full.',
     ],
-    'util',
-  ],
-  [
-    /^Protestors/,
-    'Protests',
-    [
+    overlay: 'util',
+  },
+  protests: {
+    steps: [
       'The message above says what people want.',
       'Fix that complaint: often jobs, taxes, safety, clean air or fun.',
       'Police stations calm protests down and stop crime spreading.',
     ],
-    'crime',
-  ],
-  [
-    /^Traffic jams/,
-    'Traffic',
-    [
+    overlay: 'crime',
+  },
+  traffic: {
+    steps: [
       'Open the Traffic map: red roads are jammed.',
       'Add more roads beside busy ones so cars can spread out.',
       'Lay a second road right beside a busy one: together they make a wide road that carries twice the cars.',
       'Train stations and railways take cars off the roads.',
       'Mix homes, shops and jobs close together so trips are short.',
     ],
-    'cong',
-  ],
-  [
-    /abandoned/,
-    'Abandoned buildings',
-    [
+    overlay: 'cong',
+  },
+  abandoned: {
+    steps: [
       'Click an abandoned building with Look to see why people left.',
       'Usual causes: crime, no power or water, no road, or no jobs.',
       'Fix the cause and people move back in.',
     ],
-    'crime',
-  ],
-  [
-    /Waste|Garbage|Sewage|Trash|litter/i,
-    'Waste',
-    [
+    overlay: 'crime',
+  },
+  waste: {
+    steps: [
       'Paint a waste zone from the Utilities menu (at least 3x3, next to a road). An educated city recycles, so the zone takes more.',
       'Keep spare space so crews can clean the streets.',
       'Happier people drop less litter: parks and fun help.',
     ],
-  ],
-  [
-    /Graffiti/,
-    'Graffiti',
-    [
+  },
+  graffiti: {
+    steps: [
       'Build police stations near the graffiti.',
       'Parks and fun places make residents happier, and graffiti fades.',
     ],
-    'police',
-  ],
-  [
-    /in the red/,
-    'Money',
-    [
+    overlay: 'police',
+  },
+  money: {
+    steps: [
       'Raise the tax slider a little, up to the rate shown under it. Good police, schools, health care and fire coverage near homes lets you charge more.',
       'Check Budget per month on the right: find big costs and cut back.',
       'Bulldoze services that cover nobody.',
       'You can borrow money, but you must pay it back each month.',
     ],
-  ],
-  [
-    /^Fire!/,
-    'Fire',
-    [
+  },
+  fire: {
+    steps: [
       'Build a fire station (Civic menu) near the fire.',
       'Fire stations cover the area around them: check the Fire safety map for gaps.',
     ],
-    'fire',
-  ],
-  [
-    /No schools|educated workers/,
-    'Schools',
-    [
+    overlay: 'fire',
+  },
+  schools: {
+    steps: [
       'Build schools (Civic menu) near homes.',
       'Shops need some schooling and offices need a lot: libraries and universities help.',
       'Check the Schools map for areas with little education.',
     ],
-    'edu',
-  ],
-  [
-    /^Crime/,
-    'Crime',
-    ['Build police stations where the Crime map is red.', 'Schools, parks and jobs also bring crime down.'],
-    'crime',
-  ],
-  [
-    /^Smog/,
-    'Pollution',
-    [
+    overlay: 'edu',
+  },
+  crime: {
+    steps: [
+      'Build police stations where the Crime map is red.',
+      'Schools, parks and jobs also bring crime down.',
+    ],
+    overlay: 'crime',
+  },
+  smog: {
+    steps: [
       '<b>Educate the city.</b> When average schooling reaches 35, power zones stop burning coal and switch to solar, and waste zones turn from smoky dumps into recycling. Schools, libraries and colleges raise schooling.',
       '<b>Move industry away from homes.</b> Factories are the worst and their smog spreads the furthest. Workshops near good schools slowly turn into clean tech industry.',
       '<b>Put parks and trees between industry and homes.</b> Park zones, groves and meadows clean the air around them, and woods left standing help too.',
@@ -3890,35 +3940,29 @@ const ADVHELP = [
       '<b>Ease traffic.</b> Busy roads pollute the homes beside them. Wide roads (two roads side by side) and train stations help.',
       'Open the Pollution map to see where the air is dirty.',
     ],
-    'pol',
-  ],
-  [
-    /Few families/,
-    'Families',
-    [
+    overlay: 'pol',
+  },
+  families: {
+    steps: [
       'Paint park zones near homes: families want parks, playgrounds and gardens.',
       'Good schools and low crime also attract families.',
     ],
-    'fun',
-  ],
-  [
-    /need work|want jobs/,
-    'Jobs',
-    [
+    overlay: 'fun',
+  },
+  jobs: {
+    steps: [
       'Zone more industry (yellow) or commercial (blue).',
       'Look at "What people want" on the right to see which zone is in demand.',
     ],
-  ],
-  [
-    /move here|somewhere to shop/,
-    'Demand',
-    [
+  },
+  demand: {
+    steps: [
       'Look at "What people want" on the right.',
       'Zone more of whatever has the tallest bar.',
       'Yellow arrow markers on zones mean nobody wants that kind of zone right now.',
     ],
-  ],
-];
+  },
+};
 function goTile(i) {
   if (i < 0) return;
   ZT = 0;
@@ -4214,7 +4258,7 @@ function serviceHint(k, need, what) {
     at: green[0],
   };
 }
-function advX(m) {
+function adviceActions({ topic, title }) {
   const F = [],
     A = [],
     tool = (k, lab) =>
@@ -4274,8 +4318,7 @@ function advX(m) {
           }
         },
       ]);
-  /* smog first: its message also mentions power and schooling */
-  if (/^Smog/.test(m)) {
+  if (topic === 'smog') {
     const i = worst((j) => (home(j) ? M.pol[j] : null));
     if (i >= 0) {
       F.push(`The smoggiest homes have pollution <b>${Math.round(M.pol[i])}</b> out of 100.`);
@@ -4334,7 +4377,7 @@ function advX(m) {
     tool('school');
     if (U.wasteShort) ztool('GZ', 'Paint a waste zone');
     hint(smogHint);
-  } else if (/power/i.test(m)) {
+  } else if (topic === 'power') {
     util('pw', 'power', 'EZ');
     const i = worst((j) => (kind[j] === 3 && !aban[j] && (lv[j] || j % 3 === 0) && !pow[j] ? 1 : null));
     if (i >= 0) {
@@ -4344,17 +4387,17 @@ function advX(m) {
     ztool('EZ', 'Paint a power zone');
     tool('pline', 'Draw power lines');
     hint(() => utilHint('pw'));
-  } else if (/water|Taps/i.test(m)) {
+  } else if (topic === 'water') {
     util('wa', 'water', 'WZ');
     const i = worst((j) => (kind[j] === 3 && lv[j] && !wat[j] ? 1 : null));
     if (i >= 0) go(i, 'Show a building with no water', 'util');
     ztool('WZ', 'Paint a water zone');
     hint(() => utilHint('wa'));
-  } else if (/Waste|Garbage|Sewage|Trash|litter/i.test(m)) {
+  } else if (topic === 'waste') {
     util('waste', 'waste', 'GZ');
     ztool('GZ', 'Paint a waste zone');
     hint(() => utilHint('waste'));
-  } else if (/Traffic/.test(m)) {
+  } else if (topic === 'traffic') {
     const i = worst((j) => (kind[j] === 1 ? M.cong[j] : null));
     let n = 0;
     for (let j = 0; j < N; j++) if (kind[j] === 1 && M.cong[j] > 70) n++;
@@ -4366,11 +4409,11 @@ function advX(m) {
     tool('road', 'Add roads beside busy ones');
     tool('station', 'Build a train station');
     hint(trafficHint);
-  } else if (/abandoned/.test(m)) {
+  } else if (topic === 'abandoned') {
     const i = worst((j) => (aban[j] ? 1 + M.crime[j] : null));
     F.push(`<b>${stats.abN}</b> buildings stand empty. Click one with Look to see why people left.`);
     go(i, 'Show an empty building');
-  } else if (/in the red/.test(m)) {
+  } else if (topic === 'money') {
     F.push(
       `Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${acceptedTaxRate}%</b> with your services.` +
         (st.tax < acceptedTaxRate
@@ -4384,10 +4427,10 @@ function advX(m) {
         $('#tax').value = st.tax;
         $('#taxV').textContent = st.tax + '%';
         taxHint();
-        openAdvice();
+        openAdvice(title);
       },
     ]);
-  } else if (/Fire!/.test(m)) {
+  } else if (topic === 'fire') {
     const i = worst((j) => (fire[j] ? 1 : null));
     go(i, 'Show the fire');
     tool('firest');
@@ -4398,7 +4441,7 @@ function advX(m) {
         'burning or poorly protected buildings'
       )
     );
-  } else if (/schools|educated/.test(m)) {
+  } else if (topic === 'schools') {
     const i = worst((j) => (home(j) ? 100 - M.edu[j] : null));
     if (i >= 0) F.push(`The least-schooled homes have education <b>${Math.round(M.edu[i])}</b> out of 100.`);
     go(i, 'Show where schools are needed', 'edu');
@@ -4411,7 +4454,7 @@ function advX(m) {
         'homes with little schooling'
       )
     );
-  } else if (/Crime/.test(m)) {
+  } else if (topic === 'crime') {
     const i = worst((j) => (home(j) ? M.crime[j] : null));
     if (i >= 0)
       F.push(
@@ -4420,47 +4463,49 @@ function advX(m) {
     go(i, 'Show the worst area', 'crime');
     tool('police');
     hint(() => serviceHint('police', (j) => Math.max(0, M.crime[j] - 15), 'the worst crime'));
-  } else if (/Graffiti/.test(m)) {
+  } else if (topic === 'graffiti') {
     const i = worst((j) => (graf[j] ? 1 : null));
     go(i, 'Show graffiti');
     tool('police');
     hint(() =>
       serviceHint('police', (j) => (graf[j] ? 60 : Math.max(0, M.crime[j] - 25)), 'graffiti and crime')
     );
-  } else if (/Protestors/.test(m)) {
+  } else if (topic === 'protests') {
     const i = worst((j) => (home(j) ? 100 - M.hap[j] : null));
     go(i, 'Show the unhappiest homes');
-  } else if (/families/.test(m)) {
+  } else if (topic === 'families') {
     tool('PK', 'Paint park zones');
     tool('school');
-  } else if (/need work|want jobs/.test(m)) {
-    F.push(`<b>${Math.round(stats.unemp * 100)}%</b> of workers have no job.`);
+  } else if (topic === 'jobs') {
+    F.push(`<b>${Math.round((stats.unemp ?? 0) * 100)}%</b> of workers have no job.`);
     tool('I', 'Paint workshops');
     tool('C', 'Paint shops');
-  } else if (/move here/.test(m)) tool('R', 'Paint houses');
-  else if (/somewhere to shop/.test(m)) tool('C', 'Paint shops');
-  else if (/^Draw a road/.test(m)) tool('road', 'Draw a road');
-  else if (/^Zone some homes/.test(m)) tool('R', 'Paint houses');
+  } else if (topic === 'housing') tool('R', 'Paint houses');
+  else if (topic === 'shops') tool('C', 'Paint shops');
+  else if (topic === 'roads') tool('road', 'Draw a road');
+  else if (topic === 'homes') tool('R', 'Paint houses');
   const z = [
     ['R', 'homes', D.R],
     ['C', 'shops', D.C],
     ['I', 'industry', D.I],
   ].sort((a, b) => b[2] - a[2])[0];
-  if (z[2] > 0.3 && !/move here|somewhere to shop|want jobs|need work/.test(m))
+  if (z[2] > 0.3 && !['jobs', 'housing', 'shops'].includes(topic))
     F.push(`Right now people most want more <b>${z[1]}</b>.`);
   return { F, A };
 }
-function openAdvice() {
-  const h = ADVHELP.find((h) => h[0].test(ADVM));
-  $('#aT').textContent = h ? h[1] : 'Advisor';
-  $('#aP').textContent = ADVM;
+
+function showAdviceDetails(issue) {
+  const guideKey = ['housing', 'shops'].includes(issue.topic) ? 'demand' : issue.topic;
+  const h = adviceGuides[guideKey];
+  $('#aT').textContent = issue.title;
+  $('#aP').textContent = issue.message;
   $('#aL').innerHTML = '';
-  (h ? h[2] : ['Nothing urgent right now. Keep growing your town!']).forEach((t) => {
+  (h?.steps ?? ['Nothing urgent right now. Keep growing your town!']).forEach((t) => {
     const li = document.createElement('li');
     li.innerHTML = t;
     $('#aL').appendChild(li);
   });
-  const X = advX(ADVM);
+  const X = adviceActions(issue);
   $('#aF').innerHTML = X.F.join('<br>');
   $('#aActs').innerHTML = '';
   for (const [lab, fn] of X.A) {
@@ -4470,18 +4515,48 @@ function openAdvice() {
     b.onclick = fn;
     $('#aActs').appendChild(b);
   }
-  const mp = h && h[3];
+  const mp = h?.overlay;
   $('#aMap').hidden = !mp || X.A.length > 0;
   $('#aMap').onclick = () => {
     $('#advH').hidden = true;
     $('#ovl').querySelector(`[data-ov="${mp}"]`)?.click();
   };
-  $('#advH').hidden = false;
-  $('#aNo').focus();
+
+  $('#adviceDetail').scrollTop = 0;
 }
-$('#tickBox').onclick = openAdvice;
+function openAdvice(selectedTitle) {
+  const issues = collectAdvice();
+  const list = $('#issueList');
+  list.replaceChildren();
+  $('#issuePanel').hidden = !issues.length;
+  $('#issueCount').textContent = issues.length + ' ' + (issues.length === 1 ? 'issue' : 'issues');
+  const select = (index) => {
+    for (const [i, button] of Array.from(list.children).entries())
+      button.setAttribute('aria-pressed', String(index === i));
+    showAdviceDetails(issues[index] ?? { topic: 'tip', title: 'Advisor', message: townTip() });
+  };
+  issues.forEach((issue, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = issue.title;
+    button.onclick = () => select(index);
+    list.append(button);
+  });
+  const selected = Math.max(
+    0,
+    issues.findIndex((issue) => issue.title === selectedTitle)
+  );
+  select(selected);
+  $('#advH').hidden = false;
+  const active = list.children[selected];
+  (active ?? $('#aNo')).focus({ preventScroll: true });
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+$('#tickBox').onclick = () => openAdvice();
 /* happiness breakdown: what pushes it up and down across all homes, and the biggest ways to raise it */
 function openHappy() {
+  $('#issuePanel').hidden = true;
+  $('#adviceDetail').scrollTop = 0;
   let w = 0;
   const A = {
     fun: 0,
