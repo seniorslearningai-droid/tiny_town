@@ -171,9 +171,14 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
  #issueList button{padding:7px 9px}
 }
 
+.card.cities{max-width:460px;max-height:90vh;max-height:90dvh;overflow:auto}
+.card.cities .row{flex-wrap:wrap}
+#restartBtn{color:var(--bad)}
+#newBtn{margin-right:auto}
+
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20r</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20s</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -184,7 +189,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
  <div class="speed" role="group" aria-label="Game speed">
   <button data-sp="0">Pause</button><button data-sp="1">1×</button><button data-sp="3">10×</button>
  </div>
- <div class="speed"><button id="citiesBtn" class="hot" title="Your cities: open, save, rename, download (the city you play also saves itself)">🏙️ Cities</button><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="restartBtn">Restart</button><button id="newBtn">New city</button><button id="fsBtn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">⛶</button></div>
+ <div class="speed"><button id="citiesBtn" class="hot" title="Open, save, rename, restart or create a city">🏙️ Cities</button><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="fsBtn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">⛶</button></div>
 </header>
 <main class="game">
  <aside class="tools">
@@ -218,11 +223,11 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 </main>
 <div class="modal" id="cities" hidden><div class="card cities" role="dialog" aria-modal="true" aria-labelledby="cT"><h2 id="cT">Your cities</h2>
  <p class="ccur">Playing now: <b id="cCur"></b></p><p class="hint" id="cLast"></p>
- <div class="row"><button class="go" id="cNow">Save now</button><button id="cRen">Rename</button></div>
+ <div class="row"><button class="go" id="cNow">Save now</button><button id="cRen">Rename</button><button id="restartBtn">Restart</button></div>
  <h3 class="csub">Other cities</h3>
  <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser. Use <b>Download file</b> now and then to keep a copy on your computer.</p>
  <div class="row"><button id="cExport">Download file</button><button id="cImport">Open file</button><input type="file" id="cFile" accept=".json,application/json" hidden></div>
- <div class="row"><button id="cClose">Close</button></div></div></div>
+ <div class="row"><button id="newBtn" class="go">New City</button><button id="cClose">Close</button></div></div></div>
 <div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT">
  <section id="issuePanel" hidden><h2>Advisor <span id="issueCount"></span></h2><div id="issueList" role="group" aria-label="City issues"></div></section>
  <div id="adviceDetail"><h2 id="aT"></h2><p id="aP"></p><div id="aF" class="advf"></div><ol id="aL"></ol>
@@ -2858,7 +2863,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
         'Tinytown is bankrupt',
         'The town has been in the red for a whole year. Start a new city, or keep playing for 6 more months to turn things around (raise taxes, take a loan or bulldoze costly buildings).',
         'Start a new city',
-        () => $('#newBtn').onclick()
+        () => startNewCity()
       );
     }
   } else st.debtM = 0;
@@ -6203,7 +6208,7 @@ addEventListener('keydown', (e) => {
     } else if (!$('#cities').hidden) {
       $('#cities').hidden = true;
     } else if (!$('#modal').hidden) {
-      $('#modal').hidden = true;
+      $('#mNo').click();
     } else if (drag && drag.m !== 'pan') {
       if (drag.m === 'paint') {
         endAction();
@@ -20922,7 +20927,15 @@ $('#nNo').onclick = () => {
       st.name = PREVNAME;
       init();
       showCityName();
-    } else openCity(PREVNAME);
+      if (returnToCities) openCities();
+    } else {
+      // A different preview size requires a reload to restore the previous map.
+      if (returnToCities)
+        try {
+          sessionStorage.setItem('tt-return-cities', PREVNAME);
+        } catch {}
+      openCity(PREVNAME);
+    }
     PREVNAME = null;
   }
 };
@@ -20998,6 +21011,7 @@ function sizeGo() {
         r: $('#nR').checked,
         name: $('#nName').value,
         prev: PREVNAME,
+        fromCities: returnToCities,
         first: !PREVNAME,
       })
     );
@@ -21014,7 +21028,14 @@ const previewSoon = () => {
 };
 $('#nW').oninput = $('#nH').oninput = $('#nR').onchange = previewSoon;
 $('#nAgain').onclick = genPreview;
-function newCityDlg(first, prev) {
+let returnToCities = false;
+function startNewCity(fromCities = false) {
+  save();
+  $('#cities').hidden = true;
+  newCityDlg(false, undefined, fromCities);
+}
+function newCityDlg(first, prev, fromCities = false) {
+  returnToCities = fromCities;
   genSync();
   $('#nS').value = curSize();
   sizeSync();
@@ -21045,6 +21066,7 @@ function newCityDlg(first, prev) {
     (n) => {
       if (PREVT) genPreview();
       PREVNAME = null;
+      returnToCities = false;
       st.name = n;
       init();
       save();
@@ -21107,6 +21129,7 @@ const fmtAt = (t) =>
 function openCities() {
   save();
   $('#cities').hidden = false;
+  $('#cities .card').scrollTop = 0;
   const ul = $('#cList');
   CL = idx();
   ul.innerHTML = '';
@@ -21264,26 +21287,29 @@ document.addEventListener('fullscreenchange', () => {
   $('#fsBtn').setAttribute('aria-pressed', on);
   $('#fsBtn').title = on ? 'Exit full screen (F)' : 'Full screen (F)';
 });
-let onYes = null;
-function ask(title, text, yes, fn) {
+let onYes = null,
+  onCancel = null;
+function ask(title, text, yes, fn, cancel = null) {
   $('#mT').textContent = title;
   $('#mP').textContent = text;
   $('#mYes').textContent = yes;
   onYes = fn;
+  onCancel = cancel;
+  $('#mNo').textContent = cancel ? 'Cancel' : 'Keep playing';
   $('#modal').hidden = false;
   $('#mNo').focus();
 }
-$('#mNo').onclick = () => ($('#modal').hidden = true);
+$('#mNo').onclick = () => {
+  $('#modal').hidden = true;
+  onCancel?.();
+};
 $('#mYes').onclick = () => {
   $('#modal').hidden = true;
   onYes?.();
 };
-/* New city opens the New city window straight away: the city being played is saved first, and Cancel (or Escape) goes back to it */
-$('#newBtn').onclick = () => {
-  save();
-  newCityDlg(false);
-};
-$('#restartBtn').onclick = () =>
+$('#newBtn').onclick = () => startNewCity(true);
+$('#restartBtn').onclick = () => {
+  $('#cities').hidden = true;
   ask(
     'Restart this city?',
     'Everything you built will be cleared and your money reset to the start. You keep the same map.',
@@ -21305,8 +21331,10 @@ $('#restartBtn').onclick = () =>
       init();
       save();
       toast('City restarted.');
-    }
+    },
+    openCities
   );
+};
 $('#undoBtn').onclick = () => undo();
 
 function stTrk(b) {
@@ -41043,7 +41071,7 @@ if (_NEW) {
   $('#nW').value = _NEW.wt;
   $('#nH').value = _NEW.hl;
   $('#nR').checked = !!_NEW.r;
-  newCityDlg(!!_NEW.first, _NEW.prev || null);
+  newCityDlg(!!_NEW.first, _NEW.prev || null, _NEW.fromCities);
   $('#nName').value = _NEW.name || '';
 } else if (!st.name) {
   if (st.month > 0 || kind.some((k) => k)) {
@@ -41062,6 +41090,12 @@ if (_NEW) {
       }
     );
   } else newCityDlg(true);
+} else {
+  try {
+    const returning = sessionStorage.getItem('tt-return-cities');
+    sessionStorage.removeItem('tt-return-cities');
+    if (returning === st.name) openCities();
+  } catch {}
 }
 
 }

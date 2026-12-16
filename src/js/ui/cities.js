@@ -44,7 +44,15 @@ $('#nNo').onclick = () => {
       st.name = PREVNAME;
       init();
       showCityName();
-    } else openCity(PREVNAME);
+      if (returnToCities) openCities();
+    } else {
+      // A different preview size requires a reload to restore the previous map.
+      if (returnToCities)
+        try {
+          sessionStorage.setItem('tt-return-cities', PREVNAME);
+        } catch {}
+      openCity(PREVNAME);
+    }
     PREVNAME = null;
   }
 };
@@ -120,6 +128,7 @@ function sizeGo() {
         r: $('#nR').checked,
         name: $('#nName').value,
         prev: PREVNAME,
+        fromCities: returnToCities,
         first: !PREVNAME,
       })
     );
@@ -136,7 +145,14 @@ const previewSoon = () => {
 };
 $('#nW').oninput = $('#nH').oninput = $('#nR').onchange = previewSoon;
 $('#nAgain').onclick = genPreview;
-function newCityDlg(first, prev) {
+let returnToCities = false;
+function startNewCity(fromCities = false) {
+  save();
+  $('#cities').hidden = true;
+  newCityDlg(false, undefined, fromCities);
+}
+function newCityDlg(first, prev, fromCities = false) {
+  returnToCities = fromCities;
   genSync();
   $('#nS').value = curSize();
   sizeSync();
@@ -167,6 +183,7 @@ function newCityDlg(first, prev) {
     (n) => {
       if (PREVT) genPreview();
       PREVNAME = null;
+      returnToCities = false;
       st.name = n;
       init();
       save();
@@ -229,6 +246,7 @@ const fmtAt = (t) =>
 function openCities() {
   save();
   $('#cities').hidden = false;
+  $('#cities .card').scrollTop = 0;
   const ul = $('#cList');
   CL = idx();
   ul.innerHTML = '';

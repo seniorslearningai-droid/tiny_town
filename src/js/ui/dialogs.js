@@ -18,26 +18,29 @@ document.addEventListener('fullscreenchange', () => {
   $('#fsBtn').setAttribute('aria-pressed', on);
   $('#fsBtn').title = on ? 'Exit full screen (F)' : 'Full screen (F)';
 });
-let onYes = null;
-function ask(title, text, yes, fn) {
+let onYes = null,
+  onCancel = null;
+function ask(title, text, yes, fn, cancel = null) {
   $('#mT').textContent = title;
   $('#mP').textContent = text;
   $('#mYes').textContent = yes;
   onYes = fn;
+  onCancel = cancel;
+  $('#mNo').textContent = cancel ? 'Cancel' : 'Keep playing';
   $('#modal').hidden = false;
   $('#mNo').focus();
 }
-$('#mNo').onclick = () => ($('#modal').hidden = true);
+$('#mNo').onclick = () => {
+  $('#modal').hidden = true;
+  onCancel?.();
+};
 $('#mYes').onclick = () => {
   $('#modal').hidden = true;
   onYes?.();
 };
-/* New city opens the New city window straight away: the city being played is saved first, and Cancel (or Escape) goes back to it */
-$('#newBtn').onclick = () => {
-  save();
-  newCityDlg(false);
-};
-$('#restartBtn').onclick = () =>
+$('#newBtn').onclick = () => startNewCity(true);
+$('#restartBtn').onclick = () => {
+  $('#cities').hidden = true;
   ask(
     'Restart this city?',
     'Everything you built will be cleared and your money reset to the start. You keep the same map.',
@@ -59,6 +62,8 @@ $('#restartBtn').onclick = () =>
       init();
       save();
       toast('City restarted.');
-    }
+    },
+    openCities
   );
+};
 $('#undoBtn').onclick = () => undo();

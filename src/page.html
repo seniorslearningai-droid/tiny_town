@@ -7,7 +7,7 @@
 /*@STYLE@*/
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20r</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20s</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -18,7 +18,7 @@
  <div class="speed" role="group" aria-label="Game speed">
   <button data-sp="0">Pause</button><button data-sp="1">1×</button><button data-sp="3">10×</button>
  </div>
- <div class="speed"><button id="citiesBtn" class="hot" title="Your cities: open, save, rename, download (the city you play also saves itself)">🏙️ Cities</button><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="restartBtn">Restart</button><button id="newBtn">New city</button><button id="fsBtn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">⛶</button></div>
+ <div class="speed"><button id="citiesBtn" class="hot" title="Open, save, rename, restart or create a city">🏙️ Cities</button><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="fsBtn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">⛶</button></div>
 </header>
 <main class="game">
  <aside class="tools">
@@ -52,11 +52,11 @@
 </main>
 <div class="modal" id="cities" hidden><div class="card cities" role="dialog" aria-modal="true" aria-labelledby="cT"><h2 id="cT">Your cities</h2>
  <p class="ccur">Playing now: <b id="cCur"></b></p><p class="hint" id="cLast"></p>
- <div class="row"><button class="go" id="cNow">Save now</button><button id="cRen">Rename</button></div>
+ <div class="row"><button class="go" id="cNow">Save now</button><button id="cRen">Rename</button><button id="restartBtn">Restart</button></div>
  <h3 class="csub">Other cities</h3>
  <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser. Use <b>Download file</b> now and then to keep a copy on your computer.</p>
  <div class="row"><button id="cExport">Download file</button><button id="cImport">Open file</button><input type="file" id="cFile" accept=".json,application/json" hidden></div>
- <div class="row"><button id="cClose">Close</button></div></div></div>
+ <div class="row"><button id="newBtn" class="go">New City</button><button id="cClose">Close</button></div></div></div>
 <div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT">
  <section id="issuePanel" hidden><h2>Advisor <span id="issueCount"></span></h2><div id="issueList" role="group" aria-label="City issues"></div></section>
  <div id="adviceDetail"><h2 id="aT"></h2><p id="aP"></p><div id="aF" class="advf"></div><ol id="aL"></ol>

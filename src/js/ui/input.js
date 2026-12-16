@@ -244,7 +244,7 @@ addEventListener('keydown', (e) => {
     } else if (!$('#cities').hidden) {
       $('#cities').hidden = true;
     } else if (!$('#modal').hidden) {
-      $('#modal').hidden = true;
+      $('#mNo').click();
     } else if (drag && drag.m !== 'pan') {
       if (drag.m === 'paint') {
         endAction();

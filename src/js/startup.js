@@ -78,7 +78,7 @@ if (_NEW) {
   $('#nW').value = _NEW.wt;
   $('#nH').value = _NEW.hl;
   $('#nR').checked = !!_NEW.r;
-  newCityDlg(!!_NEW.first, _NEW.prev || null);
+  newCityDlg(!!_NEW.first, _NEW.prev || null, _NEW.fromCities);
   $('#nName').value = _NEW.name || '';
 } else if (!st.name) {
   if (st.month > 0 || kind.some((k) => k)) {
@@ -97,4 +97,10 @@ if (_NEW) {
       }
     );
   } else newCityDlg(true);
+} else {
+  try {
+    const returning = sessionStorage.getItem('tt-return-cities');
+    sessionStorage.removeItem('tt-return-cities');
+    if (returning === st.name) openCities();
+  } catch {}
 }

@@ -164,3 +164,8 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
  #issuePanel h2{margin-bottom:6px}
  #issueList button{padding:7px 9px}
 }
+
+.card.cities{max-width:460px;max-height:90vh;max-height:90dvh;overflow:auto}
+.card.cities .row{flex-wrap:wrap}
+#restartBtn{color:var(--bad)}
+#newBtn{margin-right:auto}

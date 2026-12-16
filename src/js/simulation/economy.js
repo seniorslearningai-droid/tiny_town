@@ -96,7 +96,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
         'Tinytown is bankrupt',
         'The town has been in the red for a whole year. Start a new city, or keep playing for 6 more months to turn things around (raise taxes, take a loan or bulldoze costly buildings).',
         'Start a new city',
-        () => $('#newBtn').onclick()
+        () => startNewCity()
       );
     }
   } else st.debtM = 0;
