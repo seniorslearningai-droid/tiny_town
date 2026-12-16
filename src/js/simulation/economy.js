@@ -1,0 +1,25 @@
+function settleBudget({pop,lvW,happy,air,act,hInc,cS,cO,svc,avgEdu,cPv,ji}){
+ // money
+ let roads=0;
+ for(let i=0;i<N;i++){if(kind[i]===1)roads+=ter[i]?2:.6;if(kind[i]===2)roads+=ter[i]?2:.8;if(kind[i]===1&&xr[i])roads+=.8}
+ const avgLv=pop?lvW/pop:0; // pricier homes attract richer residents who pay more tax
+  // where the money comes from: every resident and business pays tax, plus tourism, exports and side income
+ /* the longer taxes are felt above what people accept, the more income is hidden or moved out of town */
+ const TFk=st.taxF??st.tax,dodge=1/(1+Math.pow(Math.max(0,TFk-TOK),2)*.03);st.dodge=dodge;
+ const k=st.tax/100*4.5*dodge,svcUp=blds.reduce((a,b)=>a+(b&&B[b.t].up>0?B[b.t].up:0),0)+PCOMP.reduce((a,C)=>a+(C.type>=8?utilOut(C)*UCOST[C.type]:C.type>=3&&C.stage?Math.max(0,B[PZK[C.type]].up)*zScale(C):0),0),biz=blds.reduce((a,b)=>a+(b&&B[b.t].up<0?-B[b.t].up:0),0)+PCOMP.reduce((a,C)=>a+(C.type>=3&&C.stage&&B[PZK[C.type]].up<0?-B[PZK[C.type]].up*zScale(C):0),0);
+ const tf=st.tax/9;let tour=0,hN=0;for(let i=0;i<N;i++)if(her[i]&&anc[i]===i&&kind[i]===3&&lv[i])hN++;tour+=hN*2;for(const C of PCOMP)if(C.type>=3&&C.stage)tour+=(B[PZK[C.type]].tour||0)*zScale(C);for(const b of blds)if(b){tour+=B[b.t].tour||0;if(b.t==='park'&&b.pier)tour+=6}
+ tour*=(.4+happy/100)*(air?1.6:1)*(act?1.2:1);
+ const inc0={homes:hInc*k*.6,sales:(cS+cO*.4+svc*.5)*.3*k*(.6+happy/120),offices:cO*.3*k*(.5+avgEdu/60),cprop:cPv*.05*k,industry:ji*1.1*k,tourism:tour*3*(1+pop/50000),
+  exports:ji*.35*Math.min(1.6,(blds.some(b=>b&&b.t==='seaport')?1:0)+PCOMP.reduce((a,C)=>a+(C.type===2?C.stage*.3:0),0)),power:Math.min(250,Math.max(0,U.sup.pw-U.use.pw)*.06),business:biz},inc={...inc0,tourism:inc0.tourism*tf,exports:inc0.exports*tf,business:inc0.business*tf};
+ let loanPay=0;st.loans=(st.loans||[]).filter(l=>{loanPay+=l.pay;return --l.left>0});
+ const ramp=.15+.85*Math.min(1,pop/20000),Uu=U.use||{}; // running a big city costs more per person than a village
+ const cost={services:svcUp*(1+ramp),staff:pop*.6*ramp,utilRun:((Uu.pw||0)*.45+(Uu.wa||0)*.33+(Uu.waste||0)*.26)*ramp,roads:roads*(1+2*ramp),heritage:hN*30*(1+ramp),loans:loanPay};
+ const tin=Object.values(inc).reduce((a,b)=>a+b,0),tout=Object.values(cost).reduce((a,b)=>a+b,0);
+ st.money+=tin-tout;st.lastIn=tin;st.lastOut=tout;st.budget={inc,cost};
+ if(st.money<0){st.debtM=(st.debtM||0)+1;if(st.debtM===1)news('We are in the red! Workers go unpaid, people are unhappy and fewer want to move here.');
+  if(st.debtM===6)toast('6 months in the red. After a year the town goes bankrupt!');
+  if(st.debtM>=12){st.debtM=6;setSpeed(0);news('Tinytown went bankrupt.');ask('Tinytown is bankrupt','The town has been in the red for a whole year. Start a new city, or keep playing for 6 more months to turn things around (raise taxes, take a loan or bulldoze costly buildings).','Start a new city',()=>$('#newBtn').onclick())}}
+ else st.debtM=0;
+ if(st.speed)spawnCoins(inc);
+ return avgLv
+}

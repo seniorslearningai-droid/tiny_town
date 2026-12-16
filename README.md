@@ -20,18 +20,14 @@ The game you play is `index.html`, one file with everything in it. It is built f
 |---|---|
 | `src/page.html` | the page: header, menus, dialogs, version label |
 | `src/style.css` | how the page looks |
-| `src/js/01-core.js` | map size, building list, terrain, starting a fresh city |
-| `src/js/02-simulation.js` | growth, demand, utilities, happiness, money, events |
-| `src/js/03-ui.js` | advisor, panels, tools, painting and placing |
-| `src/js/04-view-and-input.js` | camera, zoom, rotate, mouse and keys, drawing basics |
-| `src/js/05-building-parts.js` | shared building pieces: walls, roofs, doors, houses, shops |
-| `src/js/06-building-styles.js` | apartments, shopfronts, factories, clean-tech works |
-| `src/js/07-zones.js` | university, zoo, theme park, casino, stadium, utility zones |
-| `src/js/08-airport-seaport.js` | airport, seaport, planes, ships, helicopters |
-| `src/js/09-details-and-parks.js` | trees, people, pets, sports grounds, parks |
-| `src/js/10-lots-and-buildings.js` | big lots, estates, civic buildings, everyday life details |
-| `src/js/11-world-drawing.js` | drawing the whole city each frame, the Look panel |
-| `src/js/12-save-and-start.js` | game speed, saving, loading, new city |
+| `src/js/core/` | Map sizing, definitions, city state and terrain |
+| `src/js/persistence/` | Save encoding, validation, loading and browser storage |
+| `src/js/simulation/` | Monthly update, demand, finances, fires, development and infrastructure |
+| `src/js/rendering/` | Camera, drawing helpers, terrain, world, cache and previews |
+| `src/js/buildings/` | Building drawing, residential, commercial, industrial and civic styles |
+| `src/js/zones/` | District layout and drawing, utilities, attractions, ports and vehicles |
+| `src/js/ui/` | Tools, input, placement, inspector, advisor and city dialogs |
+| `src/js/startup.js` | Initial city selection and game startup |
 
 The scripts share one scope. Add each JavaScript file under `src/js/` to `src/scripts.txt` in execution order. The build checks nested directories and parses the combined script before writing the page.
 

@@ -24,7 +24,7 @@ for (const file of js) {
   seen.add(file);
 }
 if (remaining.size) throw new Error('Unlisted scripts: ' + [...remaining].join(', '));
-const script = js.map(f => read('js/' + f)).join('\n');
+const script = '{\n' + js.map(f => read('js/' + f)).join('\n') + '\n}';
 
 // Check the combined scope before overwriting a playable build.
 new (require('node:vm').Script)(script, {filename: 'Tinytown.js'});

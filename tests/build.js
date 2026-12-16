@@ -25,13 +25,17 @@ try {
   write('src/scripts.txt', manifest);
   run();
   const good = output();
-  assert.equal(good, '{const first = 1;\nfirst;}');
+  assert.equal(good, '{\n{const first = 1;\nfirst;}\n}');
   for (const [list, error] of [[manifest + 'a.js', /Duplicate/], [manifest + 'gone.js', /Missing/],
-    ['a.js', /Unlisted/], ['a.js\nz/first.js', /SyntaxError/]]) {
+    ['a.js', /Unlisted/]]) {
     write('src/scripts.txt', list);
     run(error);
     assert.equal(output(), good);
   }
+  write('src/scripts.txt', manifest);
+  write('src/js/a.js', 'const first = 2;}');
+  run(/SyntaxError/);
+  assert.equal(output(), good);
   console.log('Build: nested scripts, order, inventory and syntax checks passed');
 } finally {
   fs.rmSync(cwd, {recursive: true, force: true});
