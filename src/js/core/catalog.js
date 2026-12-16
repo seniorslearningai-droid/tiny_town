@@ -78,6 +78,7 @@ const B = {
   },
   police: {
     n: 'Police station',
+    capacity: 12000,
     s: 2,
     cost: 900,
     up: 30,
@@ -96,6 +97,7 @@ const B = {
   },
   clinic: {
     n: 'Hospital',
+    capacity: 15000,
     s: 2,
     cost: 2500,
     up: 50,
@@ -106,6 +108,7 @@ const B = {
   },
   school: {
     n: 'School',
+    capacity: 6500,
     s: 2,
     cost: 1200,
     up: 35,

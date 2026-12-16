@@ -1,6 +1,6 @@
 /* step 2 of reading a save: the city's numbers and buildings. Only fields the game knows are kept, each checked for its type and range */
 const BIN = ['homes', 'sales', 'offices', 'cprop', 'industry', 'tourism', 'exports', 'power', 'business'],
-  BOUT = ['services', 'staff', 'utilRun', 'roads', 'heritage', 'loans'],
+  BOUT = ['services', 'staff', 'utilRun', 'roads', 'heritage', 'loans', 'metro'],
   BADKEY = new Set(['__proto__', 'constructor', 'prototype']);
 function checkCity(d) {
   const s = d.st,

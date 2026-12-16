@@ -111,6 +111,7 @@ function advanceMonth() {
   } /* no homes yet: the usual 9% */
   // happiness
   let hw = 0;
+  const pressure = growthPressure(pop);
   M.hap.fill(0);
   const broke = st.money < 0,
     TF = st.taxF ?? st.tax,
@@ -135,7 +136,8 @@ function advanceMonth() {
           M.lit[i] * 0.15 -
           M.traf[i] * 0.25 -
           (graf[i] ? 4 : 0) +
-          (isRet(i) ? 8 : 0);
+          (isRet(i) ? 8 : 0) -
+          expectationPenalty(i, pressure);
       M.hap[i] = clamp(h + g, 0, 100);
       hap += w * h;
       hw += w;

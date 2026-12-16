@@ -110,6 +110,16 @@ function showInspect(i) {
                 : 'Open land';
   if (kind[i] === 4) {
     const b = blds[bid[i]];
+    const load = facilityLoads.get(b);
+    if (load)
+      sub +=
+        ' Serves ' +
+        nf(load.residents) +
+        ' nearby residents. Capacity is ' +
+        nf(load.capacity) +
+        '. Coverage strength is ' +
+        nf(load.efficiency * 100) +
+        '%.';
     if (b && b.pk) title += ' · park zone';
     if (b && b.born != null)
       sub += ` ${b.pk ? 'Built by the parks department' : 'Opened'} in ${1900 + Math.floor(b.born / 12)}.`;
@@ -118,6 +128,14 @@ function showInspect(i) {
     sub += ` Undisturbed for ${Math.floor(age[i] / 12)} year${age[i] >= 24 ? 's' : ''}.`;
   if (kind[i] === 3 && lv[i]) {
     const a = anc[i];
+    if (zt[i] === 1 && !aban[i]) {
+      const loss = expectationPenalty(i, cityPressure);
+      if (loss >= 0.5)
+        sub +=
+          ' Unmet expectations cost ' +
+          nf(loss) +
+          ' happiness points. Check local services, pollution and traffic.';
+    }
     sub += her[a]
       ? ' Heritage landmark: the city looks after it, so it will never be torn down.'
       : ` Built in ${1900 + Math.floor(bt[a] / 12)}. Expected lifespan is about ${Math.round(lifeY(a))} years. Strong demand can bring denser development after ${DENSE_WAIT / 12} years.`;

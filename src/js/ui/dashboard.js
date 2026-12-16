@@ -131,6 +131,7 @@ function renderBudget() {
     OUT = [
       ['Building upkeep', 'services'],
       ['City workers (wages)', 'staff'],
+      ['Large-city staffing & services', 'metro'],
       ['Running power, water & waste', 'utilRun'],
       ['Roads & rail', 'roads'],
       ['Heritage upkeep', 'heritage'],

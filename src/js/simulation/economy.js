@@ -73,6 +73,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
     heritage: hN * 30 * (1 + ramp),
     loans: loanPay,
   };
+  cost.metro = largeCityCosts(pop, cost.staff, cost.services);
   const tin = Object.values(inc).reduce((a, b) => a + b, 0),
     tout = Object.values(cost).reduce((a, b) => a + b, 0);
   st.money += tin - tout;

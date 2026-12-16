@@ -107,6 +107,7 @@ function maps() {
   const eduAll =
     (blds.some((b) => b && b.t === 'univ') || PCOMP.some((C) => C.type === 3 && C.stage) ? 10 : 0) +
     (NUKE ? 12 : 0);
+  calculateServiceLoads();
   zoneFx();
   parkReach(); /* whole park areas: the bigger the park, the further its fun reaches */
   for (const b of blds) {
@@ -118,9 +119,11 @@ function maps() {
       stamp(M.fun, b.x + c, b.y + c, d.r, b.stage * 10);
       stamp(M.lv, b.x + c, b.y + c, d.r, b.stage * 5);
     }
-    if (d.fx && b.pow !== false)
+    if (d.fx && b.pow !== false) {
+      const efficiency = facilityLoads.get(b)?.efficiency ?? 1;
       for (const k in d.fx)
-        (k === 'police' || d.soft ? stampSoft : stamp)(M[k], b.x + c, b.y + c, d.r, d.fx[k]);
+        (k === 'police' || d.soft ? stampSoft : stamp)(M[k], b.x + c, b.y + c, d.r, d.fx[k] * efficiency);
+    }
     if (b.t === 'station' && b.active)
       stampFade(M.lv, b.x + 1, b.y + 1, Math.max(12, (b.reach || 65) * 0.2), 25);
     if (b.t === 'park') {

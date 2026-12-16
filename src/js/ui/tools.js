@@ -155,7 +155,13 @@ function showInfo(k) {
   const h = document.createElement('h3');
   h.textContent = d.n;
   const p = document.createElement('p');
-  p.textContent = d.d;
+  p.textContent =
+    d.d +
+    (d.capacity
+      ? ' Capacity is ' +
+        nf(d.capacity) +
+        ' nearby residents. Overcrowding gradually reduces coverage as the city grows beyond 10,000 residents.'
+      : '');
   el.append(h, p);
   const ch = [];
   if (d.cost) ch.push(['Costs ' + fmt(d.cost) + (Z[k] ? ' a tile' : ''), '']);

@@ -148,6 +148,25 @@ function collectAdvice() {
   if (stats.fires && !any('firest'))
     add('fire', 'Fire protection', 'Fire! Fire stations put out fires and stop them spreading.');
   if (U.wasteShort && U.use.waste <= U.sup.waste * 1.5) add('waste', 'Waste capacity', wasteMsg());
+  const worst = new Map();
+  for (const [b, load] of facilityLoads) {
+    if (load.efficiency < (worst.get(b.t)?.load.efficiency ?? 0.995)) worst.set(b.t, { facility: b, load });
+  }
+  for (const { facility, load } of worst.values()) {
+    issues.push({
+      topic: 'capacity',
+      facility,
+      title: B[facility.t].n + ' over capacity',
+      message:
+        'This site serves ' +
+        nf(load.residents) +
+        ' residents with capacity for ' +
+        nf(load.capacity) +
+        '. Coverage strength has fallen to ' +
+        nf(load.efficiency * 100) +
+        '%.',
+    });
+  }
   if (st.pop > 150 && !any('school'))
     add('schools', 'No schools', 'No schools: kids hang around, crime goes up and wages go down.');
   if (stats.eduCap > 3)
@@ -288,6 +307,12 @@ const adviceGuides = {
       'Schools, parks and jobs also bring crime down.',
     ],
     overlay: 'crime',
+  },
+  capacity: {
+    steps: [
+      'Find the overloaded site and check the dense housing nearby.',
+      'Build another facility of the same kind near those homes. Once powered, it will share the workload.',
+    ],
   },
   smog: {
     steps: [
@@ -616,7 +641,7 @@ function serviceHint(k, need, what) {
     at: green[0],
   };
 }
-function adviceActions({ topic, title }) {
+function adviceActions({ topic, title, facility }) {
   const F = [],
     A = [],
     tool = (k, lab) =>
@@ -676,6 +701,10 @@ function adviceActions({ topic, title }) {
           }
         },
       ]);
+  if (topic === 'capacity') {
+    go(T(facility.x, facility.y), 'Show overloaded site');
+    tool(facility.t);
+  }
   if (topic === 'smog') {
     const i = worst((j) => (home(j) ? M.pol[j] : null));
     if (i >= 0) {
@@ -917,6 +946,7 @@ function openHappy() {
   $('#adviceDetail').scrollTop = 0;
   let w = 0;
   const A = {
+    expectations: 0,
     fun: 0,
     police: 0,
     health: 0,
@@ -933,6 +963,7 @@ function openHappy() {
     if (kind[i] === 3 && zt[i] === 1 && lv[i] && !aban[i]) {
       const p = popOf(i);
       w += p;
+      A.expectations += p * expectationPenalty(i, cityPressure);
       A.fun += p * M.fun[i];
       A.police += p * M.police[i];
       A.health += p * M.health[i];
@@ -951,6 +982,15 @@ function openHappy() {
     tx = TF <= acceptedTaxRate ? (acceptedTaxRate - TF) * 2 : -(TF - acceptedTaxRate) * 4;
   /* [name, effect now, most it could add, tool, tool label, map view, advice] */
   const R = [
+    [
+      'Unmet expectations',
+      -A.expectations,
+      A.expectations,
+      null,
+      null,
+      null,
+      'As the city grows, especially in high-value neighborhoods, improve education, health, police and fire coverage and reduce pollution and traffic.',
+    ],
     [
       'Fun and parks',
       A.fun * 0.22,
