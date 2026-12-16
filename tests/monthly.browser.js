@@ -1,4 +1,5 @@
 {
+  seed = 7452;
   fresh();
   ter.fill(0);
   tree.fill(0);
@@ -22,6 +23,37 @@
       }
     }
   init();
+  if (benchmark) {
+    const canvas = document.createElement('canvas');
+    W = canvas.width = 640;
+    H = canvas.height = 440;
+    DPR = 1;
+    S = 48;
+    const g = canvas.getContext('2d', { willReadFrequently: true });
+    ANG = ANGT = Math.PI / 6;
+    ox = oy = 0;
+    setG(viewM());
+    const center = P(16 * S, 14 * S);
+    ox = W / 2 - center[0];
+    oy = H / 2 - center[1];
+    const durations = [];
+    for (let i = -6; i < 40; i++) {
+      setG(viewM());
+      const start = performance.now();
+      drawWorld(g, 12);
+      // Force rasterization before taking the end time.
+      g.getImageData(320, 220, 1, 1);
+      if (i >= 0) durations.push(performance.now() - start);
+    }
+    durations.sort((a, b) => a - b);
+    results.push(
+      'Benchmark: median ' +
+        ((durations[19] + durations[20]) / 2).toFixed(2) +
+        ' ms, p95 ' +
+        durations[37].toFixed(2) +
+        ' ms'
+    );
+  }
   const months = [];
   for (let n = 1; n <= 12; n++) {
     tick();

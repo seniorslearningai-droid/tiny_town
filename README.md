@@ -63,3 +63,5 @@ node tests/run.js --compare
 The optional comparison requires Git history containing 458677e. It renders that build in the same browser and compares pixel checksums and simulation results. Use the ordinary tests alone for intentional gameplay or graphics changes that differ from this reference.
 
 Format JavaScript with Prettier 3.10.3 and the checked-in configuration. Rebuild after formatting. No formatter or package install is needed to play or build the game.
+
+Use `node tests/run.js --compare --benchmark` for a timed run. This uses a dense synthetic city, a 640 × 440 canvas at 48 pixels per tile, six warmup draws and forty measured draws per build. It reports median and 95th percentile times including a pixel readback. Headless timings vary with machine load and do not measure interactive frame rate. The tests also reopen the unmodified offline build after saving a named city.

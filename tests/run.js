@@ -47,39 +47,55 @@ function run(html, reference = false) {
     const harness = [
       'function check(ok, label) { if (!ok) throw new Error(label); }',
       'const results = [];',
+      'const benchmark = ' + process.argv.includes('--benchmark') + ';',
       'try {',
       tests,
+      'check(cityOk("Test Valley"),"Saved city before reopening");',
+      'localStorage.setItem(CUR,"Test Valley"); NOSAVE=1;',
       'results.push("PASS");',
       '} catch (err) { results.push(err.stack || String(err)); }',
       'document.body.textContent = "REPORT=" + encodeURIComponent(results.join("\\n")) + "=END";',
     ].join('\n');
     const file = path.join(temp, 'game.html');
     fs.writeFileSync(file, page.slice(0, end) + '\n' + harness + '\n' + page.slice(end));
-    const dom = execFileSync(
-      chrome,
-      [
-        '--headless',
-        '--disable-gpu',
-        '--no-first-run',
-        '--disable-background-networking',
-        '--window-size=1200,800',
-        '--user-data-dir=' + path.join(temp, 'profile'),
-        '--dump-dom',
-        pathToFileURL(file).href,
-      ],
-      {
-        windowsHide: true,
-        encoding: 'utf8',
-        maxBuffer: 8000000,
-        timeout: 60000,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      }
-    );
+    const launch = () =>
+      execFileSync(
+        chrome,
+        [
+          '--headless',
+          '--disable-gpu',
+          '--no-first-run',
+          '--disable-background-networking',
+          '--window-size=1200,800',
+          '--user-data-dir=' + path.join(temp, 'profile'),
+          '--dump-dom',
+          pathToFileURL(file).href,
+        ],
+        {
+          windowsHide: true,
+          encoding: 'utf8',
+          maxBuffer: 8000000,
+          timeout: 60000,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        }
+      );
+    const dom = launch();
     const report = dom.match(/<body[^>]*>REPORT=([^<]+?)=END/);
     if (!report) throw new Error('Game failed to start or did not reach the test harness');
     const output = decodeURIComponent(report[1]);
     if (!output.endsWith('\nPASS')) throw new Error(output);
-    return output;
+    // Reopen the exact shipping HTML at the same file URL and profile.
+    if (!reference) {
+      fs.writeFileSync(file, html);
+      const reopened = launch();
+      if (!reopened.includes('<title>Test Valley · Tinytown</title>'))
+        throw new Error('Offline reopen failed');
+      console.log('Unmodified offline page reopened Test Valley');
+    }
+    return output.replace(/^Benchmark: (.+)\n/m, (_, stats) => {
+      console.log((reference ? 'Reference' : 'Current') + ' draw times: ' + stats);
+      return '';
+    });
   } finally {
     fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5 });
   }
