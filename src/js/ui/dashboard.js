@@ -192,6 +192,8 @@ $('#ovl').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   ov = b.dataset.ov;
+  hideLineMap = ov === 'none' && tool === 'pline';
+  if (ov !== 'none') closeInspect();
   $('#ovl')
     .querySelectorAll('button')
     .forEach((x) => x.setAttribute('aria-pressed', x === b));

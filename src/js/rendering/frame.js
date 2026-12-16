@@ -67,7 +67,8 @@ function frame(now) {
   // warnings
   const blink = ((t * 2.5) | 0) % 2,
     br = Math.max(5, S * 0.28); // flashing lightning bolt = no power, water drop = no water
-  if (blink)
+  const mapView = selectedMapView();
+  if (blink && mapView === 'none')
     scr(c, () => {
       for (let i = 0; i < N; i++)
         if (kind[i] === 3 && !aban[i] && (lv[i] || !pow[i]) && (!pow[i] || (lv[i] && !wat[i]))) {
@@ -90,7 +91,7 @@ function frame(now) {
             bolt(c, p[0], p[1], br);
           }
     }); // unpowered airports and seaports
-  if (!blink && S > 6)
+  if (!blink && S > 6 && mapView === 'none')
     scr(c, () => {
       for (let i = 0; i < N; i++) {
         if (!VIS[i] || kind[i] !== 3 || lv[i] || age[i] < 8) continue;
@@ -104,31 +105,7 @@ function frame(now) {
       }
     });
   setG(VG);
-  // overlays
-  setM(c, GM);
-  const ovv = ov === 'none' && tool === 'pline' ? 'util' : ov;
-  if (ovv !== 'none') {
-    for (let i = 0; i < N; i++) {
-      const px = (i % COLS) * S,
-        py = ((i / COLS) | 0) * S;
-      let v, col;
-      if (ovv === 'util') {
-        if (kind[i] !== 3 && kind[i] !== 4) continue;
-        const ok = kind[i] === 4 ? blds[bid[i]]?.pow !== false : pow[i] && wat[i];
-        col = ok ? 'rgba(63,184,92,.45)' : 'rgba(229,72,77,.6)';
-      } else {
-        v = M[ov][i];
-        const bad = ov === 'crime' || ov === 'pol' || ov === 'cong';
-        if (v < 3) continue;
-        col = bad
-          ? `rgba(229,72,77,${v / 130})`
-          : `rgba(${ov === 'lval' ? '255,200,40' : '60,140,255'},${v / 150})`;
-      }
-      setG(tileG(i));
-      Rc(c, px, py, S + 0.5, S + 0.5, col);
-    }
-    setG(VG);
-  }
+  drawMapLayer(c, mapView);
   // preview
   setM(c, GM);
   if (

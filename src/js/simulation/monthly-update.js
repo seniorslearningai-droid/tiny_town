@@ -372,6 +372,7 @@ function advanceMonth() {
     const cap = kind[i] === 1 ? (roadWide(i) ? 60 : 30) : 30;
     M.cong[i] = kind[i] === 1 ? Math.min(100, (trips[i] / cap) * 50) : 0;
     const cg = trips[i] / cap;
+    mapScores.cong[i] = kind[i] === 1 ? cg * 100 : 0;
     if (kind[i] === 1 && cg > 0.8) {
       stamp(M.traf, (i % COLS) + 0.5, ((i / COLS) | 0) + 0.5, 2, (cg - 0.8) * 40);
       if (cg > 1) jam++;
@@ -637,6 +638,7 @@ function advanceMonth() {
 
   st.pop = Math.round(pop);
   st.happy = happy;
+  hasMonthlyMapData = true;
   st.month++;
   redevelopDistricts();
   growParks();

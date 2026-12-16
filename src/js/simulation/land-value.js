@@ -168,6 +168,7 @@ function maps() {
       if (zt[i] === 2) stamp(M.shop, x, y, 6, lv[i] * ar * (den[i] ? 5 : 8));
     }
   const gp = U.wasteShort ? 15 : 0;
+  for (const key of serviceViews) mapScores[key].set(M[key]);
   const CL6 = [M.police, M.fire, M.edu, M.health, M.fun, M.ugly];
   for (let i = 0; i < N; i++) {
     for (const m of CL6) m[i] = clamp(m[i], 0, 100);
@@ -175,9 +176,12 @@ function maps() {
     M.work[i] = Math.min(M.work[i], 100);
     M.shop[i] = Math.min(M.shop[i], 100);
     M.lv[i] = Math.min(M.lv[i], 60);
+    mapScores.edu[i] += eduAll;
     M.edu[i] = Math.min(100, M.edu[i] + eduAll);
     M.pol[i] = clamp(M.pol[i] + gp + M.traf[i] * 0.6, 0, 100);
-    M.lval[i] = clamp(lvSum(i), 0, 100);
+    const score = lvSum(i);
+    mapScores.lval[i] = score;
+    M.lval[i] = clamp(score, 0, 100);
   }
   // road distance
   M.rd.fill(9);

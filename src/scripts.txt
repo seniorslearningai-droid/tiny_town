@@ -105,6 +105,7 @@ rendering/lot-condition.js
 rendering/street-life.js
 rendering/bridges.js
 rendering/roads.js
+rendering/map-layers.js
 rendering/frame.js
 ui/icons.js
 startup.js

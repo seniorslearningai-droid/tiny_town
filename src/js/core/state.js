@@ -73,6 +73,7 @@ const M = {
 };
 for (const k in M) M[k] = new Float32Array(N);
 function fresh() {
+  hasMonthlyMapData=false;
   ter = new Uint8Array(N);
   elev = new Uint8Array(N);
   tree = new Uint8Array(N);
