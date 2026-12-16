@@ -50,9 +50,10 @@ function checkCity(d) {
         o.news.push([e[0], e[1].slice(0, 300)]);
   o.origTree = Array.from(s.origTree);
   if (s.loans != null) {
+    // Saves from the old ten-loan limit remain playable. New borrowing stops at four.
     if (!Array.isArray(s.loans) || s.loans.length > 10) bad('loans');
     o.loans = s.loans.map((l) => {
-      if (!isObj(l) || !Number.isInteger(l.left) || l.left < 1 || l.left > 120 || !isN(l.pay, 0, 1e6))
+      if (!isObj(l) || !Number.isInteger(l.left) || l.left < 1 || l.left > LOAN_MONTHS || !isN(l.pay, 0, 1e6))
         bad('loans');
       return { left: l.left, pay: l.pay };
     });

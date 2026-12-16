@@ -198,10 +198,10 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20t</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20u</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
-  <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
+  <div class="st"><span>Money</span><b id="sMoney">$100,000</b></div>
   <div class="st"><span>People</span><b id="sPop">0</b></div>
   <div class="st" title="Reach the next rank for a cash grant and new buildings"><span>Next goal</span><b id="sGoal">Village at 500</b><i class="hbar"><i id="gFill" style="background:#ffd23f"></i></i></div>
   <div class="st stclick" id="happyBox" title="Click to see what makes people happy or unhappy" role="button" tabindex="0"><span>Happiness ›</span><b id="sHappy">–</b><i class="hbar"><i id="hFill"></i></i></div>
@@ -241,7 +241,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
   <section class="util"><h2>Utilities</h2><div id="util"></div></section>
   <section class="taxsec"><h2>Taxes <button type="button" class="qhelp" id="taxQ" aria-expanded="false" aria-controls="taxPop" aria-label="How taxes work" title="How taxes work">?</button></h2><div class="tax"><input type="range" id="tax" min="0" max="20" step="1" value="9" aria-label="Tax rate"><b id="taxV">9%</b></div>
    <div class="qpop" id="taxPop" role="dialog" aria-label="How taxes work" hidden><button type="button" class="x" id="taxPopX" aria-label="Close">×</button><p class="hint">Raising taxes brings in more money right away, but over the next year or two people and firms drift away and income falls. Cutting taxes costs money at first, then the city grows and earns it back.</p><p class="hint" id="taxOk"></p></div></section>
-  <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $100,000</button><p class="hint" id="loanHint">Pay back $1,100 a month for 10 years.</p></section>
+  <section><h2>Budget per month</h2><dl class="kv" id="bud"></dl><button class="loan" id="loanBtn">Borrow $250,000</button><p class="hint" id="loanHint">Up to four loans at 4% annual interest over 40 years.</p></section>
   <section><h2>City</h2><dl class="kv" id="kv"></dl></section>
   <section><h2>Map view</h2><div class="ovl" id="ovl"></div></section>
   <section><h2>News</h2><ul class="news" id="news"></ul></section>
@@ -769,7 +769,7 @@ const B = {
     up: 35,
     r: 12,
     fx: { edu: 100 },
-    d: 'A neighbourhood school: strong right nearby, not far beyond. Smarter workers earn more, pay more tax and commit less crime. Raises land value.',
+    d: 'Up to 100 education points within 12 tiles. The strongest local boost for homes and businesses. Education raises earnings and reduces crime.',
   },
   library: {
     n: 'Library',
@@ -779,7 +779,7 @@ const B = {
     r: 12,
     fx: { edu: 45, fun: 15, lv: 12 },
     un: 300,
-    d: 'A grand public library with a reading garden: learning and a quiet place to hang out for the whole district.',
+    d: 'Up to 45 education and 15 fun points within 12 tiles. The reading garden also raises nearby land value.',
   },
   museum: {
     n: 'Museum',
@@ -790,7 +790,7 @@ const B = {
     r: 10,
     fx: { edu: 30, fun: 35, lv: 25 },
     un: 800,
-    d: 'Learning plus a big land value boost.',
+    d: 'Up to 30 education and 35 fun points within 10 tiles. Attracts tourists and gives a strong boost to land value.',
   },
   univ: {
     n: 'University',
@@ -803,7 +803,7 @@ const B = {
     fx: { edu: 70, lv: 12 },
     use: 15,
     un: 1500,
-    d: 'A gentle boost to education spread far across town (it fades slowly with distance), plus +10 education across the whole city. Turns factories into clean tech.',
+    d: 'Broad education coverage plus 10 education points citywide, once per city. Educated districts can attract clean industry.',
   },
   park: {
     n: 'Park',
@@ -1109,7 +1109,7 @@ Z.UZ = {
   port: 3,
   cost: 40,
   un: 1500,
-  d: 'Paint a campus zone (at least 3x3). A university grows here in four stages as the town grows: first a great hall round a green quad, then lecture halls, labs, dorms, a library and sports fields. The bigger the zone, the bigger the campus and the further its education reaches. Needs a road and power.',
+  d: 'Paint at least 3×3 tiles beside a road with power. The first campus adds 10 education points citywide. Larger campuses reach farther, with stronger local education through four stages. Also raises land value and draws tourists.',
 };
 Z.ZZ = {
   n: 'Zoo zone',
@@ -1251,7 +1251,7 @@ const RANKS = [
     [13000, 'Megacity'],
     [25000, 'Capital'],
   ],
-  RANKCASH = [0, 5000, 10000, 15000, 25000, 40000, 60000, 100000];
+  RANKCASH = [0, 10000, 20000, 30000, 50000, 80000, 120000, 200000];
 const POP = [0, 8, 16, 26, 36],
   POPH = [0, 28, 65, 120, 200],
   JC = [0, 4, 12, 30, 55],
@@ -1727,7 +1727,7 @@ function fresh() {
   hv = new Uint8Array(N);
   blds = [];
   st = {
-    money: 50000,
+    money: 100000,
     month: 0,
     tax: 9,
     taxF: 9,
@@ -2792,6 +2792,34 @@ function updateDemand({ broke, act, pop, ji, jobs, workers, happy, jc, unemp, av
   return air;
 }
 
+// Fixed payments on the original principal, with interest on the declining balance.
+// Keep full precision like other monthly expenses. Round only for display.
+const LOAN_PRINCIPAL = 250000;
+const MAX_LOANS = 4;
+const LOAN_MONTHS = 40 * 12;
+const ANNUAL_LOAN_RATE = 0.04;
+const monthlyRate = ANNUAL_LOAN_RATE / 12;
+const LOAN_PAYMENT = (LOAN_PRINCIPAL * monthlyRate) / (1 - (1 + monthlyRate) ** -LOAN_MONTHS);
+function canBorrow() {
+  return (st.loans?.length ?? 0) < MAX_LOANS;
+}
+function borrow() {
+  if (!canBorrow()) return;
+  (st.loans ??= []).push({ left: LOAN_MONTHS, pay: LOAN_PAYMENT });
+  st.money += LOAN_PRINCIPAL;
+  news('Took out a ' + fmt(LOAN_PRINCIPAL) + ' loan.');
+  ui();
+}
+function collectLoanPayments() {
+  let amount = 0;
+  // Older loans retain their saved payment and remaining term.
+  st.loans = (st.loans || []).filter((loan) => {
+    amount += loan.pay;
+    return --loan.left > 0;
+  });
+  return amount;
+}
+
 function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji }) {
   // money
   let roads = 0;
@@ -2856,11 +2884,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
       business: biz,
     },
     inc = { ...inc0, tourism: inc0.tourism * tf, exports: inc0.exports * tf, business: inc0.business * tf };
-  let loanPay = 0;
-  st.loans = (st.loans || []).filter((l) => {
-    loanPay += l.pay;
-    return --l.left > 0;
-  });
+  const loanPay = collectLoanPayments();
   const ramp = 0.15 + 0.85 * Math.min(1, pop / 20000),
     Uu = U.use || {}; // running a big city costs more per person than a village
   const cost = {
@@ -4957,6 +4981,7 @@ function ui() {
   if (insp >= 0) showInspect(insp);
 }
 function renderBudget() {
+  renderLoans();
   const b = st.budget;
   const el = $('#bud');
   el.innerHTML = '';
@@ -4999,24 +5024,46 @@ function renderBudget() {
   row('Each month', net, net >= 0 ? 'g' : 'r', 1);
   for (const [n, k] of IN) if (b.inc[k] >= 1) row(n, b.inc[k], 'g');
   for (const [n, k] of OUT) if (b.cost[k] >= 1) row(n, -b.cost[k], 'r');
-  const n = (st.loans || []).length;
-  $('#loanBtn').disabled = n >= 10;
-  $('#loanHint').textContent = n
-    ? `${n} loan${n > 1 ? 's' : ''} active, each paid back monthly for 10 years.`
-    : 'Pay back $1,100 a month for 10 years (up to 10 loans).';
+}
+const dollarsWithCents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+function renderLoans() {
+  const loans = st.loans || [];
+  const button = $('#loanBtn');
+  button.disabled = !canBorrow();
+  button.textContent = 'Borrow ' + fmt(LOAN_PRINCIPAL);
+  const next = loans.reduce((sum, loan) => sum + loan.pay, 0);
+  const terms =
+    dollarsWithCents.format(LOAN_PAYMENT) +
+    '/month for ' +
+    LOAN_MONTHS / 12 +
+    ' years at ' +
+    ANNUAL_LOAN_RATE * 100 +
+    '% annually.';
+  $('#loanHint').textContent = loans.length
+    ? loans.length +
+      ' active · ' +
+      dollarsWithCents.format(next) +
+      '/month. ' +
+      (canBorrow() ? MAX_LOANS - loans.length + ' more available.' : 'Loan limit reached.')
+    : terms + ' Up to ' + MAX_LOANS + ' active loans.';
 }
 $('#loanBtn').onclick = () => {
-  if ((st.loans || []).length >= 10) return;
+  if (!canBorrow()) return;
   ask(
-    'Borrow $100,000?',
-    'You get $100,000 now and pay back $1,100 every month for 10 years ($132,000 in total).',
+    'Borrow ' + fmt(LOAN_PRINCIPAL) + '?',
+    'Pay ' +
+      dollarsWithCents.format(LOAN_PAYMENT) +
+      ' per month for ' +
+      LOAN_MONTHS / 12 +
+      ' years at ' +
+      ANNUAL_LOAN_RATE * 100 +
+      '% annual interest. Total repayment is ' +
+      fmt(LOAN_PAYMENT * LOAN_MONTHS) +
+      ', including ' +
+      fmt(LOAN_PAYMENT * LOAN_MONTHS - LOAN_PRINCIPAL) +
+      ' in interest.',
     'Borrow',
-    () => {
-      (st.loans = st.loans || []).push({ left: 120, pay: 1100 });
-      st.money += 100000;
-      news('Took out a $100,000 loan.');
-      ui();
-    }
+    borrow
   );
 };
 const OV = [
@@ -20760,9 +20807,10 @@ function checkCity(d) {
         o.news.push([e[0], e[1].slice(0, 300)]);
   o.origTree = Array.from(s.origTree);
   if (s.loans != null) {
+    // Saves from the old ten-loan limit remain playable. New borrowing stops at four.
     if (!Array.isArray(s.loans) || s.loans.length > 10) bad('loans');
     o.loans = s.loans.map((l) => {
-      if (!isObj(l) || !Number.isInteger(l.left) || l.left < 1 || l.left > 120 || !isN(l.pay, 0, 1e6))
+      if (!isObj(l) || !Number.isInteger(l.left) || l.left < 1 || l.left > LOAN_MONTHS || !isN(l.pay, 0, 1e6))
         bad('loans');
       return { left: l.left, pay: l.pay };
     });

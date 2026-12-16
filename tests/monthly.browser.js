@@ -54,13 +54,24 @@
         ' ms'
     );
   }
+  // Compare operating results independently of starting funds and one-time grants.
+  const initialMoney = st.money;
+  let earnedGrants = 0;
   const months = [];
   for (let n = 1; n <= 12; n++) {
+    const before = rankOf(st.peak);
+    const previousMoney = st.money;
     tick();
+    const grant = RANKCASH.slice(before + 1, rankOf(st.peak) + 1).reduce((a, b) => a + b, 0);
+    earnedGrants += grant;
+    check(
+      Math.abs(st.money - previousMoney - st.lastIn + st.lastOut - grant) < 1e-6,
+      'Rank grant and operating balance'
+    );
     check(st.month === n && Number.isFinite(st.money) && st.pop > 0, 'Monthly update ' + n);
     months.push([
       st.pop,
-      st.money,
+      Math.round((st.money - initialMoney - earnedGrants) * 100),
       st.lastIn,
       st.lastOut,
       D.R,

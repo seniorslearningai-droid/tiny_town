@@ -109,6 +109,7 @@ function ui() {
   if (insp >= 0) showInspect(insp);
 }
 function renderBudget() {
+  renderLoans();
   const b = st.budget;
   const el = $('#bud');
   el.innerHTML = '';
@@ -151,24 +152,46 @@ function renderBudget() {
   row('Each month', net, net >= 0 ? 'g' : 'r', 1);
   for (const [n, k] of IN) if (b.inc[k] >= 1) row(n, b.inc[k], 'g');
   for (const [n, k] of OUT) if (b.cost[k] >= 1) row(n, -b.cost[k], 'r');
-  const n = (st.loans || []).length;
-  $('#loanBtn').disabled = n >= 10;
-  $('#loanHint').textContent = n
-    ? `${n} loan${n > 1 ? 's' : ''} active, each paid back monthly for 10 years.`
-    : 'Pay back $1,100 a month for 10 years (up to 10 loans).';
+}
+const dollarsWithCents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+function renderLoans() {
+  const loans = st.loans || [];
+  const button = $('#loanBtn');
+  button.disabled = !canBorrow();
+  button.textContent = 'Borrow ' + fmt(LOAN_PRINCIPAL);
+  const next = loans.reduce((sum, loan) => sum + loan.pay, 0);
+  const terms =
+    dollarsWithCents.format(LOAN_PAYMENT) +
+    '/month for ' +
+    LOAN_MONTHS / 12 +
+    ' years at ' +
+    ANNUAL_LOAN_RATE * 100 +
+    '% annually.';
+  $('#loanHint').textContent = loans.length
+    ? loans.length +
+      ' active · ' +
+      dollarsWithCents.format(next) +
+      '/month. ' +
+      (canBorrow() ? MAX_LOANS - loans.length + ' more available.' : 'Loan limit reached.')
+    : terms + ' Up to ' + MAX_LOANS + ' active loans.';
 }
 $('#loanBtn').onclick = () => {
-  if ((st.loans || []).length >= 10) return;
+  if (!canBorrow()) return;
   ask(
-    'Borrow $100,000?',
-    'You get $100,000 now and pay back $1,100 every month for 10 years ($132,000 in total).',
+    'Borrow ' + fmt(LOAN_PRINCIPAL) + '?',
+    'Pay ' +
+      dollarsWithCents.format(LOAN_PAYMENT) +
+      ' per month for ' +
+      LOAN_MONTHS / 12 +
+      ' years at ' +
+      ANNUAL_LOAN_RATE * 100 +
+      '% annual interest. Total repayment is ' +
+      fmt(LOAN_PAYMENT * LOAN_MONTHS) +
+      ', including ' +
+      fmt(LOAN_PAYMENT * LOAN_MONTHS - LOAN_PRINCIPAL) +
+      ' in interest.',
     'Borrow',
-    () => {
-      (st.loans = st.loans || []).push({ left: 120, pay: 1100 });
-      st.money += 100000;
-      news('Took out a $100,000 loan.');
-      ui();
-    }
+    borrow
   );
 };
 const OV = [

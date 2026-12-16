@@ -31,7 +31,7 @@
       $('#modal').hidden &&
       st.name === 'Menu Test' &&
       kind[tile] === 0 &&
-      st.money === 50000 &&
+      st.money === 100000 &&
       terrain.every((v, i) => v === ter[i]),
     'Restart current map'
   );

@@ -62,11 +62,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
       business: biz,
     },
     inc = { ...inc0, tourism: inc0.tourism * tf, exports: inc0.exports * tf, business: inc0.business * tf };
-  let loanPay = 0;
-  st.loans = (st.loans || []).filter((l) => {
-    loanPay += l.pay;
-    return --l.left > 0;
-  });
+  const loanPay = collectLoanPayments();
   const ramp = 0.15 + 0.85 * Math.min(1, pop / 20000),
     Uu = U.use || {}; // running a big city costs more per person than a village
   const cost = {

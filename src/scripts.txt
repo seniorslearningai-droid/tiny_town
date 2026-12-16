@@ -11,6 +11,7 @@ simulation/roads.js
 rendering/flat-map.js
 simulation/coverage.js
 simulation/demand.js
+simulation/loans.js
 simulation/economy.js
 simulation/monthly-update.js
 simulation/growth-reasons.js

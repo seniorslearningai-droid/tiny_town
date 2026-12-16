@@ -105,7 +105,7 @@ function fresh() {
   hv = new Uint8Array(N);
   blds = [];
   st = {
-    money: 50000,
+    money: 100000,
     month: 0,
     tax: 9,
     taxF: 9,

@@ -111,7 +111,7 @@ const B = {
     up: 35,
     r: 12,
     fx: { edu: 100 },
-    d: 'A neighbourhood school: strong right nearby, not far beyond. Smarter workers earn more, pay more tax and commit less crime. Raises land value.',
+    d: 'Up to 100 education points within 12 tiles. The strongest local boost for homes and businesses. Education raises earnings and reduces crime.',
   },
   library: {
     n: 'Library',
@@ -121,7 +121,7 @@ const B = {
     r: 12,
     fx: { edu: 45, fun: 15, lv: 12 },
     un: 300,
-    d: 'A grand public library with a reading garden: learning and a quiet place to hang out for the whole district.',
+    d: 'Up to 45 education and 15 fun points within 12 tiles. The reading garden also raises nearby land value.',
   },
   museum: {
     n: 'Museum',
@@ -132,7 +132,7 @@ const B = {
     r: 10,
     fx: { edu: 30, fun: 35, lv: 25 },
     un: 800,
-    d: 'Learning plus a big land value boost.',
+    d: 'Up to 30 education and 35 fun points within 10 tiles. Attracts tourists and gives a strong boost to land value.',
   },
   univ: {
     n: 'University',
@@ -145,7 +145,7 @@ const B = {
     fx: { edu: 70, lv: 12 },
     use: 15,
     un: 1500,
-    d: 'A gentle boost to education spread far across town (it fades slowly with distance), plus +10 education across the whole city. Turns factories into clean tech.',
+    d: 'Broad education coverage plus 10 education points citywide, once per city. Educated districts can attract clean industry.',
   },
   park: {
     n: 'Park',
@@ -451,7 +451,7 @@ Z.UZ = {
   port: 3,
   cost: 40,
   un: 1500,
-  d: 'Paint a campus zone (at least 3x3). A university grows here in four stages as the town grows: first a great hall round a green quad, then lecture halls, labs, dorms, a library and sports fields. The bigger the zone, the bigger the campus and the further its education reaches. Needs a road and power.',
+  d: 'Paint at least 3×3 tiles beside a road with power. The first campus adds 10 education points citywide. Larger campuses reach farther, with stronger local education through four stages. Also raises land value and draws tourists.',
 };
 Z.ZZ = {
   n: 'Zoo zone',
@@ -593,7 +593,7 @@ const RANKS = [
     [13000, 'Megacity'],
     [25000, 'Capital'],
   ],
-  RANKCASH = [0, 5000, 10000, 15000, 25000, 40000, 60000, 100000];
+  RANKCASH = [0, 10000, 20000, 30000, 50000, 80000, 120000, 200000];
 const POP = [0, 8, 16, 26, 36],
   POPH = [0, 28, 65, 120, 200],
   JC = [0, 4, 12, 30, 55],
