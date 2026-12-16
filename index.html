@@ -150,7 +150,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20j</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20k</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -3360,6 +3360,7 @@ function zMod(c,tp,v,x,y,W,S,t,sd){const D=DS(),X=f=>x+W*f,Y=f=>y+W*f,lw2=Math.m
 function pUV(C,i){const x=i%COLS,y=(i/COLS)|0;return C.horiz?[x-C.x0,y-C.y0]:[y-C.y0,x-C.x0]}
 function pXY(C,u,v){return C.horiz?[(C.x0+u)*S,(C.y0+v)*S]:[(C.x0+v)*S,(C.y0+u)*S]}
 function pRect(C,u,v,fu,fv,wu,wv){const [x,y]=pXY(C,u,v);return C.horiz?[x+fu*S,y+fv*S,wu*S,wv*S]:[x+fv*S,y+fu*S,wv*S,wu*S]}
+const AP_PARK_WIDTH=4,AP_PARK_DEPTH=2;
 function apIn(C,i){const [u,v]=pUV(C,i);if(C.type!==1||C.L<3||C.W<3)return [C,u,v,false];
  // Inset the parallel strips so crosswind runways continue past their intersections.
  // Keep the full fenced perimeter, even when the runway ends extend beyond the core.
@@ -3367,7 +3368,7 @@ function apIn(C,i){const [u,v]=pUV(C,i);if(C.type!==1||C.L<3||C.W<3)return [C,u,
   const L=C.L-2,W=C.W-2,inner=C.inn=Object.create(C);
   const cross=C.stage===4&&L>=8&&W>=7&&C.tiles.length===C.L*C.W;
   const pad=cross?Math.min(3,Math.floor((W-(W>=11?9:5))/2)):0;
-  const cols=!cross?[]:L>=16&&W>=11?[3,6]:[Math.min(3,L-7)];
+  const cols=!cross?[]:L>=16&&W>=11?[3,6]:[Math.max(1,Math.min(3,L-AP_PARK_WIDTH-4))];
   Object.assign(inner,{layoutStage:C.stage,L,W:W-2*pad,pad,cols,
    x0:C.x0+1+(C.horiz?0:pad),y0:C.y0+1+(C.horiz?pad:0)});
   if(cross)inner.transverse={horiz:!C.horiz,L:W,W:L,x0:C.x0+1,y0:C.y0+1};
@@ -3387,15 +3388,17 @@ function apFence(c,i,px,py,S){const h=S*.42,o=S*.1,post=Math.max(1,S*.025);
 // a 2x2 control tower and a two-deep terminal; otherwise one row.
 function apLay(C){const s=C.stage;if(Object.prototype.hasOwnProperty.call(C,'lay')&&C.lay.s===s)return C.lay;
  const L=C.L,W=C.W,has=new Set();for(const j of C.tiles){const [u,v]=pUV(C,j);if(u>=0&&v>=0&&u<L&&v<W)has.add(u*64+v)}
- const reserve=C.pad?C.cols[C.cols.length-1]+4:0;
+ const reserve=C.pad?C.cols[C.cols.length-1]+1+AP_PARK_WIDTH:0;
  const rw2=s>=2&&W>=9,vmax=rw2?W-3:W-1,minRow=s>=2&&W>=3?2:1,tsp=s===1?1:s===2?3:s===3?Math.max(4,(L*.5)|0):L>=14?L-6-(L>=20?2:0):Math.max(6,L-6);
  const find=(D,need)=>{let best=null;for(let v=vmax;v>=minRow+D-1;v--){const ok=x=>{for(let d=0;d<D;d++)if(!has.has(x*64+v-d))return false;return true};
    for(let u=reserve;u<L;){if(!ok(u)){u++;continue}let e=u;while(e<L&&ok(e))e++;const r={v,a:u,e,len:e-u};if(!best||r.len>best.len&&best.len<need)best=r;u=e}
    if(best&&best.len>=need)break}return best};
- let D=2,tw=2,b=find(2,s===1?4:2+tsp);if(!b||b.len<3){D=1;tw=1;b=find(1,s===1?3:1+tsp)}if(!b){D=1;tw=1;b={v:vmax,a:0,e:L,len:L}}
+ let D=2,tw=2,b=find(2,s===1?4:2+tsp);if(reserve&&b&&b.len===2)tw=1;else if(!b||b.len<3){D=1;tw=1;b=find(1,s===1?3:1+tsp)}if(!b){D=1;tw=1;b={v:vmax,a:0,e:L,len:L}}
  if(reserve)b.len-=Math.min(2,Math.max(0,b.len-4)); // space for hangars
  let span,tu,t0;if(s===1){tu=b.a;t0=b.a+tw;span=1}
  else{span=Math.max(1,Math.min(tsp,b.len-tw-(reserve&&b.len>=14?4:0)));tu=b.a+Math.max(0,s===4&&L>=14?b.len-tw-span-1:Math.floor((b.len-tw-span)/2));t0=tu+tw}
+ // Leave room for the garage beside the hotel without moving the far terminal end.
+ if(s===4&&!reserve&&D===2&&span>=9&&tu-b.a===AP_PARK_WIDTH+1){tu++;t0++;span--}
  const heli=[],want=s>=4?2:s>=2?1:0,okH=(u,v)=>u>=reserve&&has.has(u*64+v)&&!heli.some(h=>Math.abs(h[0]-u)<2&&Math.abs(h[1]-v)<2);
  if(want){for(let u=L-3;u>=t0+span+(s>=3?1:0)&&heli.length<want;u--)if(okH(u,b.v)&&!(s===4&&u===0))heli.push([u,b.v]);
   for(let v=b.v-D;v>=2&&heli.length<want;v--)for(let u=L-1;u>=0&&heli.length<want;u--){if(v===b.v-D&&u>=t0&&u<t0+span)continue;if(okH(u,v))heli.push([u,v])}
@@ -3424,13 +3427,14 @@ function apLay(C){const s=C.stage;if(Object.prototype.hasOwnProperty.call(C,'lay
   }
  }
  C.lay=lay;
- // Reserve three tiles along the terminal and two deep. A leftover strip becomes a service apron.
+ // Reserve four tiles along the terminal and two deep. A leftover strip becomes a service apron.
  lay.parking=new Map();
  const free=new Set(['garage','park','lstay','mstorey','carpark']);
  for(let v=lay.tr-1;v>=2;v--){
   if(s!==1&&v!==lay.tr-1)break;
-  for(let u=0;u<L-2;u++){
-   const cells=[[u,v],[u+1,v],[u+2,v],[u,v+1],[u+1,v+1],[u+2,v+1]];
+  for(let u=0;u<=L-AP_PARK_WIDTH;u++){
+   const cells=[];
+   for(let a=0;a<AP_PARK_WIDTH;a++)for(let b=0;b<AP_PARK_DEPTH;b++)cells.push([u+a,v+b]);
    if(!cells.every(([a,b])=>has.has(a*64+b)&&!lay.parking.has(a*64+b)))continue;
    const roles=cells.map(([a,b])=>apBaseRole(C,a,b,lay));
    if(!roles.every(r=>free.has(r)||(s===1&&r==='gapark')))continue;
@@ -3580,9 +3584,9 @@ function apMono(c,C,u,y,S,t){const ZM=S*.72,a=y.mono.a,b=y.mono.m0+1,v=y.tr,[px0
   const [wx,wy,ww,wh]=pRect(C,u,v,c0-u+.06,.79,.38,.14);box3(c,wx,wy,ww,wh,ZM+S*.08,S*.05,'#2f3a45','#9cc8e8',0)}}
 // Open concrete parking decks with twin round ramp towers on the street facade.
 function apCarPark(c,C,u,v,S,n){
- const R=(a,b,w=0,d=0)=>pRect(C,u,v,3*a,2*b,3*w,2*d),hz=S*.125,slab=S*.045;
- const [x,y,w,d]=R(.04,.05,.92,.5),[px,py]=pXY(C,u,v);
- Rc(c,px,py,C.horiz?1.5*S:S,C.horiz?S:1.5*S,'#777e84');
+ const R=(a,b,w=0,d=0)=>pRect(C,u,v,AP_PARK_WIDTH*a,AP_PARK_DEPTH*b,AP_PARK_WIDTH*w,AP_PARK_DEPTH*d),hz=S*.125,slab=S*.045;
+ const [x,y,w,d]=R(.04,.05,.92,.5),[px,py,pw,pd]=R(0,0,1,1);
+ Rc(c,px,py,pw,pd,'#777e84');
  const ramps=[R(.265,.62),R(.735,.62)];
  for(let l=0;l<=n;l++){
   const z=l*hz;
@@ -3600,8 +3604,8 @@ function apCarPark(c,C,u,v,S,n){
    else cyl(c,cx,cy,S*.16,S*.009,'#777d82',0,z+slab)
   }
  }
- for(let k=0;k<8;k++)if(hh(C.k+u*5+v+k,30)<.72){
-  const [a,b,ww,dd]=R(.085+k*.11,.12,.07,.2);
+ for(let k=0;k<11;k++)if(hh(C.k+u*5+v+k,30)<.72){
+  const [a,b,ww,dd]=R(.075+k*.08,.12,.052,.2);
   box3(c,a,b,ww,dd,n*hz+slab,S*.055,CARC[(u+k)%CARC.length],'#555',0)
  }
  const [a,b,ww,dd]=R(.03,.84,.94,.1);
@@ -3819,7 +3823,7 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
   else if(s>=2&&!C.pad&&r==='taxi'&&v>1&&v===C.W-2&&Math.floor(apTaxi(C,v,t).pu)===u){const q=apTaxi(C,v,t),[x,y]=pRect(C,u,v,q.pu-u,.5,0,0);plane(c,x,y,S*.85,dirx*q.sg,diry*q.sg,0,cl,0)}
   else if(r==='garage'){
    const lot=apLay(C).parking.get(u*64+v),[x,y]=pXY(C,lot.u,lot.v);
-   if(i===frontT(Math.round(x/S),Math.round(y/S),C.horiz?3:2,C.horiz?2:3))apCarPark(c,C,lot.u,lot.v,2*S,s===4?5:4)
+   if(i===frontT(Math.round(x/S),Math.round(y/S),C.horiz?AP_PARK_WIDTH:AP_PARK_DEPTH,C.horiz?AP_PARK_DEPTH:AP_PARK_WIDTH))apCarPark(c,C,lot.u,lot.v,AP_PARK_DEPTH*S,s===4?5:4)
   }
   else if((r==='lane'||r==='stand')&&u%4===2&&hh(C.k+u*3+v,25)<.5){const [mx,my]=pRect(C,u,v,.9,.05,0,0);seg(c,P(mx,my,0),P(mx,my,S*.9),'#8a939c',Math.max(1,S*.025));box3(c,mx-S*.06,my-S*.03,S*.12,S*.06,S*.9,S*.04,'#d9dde2','#9aa3ab',0);if(NIGHT){const q=P(mx,my,S*.88);scr(c,()=>{c.fillStyle='rgba(255,246,194,.5)';c.beginPath();c.arc(q[0],q[1]+S*.15,S*.25,0,7);c.fill()})}}
   else if(r==='lane'&&!C.wing&&hh(C.k*5+u*7+v,23)<.12){const [x,y]=pXY(C,u,v),m=((t*.15+u*.37)%1);const cx=C.horiz?x+m*S:x+.5*S,cy=C.horiz?y+.5*S:y+m*S;box3(c,cx-S*.07,cy-S*.05,S*.14,S*.1,0,S*.08,'#f5c518','#d9a800',0)}
