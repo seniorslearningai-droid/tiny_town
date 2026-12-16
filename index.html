@@ -150,7 +150,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20f</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20g</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$50,000</b></div>
@@ -224,7 +224,7 @@ function fixWater(ter,kind,C,R){const T2=(x,y)=>x<0||y<0||x>=C||y>=R?-1:y*C+x,fr
   for(const [dx,dy] of [[1,1],[-1,1]]){const j=T2(x+dx,y+dy);if(j<0||!ter[j])continue;const a=T2(x+dx,y),b=T2(x,y+dy);if(ter[a]||ter[b])continue;if(free(a))ter[a]=1;else if(free(b))ter[b]=1}}
  for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=T2(x,y);if(!free(i))continue;const w=(a,b)=>{const j=T2(a,b);return j<0||ter[j]};if((w(x-1,y)&&w(x+1,y)&&ter[T2(x-1,y)]&&ter[T2(x+1,y)])||(ter[T2(x,y-1)]&&ter[T2(x,y+1)]&&T2(x,y-1)>=0&&T2(x,y+1)>=0))ter[i]=1}}
 /* saves pack each map layer as runs of equal values ("3*40,0*12,..."); the anchor layer is stored as offsets so it packs too */
-const PKEYS=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr','bt','her','rbn','rdv','hv'];
+const PKEYS=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr','bt','her','rbn','rdv','hv','charred'];
 function pk(a){let o=[],v=a[0],n=1;for(let i=1;i<=a.length;i++){if(i<a.length&&a[i]===v){n++;continue}o.push(n>1?v+'*'+n:''+v);v=a[i];n=1}return o.join(',')}
 function upk(s){const o=[];for(const t of s.split(',')){const k=t.indexOf('*');if(k<0)o.push(+t);else{const v=+t.slice(0,k),n=+t.slice(k+1);for(let j=0;j<n;j++)o.push(v)}}return o}
 function unpackSave(d){if(!d||d.v!==2)return d;for(const k of PKEYS)if(typeof d[k]==='string')d[k]=upk(d[k]);if(d.anc)d.anc=d.anc.map((x,i)=>x+i);delete d.v;return d}
@@ -240,7 +240,7 @@ function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44
 /* ---- reading a save safely: a city file may come from another player, so its size, map and numbers are checked before the game uses any of it.
    Step 1 (here) checks the size of the file and the map, then unpacks each map layer with a hard limit; step 2 (checkCity, in the save code) checks the city's numbers and buildings. ---- */
 const SAVEMAX=8e6 /* characters: the biggest real cities are well under 1 MB */,MAPMIN=10,MAPMAX=240,NMAX=40000 /* the biggest map is 200x200 */;
-const LAYR={ter:[0,1],el:[0,5],tree:[0,1],kind:[0,6],zt:[0,3],lv:[0,4],tech:[0,4],bid:[-1,32767],fam:[0,255],aban:[0,255],pline:[0,1],den:[0,2],age:[0,65535],anc:[0,0],lw:[1,8],lh:[1,8],cons:[0,255],pz:[0,15],xr:[0,255],bt:[-2147483647,2147483647],her:[0,255],rbn:[0,255],rdv:[0,255],hv:[0,255]},
+const LAYR={ter:[0,1],el:[0,5],tree:[0,1],kind:[0,6],zt:[0,3],lv:[0,4],tech:[0,4],bid:[-1,32767],fam:[0,255],aban:[0,255],pline:[0,1],den:[0,2],age:[0,65535],anc:[0,0],lw:[1,8],lh:[1,8],cons:[0,255],pz:[0,15],xr:[0,255],bt:[-2147483647,2147483647],her:[0,255],rbn:[0,255],rdv:[0,255],hv:[0,255],charred:[0,12]},
  LREQ=['ter','tree','kind','zt','lv','tech','bid','fam'];
 class SaveError extends Error{}
 const SE=m=>new SaveError(m),BADMAP='Part of the map in this city is damaged.',NOTCITY='That is not a Tinytown city.';
@@ -373,7 +373,7 @@ function lifeY(a){const r=hh(a+(bt[a]||0)*7,611),lux=lv[a]>=4||(lv[a]>=3&&M.lval
 const DENSE_WAIT=5*12, STRONG_DEMAND=.6, DISTRICT_WAIT=15*12;
 function buildingOld(a){return st.month-bt[a]>=12*lifeY(a)}
 function canDensify(a,demand){
- if(cons[a]||her[a]||fire[a]||aban[a])return false;
+ if(charred[a]||cons[a]||her[a]||fire[a]||aban[a])return false;
  return !lv[a]||buildingOld(a)||(demand>STRONG_DEMAND&&st.month-bt[a]>=DENSE_WAIT)
 }
 function startCons(a){cons[a]=consTot(a);const v=Math.max(1,Math.min(255,M.lval[a]|0));for(const j of lotT(a)){bt[j]=st.month;hv[j]=v}if(!st.seen.cons){st.seen.cons=1;news('Cranes are up! New buildings take a few months to finish.')}}
@@ -388,7 +388,7 @@ function bigStart(i,dm=0){const z0=zt[i],C2=[[1,1],[1,2],[2,1],[1,3],[3,1],[2,2]
  for(let y=iy-h+1;y<=iy;y++)for(let x=ix-w+1;x<=ix;x++)if(x>=0&&y>=0&&x+w<=COLS&&y+h<=ROWS)pl.push([x,y]);pl.sort(()=>Math.random()-.5);
  for(const [x,y] of pl){const L=[];let ok=true;
   for(let dy=0;dy<h&&ok;dy++)for(let dx=0;dx<w;dx++){const j=T(x+dx,y+dy);
-   if(kind[j]!==3||zt[j]!==z||den[j]!==dn||lv[j]||fire[j]||aban[j]||anc[j]!==j||lw[j]*lh[j]!==1||!pow[j]||!wat[j]||M.rd[j]>5){ok=false;break}L.push(j)}
+   if(kind[j]!==3||zt[j]!==z||den[j]!==dn||lv[j]||fire[j]||charred[j]||aban[j]||anc[j]!==j||lw[j]*lh[j]!==1||!pow[j]||!wat[j]||M.rd[j]>5){ok=false;break}L.push(j)}
   if(!ok)continue;const A=T(x,y);for(const j of L){anc[j]=A;lw[j]=1;lh[j]=1;cons[j]=0}lw[A]=w;lh[A]=h;
   if(w*h>=9&&!st.seen.bigNew){st.seen.bigNew=1;news('Developers broke ground on a big new project on empty land!')}
   return A}
@@ -418,13 +418,13 @@ function tryMerge(a,dm=0){if(!canDensify(a,dm))return false;const cw=lw[a],ch=lh
 const FXN={police:'Police',fire:'Fire safety',edu:'Education',health:'Health',fun:'Fun',lv:'Land value',pol:'Pollution',crim:'Crime',ugly:'Eyesore (lowers land value)'};
 
 /* ---------- state ---------- */
-let rdv,rbn,hv,bt,her,xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
+let rdv,rbn,hv,bt,her,xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,charred,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
 let st={};
 const M={work:0,shop:0,police:0,fire:0,edu:0,health:0,fun:0,lv:0,pol:0,lval:0,crime:0,rd:0,wnear:0,hap:0,ugly:0,nat:0,lit:0,ab:0,traf:0,cong:0,crim:0};
 for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
- tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int32Array.from({length:N},(_,i)=>i) /* square numbers go past 32,767 on big maps */;lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
+ tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);charred=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int32Array.from({length:N},(_,i)=>i) /* square numbers go past 32,767 on big maps */;lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
  st={money:50000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
@@ -625,7 +625,7 @@ function utilities(){
  const sup={pw:0,wa:0,waste:0},use={pw:0,wa:0,waste:0};
  for(const b of blds){if(!b)continue;const d=B[b.t];const szm=b.s&&b.s<d.s?(b.t==='sewage'?(b.s/d.s)**2:b.t==='solar'||b.t==='pump'?.1:1):1; /* older saves keep their smaller sewage plants and solar farms at their old strength */for(const k in sup)sup[k]+=(d[k]||0)*hillMul(b,k)*szm;
   if(!UTIL.includes(b.t)){use.pw+=d.use??5;use.wa+=d.wuse??3}}
- for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]){const l=Math.max(lv[i],.5),z=zt[i];
+ for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]&&!charred[i]){const l=Math.max(lv[i],.5),z=zt[i];
   const dn=den[i]?2.5:1;const ux=ULT(i)?2.5:1;use.pw+=l*(z===1?2:z===2?3:4)*dn*ux;use.wa+=l*(z===2?2:3)*dn*ux;use.waste+=lv[i]*(z===3?3:2)}
  for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]<8){use.pw+=Math.max(lv[i],.3)*5;use.wa+=lv[i]*2}
  utilZones(sup);
@@ -692,6 +692,31 @@ function maps(){
 }
 let NUKE=false;
 function tick(){INTICK=1;try{tick0()}finally{INTICK=0;if(DIRTYQ){DIRTYQ=0;dirty();UV--}}}
+// Resolve destroyed buildings before counting residents, jobs and taxable income.
+function updateFires(){
+ let fires=0;
+ // Advance existing sites before assigning a shared timer to newly burned lots.
+ for(let i=0;i<N;i++)if(charred[i])charred[i]--;
+ for(let i=0;i<N;i++){
+  if(fire[i]){fires++;fire[i]++;
+   if(Math.random()<M.fire[i]/110){fire[i]=0;continue}
+   if(fire[i]>9){
+    const months=6+Math.floor(Math.random()*7),a=anc[i];
+    for(const j of lotT(a)){
+     charred[j]=months;
+     fire[j]=lv[j]=cons[j]=aban[j]=her[j]=fam[j]=age[j]=tech[j]=hv[j]=graf[j]=litter[j]=0;
+    }
+    breakLot(a);
+    if(st.month-(st.lastBurn??-99)>6){
+     st.lastBurn=st.month;news('A building burned down. Cleanup will take '+months+' months. The site pays no taxes during cleanup.')
+    }
+    continue
+   }
+   if(Math.random()<.09*(1-M.fire[i]/100)){const x=i%COLS,y=(i/COLS)|0,[dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][(Math.random()*4)|0],k=T(x+dx,y+dy);
+    if(k>=0&&kind[k]===3&&lv[k]&&!fire[k])fire[k]=1}}
+  else if(kind[i]===3&&lv[i]&&Math.random()<.00018*lv[i]*(zt[i]===3?(den[i]?2.2:1.6):1)*(1-M.fire[i]/100)){fire[i]=1;if(!M.fire[i])news('Fire! A building is burning.')}}
+ return fires
+}
 function tick0(){INDC.clear();countFP();
  for(let i=0;i<N;i++)if(cons[i]){
   cons[i]--;if(cons[i])continue;
@@ -700,7 +725,7 @@ function tick0(){INDC.clear();countFP();
  }
  fixLots();utilities();const act=railNet();maps();portsScan();
  if(NUKE)for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===3&&lv[i]&&!tech[i]&&!aban[i]&&anc[i]===i&&M.edu[i]>25&&Math.random()<.04){for(const j of lotT(i))tech[j]=1;dirty()}
- let retP=0,hInc=0,cS=0,cO=0,cPv=0,pop=0,jc=0,ji=0,nR=0,famN=0,eduW=0,lvW=0,hap=0,crimeS=0,crimeN=0,polS=0,fires=0;
+ let retP=0,hInc=0,cS=0,cO=0,cPv=0,pop=0,jc=0,ji=0,nR=0,famN=0,eduW=0,lvW=0,hap=0,crimeS=0,crimeN=0,polS=0,fires=updateFires();
  for(let i=0;i<N;i++)if(kind[i]===3&&lv[i]&&!aban[i]){const z=zt[i];
   if(z===1){const p=popOf(i),re=resEdu(i),rt=isRet(i);pop+=p;if(rt)retP+=p;eduW+=re*p;lvW+=M.lval[i]*p;hInc+=p*(.5+re/130+Math.pow(wealth(i),1.5)*1.3+(rt?.6:0));nR++;if(fam[i])famN++}
   else if(z===2){const j=jobsOf(i);jc+=j;if(den[i])cO+=j;else cS+=j;cPv+=M.lval[i]*(den[i]?1.8:1)*lv[i]/2}else ji+=jobsOf(i)}
@@ -811,16 +836,11 @@ function tick0(){INDC.clear();countFP();
    if(st.month-(st.lastRe??-99)>36){st.lastRe=st.month;news('An old building is being torn down and rebuilt.')}}}
  if(collapsed&&st.month-(st.lastCol??-99)>12){st.lastCol=st.month;news('An abandoned building collapsed into rubble.')}
  else if(abN>4&&st.month-(st.lastAb??-99)>24){st.lastAb=st.month;news('People are moving out of rough areas. Buildings stand empty.')}
- // crime + fires
+ // crime
  for(let i=0;i<N;i++){
   if(kind[i]===3&&lv[i]){M.crime[i]=clamp(6+lv[i]*(zt[i]===1&&den[i]?9:6)+(M.edu[i]<25&&st.pop>150?14:0)-M.edu[i]*.1+unemp*60-M.police[i]*.7-M.fun[i]*.08+M.crim[i]*.6+pc[i]+Math.min(M.ab[i],50)*.2+(zt[i]===1&&!aban[i]?Math.max(0,40-M.hap[i])*.3:0),0,100);
    crimeS+=M.crime[i];crimeN++;polS+=M.pol[i]}else M.crime[i]=0;
-  if(fire[i]){fires++;fire[i]++;
-   if(Math.random()<M.fire[i]/110){fire[i]=0;continue}
-   if(fire[i]>9){const L=lotT(anc[i]);for(const j of L){fire[j]=0;lv[j]=0;fam[j]=0;age[j]=0;aban[j]=0;litter[j]=Math.min(10,litter[j]+3)}breakLot(anc[i]);if(st.month-(st.lastBurn??-99)>6){st.lastBurn=st.month;news('A fire burned a building to the ground. It will be rebuilt. A fire station nearby would have helped.')}continue}
-   if(Math.random()<.09*(1-M.fire[i]/100)){const x=i%COLS,y=(i/COLS)|0,[dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][(Math.random()*4)|0],k=T(x+dx,y+dy);
-    if(k>=0&&kind[k]===3&&lv[k]&&!fire[k])fire[k]=1}}
-  else if(kind[i]===3&&lv[i]&&Math.random()<.00018*lv[i]*(zt[i]===3?(den[i]?2.2:1.6):1)*(1-M.fire[i]/100)){fire[i]=1;if(!M.fire[i])news('Fire! A building is burning.')}}
+ }
  // money
  let up=0,roads=0;for(const b of blds)if(b)up+=B[b.t].up;
  for(let i=0;i<N;i++){if(kind[i]===1)roads+=ter[i]?2:.6;if(kind[i]===2)roads+=ter[i]?2:.8;if(kind[i]===1&&xr[i])roads+=.8}
@@ -854,7 +874,7 @@ function tick0(){INDC.clear();countFP();
  advise();ui();
 }
 // the main reason an empty zone tile is not growing (null if it should grow soon)
-function whyNot(i){if(kind[i]!==3||lv[i]||aban[i]||cons[i]||fire[i])return null;const z=zt[i],d=D[['','R','C','I'][z]];
+function whyNot(i){if(charred[i]||kind[i]!==3||lv[i]||aban[i]||cons[i]||fire[i])return null;const z=zt[i],d=D[['','R','C','I'][z]];
  if(lotT(i).every(j=>M.rd[j]>5))return 'road';if(!pow[i])return 'power';if(!wat[i])return 'water';
  if(M.crime[i]>(z===3?75:62))return 'crime';if(z===1&&M.pol[i]>60)return 'smog';if(d<=0)return 'demand';return null}
 const WHY={road:'Not growing: too far from a road. Zones need a road within 5 tiles.',power:'Not growing: no power. Connect it to a power zone with power lines.',water:'Not growing: no water. Paint a water zone.',
@@ -1182,7 +1202,7 @@ function paint(i){
  else if(tool==='bulldoze'){
   if(kind[i]===4){removeB(bid[i]);if(kind[i]!==6)return} /* a park comes down and its park zone goes with it */
   if(!kind[i]&&!tree[i]&&!pline[i])return;if(!can(MISC.bulldoze.cost))return;st.money-=MISC.bulldoze.cost;
-  breakLot(i);kind[i]=0;zt[i]=0;lv[i]=0;tech[i]=0;fam[i]=0;fire[i]=0;tree[i]=0;age[i]=0;aban[i]=0;graf[i]=0;pline[i]=0;pz[i]=0;xr[i]=0;her[i]=0;hv[i]=0;dirty()}
+  breakLot(i);kind[i]=0;zt[i]=0;lv[i]=0;tech[i]=0;fam[i]=0;fire[i]=0;charred[i]=0;tree[i]=0;age[i]=0;aban[i]=0;graf[i]=0;pline[i]=0;pz[i]=0;xr[i]=0;her[i]=0;hv[i]=0;dirty()}
 }
 function rectCells(a,b){const L=[];for(let y=Math.min(a.y,b.y);y<=Math.max(a.y,b.y);y++)for(let x=Math.min(a.x,b.x);x<=Math.max(a.x,b.x);x++)L.push(T(x,y));return L}
 const dozeable=i=>i>=0&&(kind[i]||tree[i]||pline[i]);
@@ -1244,7 +1264,7 @@ function portRect(a,b,pt){const cost1=Object.values(Z).find(z=>z.port===pt).cost
  for(const i of cells){breakLot(i);kind[i]=5;pz[i]=pt;bt[i]=st.month;rdv[i]=0;zt[i]=0;den[i]=0;lv[i]=0;aban[i]=0;graf[i]=0;tech[i]=0;fam[i]=0;tree[i]=0;pline[i]=0;age[i]=0;cons[i]=0}
  dirty();const C=PCOMP[PCI[cells[0]]];
  if(pt>=3)toast(C&&C.tiles.length<9?'Make the zone at least 3x3 so it can open.':['','','','University zone painted. A campus grows here as the town grows.','Zoo zone painted. It opens as the town grows.','Theme park zone painted. Rides go up as the town grows.'][pt]);else if(pt===2&&C&&!C.quay.length)toast('Seaports must touch the water to grow.');else if(pt===1&&C&&C.tiles.length<30)toast('An airport needs at least 30 squares of zone to open.');else toast(pt===1?'Airport zone painted. It grows as the town grows.':'Seaport zone painted. Ships will come as industry grows.')}
-const openT=i=>!kind[i]||kind[i]===6||kind[i]===3&&!lv[i]&&!cons[i]&&!aban[i]&&!fire[i]; // empty land, or a zone with nothing built yet
+const openT=i=>!kind[i]||kind[i]===6||kind[i]===3&&!lv[i]&&!cons[i]&&!aban[i]&&!fire[i]&&!charred[i]; // empty land, or a zone with nothing built yet
 function fits(t,x,y){const s=B[t].s;
  for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}
  const touches=f=>{for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&f(i))return true}return false};
@@ -1347,6 +1367,10 @@ addEventListener('keydown',e=>{const typing=e.target.tagName==='TEXTAREA'||e.tar
 function closeInspect(){insp=-1;$('#inspect').hidden=true}
 function showInspect(i){insp=i;const el=$('#inspect');el.hidden=false;const z=zt[i];let title,sub='';
  if(kind[i]===4){const b=blds[bid[i]];title=B[b.t].n;sub=b.t==='park'?(['A brand new park.','Flower gardens have been planted.','Gardens and a running track.','Gardens, running track, fountain and play corner.'][b.stage||0]+(b.pier?' Has a pier!':'')):b.t==='station'?(b.active?`Trains running! They take up to ${Math.round(Math.min(.95,b.rail||.5)*100)}% of car trips off the roads near this station (strongest nearby, fading out about ${b.reach||33} squares away; more connected stations reach further). Longer lines take more.`:'Needs a railway to a second station.'):b.pow===false?'No power!':''}
+ else if(kind[i]===3&&charred[i]){
+  title='Burned-out lot';
+  sub='No tax income. Cleanup has '+charred[i]+' month'+(charred[i]===1?'':'s')+' left before development can resume.'
+ }
  else if(kind[i]===3){const a=anc[i],n=lw[a]*lh[a];title=(ULT(i)?(z===1?'Supertall apartment tower':'Supertall office tower'):ZN[z][den[i]?1:0])+(lv[i]?(lv[i]===4?' · landmark':` · level ${lv[i]}`):' · empty lot')+(n>1?` · ${lw[a]}×${lh[a]} lot`:'');
   sub=fire[i]?'On fire!':aban[i]?(aban[i]>=24?'Crumbling and abandoned. It will collapse unless the area improves.':'Abandoned. Nobody lives or works here.'):M.rd[i]>5?'Too far from a road (more than 5 tiles).':!pow[i]?'No power.':!wat[i]?'No water.':
    z===1&&lv[i]?`${Math.round(popOf(i)*lotA(i))} residents${fam[i]?', a family home':''}`:z===3&&tech[i]?`Clean tech industry, ${Math.round(jobsOf(i)*lotA(i))} jobs`:lv[i]?`${Math.round(jobsOf(i)*lotA(i))} jobs`+(z===3?(den[i]?'. Factories make lots of smog.':'. Hires workers with little schooling.'):''):(WHY[whyNot(i)]||'Waiting to grow.');
@@ -4974,6 +4998,27 @@ function tag(c,x,y,S,i){withBB(c,x+S*.5,y+S*.85,()=>tag0(c,x,y,S,i))}
 function tag0(c,x,y,S,i){const cols=['#ff3fa4','#7a5cd6','#21c7c7','#f5c518'];c.lineWidth=Math.max(1,S*.05);c.lineCap='round';
  for(let k=0;k<2;k++){c.strokeStyle=cols[(i+k)%4];c.beginPath();const bx=x+S*(.18+k*.32),by=y+S*(.8+k*.03);
   for(let s2=0;s2<=6;s2++){const px=bx+s2*S*.045,py=by+Math.sin(s2*1.7+i)*S*.05;s2?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}c.lineCap='butt'}
+function drawBurnSite(c,x,y,S,i){
+ // Scorched slab, broken walls, upright beams and scattered ash.
+ Rc(c,x,y,S+.4,S+.4,'#312f30');
+ Rc(c,x+S*.08,y+S*.08,S*.84,S*.84,'#18181c');
+ if(S<8)return;
+ const r=k=>hh(i,k+843);
+ for(let k=0;k<16;k++){
+  const a=x+S*(.12+r(k)*.7),b=y+S*(.12+r(k+20)*.7);
+  Rc(c,a,b,S*(.035+.1*r(k+40)),S*.055,['#08090c','#48474a','#736d66','#252528'][k%4])
+ }
+ if(FLATV)return;
+ for(let k=0;k<5;k++){
+  const h=S*(.04+.18*r(k+60));
+  box3(c,x+S*(.12+k*.15),y+S*.13,S*.145,S*.08,0,h,'#716b67','#222125',0)
+ }
+ for(const [a,b,k] of [[.14,.18,71],[.85,.19,72],[.15,.8,73]]){
+  const h=S*(.18+.28*r(k));
+  box3(c,x+S*a,y+S*b,S*.046,S*.046,0,h,'#99918a','#101013',0)
+ }
+ seg(c,P(x+.2*S,y+.78*S,0),P(x+.75*S,y+.3*S,.06*S),'#080809',Math.max(1,S*.05))
+}
 function ruin(c,x,y,S,i,crumb){withBB(c,x+S*.5,y+S*.92,()=>ruin0(c,x,y,S,i,crumb))}
 function ruin0(c,x,y,S,i,crumb){c.strokeStyle='#6b4a30';c.lineWidth=Math.max(1,S*.05);c.beginPath(); // boarded-up door
  c.moveTo(x+S*.38,y+S*.72);c.lineTo(x+S*.62,y+S*.9);c.moveTo(x+S*.62,y+S*.72);c.lineTo(x+S*.38,y+S*.9);c.stroke();
@@ -5193,6 +5238,7 @@ function* drawWorldG(c,t,dl,vis){let yc=0;
   if(kind[i]===3&&lv[i]&&age[i]>=48&&zt[i]!==3&&lotA(i)<2&&hh(i,6)>.4)treeAt(c,px+S*.1,py+S*.9,S*.09);
   if(tree[i]&&!kind[i]){const n=1+(hh(i,4)*3|0),tr=[];for(let k=0;k<n;k++)tr.push([px+S*(.25+hh(i,k+10)*.5),py+S*(.3+hh(i,k+20)*.5),S*(.16+hh(i,k)*.08)]);
    tr.sort((a,b)=>P(a[0],a[1])[1]-P(b[0],b[1])[1]);for(const [a,b,r] of tr)treeAt(c,a,b,r)}
+  if(kind[i]===3&&charred[i]){drawBurnSite(c,px,py,S,i);continue}
   if(FLATV&&kind[i]===3&&lv[i]){spr(c,()=>flatTile(c,i,px,py,S));continue}
   if(kind[i]===3&&lv[i]){const a=anc[i];
    const dfr=lw[a]*lh[a]>1&&!aban[a]&&!cons[a]&&(den[a]&&zt[a]!==3||zt[a]===3&&!tech[a]);
@@ -5334,7 +5380,7 @@ function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6
   for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const j=T(x,y);if(j<0)continue;const px=x*S,py=y*S;setM(g,GM);
    if(kind[j]===3)Rc(g,px,py,S+.5,S+.5,ZG[zt[j]][den[j]?1:0]);else if(kind[j]===5)portGround(g,j,px,py,S,t);else if(kind[j]!==4)Rc(g,px,py,S+.5,S+.5,'#b9c46b')}
   if(kind[i]===3){const a=anc[i],ax=(a%COLS)*S,ay=((a/COLS)|0)*S;AGEF=1+Math.min(age[a],180)/180*.8;
-   if(!lv[a]){}else if(lw[a]*lh[a]>1){if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>drawBig(g,a,ax,ay,S,0));g.restore();for(const j of rectT(a))ruin(g,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}
+   if(charred[a])drawBurnSite(g,ax,ay,S,a);else if(!lv[a]){}else if(lw[a]*lh[a]>1){if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>drawBig(g,a,ax,ay,S,0));g.restore();for(const j of rectT(a))ruin(g,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}
     else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>drawBig(g,a,ax,ay,S,t))}
    else if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],0,ax,ay,S,a,0));g.restore();ruin(g,ax,ay,S,a,aban[a]>=24)}
    else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],fam[a],ax,ay,S,a,t))}
@@ -5362,7 +5408,7 @@ function icon(cv2,k){const c=cv2.getContext('2d'),S=80,t=1,sv=[DPR,GM,LIT];DPR=1
 function setSpeed(v){v=v===2?1:v===4?3:v; /* only Pause, 1x and 10x */st.speed=v;document.querySelectorAll('.speed button[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp===v))}
 document.querySelector('.speed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.sp)};
 const KEY='tinytown-v1' /* older versions kept the current city here */,IDX='tt-index',CUR='tt-current',CK=n=>'tt-city:'+n;
-function snap(){const L={ter,tree,kind,zt,lv,tech,bid,fam,aban,pline,den,age,lw,lh,cons,pz,xr,bt,her,rbn,rdv,hv,el:elev},d={v:2,sz:1,cols:COLS,rows:ROWS,st,blds};for(const k in L)d[k]=pk(L[k]);d.anc=pk(Array.from(anc,(x,i)=>x-i));return JSON.stringify(d)}
+function snap(){const L={ter,tree,kind,zt,lv,tech,bid,fam,aban,pline,den,age,lw,lh,cons,pz,xr,bt,her,rbn,rdv,hv,charred,el:elev},d={v:2,sz:1,cols:COLS,rows:ROWS,st,blds};for(const k in L)d[k]=pk(L[k]);d.anc=pk(Array.from(anc,(x,i)=>x-i));return JSON.stringify(d)}
 /* ---- saved cities: each city is kept under its own name, with a small list of names for the Save and load window ---- */
 const cleanName=n=>String(n||'').replace(/[^A-Za-z0-9 '_-]+/g,'').replace(/\s+/g,' ').trim().slice(0,40);
 const idx=()=>{try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return []}};
@@ -5409,7 +5455,7 @@ function loadData(text){try{const d=parseSave(text);if(d.cols!==COLS||d.rows!==R
 if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz){
  // Old sewage (10) and garbage (11) tiles now form a single Waste district.
  pz.set(d.pz);for(let i=0;i<N;i++)if(pz[i]===10)pz[i]=11;
-}if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.rdv)rdv.set(d.rdv);if(d.hv)hv.set(d.hv);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
+}if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.rdv)rdv.set(d.rdv);if(d.hv)hv.set(d.hv);if(d.charred)charred.set(d.charred);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
 blds=c.blds;for(const b of blds)if(b&&b.t==='restaurant'){b.t='park';b.stage=b.stage||1} /* restaurants are part of commercial zones now */
 for(let i=0;i<N;i++)if(kind[i]===1)den[i]=0; /* avenues and highways are gone: they are plain roads now (an old highway is two roads side by side, so it stays a wide road) */
 fixBlds();

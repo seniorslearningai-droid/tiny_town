@@ -2,7 +2,7 @@
 function setSpeed(v){v=v===2?1:v===4?3:v; /* only Pause, 1x and 10x */st.speed=v;document.querySelectorAll('.speed button[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp===v))}
 document.querySelector('.speed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.sp)};
 const KEY='tinytown-v1' /* older versions kept the current city here */,IDX='tt-index',CUR='tt-current',CK=n=>'tt-city:'+n;
-function snap(){const L={ter,tree,kind,zt,lv,tech,bid,fam,aban,pline,den,age,lw,lh,cons,pz,xr,bt,her,rbn,rdv,hv,el:elev},d={v:2,sz:1,cols:COLS,rows:ROWS,st,blds};for(const k in L)d[k]=pk(L[k]);d.anc=pk(Array.from(anc,(x,i)=>x-i));return JSON.stringify(d)}
+function snap(){const L={ter,tree,kind,zt,lv,tech,bid,fam,aban,pline,den,age,lw,lh,cons,pz,xr,bt,her,rbn,rdv,hv,charred,el:elev},d={v:2,sz:1,cols:COLS,rows:ROWS,st,blds};for(const k in L)d[k]=pk(L[k]);d.anc=pk(Array.from(anc,(x,i)=>x-i));return JSON.stringify(d)}
 /* ---- saved cities: each city is kept under its own name, with a small list of names for the Save and load window ---- */
 const cleanName=n=>String(n||'').replace(/[^A-Za-z0-9 '_-]+/g,'').replace(/\s+/g,' ').trim().slice(0,40);
 const idx=()=>{try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return []}};
@@ -49,7 +49,7 @@ function loadData(text){try{const d=parseSave(text);if(d.cols!==COLS||d.rows!==R
 if(d.age)age.set(d.age);if(d.anc){anc.set(d.anc);lw.set(d.lw);lh.set(d.lh)}if(d.cons)cons.set(d.cons);if(d.pz){
  // Old sewage (10) and garbage (11) tiles now form a single Waste district.
  pz.set(d.pz);for(let i=0;i<N;i++)if(pz[i]===10)pz[i]=11;
-}if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.rdv)rdv.set(d.rdv);if(d.hv)hv.set(d.hv);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
+}if(d.xr)xr.set(d.xr);if(d.her)her.set(d.her);if(d.rbn)rbn.set(d.rbn);if(d.rdv)rdv.set(d.rdv);if(d.hv)hv.set(d.hv);if(d.charred)charred.set(d.charred);if(d.bt)bt.set(d.bt);else for(let i=0;i<N;i++)bt[i]=st.month-Math.floor(hh(anc[i],610)*Math.min(age[i],900)); /* older saves: spread out when things were built */
 blds=c.blds;for(const b of blds)if(b&&b.t==='restaurant'){b.t='park';b.stage=b.stage||1} /* restaurants are part of commercial zones now */
 for(let i=0;i<N;i++)if(kind[i]===1)den[i]=0; /* avenues and highways are gone: they are plain roads now (an old highway is two roads side by side, so it stays a wide road) */
 fixBlds();

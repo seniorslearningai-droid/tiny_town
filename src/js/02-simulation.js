@@ -61,7 +61,7 @@ function utilities(){
  const sup={pw:0,wa:0,waste:0},use={pw:0,wa:0,waste:0};
  for(const b of blds){if(!b)continue;const d=B[b.t];const szm=b.s&&b.s<d.s?(b.t==='sewage'?(b.s/d.s)**2:b.t==='solar'||b.t==='pump'?.1:1):1; /* older saves keep their smaller sewage plants and solar farms at their old strength */for(const k in sup)sup[k]+=(d[k]||0)*hillMul(b,k)*szm;
   if(!UTIL.includes(b.t)){use.pw+=d.use??5;use.wa+=d.wuse??3}}
- for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]){const l=Math.max(lv[i],.5),z=zt[i];
+ for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]&&!charred[i]){const l=Math.max(lv[i],.5),z=zt[i];
   const dn=den[i]?2.5:1;const ux=ULT(i)?2.5:1;use.pw+=l*(z===1?2:z===2?3:4)*dn*ux;use.wa+=l*(z===2?2:3)*dn*ux;use.waste+=lv[i]*(z===3?3:2)}
  for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]<8){use.pw+=Math.max(lv[i],.3)*5;use.wa+=lv[i]*2}
  utilZones(sup);
@@ -128,6 +128,31 @@ function maps(){
 }
 let NUKE=false;
 function tick(){INTICK=1;try{tick0()}finally{INTICK=0;if(DIRTYQ){DIRTYQ=0;dirty();UV--}}}
+// Resolve destroyed buildings before counting residents, jobs and taxable income.
+function updateFires(){
+ let fires=0;
+ // Advance existing sites before assigning a shared timer to newly burned lots.
+ for(let i=0;i<N;i++)if(charred[i])charred[i]--;
+ for(let i=0;i<N;i++){
+  if(fire[i]){fires++;fire[i]++;
+   if(Math.random()<M.fire[i]/110){fire[i]=0;continue}
+   if(fire[i]>9){
+    const months=6+Math.floor(Math.random()*7),a=anc[i];
+    for(const j of lotT(a)){
+     charred[j]=months;
+     fire[j]=lv[j]=cons[j]=aban[j]=her[j]=fam[j]=age[j]=tech[j]=hv[j]=graf[j]=litter[j]=0;
+    }
+    breakLot(a);
+    if(st.month-(st.lastBurn??-99)>6){
+     st.lastBurn=st.month;news('A building burned down. Cleanup will take '+months+' months. The site pays no taxes during cleanup.')
+    }
+    continue
+   }
+   if(Math.random()<.09*(1-M.fire[i]/100)){const x=i%COLS,y=(i/COLS)|0,[dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][(Math.random()*4)|0],k=T(x+dx,y+dy);
+    if(k>=0&&kind[k]===3&&lv[k]&&!fire[k])fire[k]=1}}
+  else if(kind[i]===3&&lv[i]&&Math.random()<.00018*lv[i]*(zt[i]===3?(den[i]?2.2:1.6):1)*(1-M.fire[i]/100)){fire[i]=1;if(!M.fire[i])news('Fire! A building is burning.')}}
+ return fires
+}
 function tick0(){INDC.clear();countFP();
  for(let i=0;i<N;i++)if(cons[i]){
   cons[i]--;if(cons[i])continue;
@@ -136,7 +161,7 @@ function tick0(){INDC.clear();countFP();
  }
  fixLots();utilities();const act=railNet();maps();portsScan();
  if(NUKE)for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===3&&lv[i]&&!tech[i]&&!aban[i]&&anc[i]===i&&M.edu[i]>25&&Math.random()<.04){for(const j of lotT(i))tech[j]=1;dirty()}
- let retP=0,hInc=0,cS=0,cO=0,cPv=0,pop=0,jc=0,ji=0,nR=0,famN=0,eduW=0,lvW=0,hap=0,crimeS=0,crimeN=0,polS=0,fires=0;
+ let retP=0,hInc=0,cS=0,cO=0,cPv=0,pop=0,jc=0,ji=0,nR=0,famN=0,eduW=0,lvW=0,hap=0,crimeS=0,crimeN=0,polS=0,fires=updateFires();
  for(let i=0;i<N;i++)if(kind[i]===3&&lv[i]&&!aban[i]){const z=zt[i];
   if(z===1){const p=popOf(i),re=resEdu(i),rt=isRet(i);pop+=p;if(rt)retP+=p;eduW+=re*p;lvW+=M.lval[i]*p;hInc+=p*(.5+re/130+Math.pow(wealth(i),1.5)*1.3+(rt?.6:0));nR++;if(fam[i])famN++}
   else if(z===2){const j=jobsOf(i);jc+=j;if(den[i])cO+=j;else cS+=j;cPv+=M.lval[i]*(den[i]?1.8:1)*lv[i]/2}else ji+=jobsOf(i)}
@@ -247,16 +272,11 @@ function tick0(){INDC.clear();countFP();
    if(st.month-(st.lastRe??-99)>36){st.lastRe=st.month;news('An old building is being torn down and rebuilt.')}}}
  if(collapsed&&st.month-(st.lastCol??-99)>12){st.lastCol=st.month;news('An abandoned building collapsed into rubble.')}
  else if(abN>4&&st.month-(st.lastAb??-99)>24){st.lastAb=st.month;news('People are moving out of rough areas. Buildings stand empty.')}
- // crime + fires
+ // crime
  for(let i=0;i<N;i++){
   if(kind[i]===3&&lv[i]){M.crime[i]=clamp(6+lv[i]*(zt[i]===1&&den[i]?9:6)+(M.edu[i]<25&&st.pop>150?14:0)-M.edu[i]*.1+unemp*60-M.police[i]*.7-M.fun[i]*.08+M.crim[i]*.6+pc[i]+Math.min(M.ab[i],50)*.2+(zt[i]===1&&!aban[i]?Math.max(0,40-M.hap[i])*.3:0),0,100);
    crimeS+=M.crime[i];crimeN++;polS+=M.pol[i]}else M.crime[i]=0;
-  if(fire[i]){fires++;fire[i]++;
-   if(Math.random()<M.fire[i]/110){fire[i]=0;continue}
-   if(fire[i]>9){const L=lotT(anc[i]);for(const j of L){fire[j]=0;lv[j]=0;fam[j]=0;age[j]=0;aban[j]=0;litter[j]=Math.min(10,litter[j]+3)}breakLot(anc[i]);if(st.month-(st.lastBurn??-99)>6){st.lastBurn=st.month;news('A fire burned a building to the ground. It will be rebuilt. A fire station nearby would have helped.')}continue}
-   if(Math.random()<.09*(1-M.fire[i]/100)){const x=i%COLS,y=(i/COLS)|0,[dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][(Math.random()*4)|0],k=T(x+dx,y+dy);
-    if(k>=0&&kind[k]===3&&lv[k]&&!fire[k])fire[k]=1}}
-  else if(kind[i]===3&&lv[i]&&Math.random()<.00018*lv[i]*(zt[i]===3?(den[i]?2.2:1.6):1)*(1-M.fire[i]/100)){fire[i]=1;if(!M.fire[i])news('Fire! A building is burning.')}}
+ }
  // money
  let up=0,roads=0;for(const b of blds)if(b)up+=B[b.t].up;
  for(let i=0;i<N;i++){if(kind[i]===1)roads+=ter[i]?2:.6;if(kind[i]===2)roads+=ter[i]?2:.8;if(kind[i]===1&&xr[i])roads+=.8}
@@ -290,7 +310,7 @@ function tick0(){INDC.clear();countFP();
  advise();ui();
 }
 // the main reason an empty zone tile is not growing (null if it should grow soon)
-function whyNot(i){if(kind[i]!==3||lv[i]||aban[i]||cons[i]||fire[i])return null;const z=zt[i],d=D[['','R','C','I'][z]];
+function whyNot(i){if(charred[i]||kind[i]!==3||lv[i]||aban[i]||cons[i]||fire[i])return null;const z=zt[i],d=D[['','R','C','I'][z]];
  if(lotT(i).every(j=>M.rd[j]>5))return 'road';if(!pow[i])return 'power';if(!wat[i])return 'water';
  if(M.crime[i]>(z===3?75:62))return 'crime';if(z===1&&M.pol[i]>60)return 'smog';if(d<=0)return 'demand';return null}
 const WHY={road:'Not growing: too far from a road. Zones need a road within 5 tiles.',power:'Not growing: no power. Connect it to a power zone with power lines.',water:'Not growing: no water. Paint a water zone.',

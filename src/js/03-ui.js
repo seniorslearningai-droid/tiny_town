@@ -316,7 +316,7 @@ function paint(i){
  else if(tool==='bulldoze'){
   if(kind[i]===4){removeB(bid[i]);if(kind[i]!==6)return} /* a park comes down and its park zone goes with it */
   if(!kind[i]&&!tree[i]&&!pline[i])return;if(!can(MISC.bulldoze.cost))return;st.money-=MISC.bulldoze.cost;
-  breakLot(i);kind[i]=0;zt[i]=0;lv[i]=0;tech[i]=0;fam[i]=0;fire[i]=0;tree[i]=0;age[i]=0;aban[i]=0;graf[i]=0;pline[i]=0;pz[i]=0;xr[i]=0;her[i]=0;hv[i]=0;dirty()}
+  breakLot(i);kind[i]=0;zt[i]=0;lv[i]=0;tech[i]=0;fam[i]=0;fire[i]=0;charred[i]=0;tree[i]=0;age[i]=0;aban[i]=0;graf[i]=0;pline[i]=0;pz[i]=0;xr[i]=0;her[i]=0;hv[i]=0;dirty()}
 }
 function rectCells(a,b){const L=[];for(let y=Math.min(a.y,b.y);y<=Math.max(a.y,b.y);y++)for(let x=Math.min(a.x,b.x);x<=Math.max(a.x,b.x);x++)L.push(T(x,y));return L}
 const dozeable=i=>i>=0&&(kind[i]||tree[i]||pline[i]);
@@ -378,7 +378,7 @@ function portRect(a,b,pt){const cost1=Object.values(Z).find(z=>z.port===pt).cost
  for(const i of cells){breakLot(i);kind[i]=5;pz[i]=pt;bt[i]=st.month;rdv[i]=0;zt[i]=0;den[i]=0;lv[i]=0;aban[i]=0;graf[i]=0;tech[i]=0;fam[i]=0;tree[i]=0;pline[i]=0;age[i]=0;cons[i]=0}
  dirty();const C=PCOMP[PCI[cells[0]]];
  if(pt>=3)toast(C&&C.tiles.length<9?'Make the zone at least 3x3 so it can open.':['','','','University zone painted. A campus grows here as the town grows.','Zoo zone painted. It opens as the town grows.','Theme park zone painted. Rides go up as the town grows.'][pt]);else if(pt===2&&C&&!C.quay.length)toast('Seaports must touch the water to grow.');else if(pt===1&&C&&C.tiles.length<30)toast('An airport needs at least 30 squares of zone to open.');else toast(pt===1?'Airport zone painted. It grows as the town grows.':'Seaport zone painted. Ships will come as industry grows.')}
-const openT=i=>!kind[i]||kind[i]===6||kind[i]===3&&!lv[i]&&!cons[i]&&!aban[i]&&!fire[i]; // empty land, or a zone with nothing built yet
+const openT=i=>!kind[i]||kind[i]===6||kind[i]===3&&!lv[i]&&!cons[i]&&!aban[i]&&!fire[i]&&!charred[i]; // empty land, or a zone with nothing built yet
 function fits(t,x,y){const s=B[t].s;
  for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const i=T(x+dx,y+dy);if(i<0||ter[i]||!openT(i)||!FLAT[i])return false}
  const touches=f=>{for(let k=-1;k<=s;k++)for(const [a,b] of [[x+k,y-1],[x+k,y+s],[x-1,y+k],[x+s,y+k]]){const i=T(a,b);if(i>=0&&f(i))return true}return false};

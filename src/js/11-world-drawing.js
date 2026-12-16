@@ -138,6 +138,7 @@ function* drawWorldG(c,t,dl,vis){let yc=0;
   if(kind[i]===3&&lv[i]&&age[i]>=48&&zt[i]!==3&&lotA(i)<2&&hh(i,6)>.4)treeAt(c,px+S*.1,py+S*.9,S*.09);
   if(tree[i]&&!kind[i]){const n=1+(hh(i,4)*3|0),tr=[];for(let k=0;k<n;k++)tr.push([px+S*(.25+hh(i,k+10)*.5),py+S*(.3+hh(i,k+20)*.5),S*(.16+hh(i,k)*.08)]);
    tr.sort((a,b)=>P(a[0],a[1])[1]-P(b[0],b[1])[1]);for(const [a,b,r] of tr)treeAt(c,a,b,r)}
+  if(kind[i]===3&&charred[i]){drawBurnSite(c,px,py,S,i);continue}
   if(FLATV&&kind[i]===3&&lv[i]){spr(c,()=>flatTile(c,i,px,py,S));continue}
   if(kind[i]===3&&lv[i]){const a=anc[i];
    const dfr=lw[a]*lh[a]>1&&!aban[a]&&!cons[a]&&(den[a]&&zt[a]!==3||zt[a]===3&&!tech[a]);
@@ -279,7 +280,7 @@ function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6
   for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const j=T(x,y);if(j<0)continue;const px=x*S,py=y*S;setM(g,GM);
    if(kind[j]===3)Rc(g,px,py,S+.5,S+.5,ZG[zt[j]][den[j]?1:0]);else if(kind[j]===5)portGround(g,j,px,py,S,t);else if(kind[j]!==4)Rc(g,px,py,S+.5,S+.5,'#b9c46b')}
   if(kind[i]===3){const a=anc[i],ax=(a%COLS)*S,ay=((a/COLS)|0)*S;AGEF=1+Math.min(age[a],180)/180*.8;
-   if(!lv[a]){}else if(lw[a]*lh[a]>1){if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>drawBig(g,a,ax,ay,S,0));g.restore();for(const j of rectT(a))ruin(g,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}
+   if(charred[a])drawBurnSite(g,ax,ay,S,a);else if(!lv[a]){}else if(lw[a]*lh[a]>1){if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>drawBig(g,a,ax,ay,S,0));g.restore();for(const j of rectT(a))ruin(g,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}
     else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>drawBig(g,a,ax,ay,S,t))}
    else if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],0,ax,ay,S,a,0));g.restore();ruin(g,ax,ay,S,a,aban[a]>=24)}
    else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],fam[a],ax,ay,S,a,t))}

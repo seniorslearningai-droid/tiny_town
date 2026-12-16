@@ -7,7 +7,7 @@ function fixWater(ter,kind,C,R){const T2=(x,y)=>x<0||y<0||x>=C||y>=R?-1:y*C+x,fr
   for(const [dx,dy] of [[1,1],[-1,1]]){const j=T2(x+dx,y+dy);if(j<0||!ter[j])continue;const a=T2(x+dx,y),b=T2(x,y+dy);if(ter[a]||ter[b])continue;if(free(a))ter[a]=1;else if(free(b))ter[b]=1}}
  for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=T2(x,y);if(!free(i))continue;const w=(a,b)=>{const j=T2(a,b);return j<0||ter[j]};if((w(x-1,y)&&w(x+1,y)&&ter[T2(x-1,y)]&&ter[T2(x+1,y)])||(ter[T2(x,y-1)]&&ter[T2(x,y+1)]&&T2(x,y-1)>=0&&T2(x,y+1)>=0))ter[i]=1}}
 /* saves pack each map layer as runs of equal values ("3*40,0*12,..."); the anchor layer is stored as offsets so it packs too */
-const PKEYS=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr','bt','her','rbn','rdv','hv'];
+const PKEYS=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr','bt','her','rbn','rdv','hv','charred'];
 function pk(a){let o=[],v=a[0],n=1;for(let i=1;i<=a.length;i++){if(i<a.length&&a[i]===v){n++;continue}o.push(n>1?v+'*'+n:''+v);v=a[i];n=1}return o.join(',')}
 function upk(s){const o=[];for(const t of s.split(',')){const k=t.indexOf('*');if(k<0)o.push(+t);else{const v=+t.slice(0,k),n=+t.slice(k+1);for(let j=0;j<n;j++)o.push(v)}}return o}
 function unpackSave(d){if(!d||d.v!==2)return d;for(const k of PKEYS)if(typeof d[k]==='string')d[k]=upk(d[k]);if(d.anc)d.anc=d.anc.map((x,i)=>x+i);delete d.v;return d}
@@ -23,7 +23,7 @@ function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44
 /* ---- reading a save safely: a city file may come from another player, so its size, map and numbers are checked before the game uses any of it.
    Step 1 (here) checks the size of the file and the map, then unpacks each map layer with a hard limit; step 2 (checkCity, in the save code) checks the city's numbers and buildings. ---- */
 const SAVEMAX=8e6 /* characters: the biggest real cities are well under 1 MB */,MAPMIN=10,MAPMAX=240,NMAX=40000 /* the biggest map is 200x200 */;
-const LAYR={ter:[0,1],el:[0,5],tree:[0,1],kind:[0,6],zt:[0,3],lv:[0,4],tech:[0,4],bid:[-1,32767],fam:[0,255],aban:[0,255],pline:[0,1],den:[0,2],age:[0,65535],anc:[0,0],lw:[1,8],lh:[1,8],cons:[0,255],pz:[0,15],xr:[0,255],bt:[-2147483647,2147483647],her:[0,255],rbn:[0,255],rdv:[0,255],hv:[0,255]},
+const LAYR={ter:[0,1],el:[0,5],tree:[0,1],kind:[0,6],zt:[0,3],lv:[0,4],tech:[0,4],bid:[-1,32767],fam:[0,255],aban:[0,255],pline:[0,1],den:[0,2],age:[0,65535],anc:[0,0],lw:[1,8],lh:[1,8],cons:[0,255],pz:[0,15],xr:[0,255],bt:[-2147483647,2147483647],her:[0,255],rbn:[0,255],rdv:[0,255],hv:[0,255],charred:[0,12]},
  LREQ=['ter','tree','kind','zt','lv','tech','bid','fam'];
 class SaveError extends Error{}
 const SE=m=>new SaveError(m),BADMAP='Part of the map in this city is damaged.',NOTCITY='That is not a Tinytown city.';
@@ -156,7 +156,7 @@ function lifeY(a){const r=hh(a+(bt[a]||0)*7,611),lux=lv[a]>=4||(lv[a]>=3&&M.lval
 const DENSE_WAIT=5*12, STRONG_DEMAND=.6, DISTRICT_WAIT=15*12;
 function buildingOld(a){return st.month-bt[a]>=12*lifeY(a)}
 function canDensify(a,demand){
- if(cons[a]||her[a]||fire[a]||aban[a])return false;
+ if(charred[a]||cons[a]||her[a]||fire[a]||aban[a])return false;
  return !lv[a]||buildingOld(a)||(demand>STRONG_DEMAND&&st.month-bt[a]>=DENSE_WAIT)
 }
 function startCons(a){cons[a]=consTot(a);const v=Math.max(1,Math.min(255,M.lval[a]|0));for(const j of lotT(a)){bt[j]=st.month;hv[j]=v}if(!st.seen.cons){st.seen.cons=1;news('Cranes are up! New buildings take a few months to finish.')}}
@@ -171,7 +171,7 @@ function bigStart(i,dm=0){const z0=zt[i],C2=[[1,1],[1,2],[2,1],[1,3],[3,1],[2,2]
  for(let y=iy-h+1;y<=iy;y++)for(let x=ix-w+1;x<=ix;x++)if(x>=0&&y>=0&&x+w<=COLS&&y+h<=ROWS)pl.push([x,y]);pl.sort(()=>Math.random()-.5);
  for(const [x,y] of pl){const L=[];let ok=true;
   for(let dy=0;dy<h&&ok;dy++)for(let dx=0;dx<w;dx++){const j=T(x+dx,y+dy);
-   if(kind[j]!==3||zt[j]!==z||den[j]!==dn||lv[j]||fire[j]||aban[j]||anc[j]!==j||lw[j]*lh[j]!==1||!pow[j]||!wat[j]||M.rd[j]>5){ok=false;break}L.push(j)}
+   if(kind[j]!==3||zt[j]!==z||den[j]!==dn||lv[j]||fire[j]||charred[j]||aban[j]||anc[j]!==j||lw[j]*lh[j]!==1||!pow[j]||!wat[j]||M.rd[j]>5){ok=false;break}L.push(j)}
   if(!ok)continue;const A=T(x,y);for(const j of L){anc[j]=A;lw[j]=1;lh[j]=1;cons[j]=0}lw[A]=w;lh[A]=h;
   if(w*h>=9&&!st.seen.bigNew){st.seen.bigNew=1;news('Developers broke ground on a big new project on empty land!')}
   return A}
@@ -201,13 +201,13 @@ function tryMerge(a,dm=0){if(!canDensify(a,dm))return false;const cw=lw[a],ch=lh
 const FXN={police:'Police',fire:'Fire safety',edu:'Education',health:'Health',fun:'Fun',lv:'Land value',pol:'Pollution',crim:'Crime',ugly:'Eyesore (lowers land value)'};
 
 /* ---------- state ---------- */
-let rdv,rbn,hv,bt,her,xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
+let rdv,rbn,hv,bt,her,xr,pz,cons,anc,lw,lh,pline,aban,den,age,ter,tree,kind,zt,lv,tech,bid,fire,charred,fam,prot,litter,graf,pow,wat,blds,S0,elev,FLAT,CORN,MAXE=0,VG=[1,0,0,1,0,0];
 let st={};
 const M={work:0,shop:0,police:0,fire:0,edu:0,health:0,fun:0,lv:0,pol:0,lval:0,crime:0,rd:0,wnear:0,hap:0,ugly:0,nat:0,lit:0,ab:0,traf:0,cong:0,crim:0};
 for(const k in M)M[k]=new Float32Array(N);
 function fresh(){
  ter=new Uint8Array(N);elev=new Uint8Array(N);tree=new Uint8Array(N);kind=new Uint8Array(N);zt=new Uint8Array(N);lv=new Uint8Array(N);
- tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int32Array.from({length:N},(_,i)=>i) /* square numbers go past 32,767 on big maps */;lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
+ tech=new Uint8Array(N);bid=new Int16Array(N).fill(-1);fire=new Uint8Array(N);charred=new Uint8Array(N);fam=new Uint8Array(N);pline=new Uint8Array(N);aban=new Uint8Array(N);den=new Uint8Array(N);age=new Uint16Array(N);anc=Int32Array.from({length:N},(_,i)=>i) /* square numbers go past 32,767 on big maps */;lw=new Uint8Array(N).fill(1);lh=new Uint8Array(N).fill(1);prot=new Uint8Array(N);litter=new Uint8Array(N);graf=new Uint8Array(N);cons=new Uint8Array(N);pz=new Uint8Array(N);xr=new Uint8Array(N);bt=new Int32Array(N);her=new Uint8Array(N);rbn=new Uint8Array(N);rdv=new Uint8Array(N);hv=new Uint8Array(N);blds=[];
  st={money:50000,month:0,tax:9,taxF:9,speed:0,peak:0,news:[],pop:0,happy:50,lastIn:0,lastOut:0,seen:{}};
  genTerrain();genElev();
  const nf=Math.round(9*N/1320);for(let f=0;f<nf;f++){const cx=Math.random()*COLS,cy=Math.random()*ROWS,r=2+Math.random()*3.5;
