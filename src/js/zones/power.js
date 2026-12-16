@@ -54,7 +54,7 @@ function powMod(c,k8,x,y,W,S,t,sd,D,X,Y){
 /* nuclear plant: two curved cooling towers with steam, a domed reactor, turbine hall, switchyard, offices and car park, all inside a fence */
 function nuke3d(c,x,y,W,S,t){lot(c,x,y,W,'#c9c6bc');const lw=Math.max(.8,S*.015),D=DS(),X=f=>x+W*f,Y=f=>y+W*f;
  Rc(c,X(.02),Y(.02),W*.96,W*.96,'#bdb9ae');Rc(c,X(.02),Y(.5),W*.96,W*.04,'#9c978b');Rc(c,X(.5),Y(.54),W*.04,W*.44,'#9c978b');
- if(utilityDetail()){
+ if(showCloseDetail()){
   servicePad(c,x,y,W,8);
   servicePipe(c,x,y,W,[[.2,.26],[.2,.44],[.78,.44],[.78,.28]],'#798997');
   servicePipe(c,x,y,W,[[.48,.22],[.48,.44],[.35,.44],[.35,.61]],'#5684a1')
@@ -78,7 +78,7 @@ function nuke3d(c,x,y,W,S,t){lot(c,x,y,W,'#c9c6bc');const lw=Math.max(.8,S*.015)
  D.run()}
 function drawCoalPlantBuilding(c,x,y,W,S,t){
 {lot(c,x,y,W,'#bdb7ab');const D=DS();
-  if(utilityDetail()){
+  if(showCloseDetail()){
    servicePad(c,x,y,W,8);
    servicePipe(c,x,y,W,[[.49,.42],[.7,.42],[.7,.28]],'#7b868e');
    servicePipe(c,x,y,W,[[.56,.54],[.75,.54],[.75,.7]],'#708089');
@@ -86,11 +86,11 @@ function drawCoalPlantBuilding(c,x,y,W,S,t){
   }for(const [fx,fy,r] of [[.2,.78,.12],[.36,.86,.1]])D.add(x+W*fx,y+W*fy,()=>cbCone(c,x+W*fx,y+W*fy,W*r,W*.12,'#2f2f33'));
   const bx=x+W*.06,by=y+W*.3,bw=W*.5,bd=W*.36,h=W*.36;D.add(bx+bw/2,by+bd/2,()=>{box3(c,bx,by,bw,bd,0,h,'#8c8f96','#6d7077',1);saw(c,bx,by,bw,bd,h,3,'#5d6670','#9fc8ea','#6d7077');owins(c,bx,by,bw,bd,0,h,1,'#ffcf7a')});
   D.add(x+W*.4,y+W*.66,()=>seg(c,P(x+W*.3,y+W*.8,W*.08),P(x+W*.4,y+W*.66,W*.3),'#3a3f4a',Math.max(1.5,S*.04)));
-  for(const [fx,fy] of [[.7,.28],[.86,.4]]){const px=x+W*fx,py=y+W*fy,hh3=W*.95;D.add(px,py,()=>{cyl(c,px,py,W*.05,hh3,'#a3a6ab');for(const f of [.75,.9])cyl(c,px,py,W*.052,W*.04,'#e5484d',0,hh3*f);if(utilityDetail())tankWalk(c,px,py,W*.055,hh3);const q=P(px,py,hh3);scr(c,()=>smoke(c,q[0],q[1],W,t+fx*7,'#6b6b6b',.7))})}
+  for(const [fx,fy] of [[.7,.28],[.86,.4]]){const px=x+W*fx,py=y+W*fy,hh3=W*.95;D.add(px,py,()=>{cyl(c,px,py,W*.05,hh3,'#a3a6ab');for(const f of [.75,.9])cyl(c,px,py,W*.052,W*.04,'#e5484d',0,hh3*f);if(showCloseDetail())tankWalk(c,px,py,W*.055,hh3);const q=P(px,py,hh3);scr(c,()=>smoke(c,q[0],q[1],W,t+fx*7,'#6b6b6b',.7))})}
   D.add(x+W*.75,y+W*.78,()=>{
    const tx=x+W*.75,ty=y+W*.78;
    cyl(c,tx,ty,W*.14,W*.4,'#cfd5db');
-   if(utilityDetail()){
+   if(showCloseDetail()){
     tankWalk(c,tx,ty,W*.135,W*.4);
     cyl(c,tx,ty,W*.044,W*.022,'#85949d',0,W*.4)
    }
@@ -98,7 +98,7 @@ function drawCoalPlantBuilding(c,x,y,W,S,t){
 }
 function drawWindTurbineBuilding(c,x,y,W,t){
 lot(c,x,y,W,'#86c463');
-  if(utilityDetail()){
+  if(showCloseDetail()){
    surfaceFinish(c,x,y,W,W,0,'grass');
    Rc(c,x+W*.45,y+W*.5,W*.55,W*.1,'#c7c4aa');
    box3(c,x+W*.7,y+W*.35,W*.12,W*.13,0,W*.12,'#dee7da','#84958f',0)
@@ -107,7 +107,7 @@ lot(c,x,y,W,'#86c463');
 }
 function drawSolarPlantBuilding(c,x,y,W,S,t,k){
 {if(W<S*3){lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q<2;q++)RR(c,x+W*(.06+q*.47),y+W*(.06+r*.31),W*.41,W*.25,2,'#2b4c86');
-  if(utilityDetail())outdoorPlane(c,x,y,W,W,0,()=>{
+  if(showCloseDetail())outdoorPlane(c,x,y,W,W,0,()=>{
    c.strokeStyle='#8ebae2';c.lineWidth=.8;c.beginPath();
    for(let r=0;r<3;r++)for(let q=0;q<2;q++){
     const bx=W*(.06+q*.47),by=W*(.06+r*.31);
@@ -117,7 +117,7 @@ function drawSolarPlantBuilding(c,x,y,W,S,t,k){
   });return}
   /* a big solar farm: gravel, an access track, rows of tilted panels on legs, inverters and a control hut */
   lot(c,x,y,W,'#c9c3ad');Rc(c,x+W*.03,y+W*.03,W*.94,W*.94,'#bdb69c');Rc(c,x,y+W*.47,W,W*.06,'#a39c84');
-  if(utilityDetail())servicePad(c,x,y,W,8);
+  if(showCloseDetail())servicePad(c,x,y,W,8);
   const nr=10,rowD=W*.085,pz=Math.max(.6,S*.012);
   for(const half of [0,1])for(let r=0;r<nr/2;r++){const y0=y+W*(half?.56:.06)+r*rowD,x0=x+W*.06,x1=x+W*(half?.94:.78),zl=S*.04,zh=S*.17,dd=rowD*.5;
    for(let f=0;f<=1;f+=.25){const lx=x0+(x1-x0)*f;seg(c,P(lx,y0+dd,0),P(lx,y0+dd,zl),'#7d868f',pz);seg(c,P(lx,y0,0),P(lx,y0,zh),'#7d868f',pz)}

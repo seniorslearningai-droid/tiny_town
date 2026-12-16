@@ -27,7 +27,7 @@ function gable(c,x,y,w,d,z,rh,roof,roof2,wall){if(TINT){roof=mix(roof,TINT,.28);
  const Fs=[[[x0,y0,z],[x1,y0,z],[x1,ym,z2],[x0,ym,z2],0,-1],[[x0,y1,z],[x1,y1,z],[x1,ym,z2],[x0,ym,z2],0,1],[[x,y,z],[x,y+d,z],[x,ym,z2],null,-1,0],[[x+w,y,z],[x+w,y+d,z],[x+w,ym,z2],null,1,0]];
  const dp=q=>{let t2=0,n=0;for(let k=0;k<4;k++)if(q[k]){t2+=GM[1]*q[k][0]+GM[3]*q[k][1];n++}return t2/n};Fs.sort((a,b)=>dp(a)-dp(b));
  for(const q of Fs){const pts=q.slice(0,4).filter(Boolean).map(p=>P(p[0],p[1],p[2])),front=GM[1]*q[4]+GM[3]*q[5]>0,sx=GM[0]*q[4]+GM[2]*q[5];poly(c,pts,q[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx));
-  if(S>=DETAIL_ZOOM&&!FLATV)roofTiles(c,pts,w,rh);
+  if(showCloseDetail())roofTiles(c,pts,w,rh);
   else if(q[3]&&S>=16){const L=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],n=Math.max(3,Math.min(7,Math.round(rh/S*12)));c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=Math.max(.6,S*.01);c.beginPath();for(let k=1;k<n;k++){const f=k/n,p=L(pts[0],pts[3],f),r=L(pts[1],pts[2],f);c.moveTo(p[0],p[1]);c.lineTo(r[0],r[1])}c.stroke();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=Math.max(.8,S*.018);c.beginPath();c.moveTo(pts[0][0],pts[0][1]);c.lineTo(pts[1][0],pts[1][1]);c.stroke()}}
  if(S>=16){const a=P(x0,ym,z2),b=P(x1,ym,z2);c.strokeStyle=shade(roof,.12);c.lineWidth=Math.max(1,S*.025);c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.lineCap='butt'}}
 // coloured fill rectangles on the visible faces of a box (panels, bands, logs, bracing)

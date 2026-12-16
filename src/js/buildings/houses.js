@@ -23,7 +23,7 @@ function yardFence(c,x,y,W,H,S,type,g0,g1){if(!type||S<7)return;const e=S*.04,x0
   for(const hz of type===5?[fh*.45,fh*.9]:type===3?[fh*.3,fh*.8]:[fh*.35,fh*.7]){const p0=P(ax,ay,hz),p1=P(bx,by,hz);c.lineWidth=lw*(type===5?1.3:.9);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke()}}})}
 const fenceType=(i,rich)=>{const v=hh(i,601);if(v<.18)return rich?7:8; /* every house has a boundary: low stone or brick walls replace the old open yards */return rich?[1,4,2,1,2,1][(hh(i,602)*6)|0]:[1,1,2,5,6,1,4][(hh(i,602)*7)|0]};
 function hDetail(c,x,y,w,d,h,wall){setM(c,SCR);for(const [x1,y1,x2,y2,nx,ny] of SIDES(x,y,w,d)){if(GM[1]*nx+GM[3]*ny<=.001)continue;const q=u=>[x1+(x2-x1)*u,y1+(y2-y1)*u],L=Math.hypot(x2-x1,y2-y1);
-  if(S>=DETAIL_ZOOM&&!FLATV&&L>=9){
+  if(showCloseDetail()&&L>=9){
    const left=q(.36),right=q(.64);
    seg(c,P(...left,h*.7),P(...right,h*.7),'rgba(32,34,40,.48)',1.8);
    seg(c,P(...left,h*.76),P(...right,h*.76),'#f2e5cd',1);
@@ -55,7 +55,7 @@ function house(c,x,y,w,d,h,wall,roof,roof2){if(TINT){roof=mix(roof,TINT,.28);roo
  const dp=f=>{let t2=0,n=0;for(let k=0;k<4;k++)if(f[k]){t2+=GM[1]*f[k][0]+GM[3]*f[k][1];n++}return t2/n};Fs.sort((a,b)=>dp(a)-dp(b));
  for(const f of Fs){const pts=f.slice(0,4).filter(Boolean).map(q=>P(q[0],q[1],q[2])),front=GM[1]*f[4]+GM[3]*f[5]>0,sx=GM[0]*f[4]+GM[2]*f[5];
   poly(c,pts,f[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx));
-  if(S>=DETAIL_ZOOM&&!FLATV)roofTiles(c,pts,w,rh)}
+  if(showCloseDetail())roofTiles(c,pts,w,rh)}
  if(S>9){const cw=w*.11;box3(c,x+w*.7,y+d*.25,cw,cw,h+rh*.35,rh*.95,'#8a4f3c','#a85f48',0)}
  if(w>d*1.2)box3(c,x+w*.72,y+d*.25,w*.08,d*.18,h,rh*.95,shade(roof,-.35),'#9a6b52',0);
  Rc(c,x+w*.42,y+d-h*.6,w*.16,h*.6,'#7a5238');wins(c,x+w*.12,y+d-h*.75,w*.22,h*.35,1,1);wins(c,x+w*.66,y+d-h*.75,w*.22,h*.35,1,1)}

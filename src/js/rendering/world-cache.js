@@ -3,12 +3,10 @@
    Planes and fires still move on top. Zoomed in, the city is drawn live as before. */
 let WV=0,UV=0;
 const WC={cv:null,key:'',dx:0,dy:0,at:0,wv:-1,uv:-1,job:null},WCMAX=16;
-/* drawing state that the background redraw keeps separate from the live view between its slices */
-const WCG=()=>[ox,oy,W,H,GM,GMA,BOXES,BBM,VG,LIT,PQ,DEFQ,DEFD,CURM,AGEF,TINT],WCS=a=>{[ox,oy,W,H,GM,GMA,BOXES,BBM,VG,LIT,PQ,DEFQ,DEFD,CURM,AGEF,TINT]=a};
 function wcDrop(){if(WC.cv){WC.cv.width=WC.cv.height=0;WC.cv=null}WC.key='';wcJobDrop()}
 function wcJobDrop(){const j=WC.job;if(j){j.cv.width=j.cv.height=0;WC.job=null}}
 /* one slice of the background redraw: about 8 ms of drawing in its own state, then the live view's state is put back */
-function wcJobStep(now){const j=WC.job,live=WCG();WCS(j.st);j.dl.t=performance.now()+8;let done=false;try{done=j.gen.next().done;if(done)nightShade(j.g)}catch(e){done=null}finally{j.st=WCG();WCS(live)}
+function wcJobStep(now){const j=WC.job,live=captureDrawState();restoreDrawState(j.st);j.dl.t=performance.now()+8;let done=false;try{done=j.gen.next().done;if(done)nightShade(j.g)}catch(e){done=null}finally{j.st=captureDrawState();restoreDrawState(live)}
  if(done===null){wcJobDrop();return}if(done){const old=WC.cv;WC.cv=j.cv;WC.key=j.key;WC.s=j.s;WC.ang=j.ang;WC.nk=j.nk;WC.uv=j.uv;WC.wv=j.wv;WC.at=now;WC.dx=j.dx;WC.dy=j.dy;WC.job=null;if(old)old.width=old.height=0}}
 function worldCache(c,t,now){
  if((ZT||now-ZLAST<220)&&WC.cv&&WC.s&&ANG===ANGT&&WC.ang===ANG&&WC.nk===[NIGHT,DPR,FLATV].join()&&W>0){const k=S/WC.s;
@@ -20,8 +18,8 @@ function worldCache(c,t,now){
  const key=[S,ANG,NIGHT,DPR,bw,bh,FLATV].join() /* flat view is cached too, so it stays fast zoomed out */;
  if(WC.job&&(WC.job.key!==key||WC.job.uv!==UV))wcJobDrop();
  if(key===WC.key&&WC.uv===UV&&WC.wv!==WV&&now-WC.at>400&&WC.cv){ /* only time has passed: rebuild in the background and keep showing the current picture */
-  if(!WC.job){const cv2=document.createElement('canvas');cv2.width=WC.cv.width;cv2.height=WC.cv.height;const g=cv2.getContext('2d'),live=WCG(),dx0=x0-ox,dy0=y0-oy;ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());BOXES=[];BBM=null;PQ=[];DEFQ=null;DEFD=new Set();CURM=null;AGEF=1;TINT=null;const st0=WCG();WCS(live);
-   WC.job={cv:cv2,g,key,s:S,ang:ANG,nk:[NIGHT,DPR,FLATV].join(),uv:UV,wv:WV,dx:dx0,dy:dy0,dl:{t:0},st:st0,gen:null};const j=WC.job;const l2=WCG();WCS(j.st);try{j.gen=drawWorldG(g,t,j.dl,new Uint8Array(N))}finally{j.st=WCG();WCS(l2)}}
+  if(!WC.job){const cv2=document.createElement('canvas');cv2.width=WC.cv.width;cv2.height=WC.cv.height;const g=cv2.getContext('2d'),live=captureDrawState(),dx0=x0-ox,dy0=y0-oy;ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());BOXES=[];BBM=null;resetDrawQueue();CURM=null;AGEF=1;TINT=null;const st0=captureDrawState();restoreDrawState(live);
+   WC.job={cv:cv2,g,key,s:S,ang:ANG,nk:[NIGHT,DPR,FLATV].join(),uv:UV,wv:WV,dx:dx0,dy:dy0,dl:{t:0},st:st0,gen:null};const j=WC.job;const l2=captureDrawState();restoreDrawState(j.st);try{j.gen=drawWorldG(g,t,j.dl,new Uint8Array(N))}finally{j.st=captureDrawState();restoreDrawState(l2)}}
   wcJobStep(now)}
  else if(key!==WC.key||WC.uv!==UV){wcJobDrop();if(!WC.cv)WC.cv=document.createElement('canvas');const cc=WC.cv,cw=Math.ceil(bw*DPR),ch=Math.ceil(bh*DPR);if(cc.width!==cw||cc.height!==ch){cc.width=cw;cc.height=ch}const g=cc.getContext('2d');
   const sv=[ox,oy,W,H];ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());try{drawWorld(g,t);nightShade(g)}finally{[ox,oy,W,H]=sv;setG(viewM())}

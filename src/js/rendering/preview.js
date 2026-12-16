@@ -1,5 +1,5 @@
 // the Look panel shows the selected property on its own, drawn live in its own little scene
-function inspPic(c){const el=document.querySelector('#inspect .ipic');if(!el||$('#inspect').hidden)return;const S0=S,G0=GM,GA0=GMA;S=48;setG([GM[0],GM[1],GM[2],GM[3],0,0]);const off=IPOFF||(IPOFF=document.createElement('canvas'));off.width=off.height=640;
+function inspPic(c){const el=document.querySelector('#inspect .ipic');if(!el||$('#inspect').hidden)return;const S0=S,G0=GM,GA0=GMA;S=PREVIEW_ZOOM;setG([GM[0],GM[1],GM[2],GM[3],0,0]);const off=IPOFF||(IPOFF=document.createElement('canvas'));off.width=off.height=640;
  try{inspPic2(c,off)}finally{S=S0;GM=G0;GMA=GA0;setM(c,GM)}
  if(IPC.i!==insp||!(IPC.n++%15)){IPC.i=insp;const D=off.getContext('2d').getImageData(0,0,640,640).data;let x0=640,y0=640,x1=-1,y1=-1;
   for(let y=0;y<640;y+=2)for(let x=0;x<640;x+=2)if(D[(y*640+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -17,7 +17,7 @@ function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6
  const pad=(Mx-mx)*.07;mx-=pad;Mx+=pad;my-=(My-my)*.3+pad;My+=pad*.6;
  const g=el.getContext('2d'),EW=el.width,EH=el.height,k=Math.min(EW/(Mx-mx),EH/(My-my)),ex=(EW/k-(Mx-mx))/2,ey=(EH/k-(My-my))/2;
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,EW,EH);
- const sv=[DPR,GM,GMA,LIT,BOXES,BBM,CURM,AGEF],t=TT,pq0=PQ;PQ=[];/* the picture keeps its own draw queue so nothing leaks onto the map */DPR=k;LIT=null;BOXES=[];BBM=null;const m=GM.slice();m[4]+=ex-mx;m[5]+=ey-my;setG(m);setM(g,GM);
+ const sv=captureDrawState(),t=TT;resetDrawQueue();/* the picture keeps its own draw queue so nothing leaks onto the map */DPR=k;LIT=null;BOXES=[];BBM=null;const m=GM.slice();m[4]+=ex-mx;m[5]+=ey-my;setG(m);setM(g,GM);
  try{ // ground under the property
   for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const j=T(x,y);if(j<0)continue;const px=x*S,py=y*S;setM(g,GM);
    if(kind[j]===3)Rc(g,px,py,S+.5,S+.5,ZG[zt[j]][den[j]?1:0]);else if(kind[j]===5)portGround(g,j,px,py,S,t);else if(kind[j]!==4)Rc(g,px,py,S+.5,S+.5,'#b9c46b')}
@@ -28,6 +28,5 @@ function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6
    else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],fam[a],ax,ay,S,a,t))}
   else if(kind[i]===4){const b=blds[bid[i]];if(b)spr(g,()=>bld(g,b.t,b.x*S,b.y*S,S,t,bid[i]))}
   else if(kind[i]===5){const C=PCOMP[PCI[i]];if(C){const set=new Set(C.tiles),painted=new Set();for(const j of order())if(set.has(j))drawPortTile(g,j,t,painted,null)}}
- while(PQ.length)runQ(g,PQ.shift());
- }catch(e){}
- PQ=pq0;[DPR,GM,GMA,LIT,BOXES,BBM,CURM,AGEF]=sv;setM(c,GM)}
+ flushQueue(g);
+ }catch(e){console.error("Property preview failed",e)}finally{restoreDrawState(sv);setM(c,GM)}}

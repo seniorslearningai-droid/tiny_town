@@ -54,7 +54,7 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
   else if(r==='lane'&&!C.wing&&hh(C.k*5+u*7+v,23)<.12){const [x,y]=pXY(C,u,v),m=((t*.15+u*.37)%1);const cx=C.horiz?x+m*S:x+.5*S,cy=C.horiz?y+.5*S:y+m*S;box3(c,cx-S*.07,cy-S*.05,S*.14,S*.1,0,S*.08,'#f5c518','#d9a800',0)}
   else if(r==='tower'){const y0=apLay(C),key=-1-C.k;if(!DEFD.has(key)){DEFD.add(key);
     const [x1,y1]=pXY(C,y0.tu,y0.top),[x2,y2]=pXY(C,y0.tu+y0.tw-1,y0.tr),cx=(x1+x2)/2+S/2,cy=(y1+y2)/2+S/2,k=y0.tw;
-    PQ.push({d:GM[1]*cx+GM[3]*cy,k:PQ.length,fn:()=>apTower(c,cx,cy,s,t,k),tint:TINT,gm:GM});PQ.sort((p,q)=>p.d-q.d||p.k-q.k)}}
+    queueObject(cx,cy,()=>apTower(c,cx,cy,s,t,k));sortQueue()}}
   else if(r==='heli'){const k=apLay(C).heli.findIndex(h=>h[0]===u&&h[1]===v),h=heliSt(C,k,t);if(h&&h.pad)heliDraw(c,h)}
   else if(r==='apron'&&hh(C.k*3+u*5+v,8)<(v===apLay(C).top-1?.3:.06)){const [x,y]=pXY(C,u,v),m=Math.sin(t*.5+u*1.7+v)*.22;
    for(let k=0;k<3;k++){const a=.5+m-k*.17,cx=C.horiz?x+a*S:x+.5*S,cy=C.horiz?y+.5*S:y+a*S,hw=S*.065;box3(c,cx-hw,cy-hw,hw*2,hw*2,0,S*(k?.07:.1),k?'#9fb4c8':'#f5c518',k?'#6f8296':'#d9a800',0);
@@ -72,7 +72,7 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
    const u2=(Math.sin(t*.5+qi)*.5+.5),tx=bx+(ex-bx)*u2,ty=by+(ey-by)*u2;box3(c,tx-S*.06+(dy?S*.02:0),ty-S*.06+(dx?S*.02:0),S*.12,S*.12,lh-S*.06,S*.06,'#f2f2f2','#ccc',0);seg(c,P(tx,ty,lh-S*.06),P(tx,ty,lh*.35),'#333',Math.max(.7,S*.015))}}
  else{const r=hh(i,11);
   if(s>=2){const bk=portBlock(C,i);if(bk){if(bk.a===i){const key='pb'+i;if(!DEFD.has(key)){DEFD.add(key);const cx=(bk.x+1)*S,cy=(bk.y+1)*S,r13=hh(i,13),kind2=s>=3?(r13<.3?'yard':r13<.42?'shed':r13<.54?'cold':r13<.64?'silo':r13<.74?'tanks':r13<.86?'cars':'bulk'):(r13<.35?'shed':r13<.55?'cold':r13<.72?'silo':r13<.87?'tanks':'cars');
-    PQ.push({d:GM[1]*cx+GM[3]*cy,k:PQ.length,fn:()=>portBig(c,bk.x*S,bk.y*S,S,t,kind2,s,i),tint:TINT,gm:GM});PQ.sort((p,q)=>p.d-q.d||p.k-q.k)}}return}}
+    queueObject(cx,cy,()=>portBig(c,bk.x*S,bk.y*S,S,t,kind2,s,i));sortQueue()}}return}}
   if(s===1){if(r<.5){box3(c,px+S*.2,py+S*.25,S*.6,S*.5,0,S*.2,'#a0703f','#b48a52',1);gable(c,px+S*.2,py+S*.25,S*.6,S*.5,S*.2,S*.12,'#7d5530','#6b4a30','#b48a52')}else for(let k=0;k<3;k++)box3(c,px+S*(.2+k*.2),py+S*.6,S*.12,S*.12,0,S*.1,'#b48a52','#8a5f3a',k?0:1)}
   else if(s===2||r<.25){const h=S*.24;box3(c,px+S*.1,py+S*.15,S*.8,S*.7,0,h,'#d8d2c4',['#b7a58b','#8fa9b8','#c97f5a','#9db59a'][(r*16|0)%4],1);gable(c,px+S*.1,py+S*.15,S*.8,S*.7,h,S*.1,'#8a949e','#77808a','#b7a58b');doors(c,px+S*.1,py+S*.15,S*.8,S*.7,h,2,'#5d5a55')}
   else if(s===4&&r>.92){box3(c,px+S*.2,py+S*.2,S*.6,S*.6,0,S*.8,'#e6ecf2','#5aa2e6',1);owins(c,px+S*.2,py+S*.2,S*.6,S*.6,0,S*.8,1,'#cfe8f8')}

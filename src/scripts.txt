@@ -20,6 +20,8 @@ ui/dashboard.js
 ui/tools.js
 ui/placement.js
 ui/zone-placement.js
+simulation/refresh.js
+rendering/detail-levels.js
 rendering/camera.js
 ui/input.js
 rendering/primitives.js
@@ -51,6 +53,8 @@ buildings/parks.js
 buildings/small-lots.js
 buildings/dispatch.js
 rendering/overlays.js
+rendering/state.js
+rendering/depth-order.js
 rendering/world.js
 rendering/world-cache.js
 rendering/preview.js

@@ -11,7 +11,7 @@ function outdoorPlane(c,x,y,w,d,z,paint){
 }
 function lotSurface(c,x,y,w,d,col){
  Rc(c,x,y,w,d,col);
- if(S<DETAIL_ZOOM||FLATV||Math.min(w,d)<9)return;
+ if(!showCloseDetail()||Math.min(w,d)<9)return;
  const lawn=LAWNC.includes(col)||['#62c44a','#63c24c','#7fcf5f','#8fd16a','#cfe3b8','#7fc65a','#6fcf55','#cfd8cc'].includes(col);
  surfaceFinish(c,x,y,w,d,0,lawn?'grass':'stone')
 }

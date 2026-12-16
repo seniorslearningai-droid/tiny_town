@@ -13,7 +13,7 @@ function shipAt(c,wi,px,py,S,t){const e=SHIPAT.get(wi);if(!e||shipPos(e,t))retur
  const sx=along?x+len*.06:x+wd*.15,sy=along?y+wd*.15:y+len*.06;box3(c,sx,sy,along?S*.22:wd*.7,along?wd*.7:S*.22,S*.12+bob,S*.26,'#ffffff','#e6e8ea',0);
  const fx=along?sx+S*.05:sx+wd*.25,fy=along?sy+wd*.25:sy+S*.05;box3(c,fx,fy,S*.08,S*.08,S*.38+bob,S*.12,'#e5484d','#c0392b',0);const sp=P(fx+S*.04,fy+S*.04,S*.5);scr(c,()=>smoke(c,sp[0],sp[1],S,t+wi,'#9a9a9a',.8))}
 // sailing ships join the depth queue so buildings in front hide them
-function queueShips(c,t){for(const e of SHIPAT.values()){const p=shipPos(e,t);if(p)PQ.push({d:GM[1]*p.x+GM[3]*p.y,k:PQ.length,fn:()=>shipBody(c,p.x,p.y,p.hx,p.hy,e.C.stage,e.n+e.j,t),tint:null,gm:VG})}PQ.sort((p,q)=>p.d-q.d||p.k-q.k)}
+function queueShips(c,t){for(const e of SHIPAT.values()){const p=shipPos(e,t);if(p)queueObject(p.x,p.y,()=>shipBody(c,p.x,p.y,p.hx,p.hy,e.C.stage,e.n+e.j,t),null,VG)}sortQueue()}
 function portMovers(c,t){
  for(const C0 of PCOMP){if(C0.type!==1||C0.stage<1)continue;setG(tileG(C0.tiles[0]));const C=C0.L>=3&&C0.W>=3?(apIn(C0,C0.tiles[0]),C0.inn):C0;if(C.L<4)continue;const s=C.stage,Tp=s===1?30:40,ly=apLay(C);
   ly.heli.forEach((h,k)=>{const q=heliSt(C,k,t);if(q&&!q.pad)heliDraw(c,q)});

@@ -38,3 +38,5 @@ node build.js
 ```
 
 `node build.js --check` tells you whether `index.html` is up to date with `src/`.
+
+Rendering starts in `rendering/frame.js`. The map and inspector use `depth-order.js` for footprints and `draw-queue.js` for raised objects. The cache and preview save and restore their drawing state through `rendering/state.js`. Zoom thresholds live in `rendering/detail-levels.js`.

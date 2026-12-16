@@ -1,7 +1,5 @@
-// Close-up utility details use the same zoom threshold as the property inspector.
-function utilityDetail(){return S>=DETAIL_ZOOM&&!FLATV}
 function servicePad(c,x,y,w,type){
- if(!utilityDetail())return;
+ if(!showCloseDetail())return;
  const accent=type===8?'#ffd260':type===9?'#80d7ff':'#a3dc82';
  outdoorPlane(c,x,y,w,w,0,()=>{
   const edge=Math.min(w*.08,S*.14);
@@ -48,7 +46,7 @@ function tankWalk(c,x,y,r,h){
 }
 /* the odd squares between the big blocks: pylons, pipes, tanks, gravel */
 function utilFill(c,C,i,px,py,S,t,v){const tp=C.type===11&&i%2?10:C.type,X=f=>px+S*f,Y=f=>py+S*f,lw2=Math.max(.8,S*.02);Rc(c,X(.06),Y(.06),S*.88,S*.88,['#c9c6bd','#cdd7d9','#c3c9b2','#c9bda4'][tp-8]);
- if(utilityDetail()){
+ if(showCloseDetail()){
   servicePad(c,px,py,S,tp);
   if(tp===9||tp===10)servicePipe(c,px,py,S,[[.12,.82],[.49,.82],[.49,.55]],tp===9?'#3b95c5':'#539982');
   if(tp===8&&v<.5){

@@ -30,7 +30,7 @@ function cylo(c,px,py,r,h,col,dome=0,z0=0){col=tc_(col);const b=P(px,py,z0),ry=r
   c.fillStyle=shade(col,-.12);c.beginPath();c.moveTo(b[0]-r,b[1]);c.ellipse(b[0],b[1],r,ry,0,Math.PI,0,true);c.lineTo(b[0]+r,b[1]-tH);c.ellipse(b[0],b[1]-tH,r,ry,0,0,Math.PI,true);c.closePath();c.fill();
   c.fillStyle='rgba(255,255,255,.22)';c.fillRect(b[0]-r*.62,b[1]-tH,r*.28,tH);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(b[0]+r*.5,b[1]-tH,r*.5,tH);
   c.fillStyle=shade(col,.12);c.beginPath();c.ellipse(b[0],b[1]-tH,r,ry,0,0,7);c.fill();
-  if(S>=DETAIL_ZOOM&&!FLATV&&r>=7&&tH>=9){
+  if(showCloseDetail()&&r>=7&&tH>=9){
    c.save();c.lineWidth=Math.max(.75,S*.012);
    for(const f of [.18,.82]){
     c.strokeStyle='rgba(19,30,44,.34)';c.beginPath();c.ellipse(b[0],b[1]-tH*f,r,ry,0,0,Math.PI);c.stroke();
@@ -51,7 +51,7 @@ function saw(c,x,y,w,d,h,n,roof,glass,wall){roof=tc_(roof);box3(c,x,y,w,d,0,h,wa
 // big doors on the visible walls of a box
 function doors(c,x,y,w,d,h,n,col){for(const m of faceMs({x,y,w,d})){setM(c,m);c.fillStyle=col;for(let k=0;k<n;k++){const a=x+(k+.2)*w/n;c.fillRect(a,y+d-h*.62,w/n*.6,h*.62)}
  if(S>=18){const tn=Math.max(.5,S*.008);for(let k=0;k<n;k++){const a=x+(k+.2)*w/n,dw=w/n*.6,top=y+d-h*.62;
- if(S>=FINE_ZOOM&&!FLATV&&dw>=10){
+ if(showCloseDetail(FINE_ZOOM)&&dw>=10){
   c.fillStyle='#385467';c.fillRect(a+dw*.12,top+h*.13,dw*.76,h*.095);
   c.fillStyle='#bfdde7';for(let j=0;j<3;j++)c.fillRect(a+dw*(.15+j*.245),top+h*.14,dw*.2,h*.06);
   c.fillStyle='#ffc952';c.fillRect(a,top+h*.58,dw,h*.035)

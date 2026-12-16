@@ -1,6 +1,3 @@
-// Pixels per tile. Skip decorative paths entirely in the overview and flat map.
-// Two zoom-out clicks from the maximum give 90 × .64² = 36.864 px.
-const DETAIL_ZOOM=36,FINE_ZOOM=66;
 function closeFacade(c,x,y,w,d,z,h){
  const base=y+d-z,top=base-h,trim=Math.min(S*.023,h*.075);
  c.save();
@@ -56,7 +53,7 @@ function box3o(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(TINT){const ta=TINT=
  if(sh&&!z0&&h>0){const o=h*.45;poly(c,[P(x,y),P(x+w,y),P(x+w+o,y+o*.6),P(x+w+o,y+d+o*.6),P(x+o,y+d+o*.6),P(x,y+d)],'rgba(20,40,20,.2)')}
  for(const [x1,y1,x2,y2,nx,ny] of SIDES(x,y,w,d)){if(GM[1]*nx+GM[3]*ny<=.001)continue;const sx=GM[0]*nx+GM[2]*ny;
   poly(c,[P(x1,y1,z0),P(x2,y2,z0),P(x2,y2,z1),P(x1,y1,z1)],shade(side,-.08-.2*sx))}
- const detail=S>=DETAIL_ZOOM&&!FLATV&&z0>=0&&h>=S*.14&&w>=S*.22&&d>=S*.18;
+ const detail=showCloseDetail()&&z0>=0&&h>=S*.14&&w>=S*.22&&d>=S*.18;
  if(detail)closeFacade(c,x,y,w,d,z0,h);
  poly(c,[P(x,y,z1),P(x+w,y,z1),P(x+w,y+d,z1),P(x,y+d,z1)],top);
  if(detail)roofTrim(c,x,y,w,d,z1)}

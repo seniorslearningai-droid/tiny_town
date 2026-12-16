@@ -2,7 +2,7 @@
 function lhouse(c,x,y,w,d,h,wall,r0,r1,i,l,t){lhouse0(c,x,y,w,d,h,wall,r0,r1,i,l,t);const m0=CURM;try{houseLife(c,x,y,w,d,h,i,l,t)}finally{if(m0)setM(c,m0)}}
 function lhouse0(c,x,y,w,d,h,wall,r0,r1,i,l,t){const sty=i>=0&&i<N?nVar(i,96,34):(hh(i,96)*34)|0,S2=S;
  Rc(c,x+w*.42,y+d,w*.16,S2*.3,'#e3dccb'); // front path
- if(S>=DETAIL_ZOOM&&!FLATV){
+ if(showCloseDetail()){
   // Paving stones and a low garden lamp beside the path.
   const mid=x+w*.5,fy=y+d,step=S*.045;
   for(let k=0;k<6;k++){

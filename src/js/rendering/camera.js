@@ -1,8 +1,3 @@
-/* during a month step the heavy recount (power, rail, maps, zones, panels) runs once at the end instead of after every change; lots still merge straight away */
-let dirtyT=0,INTICK=0,DIRTYQ=0;
-function dirty(){WV++;INDC.clear();fixLots();if(INTICK){DIRTYQ=1;return}if(typeof UV==='number')UV++;roadAxes();utilities();railNet();maps();portsScan();utilities();ui()}
-/* utilities again once the zones are found, so power and water zones count straight away (on load too) */
-
 /* ---------- camera & input ---------- */
 let W=0,H=0,dpr=1,S=20,ox=0,oy=0,hover=null,drag=null,insp=-1;
 /* 3D camera: the map is tilted and turned; ox,oy is where the map's centre sits on screen */
@@ -17,7 +12,7 @@ function unP(mx,my){const [a,b,c2,d,e,f]=GM,det=a*d-b*c2,X=mx-e,Y=my-f;return [(
 function rotateView(d){ANGT+=d*Math.PI/2}
 let VIEWR=null;
 /* a view to bring back once the map has its size */
-function restoreView(){const v=VIEWR;VIEWR=null;ANG=ANGT=v.ang;fit();S=clamp(S0*v.z,S0*.8,90);setG(viewM());const p=P(clamp(v.cx,-5,COLS+5)*S,clamp(v.cy,-5,ROWS+5)*S);ox+=W/2-p[0];oy+=H/2-p[1];if(!!v.flat!==FLATV)toggleFlat()}
+function restoreView(){const v=VIEWR;VIEWR=null;ANG=ANGT=v.ang;fit();S=clamp(S0*v.z,S0*.8,MAX_ZOOM);setG(viewM());const p=P(clamp(v.cx,-5,COLS+5)*S,clamp(v.cy,-5,ROWS+5)*S);ox+=W/2-p[0];oy+=H/2-p[1];if(!!v.flat!==FLATV)toggleFlat()}
 function fit(){const co=Math.abs(Math.cos(ANGT)),si=Math.abs(Math.sin(ANGT));S0=Math.min(W/(COLS*co+ROWS*si),H/(TILT*(COLS*si+ROWS*co)+1.2))*.96;S=S0;ZT=0;ox=W/2;oy=H/2+S*.5}
 let MPOS=null;
 /* where the map's top-left corner was on the page */
@@ -29,12 +24,12 @@ const ro=new ResizeObserver(()=>{const r=wrap.getBoundingClientRect(),W0=W,H0=H,
  if(t0&&W===W0&&Math.abs(r.bottom-(t0[1]+H0))<1){ox=x0;oy=y0-(r.top-t0[1])}});
 ro.observe(wrap);
 let ZT=0,ZX=0,ZY=0;
-function zoomAt(f,mx,my){ZT=clamp(clamp((ZT||S)*f,S*.5,S*2),S0*.8,90);ZX=mx;ZY=my}
+function zoomAt(f,mx,my){ZT=clamp(clamp((ZT||S)*f,S*.5,S*2),S0*.8,MAX_ZOOM);ZX=mx;ZY=my}
 function zoomStep(dt){if(!ZT)return;const r=ZT/S;if(Math.abs(r-1)<.003){zoomNow(ZT/S,ZX,ZY);ZT=0;return}zoomNow(Math.pow(r,Math.min(.5,dt/80)),ZX,ZY)}
 let ZLAST=0;
-function zoomNow(f,mx,my){ZLAST=performance.now();const ns=clamp(S*f,S0*.8,90);setG(viewM());const w=unP(mx,my),wx=w[0]/S,wy=w[1]/S;S=ns;setG(viewM());const p=P(wx*S,wy*S);ox+=mx-p[0];oy+=my-p[1]}
-$('#zIn').onclick=()=>zoomAt(1.5625,W/2,H/2);
-$('#zOut').onclick=()=>zoomAt(.64,W/2,H/2);
+function zoomNow(f,mx,my){ZLAST=performance.now();const ns=clamp(S*f,S0*.8,MAX_ZOOM);setG(viewM());const w=unP(mx,my),wx=w[0]/S,wy=w[1]/S;S=ns;setG(viewM());const p=P(wx*S,wy*S);ox+=mx-p[0];oy+=my-p[1]}
+$('#zIn').onclick=()=>zoomAt(1/ZOOM_OUT_FACTOR,W/2,H/2);
+$('#zOut').onclick=()=>zoomAt(ZOOM_OUT_FACTOR,W/2,H/2);
 $('#zFit').onclick=fit;
 $('#rL').onclick=()=>rotateView(-1);
 $('#zFlat').onclick=toggleFlat;
