@@ -230,8 +230,8 @@ function upk(s){const o=[];for(const t of s.split(',')){const k=t.indexOf('*');i
 function unpackSave(d){if(!d||d.v!==2)return d;for(const k of PKEYS)if(typeof d[k]==='string')d[k]=upk(d[k]);if(d.anc)d.anc=d.anc.map((x,i)=>x+i);delete d.v;return d}
 function growSave(d){d=unpackSave(d);if(!d||!d.kind)return d;const oc=d.cols||44,or=d.rows||30;
  if(!d.sz&&(oc<MAPW||or<MAPH)){const nc=Math.max(MAPW,oc),nr=Math.max(MAPH,or),ox=(nc-oc)>>1,oy=(nr-or)>>1,NN=nc*nr,re=a=>(((a/oc)|0)+oy)*nc+(a%oc)+ox;
-  const keys=['ter','el','tree','kind','zt','lv','tech','bid','fam','aban','pline','den','age','anc','lw','lh','cons','pz','xr','bt','her','hv'],out={};
-  for(const k of keys){if(!d[k])continue;const a=new Array(NN);for(let Y=0;Y<nr;Y++)for(let X=0;X<nc;X++){const n=Y*nc+X,sx=X-ox,sy=Y-oy,inside=sx>=0&&sy>=0&&sx<oc&&sy<or,src=Math.min(or-1,Math.max(0,sy))*oc+Math.min(oc-1,Math.max(0,sx));
+  const out={};
+  for(const k of PKEYS){if(!d[k])continue;const a=new Array(NN);for(let Y=0;Y<nr;Y++)for(let X=0;X<nc;X++){const n=Y*nc+X,sx=X-ox,sy=Y-oy,inside=sx>=0&&sy>=0&&sx<oc&&sy<or,src=Math.min(or-1,Math.max(0,sy))*oc+Math.min(oc-1,Math.max(0,sx));
     a[n]=inside?(k==='anc'?re(d.anc[src]):d[k][src]):k==='ter'||k==='el'?d[k][src]:k==='bid'?-1:k==='anc'?n:k==='lw'||k==='lh'?1:k==='tree'?(!d.ter[src]&&Math.random()<.18?1:0):0}out[k]=a}
   if(d.st&&Array.isArray(d.st.origTree)&&d.st.origTree.length===oc*or){const a=new Array(NN);for(let n=0;n<NN;n++){const X=n%nc,Y=(n/nc)|0,sx=X-ox,sy=Y-oy;a[n]=sx>=0&&sy>=0&&sx<oc&&sy<or?d.st.origTree[sy*oc+sx]:out.tree[n]}d.st.origTree=a}
   Object.assign(d,out);d.cols=nc;d.rows=nr;for(const b of d.blds||[])if(b){b.x+=ox;b.y+=oy;delete b._s}}
