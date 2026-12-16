@@ -1,5 +1,5 @@
-function drawAerospaceCampus({c,a,W,H,S,t,wl,ac,D,X,Y,m,k,h0}){
-{/* aerospace and drone works: a big hangar with open doors and a drone inside, a test apron with markings, a landing pad, a control tower, antenna mast and drones flying circuits */
+function drawAerospaceCampus({c,W,H,S,t,wl,ac,D,X,Y,m,h0}){
+/* aerospace and drone works: a big hangar with open doors and a drone inside, a test apron with markings, a landing pad, a control tower, antenna mast and drones flying circuits */
   const hh2=h0*.8;D.add(X(.38),Y(.34),()=>{box3(c,X(.06),Y(.08),W*.64,H*.5,0,hh2,wl,shade(wl,-.08),1);gable(c,X(.06),Y(.08),W*.64,H*.5,hh2,h0*.5,'#3d6fb0','#2f5a90',wl);
    faceDo(c,X(.06),Y(.08),W*.64,H*.5,()=>{const fy=Y(.58);c.fillStyle='#2b2f36';c.fillRect(X(.16),fy-hh2*.85,W*.44,hh2*.85);c.fillStyle='#dfe3e8';c.fillRect(X(.3),fy-hh2*.35,W*.16,hh2*.1);c.fillRect(X(.36),fy-hh2*.45,W*.04,hh2*.3);c.fillStyle=ac;c.fillRect(X(.06),fy-hh2*.98,W*.64,Math.max(1,S*.03))});
    for(let k=0;k<4;k++)box3(c,X(.12+k*.15),Y(.15),W*.05,H*.05,hh2+h0*.35,S*.04,'#c9ced3','#9aa3ab',0)}); // hangar with open doors, a craft inside and roof vents
@@ -16,10 +16,10 @@ function drawAerospaceCampus({c,a,W,H,S,t,wl,ac,D,X,Y,m,k,h0}){
   D.add(X(.74),Y(.62),()=>{const b=P(X(.74),Y(.62),S*.5);seg(c,P(X(.74),Y(.62),0),b,'#9aa3ab',Math.max(.8,S*.015));scr(c,()=>{const wv=Math.sin(t*4)*S*.015;for(let k=0;k<4;k++){c.fillStyle=k%2?'#ffffff':'#f28c28';c.beginPath();c.moveTo(b[0]+k*S*.035,b[1]-S*.025+k*S*.004);c.lineTo(b[0]+(k+1)*S*.035,b[1]-S*.022+(k+1)*S*.004+wv*(k+1)/4);c.lineTo(b[0]+(k+1)*S*.035,b[1]+S*.022-(k+1)*S*.004+wv*(k+1)/4);c.lineTo(b[0]+k*S*.035,b[1]+S*.025-k*S*.004);c.fill()}})});
   D.add(X(.85),Y(.28),()=>{box3(c,X(.78),Y(.12),W*.14,H*.14,0,h0*1.6,'#e8ebee','#cfd5db',1);box3(c,X(.76),Y(.1),W*.18,H*.18,h0*1.6,S*.14,'rgba(170,220,240,.9)','rgba(120,190,225,.9)',0);box3(c,X(.76),Y(.1),W*.18,H*.18,h0*1.6+S*.14,S*.03,'#5d6670','#3f4852',0);
    seg(c,P(X(.85),Y(.19),h0*1.6+S*.17),P(X(.85),Y(.19),h0*1.6+S*.6),'#9aa3ab',Math.max(1,S*.025));if((t*1.5|0)%2){const q=P(X(.85),Y(.19),h0*1.6+S*.6);scr(c,()=>{c.fillStyle='#e5484d';c.fillRect(q[0]-1.5,q[1]-1.5,3,3)})}}); // control tower with a blinking mast
-  for(let q=0;q<4;q++){const an=t*.7+q*1.57,px=X(.5+.32*Math.cos(an)),py=Y(.6+.3*Math.sin(an)),dz=S*(.6+.15*Math.sin(t*2.3+q*2));D.add(px,py,()=>{box3(c,px-S*.04,py-S*.04,S*.08,S*.08,dz,S*.025,'#2f3a45','#3a434d',0);const p=P(px,py,dz+S*.03);scr(c,()=>{c.fillStyle='rgba(60,60,60,.35)';for(const [a2,b2] of [[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.arc(p[0]+a2*S*.06,p[1]+b2*S*.03,Math.max(1,S*.035),0,7);c.fill()}c.fillStyle=(t*3|0)%2?'#3fb85c':'#e5484d';c.fillRect(p[0]-1,p[1]-1,2,2)})})}}
+  for(let q=0;q<4;q++){const an=t*.7+q*1.57,px=X(.5+.32*Math.cos(an)),py=Y(.6+.3*Math.sin(an)),dz=S*(.6+.15*Math.sin(t*2.3+q*2));D.add(px,py,()=>{box3(c,px-S*.04,py-S*.04,S*.08,S*.08,dz,S*.025,'#2f3a45','#3a434d',0);const p=P(px,py,dz+S*.03);scr(c,()=>{c.fillStyle='rgba(60,60,60,.35)';for(const [a2,b2] of [[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.arc(p[0]+a2*S*.06,p[1]+b2*S*.03,Math.max(1,S*.035),0,7);c.fill()}c.fillStyle=(t*3|0)%2?'#3fb85c':'#e5484d';c.fillRect(p[0]-1,p[1]-1,2,2)})})}
 }
-function drawBatteryPlantCampus({c,a,W,H,S,l,t,gl,wl,ac,rf,lw2,D,X,Y,k,h0}){
-{/* battery and solar plant: assembly hall with a panelled roof, loading docks and office, battery container yard, substation with transformers, tilted solar field, two wind turbines */
+function drawBatteryPlantCampus({c,W,H,S,l,t,gl,wl,ac,rf,lw2,D,X,Y,h0}){
+/* battery and solar plant: assembly hall with a panelled roof, loading docks and office, battery container yard, substation with transformers, tilted solar field, two wind turbines */
   const hf=h0*.6,pv='#2b4c86',pvl='#9cc3ff';
   Rc(c,X(.04),Y(.42),W*.92,H*.05,'#a9afb5');Rc(c,X(.72),Y(.42),W*.05,H*.54,'#a9afb5'); // service roads
   D.add(X(.36),Y(.22),()=>{box3(c,X(.05),Y(.06),W*.6,H*.3,0,hf,'#d6dade',wl,1);
@@ -40,10 +40,10 @@ function drawBatteryPlantCampus({c,a,W,H,S,l,t,gl,wl,ac,rf,lw2,D,X,Y,k,h0}){
    for(let v=1;v<5;v++){const u=v/5,s0=P(bx+bw*u,by+bd,z0),s1=P(bx+bw*u,by,z1);c.beginPath();c.moveTo(s0[0],s0[1]);c.lineTo(s1[0],s1[1]);c.stroke()}c.beginPath();c.moveTo(p[3][0],p[3][1]);c.lineTo(p[2][0],p[2][1]);c.stroke()}); // tilted solar panels on legs
   for(const [fx,fy,hk,ph] of [[.86,.74,1,0],[.86,.92,.8,1.3]])D.add(X(fx),Y(fy),()=>{const hz=S*(1.6+l*.15)*hk,q=P(X(fx),Y(fy),hz);cyl(c,X(fx),Y(fy),S*.07,S*.05,'#c9ced3');seg(c,P(X(fx),Y(fy),0),q,'#eef1f4',Math.max(1.5,S*.05));
    scr(c,()=>{c.fillStyle='#e6e9ec';c.fillRect(q[0]-S*.04,q[1]-S*.03,S*.1,S*.05);c.strokeStyle='#f4f6f8';c.lineWidth=Math.max(1.2,S*.035);for(let b2=0;b2<3;b2++){const an=t*2+ph+b2*2.094;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+Math.cos(an)*S*.6*hk,q[1]+Math.sin(an)*S*.6*hk);c.stroke()}c.fillStyle='#c9d2da';c.beginPath();c.arc(q[0],q[1],Math.max(1.5,S*.05),0,7);c.fill();
-    if((t*1.2|0)%2){c.fillStyle='#e5484d';c.beginPath();c.arc(q[0]+S*.05,q[1]-S*.04,Math.max(1,S*.02),0,7);c.fill()}})})}
+    if((t*1.2|0)%2){c.fillStyle='#e5484d';c.beginPath();c.arc(q[0]+S*.05,q[1]-S*.04,Math.max(1,S*.02),0,7);c.fill()}})})
 }
 function drawStudioCampus({c,a,W,H,S,t,D,X,Y,h0}){
-{/* media and games studio: bright cube pavilions of different heights, some with a cube stacked on top, round a plaza */
+/* media and games studio: bright cube pavilions of different heights, some with a cube stacked on top, round a plaza */
   Rc(c,X(.04),Y(.04),W*.92,H*.92,'#e4e1da');const CC=['#e5484d','#f5c518','#3d8bfd','#3fb85c','#7a5cd6','#f08a24','#1fb5b0'];
   for(let q=0;q<6;q++){const fx=.07+(q%3)*.3,fy=.08+((q/3)|0)*.46,fw=.24,fd=.32,col=CC[(hh(a,250+q)*CC.length)|0],col2=CC[(hh(a,280+q)*CC.length)|0],hq=h0*(.5+hh(a,260+q)*1.3);
    D.add(X(fx+fw/2),Y(fy+fd/2),()=>{box3(c,X(fx),Y(fy),W*fw,H*fd,0,hq,shade(col,.2),col,1);owins(c,X(fx),Y(fy),W*fw,H*fd,0,hq,1,'#dff0fb');if(hh(a,270+q)<.5){box3(c,X(fx+.03),Y(fy+.06),W*fw*.85,H*fd*.7,hq,h0*.45,shade(col2,.2),col2,0);owins(c,X(fx+.03),Y(fy+.06),W*fw*.85,H*fd*.7,hq,h0*.45,1,'#dff0fb')}})}
@@ -53,10 +53,10 @@ function drawStudioCampus({c,a,W,H,S,t,D,X,Y,h0}){
     const g=c.createLinearGradient(p0[0],p0[1],p2[0],p2[1]);g.addColorStop(0,'hsl('+hue+',80%,60%)');g.addColorStop(1,'hsl('+((hue+120)%360)+',80%,55%)');c.fillStyle=g;const k2=.1;c.beginPath();c.moveTo(p0[0]+(p1[0]-p0[0])*k2,p0[1]+(p3[1]-p0[1])*k2+(p1[1]-p0[1])*k2);
     c.lineTo(p1[0]-(p1[0]-p0[0])*k2,p1[1]+(p2[1]-p1[1])*k2-(p1[1]-p0[1])*k2);c.lineTo(p2[0]-(p1[0]-p0[0])*k2,p2[1]-(p2[1]-p1[1])*k2-(p1[1]-p0[1])*k2);c.lineTo(p3[0]+(p1[0]-p0[0])*k2,p3[1]-(p2[1]-p1[1])*k2+(p1[1]-p0[1])*k2);c.fill()})}); // giant video wall with shifting colours
   for(let q=0;q<6;q++)if(hh(a,290+q)<.45){const fx=.07+(q%3)*.3+.08,fy=.08+((q/3)|0)*.46+.1,hq=h0*(.5+hh(a,260+q)*1.3)+(hh(a,270+q)<.5?h0*.45:0);D.add(X(fx+.1),Y(fy+.2),()=>{const p=P(X(fx),Y(fy),hq+S*.08);seg(c,P(X(fx),Y(fy),hq),P(X(fx),Y(fy),hq+S*.08),'#9aa3ab',Math.max(.8,S*.02));scr(c,()=>{c.fillStyle='#eef1f4';c.strokeStyle='#9aa3ab';c.lineWidth=Math.max(.6,S*.012);c.beginPath();c.ellipse(p[0],p[1]-S*.04,S*.1,S*.06,-.5,0,7);c.fill();c.stroke()})})} // rooftop satellite dishes
-  for(let q=0;q<6;q++)if(hh(a,300+q)<.5){const fx=.07+(q%3)*.3,fy=.08+((q/3)|0)*.46;D.add(X(fx+.12),Y(fy+.33),()=>faceDo(c,X(fx),Y(fy),W*.24,H*.32,()=>{c.fillStyle='rgba(255,255,255,.9)';c.fillRect(X(fx)+W*.04,Y(fy)+H*.32-h0*.42,W*.16,h0*.08)}))}}
+  for(let q=0;q<6;q++)if(hh(a,300+q)<.5){const fx=.07+(q%3)*.3,fy=.08+((q/3)|0)*.46;D.add(X(fx+.12),Y(fy+.33),()=>faceDo(c,X(fx),Y(fy),W*.24,H*.32,()=>{c.fillStyle='rgba(255,255,255,.9)';c.fillRect(X(fx)+W*.04,Y(fy)+H*.32-h0*.42,W*.16,h0*.08)}))}
 }
-function drawRocketWorksCampus({c,a,W,H,S,t,gl,rf,D,X,Y,m,k,h0}){
-{/* rocket works: a tall vehicle assembly hall with a huge door, a rocket on a test stand with a service tower, fuel spheres and a mission-control block */
+function drawRocketWorksCampus({c,W,H,S,t,gl,rf,D,X,Y,m,h0}){
+/* rocket works: a tall vehicle assembly hall with a huge door, a rocket on a test stand with a service tower, fuel spheres and a mission-control block */
   lotSurface(c,X(.03),Y(.03),W*.94,H*.94,'#d6d0c4');const hv=h0*2.4;
   D.add(X(.28),Y(.35),()=>{box3(c,X(.06),Y(.08),W*.42,H*.5,0,hv,'#eef1f4','#cfd6dc',1);faceDo(c,X(.06),Y(.08),W*.42,H*.5,()=>{const fy=Y(.58);c.fillStyle='#8a949e';c.fillRect(X(.16),fy-hv*.85,W*.2,hv*.85);c.fillStyle='#3d8bfd';c.fillRect(X(.06),fy-hv,W*.42,hv*.06);c.fillStyle='#e5484d';c.fillRect(X(.08),fy-hv*.95,W*.1,hv*.06)});for(let k=0;k<3;k++)box3(c,X(.12+k*.12),Y(.2),W*.06,H*.06,hv,S*.06,'#aab4be','#8a949e',0)});
   D.add(X(.76),Y(.3),()=>{const cx=X(.76),cy=Y(.3),rh=h0*3.4;box3(c,cx-W*.1,cy-H*.1,W*.2,H*.2,0,S*.08,'#9aa0a8','#7d868f',0);for(let k=0;k<6;k++){const z=S*.08+k*rh/6;box3(c,cx+W*.05,cy-H*.04,W*.04,H*.08,z,rh/6,'rgba(0,0,0,0)','#e5484d',0)}
@@ -64,10 +64,10 @@ function drawRocketWorksCampus({c,a,W,H,S,t,gl,rf,D,X,Y,m,k,h0}){
    if((t*.15)%1<.25){const p=P(cx,cy,S*.05);scr(c,()=>{const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],S*.6);g.addColorStop(0,'rgba(255,240,180,.95)');g.addColorStop(.4,'rgba(255,150,60,.7)');g.addColorStop(1,'rgba(200,200,200,0)');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],S*.6,0,7);c.fill()})}});
   for(const [fx,fy] of [[.62,.66],[.78,.7]])D.add(X(fx),Y(fy),()=>{for(let k=0;k<4;k++)seg(c,P(X(fx)+Math.cos(k*1.57)*m*.06,Y(fy)+Math.sin(k*1.57)*m*.06,0),P(X(fx)+Math.cos(k*1.57)*m*.06,Y(fy)+Math.sin(k*1.57)*m*.06,S*.2),'#9aa3ab',Math.max(1,S*.025));cyl(c,X(fx),Y(fy),m*.08,m*.13,'#f2f2f2',1,S*.16)});
   D.add(X(.25),Y(.82),()=>{box3(c,X(.08),Y(.7),W*.34,H*.2,0,h0*.8,rf,gl,1);owins(c,X(.08),Y(.7),W*.34,H*.2,0,h0*.8,1,shade(gl,-.2));for(let k=0;k<2;k++){cyl(c,X(.15+k*.14),Y(.78),S*.1,S*.04,'#e8eef2',0,h0*.8);cyl(c,X(.15+k*.14),Y(.78),S*.08,S*.04,'#dfe6ec',1,h0*.8+S*.04)}});
-  D.add(X(.5),Y(.92),()=>truck(c,X(.45),Y(.88),S,'#f5c518',0))}
+  D.add(X(.5),Y(.92),()=>truck(c,X(.45),Y(.88),S,'#f5c518',0))
 }
-function drawVerticalFarmCampus({c,a,x,y,W,H,S,t,D,X,Y,m,k,h0}){
-{/* vertical farm: a glass growing tower with green floors, rooftop wind turbines, a packing shed, rainwater tanks and delivery vans */
+function drawVerticalFarmCampus({c,a,x,y,W,H,S,t,D,X,Y,m,h0}){
+/* vertical farm: a glass growing tower with green floors, rooftop wind turbines, a packing shed, rainwater tanks and delivery vans */
   lotSurface(c,X(.03),Y(.03),W*.94,H*.94,'#cfe3b8');const ht=h0*3;
   if(showCloseDetail()&&Math.min(W,H)>=S*2)farmPlaza(c,D,x,y,W,H,S,t);
   D.add(X(.35),Y(.35),()=>{const n=8,fh=ht/n;for(let k=0;k<n;k++){box3(c,X(.12),Y(.12),W*.46,H*.46,k*fh,fh*.15,'#e6eaee','#cfd6dc',0);box3(c,X(.13),Y(.13),W*.44,H*.44,k*fh+fh*.15,fh*.85,'rgba(150,215,120,.9)','rgba(110,190,90,.85)',0);
@@ -87,19 +87,19 @@ function drawVerticalFarmCampus({c,a,x,y,W,H,S,t,D,X,Y,m,k,h0}){
   D.add(X(.78),Y(.3),()=>{box3(c,X(.66),Y(.12),W*.28,H*.36,0,h0*.6,'#d8d2c4','#3fb85c',1);doors(c,X(.66),Y(.12),W*.28,H*.36,h0*.6,2,'#5d6670')});
   for(let k=0;k<3;k++)D.add(X(.72+k*.08),Y(.62),()=>cyl(c,X(.72+k*.08),Y(.62),m*.035,S*.3,'#5fa8d3',1));
   for(let k=0;k<3;k++)D.add(X(.2+k*.2),Y(.82),()=>miniCar(c,X(.14+k*.2),Y(.78),S*.22,S*.12,'#ffffff',0));for(const fx of [.08,.92])D.add(X(fx),Y(.92),()=>treeAt(c,X(fx),Y(.92),S*.12));
-  D.add(X(.75),Y(.82),()=>{box3(c,X(.66),Y(.76),W*.16,H*.08,0,S*.14,'#f2e2c4','#c9a27a',0);box3(c,X(.65),Y(.75),W*.18,H*.1,S*.14,S*.02,'#3fb85c','#2f8f45',0);for(let q=0;q<4;q++)box3(c,X(.66)+q*S*.09,Y(.86),S*.07,S*.05,0,S*.05,'#c9a27a','#a8845c',0)});for(let q=0;q<4;q++)D.add(X(.66)+q*S*.09,Y(.87),()=>sdot(c,P(X(.66)+q*S*.09+S*.035,Y(.86)+S*.025,S*.06),Math.max(1,S*.03),['#e5484d','#4fae3a','#f28c28','#f5c518'][q]))}
+  D.add(X(.75),Y(.82),()=>{box3(c,X(.66),Y(.76),W*.16,H*.08,0,S*.14,'#f2e2c4','#c9a27a',0);box3(c,X(.65),Y(.75),W*.18,H*.1,S*.14,S*.02,'#3fb85c','#2f8f45',0);for(let q=0;q<4;q++)box3(c,X(.66)+q*S*.09,Y(.86),S*.07,S*.05,0,S*.05,'#c9a27a','#a8845c',0)});for(let q=0;q<4;q++)D.add(X(.66)+q*S*.09,Y(.87),()=>sdot(c,P(X(.66)+q*S*.09+S*.035,Y(.86)+S*.025,S*.06),Math.max(1,S*.03),['#e5484d','#4fae3a','#f28c28','#f5c518'][q]))
 }
-function drawFusionLabCampus({c,a,W,H,S,t,gl,rf,D,X,Y,m,k,h0}){
-{/* fusion research lab: a ring-shaped reactor hall with a glowing torus, cooling towers, a magnet test building, power lines and a visitor centre */
+function drawFusionLabCampus({c,W,H,S,t,gl,rf,D,X,Y,m,h0}){
+/* fusion research lab: a ring-shaped reactor hall with a glowing torus, cooling towers, a magnet test building, power lines and a visitor centre */
   lotSurface(c,X(.03),Y(.03),W*.94,H*.94,'#d9dde2');const hr=h0*1.1;
   D.add(X(.38),Y(.38),()=>{cyl(c,X(.38),Y(.38),m*.3,hr,'#eef1f4');cyl(c,X(.38),Y(.38),m*.3,m*.12,'#cfd6dc',1,hr);const p=P(X(.38),Y(.38),hr+m*.13);scr(c,()=>{const k=.6+.4*Math.sin(t*2);c.strokeStyle='rgba(180,120,255,'+k+')';c.lineWidth=Math.max(2,S*.07);c.beginPath();c.ellipse(p[0],p[1],m*.14*VG[0]*1.2+S*.15,m*.07+S*.06,0,0,7);c.stroke();c.strokeStyle='rgba(255,255,255,'+k*.8+')';c.lineWidth=Math.max(1,S*.025);c.stroke()})});
   for(const [fx,fy] of [[.8,.2],[.82,.5]])D.add(X(fx),Y(fy),()=>{cyl(c,X(fx),Y(fy),m*.09,h0*1.3,'#cfd6dc');const q=P(X(fx),Y(fy),h0*1.4);scr(c,()=>smoke(c,q[0],q[1],S,t+fx*7,'#ffffff',.9))});
   D.add(X(.3),Y(.85),()=>{box3(c,X(.06),Y(.75),W*.5,H*.18,0,h0*.6,rf,gl,1);owins(c,X(.06),Y(.75),W*.5,H*.18,0,h0*.6,1,shade(gl,-.2));box3(c,X(.06),Y(.75),W*.5,H*.18,h0*.6,S*.03,'#7fcf5f','#5fae4a',0)});
   D.add(X(.8),Y(.82),()=>{box3(c,X(.66),Y(.7),W*.28,H*.24,0,h0*.9,'#8a949e','#5d6670',1);for(let k=0;k<3;k++)cyl(c,X(.7+k*.08),Y(.8),S*.05,S*.15,'#b87333',0,h0*.9)});
-  for(let k=0;k<3;k++){const fx=.62+k*.12;D.add(X(fx),Y(.6),()=>{seg(c,P(X(fx),Y(.6),0),P(X(fx),Y(.6),h0*1.2),'#8a939c',Math.max(1,S*.03));seg(c,P(X(fx)-S*.12,Y(.6),h0*1.15),P(X(fx)+S*.12,Y(.6),h0*1.15),'#8a939c',Math.max(1,S*.025))})}}
+  for(let k=0;k<3;k++){const fx=.62+k*.12;D.add(X(fx),Y(.6),()=>{seg(c,P(X(fx),Y(.6),0),P(X(fx),Y(.6),h0*1.2),'#8a939c',Math.max(1,S*.03));seg(c,P(X(fx)-S*.12,Y(.6),h0*1.15),P(X(fx)+S*.12,Y(.6),h0*1.15),'#8a939c',Math.max(1,S*.025))})}
 }
-function drawTurbineWorksCampus({c,a,W,H,S,t,wl,ac,D,X,Y,m,k,h0}){
-{/* wind turbine works: a long blade hall, giant blades on trailers, finished nacelles, towers lying in the yard and a test turbine turning */
+function drawTurbineWorksCampus({c,W,H,S,t,wl,ac,D,X,Y,m,h0}){
+/* wind turbine works: a long blade hall, giant blades on trailers, finished nacelles, towers lying in the yard and a test turbine turning */
   lotSurface(c,X(.03),Y(.03),W*.94,H*.94,'#d6d0c4');const hb=h0*1.2;
   D.add(X(.5),Y(.2),()=>{box3(c,X(.05),Y(.06),W*.9,H*.28,0,hb,'#eef1f4',wl,1);doors(c,X(.05),Y(.06),W*.9,H*.28,hb,4,'#5d6670');faceDo(c,X(.05),Y(.06),W*.9,H*.28,()=>{c.fillStyle=ac;c.fillRect(X(.1),Y(.34)-hb*.95,W*.3,hb*.15)});box3(c,X(.05),Y(.06),W*.9,H*.28,hb,S*.01,'#2a3b52','#2a3b52',0)});
   {const u=(t*.03)%1,gx=X(.1)+W*.5*(u<.5?u*2:2-u*2);D.add(gx,Y(.76),()=>{for(const gy of [.42,.74]){seg(c,P(gx,Y(gy),0),P(gx,Y(gy),S*.55),'#f5c518',Math.max(1.5,S*.04));seg(c,P(gx+S*.15,Y(gy),0),P(gx+S*.15,Y(gy),S*.55),'#f5c518',Math.max(1.5,S*.04))}box3(c,gx-S*.02,Y(.42),S*.19,H*.32,S*.55,S*.06,'#f5c518','#d9a90f',0);const hy=Y(.5+.14*(.5+.5*Math.sin(t*.5)));box3(c,gx+S*.03,hy,S*.09,S*.08,S*.48,S*.07,'#2b2f36','#1d2026',0);seg(c,P(gx+S*.075,hy+S*.04,S*.48),P(gx+S*.075,hy+S*.04,S*.15),'#333',Math.max(.6,S*.01))})}
@@ -108,5 +108,5 @@ function drawTurbineWorksCampus({c,a,W,H,S,t,wl,ac,D,X,Y,m,k,h0}){
   for(let k=0;k<2;k++){const fy=.48+k*.16;D.add(X(.4),Y(fy),()=>{box3(c,X(.08),Y(fy),W*.6,H*.04,S*.05,S*.04,'#ffffff','#e3e8ec',0);box3(c,X(.62),Y(fy),W*.06,H*.04,S*.05,S*.041,'#e5484d','#c0392b',0);box3(c,X(.08),Y(fy),W*.12,H*.05,0,S*.05,'#5d6670','#4a525a',0);box3(c,X(.56),Y(fy),W*.12,H*.05,0,S*.05,'#5d6670','#4a525a',0)})}
   for(let k=0;k<3;k++)D.add(X(.15+k*.14),Y(.84),()=>{box3(c,X(.08+k*.14),Y(.8),W*.1,H*.08,0,S*.12,'#ffffff','#dfe6ec',0);cyl(c,X(.18+k*.14),Y(.84),S*.04,S*.04,'#dfe6ec',1,S*.04)});
   D.add(X(.78),Y(.6),()=>{for(let k=0;k<2;k++)cyl(c,X(.74+k*.1),Y(.6),m*.04,S*.06,'#f2f2f2',0,0)});
-  D.add(X(.85),Y(.85),()=>{const px=X(.85),py=Y(.85),ht=h0*3;seg(c,P(px,py,0),P(px,py,ht),'#f2f2f2',Math.max(2,S*.08));const hub=P(px,py,ht);box3(c,px-S*.05,py-S*.04,S*.12,S*.08,ht-S*.03,S*.07,'#ffffff','#dfe6ec',0);scr(c,()=>{c.strokeStyle='#ffffff';c.lineWidth=Math.max(1.5,S*.04);for(let q=0;q<3;q++){const an=t*1.4+q*2.094;c.beginPath();c.moveTo(hub[0],hub[1]);c.lineTo(hub[0]+Math.cos(an)*ht*.55,hub[1]+Math.sin(an)*ht*.55);c.stroke();c.strokeStyle='#e5484d';c.beginPath();c.moveTo(hub[0]+Math.cos(an)*ht*.47,hub[1]+Math.sin(an)*ht*.47);c.lineTo(hub[0]+Math.cos(an)*ht*.55,hub[1]+Math.sin(an)*ht*.55);c.stroke();c.strokeStyle='#ffffff'}c.fillStyle=(t*1.3|0)%2?'#ff3b30':'#7a1f1f';c.beginPath();c.arc(hub[0]+S*.03,hub[1]-S*.07,Math.max(1,S*.02),0,7);c.fill()});box3(c,px-S*.15,py+S*.08,S*.12,S*.1,0,S*.1,'#8a939c','#6f777f',0)})}
+  D.add(X(.85),Y(.85),()=>{const px=X(.85),py=Y(.85),ht=h0*3;seg(c,P(px,py,0),P(px,py,ht),'#f2f2f2',Math.max(2,S*.08));const hub=P(px,py,ht);box3(c,px-S*.05,py-S*.04,S*.12,S*.08,ht-S*.03,S*.07,'#ffffff','#dfe6ec',0);scr(c,()=>{c.strokeStyle='#ffffff';c.lineWidth=Math.max(1.5,S*.04);for(let q=0;q<3;q++){const an=t*1.4+q*2.094;c.beginPath();c.moveTo(hub[0],hub[1]);c.lineTo(hub[0]+Math.cos(an)*ht*.55,hub[1]+Math.sin(an)*ht*.55);c.stroke();c.strokeStyle='#e5484d';c.beginPath();c.moveTo(hub[0]+Math.cos(an)*ht*.47,hub[1]+Math.sin(an)*ht*.47);c.lineTo(hub[0]+Math.cos(an)*ht*.55,hub[1]+Math.sin(an)*ht*.55);c.stroke();c.strokeStyle='#ffffff'}c.fillStyle=(t*1.3|0)%2?'#ff3b30':'#7a1f1f';c.beginPath();c.arc(hub[0]+S*.03,hub[1]-S*.07,Math.max(1,S*.02),0,7);c.fill()});box3(c,px-S*.15,py+S*.08,S*.12,S*.1,0,S*.1,'#8a939c','#6f777f',0)})
 }

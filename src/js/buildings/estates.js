@@ -1,7 +1,7 @@
 /* planned communities for big light-residential lots: 1 lakeside cottages, 2 village green with terraced houses, 3 golf community with bungalows (0 is the cul-de-sac village) */
 function pcHouse(c,px,py,hs,hd,hh2,col,rf,S,rh,chim){box3(c,px,py,hs,hd,0,hh2,col,shade(col,-.1),1);faceDo(c,px,py,hs,hd,()=>{const fy=py+hd;c.fillStyle='#bfe0f5';for(const f of [.1,.68])c.fillRect(px+hs*f,fy-hh2*.75,hs*.2,hh2*.35);c.fillStyle='#ffffff';for(const f of [.1,.68])c.fillRect(px+hs*f,fy-hh2*.42,hs*.2,Math.max(1,hh2*.05));c.fillStyle=shade(col,-.45);c.fillRect(px+hs*.42,fy-hh2*.58,hs*.15,hh2*.58)});
  gable(c,px,py,hs,hd,hh2,rh||S*.16,rf,shade(rf,-.15),col);if(chim)box3(c,px+hs*.75,py+hd*.3,S*.05,S*.05,hh2,(rh||S*.16)+S*.04,'#9c4f30','#7d3d25',0)}
-function plannedComm(c,a,x,y,W,H,S,t,l,pv){const T0=TINT;TINT=null;const D=DS(),X=f=>x+W*f,Y=f=>y+H*f,pc=(k,A)=>A[(hh(a,k)*A.length)|0],lw2=Math.max(.8,S*.015),m=Math.min(W,H);
+function plannedComm(c,a,x,y,W,H,S,t,l,pv){const T0=buildingTint;buildingTint=null;const D=createDrawQueue(),X=f=>x+W*f,Y=f=>y+H*f,pc=(k,A)=>A[(hh(a,k)*A.length)|0],lw2=Math.max(.8,S*.015),m=Math.min(W,H);
  const COLS=['#f3ead8','#cfe3f0','#f2d6d0','#e3efd6','#f5e6b8','#d9d0ec','#f0dcc4','#cfe8e4'],ROOFS=['#5d6b7a','#8a4a3a','#3f5a4a','#6b5a4a','#4a5570','#7a3f3f'],gm=(fn)=>{setM(c,GM);fn();CURM=null};
  const walker=(path,k,sp,col)=>{const u=((t*sp+hh(a+k,930))%1+1)%1,[px,py]=path(u);D.add(px,py,()=>zPpl(c,px,py,S,col))};
  if(pv===1){/* lakeside: cottages with docks round a lake, a boardwalk, a boathouse, an island gazebo, boats, ducks and someone fishing */
@@ -56,16 +56,16 @@ function plannedComm(c,a,x,y,W,H,S,t,l,pv){const T0=TINT;TINT=null;const D=DS(),
    D.add(px+hs/2,py+hd/2,()=>{pcHouse(c,px,py,hs,hd,S*.2,col,rf,S,S*.1,0);box3(c,px+hs*.05,fy<.5?py+hd+S*.02:py-S*.08,hs*.9,S*.06,0,S*.03,'#6b4a30','#5a3a20',0)});for(let r=0;r<4;r++)sdot(c,P(px+hs*(.15+r*.22),fy<.5?py+hd+S*.05:py-S*.05,S*.05),Math.max(1,S*.025),['#e5484d','#f5c518','#ff8fb3','#ffffff'][r]);
    if(hh(a+k,1030)<.35){const cx2=px+hs*.85,cy2=fy<.5?py+hd+S*.18:py-S*.24;D.add(cx2,cy2,()=>{box3(c,cx2-S*.07,cy2-S*.05,S*.14,S*.1,S*.02,S*.06,'#f7f3ea','#ddd6c8',0);box3(c,cx2-S*.08,cy2-S*.06,S*.16,S*.12,S*.18,S*.015,'#ffffff','#ddd',0)})}}
   for(const [fx,fy] of [[.3,.3],[.6,.68],[.9,.2],[.9,.7],[.55,.36],[.25,.82]])D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*.14));walker(u=>B(u,H*.18),7,.015,'#f5c518');walker(u=>B(1-u,H*.18),8,.012,'#7a5cd6')}
- D.run();TINT=T0;return true}
+ D.run();buildingTint=T0;return true}
 function estate(c,a,x,y,W,H,S,t,w,h,l,r){const area=w*h;
  const lc=LAWNC[(hh(a,600)*LAWNC.length)|0];lotSurface(c,x+S*.04,y+S*.04,W-S*.08,H-S*.08,lc);for(let k=1;k<h*4-1;k+=2)Rc(c,x+S*.06,y+k*S/4,W-S*.12,S/4,shade(lc,.05));
  {const ft=fenceType(a,1)||2;yardFence(c,x,y,W,H,S,ft,x+W*.42,x+W*.58)}
- const used={},wall=HWALL[(hh(a,23)*HWALL.length)|0],occ=new Uint8Array(area),D=DS();
+ const used={},wall=HWALL[(hh(a,23)*HWALL.length)|0],occ=new Uint8Array(area),D=createDrawQueue();
  const hcw=w>=3?2:w===2&&hh(a,170)<.5?2:1,hx=(hh(a,172)*(w-hcw+1))|0,hy=h-1;for(let k=0;k<hcw;k++)occ[hy*w+hx+k]=1;
  const sc=(1+(l-1)*.1)*(M.lval[a]>75?1.15:1),hw=S*(hcw===2?1.2:.46)*sc,hd=S*(area>=9?.34:.26)*sc,th=S*(.3+l*.06)*.6*(area>=9?1.5:area>=4?1.2:1);
  const hx0=x+(hx+hcw/2)*S-hw/2-S*.1,hy0=y+hy*S+S*.62-hd,dx=hx0+hw+S*.06;
  Rc(c,dx,hy0+hd*.2,S*.14,y+H-(hy0+hd*.2)-S*.04,'#c4c6c9');if(Math.sin(t*.12+a)<.75)miniCar(c,dx+S*.02,hy0+hd*.35,S*.1,S*.17,['#e5484d','#3d8bfd','#f5c518','#fff'][a%4],1);
- D.add(hx0+hw/2,hy0+hd/2,()=>lhouse(c,hx0,hy0,hw,hd,th,wall,r[0],r[1],a,l,t));
+ D.add(hx0+hw/2,hy0+hd/2,()=>drawHouseWithActivity(c,hx0,hy0,hw,hd,th,wall,r[0],r[1],a,l,t));
  let pools=0;const maxP=(area>=9?2:1)+(M.lval[a]>75?1:0),pp=M.lval[a]>70?.45:.28;
  for(let cy=0;cy<h;cy++)for(let cx=0;cx<w;cx++){const j=cy*w+cx;if(occ[j])continue;occ[j]=1;const f=hh(a*31+j*7,77),sd=a*17+j*5,x0=x+cx*S,y0=y+cy*S;
   if(f<pp&&pools<maxP&&l>=2){let cw=S;if(cx+1<w&&!occ[j+1]&&hh(sd,78)<.5){occ[j+1]=1;cw=2*S}pools++;bigPool(c,D,x0+S*.06,y0+S*.08,cw-S*.12,S*.84,S,t,sd);continue}

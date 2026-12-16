@@ -137,9 +137,9 @@ function plazaLot(c,a,x,y,W,H,S,t){const theme=zt[a]===2?(hh(a,140)*5)|0:-1;cons
  // the towers themselves
  const brick=['#c9785a','#d9b48f','#9fb0c2','#e3d6c4','#b9a0c9','#a8c29a','#d6a2a2'][(hh(a,77)*7)|0];
  fp.forEach(([bx,by,bw,bd,m],k)=>add(bx+bw/2,by+bd/2,()=>{capLot(area,S);const th=tallK(hb*m,S)*(.9+hh(a,60+k)*.25);
-  if(z===2)otower(c,bx,by,bw,bd,th,a*13+k*5,l,t);
-  else apt(c,bx,by,bw,bd,th,a*13+k*5,l,t)}));
+  if(z===2)drawOfficeTower(c,bx,by,bw,bd,th,a*13+k*5,l,t);
+  else drawApartment(c,bx,by,bw,bd,th,a*13+k*5,l,t)}));
  // people strolling along the paths
  for(let k=0;k<Math.min(6,2+area/3);k++){const alongX=k%2===0,u=(t*.04*(k%3===0?-1:1)+hh(a,80+k))%1,uu=u<0?u+1:u,px=alongX?x+S*.1+uu*(W-S*.2):x+W*.5+(k%4<2?-1:1)*S*.04,py=alongX?y+H*.5+(k%4<2?-1:1)*S*.04:y+S*.1+uu*(H-S*.2);
   add(px,py,()=>withBB(c,px,py,()=>{const r=S*.04,bob=Math.abs(Math.sin(t*5+k))*r*.3;Rc(c,px-r*.5,py-r*2.2-bob,r,r*1.5,['#e5484d','#3d8bfd','#3fb85c','#7a5cd6','#e8a91c','#14a3a3'][(a+k)%6]);Ci(c,px,py-r*2.6-bob,r*.45,'#f3c79a')}))}
- items.sort((u,v)=>u[0]-v[0]);for(const [,fn] of items)fn();TINT=null}
+ items.sort((u,v)=>u[0]-v[0]);for(const [,fn] of items)fn();buildingTint=null}

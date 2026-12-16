@@ -1,5 +1,5 @@
 const roofM=z=>[GM[0],GM[1],GM[2],GM[3],GM[4],GM[5]-z*ZK];
-function otower(c,bx,by,bw,bd,th,seed,l,t){otower0(c,bx,by,bw,bd,th,seed,l,t);const m0=CURM;try{towerLife(c,bx,by,bw,bd,Math.min(th,CAPH),seed,t)}finally{if(m0)setM(c,m0)}}
+function drawOfficeTower(c,bx,by,bw,bd,th,seed,l,t){drawOfficeStructure(c,bx,by,bw,bd,th,seed,l,t);const m0=CURM;try{towerLife(c,bx,by,bw,bd,Math.min(th,CAPH),seed,t)}finally{if(m0)setM(c,m0)}}
 /* street life in front of shops and offices: shoppers with bags, café tables, sandwich boards, a lit OPEN sign at night, delivery vans, an ice-cream cart in summer and a lit tree in December; offices get flags, taxis, a lunchtime food truck and window cleaners on a cradle going up and down the tower */
 function bizLife(c,x,y,W,H,i,l,dn,t){if(!st||S<26)return;const S2=S,big=S>=40,m=((st.month%12)+12)%12,r=k=>hh(i,800+k),fy=y+H-S2*.07;
  const np=(dn?3:2)+Math.min(3,Math.round(W/S2)-1);for(let k=0;k<np;k++){const u=((t*.035*(k%2?1:-1)+r(k))%1+1)%1,px=x+S2*.05+u*(W-S2*.1),py=fy+(k%2?S2*.025:-S2*.015);zPpl(c,px,py,S2*.8,CROWD[(i+k)%CROWD.length]);if(!dn&&big&&k%2===0)sdot(c,P(px+S2*.025,py,S2*.05),Math.max(1,S2*.016),LIGHTC[(k+i)%5])}
@@ -17,7 +17,7 @@ function bizLife(c,x,y,W,H,i,l,dn,t){if(!st||S<26)return;const S2=S,big=S>=40,m=
 function towerLife(c,bx,by,bw,bd,th,seed,t){if(!st||S<40||NIGHT||th<S*.7||hh(seed,830)>.35)return;const S2=S,zc=th*(.15+.75*(.5+.5*Math.sin(t*.04+seed))),x0=bx+bw*.3,x1=bx+bw*.62,fy=by+bd+S2*.01;
  for(const xx of [x0+S2*.02,x1-S2*.02])seg(c,P(xx,fy,th),P(xx,fy,zc+S2*.05),'#5a5f66',Math.max(.7,S2*.008));box3(c,x0,fy,x1-x0,S2*.03,zc,S2*.035,'#e8ebee','#9aa0a8',0);
  for(const f of [.3,.7]){const px=x0+(x1-x0)*f;seg(c,P(px,fy+S2*.015,zc+S2*.035),P(px,fy+S2*.015,zc+S2*.08),'#3d8bfd',Math.max(1,S2*.02));sdot(c,P(px,fy+S2*.015,zc+S2*.095),Math.max(1,S2*.016),'#f5c518')}}
-function otower0(c,bx,by,bw,bd,th,seed,l,t){th=Math.min(th,CAPH);const sty=(hh(seed,51)*28)|0;if(sty>=22){otowerZ(c,bx,by,bw,bd,th,seed,l,t,sty);return}if(sty>=9){otowerX(c,bx,by,bw,bd,th,seed,l,t,sty);return}const gl=OGL[(hh(seed,52)*OGL.length)|0],gl2=OGL[(hh(seed,56)*OGL.length)|0],fr=OFR[(hh(seed,54)*OFR.length)|0],
+function drawOfficeStructure(c,bx,by,bw,bd,th,seed,l,t){th=Math.min(th,CAPH);const sty=(hh(seed,51)*28)|0;if(sty>=22){drawOfficeStyles22To27(c,bx,by,bw,bd,th,seed,l,t,sty);return}if(sty>=9){drawOfficeStyles9To21(c,bx,by,bw,bd,th,seed,l,t,sty);return}const gl=OGL[(hh(seed,52)*OGL.length)|0],gl2=OGL[(hh(seed,56)*OGL.length)|0],fr=OFR[(hh(seed,54)*OFR.length)|0],
   ws=(hh(seed,53)*3)|0,wc=['#cfe8f8','#e8f4fc','#a9d2ee','#bfe0f5'][(hh(seed,55)*4)|0],S2=S;
  const parts=[];let peak=[bx+bw/2,by+bd/2,th];
  const tier=(x,y,w,d,z0,h,top,side,w2=ws,wcol=wc)=>{parts.push([GM[1]*(x+w/2)+GM[3]*(y+d/2),z0,()=>{box3(c,x,y,w,d,z0,h,top,side,z0?0:1);owins(c,x,y,w,d,z0,h,w2,wcol)}]);if(z0+h>peak[2]||parts.length===1)peak=[x+w/2,y+d/2,z0+h]};

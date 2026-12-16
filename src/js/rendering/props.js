@@ -9,10 +9,10 @@ function site(c,a,x,y,S,t){const w=lw[a],h=lh[a],W=w*S,H=h*S,ar=w*h,z=zt[a],dn=d
  const bx=x+W*.2,by=y+H*.18,bw=W*.6,bd=H*.55,lvT=Math.max(1,lv[a]);
  const Hf=S*(dn?.45+.35*lvT:.24+.07*lvT)*(1+Math.sqrt(ar)*.3),fl=Math.max(2,Math.round(Hf/(S*.13))),fh=Hf/fl;
  const parts=[];const add=(px,py,fn)=>parts.push([GM[1]*px+GM[3]*py,fn]);
- add(bx+bw/2,by+bd/2,()=>{TINT=null;box3(c,bx-S*.03,by-S*.03,bw+S*.06,bd+S*.06,0,S*.04,'#bdb8ae','#9e998f',0); // foundation slab
-  const built=Math.floor(p*1.15*fl),hb=built*fh;TINT=ZTN[z];
+ add(bx+bw/2,by+bd/2,()=>{buildingTint=null;box3(c,bx-S*.03,by-S*.03,bw+S*.06,bd+S*.06,0,S*.04,'#bdb8ae','#9e998f',0); // foundation slab
+  const built=Math.floor(p*1.15*fl),hb=built*fh;buildingTint=ZTN[z];
   if(built>0)box3(c,bx,by,bw,bd,S*.04,hb,'#cfc9bd','#b5ad9c',1); // finished floors wrapped in zone-coloured safety netting
-  TINT=null;const top=S*.04+hb,cz=top+fh*Math.min(1,(p*1.15*fl)%1+.3);
+  buildingTint=null;const top=S*.04+hb,cz=top+fh*Math.min(1,(p*1.15*fl)%1+.3);
   if(built<fl){for(const [cx2,cy2] of [[bx,by],[bx+bw,by],[bx,by+bd],[bx+bw,by+bd]])seg(c,P(cx2,cy2,top),P(cx2,cy2,cz),'#8a8580',Math.max(1,S*.04)); // steel columns
    seg(c,P(bx,by+bd,cz),P(bx+bw,by+bd,cz),'#8a8580',Math.max(1,S*.03));seg(c,P(bx+bw,by,cz),P(bx+bw,by+bd,cz),'#8a8580',Math.max(1,S*.03))}
   // scaffolding on the front faces
@@ -40,10 +40,10 @@ function site(c,a,x,y,S,t){const w=lw[a],h=lh[a],W=w*S,H=h*S,ar=w*h,z=zt[a],dn=d
    const d=L*(.45+.3*Math.sin(t*.6+sd*3)),hz=mh*(.45+.25*Math.sin(t*.9+sd)),hx=mx+co*d,hy=my+si*d,tr2=P(hx,hy,mh),hk=P(hx,hy,hz);
    seg(c,tr2,hk,'#333',Math.max(.6,S*.012));scr(c,()=>{c.fillStyle='#8a5a2b';c.fillRect(hk[0]-S*.1,hk[1],S*.2,S*.06)})})}
  else add(x+W*.85,y+H*.25,()=>{const q=P(x+W*.85,y+H*.25);scr(c,()=>{c.fillStyle='#c8c2b5';c.beginPath();c.moveTo(q[0]-S*.12,q[1]);c.lineTo(q[0],q[1]-S*.12);c.lineTo(q[0]+S*.12,q[1]);c.fill()})}); // gravel heap
- parts.sort((u,v)=>u[0]-v[0]);for(const [,fn] of parts)fn();TINT=null}
+ parts.sort((u,v)=>u[0]-v[0]);for(const [,fn] of parts)fn();buildingTint=null}
 // little animated extras
-function dog(c,x,y,r,t,dir){withBB(c,x,y+r*.5,()=>dog0(c,x,y,r,t,dir))}
-function dog0(c,x,y,r,t,dir){const run=Math.sin(t*14)*r*.25;c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x-r*.9,y+r*.45,r*1.8,r*.25);
+function dog(c,x,y,r,t,dir){withBB(c,x,y+r*.5,()=>drawDogSprite(c,x,y,r,t,dir))}
+function drawDogSprite(c,x,y,r,t,dir){const run=Math.sin(t*14)*r*.25;c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x-r*.9,y+r*.45,r*1.8,r*.25);
  c.strokeStyle='#6b4423';c.lineWidth=Math.max(1,r*.22);c.beginPath();c.moveTo(x-dir*r*.7,y-r*.1);c.lineTo(x-dir*r*1.2,y-r*.6+Math.sin(t*18)*r*.25);c.stroke(); // wagging tail
  Rc(c,x-r*.55+run*.4,y,r*.2,r*.5,'#6b4423');Rc(c,x+r*.35-run*.4,y,r*.2,r*.5,'#6b4423'); // legs
  c.fillStyle='#a0662d';c.beginPath();c.ellipse(x,y-r*.05,r*.8,r*.38,0,0,7);c.fill();Ci(c,x+dir*r*.75,y-r*.45,r*.36,'#a0662d');Ci(c,x+dir*r*.62,y-r*.62,r*.16,'#6b4423');Ci(c,x+dir*r*1.05,y-r*.4,r*.08,'#222')}

@@ -18,7 +18,7 @@ function prim(c,x,y,fn){const ms=auto(x,y);if(ms.length===1){if(ms[0]!==CURM)set
 function A(c,x,y){const m=auto(x,y)[0];if(m!==CURM)setM(c,m)}
 function bb(c,x,y){const p=P(x,y);BBM=[1,0,0,1,p[0]-x,p[1]-y];setM(c,BBM)}
 function withBB(c,x,y,fn){const pv=BBM;bb(c,x,y);fn();BBM=pv;setM(c,pv||GM)}
-function spr(c,fn){BOXES=[];BBM=null;TINT=null;setM(c,GM);fn();BOXES=[];BBM=null;TINT=null;setM(c,GM)}
+function spr(c,fn){BOXES=[];BBM=null;buildingTint=null;setM(c,GM);fn();BOXES=[];BBM=null;buildingTint=null;setM(c,GM)}
 function scr(c,fn){const pv=BBM;BBM=SCR;setM(c,SCR);fn();BBM=pv;setM(c,pv||GM)}
 const Rc=(c,x,y,w,h,f)=>{c.fillStyle=f;prim(c,x+w/2,y+h/2,()=>c.fillRect(x,y,w,h))};
 const Ci=(c,x,y,r,f)=>{c.fillStyle=f;prim(c,x,y,()=>{c.beginPath();c.arc(x,y,Math.max(.5,r),0,7);c.fill()})};
@@ -26,7 +26,7 @@ const RR=(c,x,y,w,h,r,f)=>{c.fillStyle=f;prim(c,x+w/2,y+h/2,()=>{c.beginPath();c
 const SHD=new Map();
 function shade(col,k){if(col[0]!=="#")return col;const key=col+k;let r=SHD.get(key);if(r)return r;let h=col.slice(1);if(h.length===3)h=[...h].map(q=>q+q).join('');
  const n=parseInt(h,16),f=v=>Math.round(clamp(k<0?v*(1+k):v+(255-v)*k,0,255));r=`rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`;if(SHD.size>20000)SHD.clear();SHD.set(key,r);return r}
-let TINT=null;
+let buildingTint=null;
 const ZTN=[null,'#2fae55','#2f7df0','#e8b81c'],MIXC=new Map();
 function mix(col,tc,a){if(!tc||!col||col[0]!=='#')return col||'#999999';const k=col+tc+a;let r=MIXC.get(k);if(r)return r;
  const hx=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(q=>q+q).join('');const n=parseInt(h,16);return [n>>16,(n>>8)&255,n&255]},A=hx(col),B2=hx(tc);
@@ -35,5 +35,5 @@ function poly(c,p,f){c.fillStyle=f;c.beginPath();c.moveTo(p[0][0],p[0][1]);for(l
 const SIDES=(x,y,w,d)=>[[x,y,x+w,y,0,-1],[x+w,y,x+w,y+d,1,0],[x+w,y+d,x,y+d,0,1],[x,y+d,x,y,-1,0]];
 /* inside heavy industry, every big box and tank gets dressed up: siding, high windows, hazard stripes, ladders, vents, weld rings and railings */
 let IHD=0;
-function box3(c,x,y,w,d,z0,h,top,side,sh=1){box3o(c,x,y,w,d,z0,h,top,side,sh);if(IHD!==1&&IHD!==3)return;const m0=CURM;try{box3x(c,x,y,w,d,z0,h)}finally{if(m0)setM(c,m0)}}
-function box3x(c,x,y,w,d,z0,h){if(IHD===1&&w>=S*.22&&d>=S*.12&&h>=S*.14&&z0<S*.05){IHD=2;try{hvyBox(c,x,y,w,d,z0,h)}finally{IHD=1}}else if(IHD===3&&w>=S*.2&&d>=S*.14&&h>=S*.14&&z0<S*.05){IHD=2;try{techBox(c,x,y,w,d,z0,h)}finally{IHD=3}}}
+function box3(c,x,y,w,d,z0,h,top,side,sh=1){drawBoxFaces(c,x,y,w,d,z0,h,top,side,sh);if(IHD!==1&&IHD!==3)return;const m0=CURM;try{drawBoxDetails(c,x,y,w,d,z0,h)}finally{if(m0)setM(c,m0)}}
+function drawBoxDetails(c,x,y,w,d,z0,h){if(IHD===1&&w>=S*.22&&d>=S*.12&&h>=S*.14&&z0<S*.05){IHD=2;try{hvyBox(c,x,y,w,d,z0,h)}finally{IHD=1}}else if(IHD===3&&w>=S*.2&&d>=S*.14&&h>=S*.14&&z0<S*.05){IHD=2;try{techBox(c,x,y,w,d,z0,h)}finally{IHD=3}}}

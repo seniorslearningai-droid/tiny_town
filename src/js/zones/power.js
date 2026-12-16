@@ -23,7 +23,7 @@ function pPylon(c,px,py,h,S,ax){const b=S*.07,w=Math.max(.7,S*.012),col='#7d868f
 function pWire(c,a,b,S){scr(c,()=>{const p=P(...a),q=P(...b);c.strokeStyle='#3a3f45';c.lineWidth=Math.max(.6,S*.008);c.beginPath();c.moveTo(p[0],p[1]);c.quadraticCurveTo((p[0]+q[0])/2,(p[1]+q[1])/2+S*.12,q[0],q[1]);c.stroke()})}
 function pXfmr(c,x,y,w,d,h,S,t){box3(c,x,y,w,d,0,h,'#8a9a8a','#6f7f6f',0);faceDo(c,x,y,w,d,()=>{c.fillStyle='rgba(0,0,0,.18)';for(let q=1;q<8;q++)c.fillRect(x+w*q/8,y+d-h*.9,Math.max(.6,w*.03),h*.8);c.fillStyle='#f5c518';c.fillRect(x+w*.05,y+d-h*.95,w*.14,h*.18)});
  box3(c,x+w*.1,y+d*.1,w*.8,d*.25,h,h*.18,'#7d8d7d','#667666',0);for(let q=0;q<3;q++){const bx=x+w*(.25+q*.25),by=y+d*.6;seg(c,P(bx,by,h),P(bx,by,h+S*.14),'#c9a96a',Math.max(1.2,S*.03));for(let r=1;r<4;r++)sdot(c,P(bx,by,h+S*.035*r),Math.max(.8,S*.02),'#b08a50')}}
-function powMod(c,k8,x,y,W,S,t,sd,D,X,Y){
+function drawPowerModule(c,k8,x,y,W,S,t,sd,D,X,Y){
  if(k8===4){/* switchyard: rows of circuit breakers on insulator stands under a steel gantry, a fenced yard and a control house */
   Rc(c,X(.05),Y(.05),W*.9,W*.9,'#b7b2a6');for(let q=0;q<40;q++)Rc(c,X(.07+hh(sd+q,901)*.85),Y(.07+hh(sd+q,902)*.85),Math.max(.6,S*.012),Math.max(.6,S*.012),'#9a958a');
   for(let r=0;r<3;r++)for(let q=0;q<4;q++)D.add(X(.15+q*.17),Y(.2+r*.2),()=>{const bx=X(.15+q*.17),by=Y(.2+r*.2);seg(c,P(bx,by,0),P(bx,by,S*.1),'#9aa0a8',Math.max(1,S*.025));box3(c,bx-S*.025,by-S*.02,S*.05,S*.04,S*.1,S*.05,'#c9ccd1','#a8adb3',0);for(let z=0;z<3;z++)sdot(c,P(bx,by,S*(.17+z*.025)),Math.max(.8,S*.016),'#c9a96a')});
@@ -52,7 +52,7 @@ function powMod(c,k8,x,y,W,S,t,sd,D,X,Y){
  D.add(X(.5),Y(.96),()=>pFence(c,X(.05),Y(.95),X(.95),Y(.95),S));return}
 /* stadium: an oval bowl of seating full of fans, a roof over the far stands, floodlights, a scoreboard and a match on the pitch */
 /* nuclear plant: two curved cooling towers with steam, a domed reactor, turbine hall, switchyard, offices and car park, all inside a fence */
-function nuke3d(c,x,y,W,S,t){lot(c,x,y,W,'#c9c6bc');const lw=Math.max(.8,S*.015),D=DS(),X=f=>x+W*f,Y=f=>y+W*f;
+function drawNuclearPlant(c,x,y,W,S,t){lot(c,x,y,W,'#c9c6bc');const lw=Math.max(.8,S*.015),D=createDrawQueue(),X=f=>x+W*f,Y=f=>y+W*f;
  Rc(c,X(.02),Y(.02),W*.96,W*.96,'#bdb9ae');Rc(c,X(.02),Y(.5),W*.96,W*.04,'#9c978b');Rc(c,X(.5),Y(.54),W*.04,W*.44,'#9c978b');
  if(showCloseDetail()){
   servicePad(c,x,y,W,8);
@@ -77,7 +77,7 @@ function nuke3d(c,x,y,W,S,t){lot(c,x,y,W,'#c9c6bc');const lw=Math.max(.8,S*.015)
    for(const [a,b,e,g] of [[.02,.02,.98,.02],[.02,.98,.98,.98],[.02,.02,.02,.98],[.98,.02,.98,.98]])seg(c,P(X(a),Y(b),S*.08),P(X(e),Y(g),S*.08),'#9aa3ab',lw*.7)});
  D.run()}
 function drawCoalPlantBuilding(c,x,y,W,S,t){
-{lot(c,x,y,W,'#bdb7ab');const D=DS();
+lot(c,x,y,W,'#bdb7ab');const D=createDrawQueue();
   if(showCloseDetail()){
    servicePad(c,x,y,W,8);
    servicePipe(c,x,y,W,[[.49,.42],[.7,.42],[.7,.28]],'#7b868e');
@@ -94,7 +94,7 @@ function drawCoalPlantBuilding(c,x,y,W,S,t){
     tankWalk(c,tx,ty,W*.135,W*.4);
     cyl(c,tx,ty,W*.044,W*.022,'#85949d',0,W*.4)
    }
-  });D.run();}
+  });D.run();
 }
 function drawWindTurbineBuilding(c,x,y,W,t){
 lot(c,x,y,W,'#86c463');
@@ -105,8 +105,8 @@ lot(c,x,y,W,'#86c463');
   }withBB(c,x+W*.5,y+W*.92,()=>{Rc(c,x+W*.47,y+W*.3,W*.06,W*.62,'#f1f3f5');Ci(c,x+W*.5,y+W*.92,W*.1,'#d0d4d8');
   c.save();c.translate(x+W*.5,y+W*.3);c.rotate(t*2.4);for(let b=0;b<3;b++){c.rotate(2.094);RR(c,-W*.035,-W*.42,W*.07,W*.42,W*.03,'#fff')}c.restore();Ci(c,x+W*.5,y+W*.3,W*.06,'#c9ced3')});
 }
-function drawSolarPlantBuilding(c,x,y,W,S,t,k){
-{if(W<S*3){lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q<2;q++)RR(c,x+W*(.06+q*.47),y+W*(.06+r*.31),W*.41,W*.25,2,'#2b4c86');
+function drawSolarPlantBuilding(c,x,y,W,S,t){
+if(W<S*3){lot(c,x,y,W,'#cdd5c0');for(let r=0;r<3;r++)for(let q=0;q<2;q++)RR(c,x+W*(.06+q*.47),y+W*(.06+r*.31),W*.41,W*.25,2,'#2b4c86');
   if(showCloseDetail())outdoorPlane(c,x,y,W,W,0,()=>{
    c.strokeStyle='#8ebae2';c.lineWidth=.8;c.beginPath();
    for(let r=0;r<3;r++)for(let q=0;q<2;q++){
@@ -129,5 +129,5 @@ function drawSolarPlantBuilding(c,x,y,W,S,t,k){
   box3(c,x+W*.82,y+W*.42,W*.12,W*.04,0,S*.05,'#9aa3ab','#7d868f',0);
   box3(c,x+W*.06,y+W*.475,W*.1,W*.05,0,S*.25,'#f2efe6','#d9d2c4',1);
   for(const [a,b] of [[.02,.02],[.98,.02],[.98,.98],[.02,.98]])box3(c,x+W*a-S*.02,y+W*b-S*.02,S*.04,S*.04,0,S*.22,'#8a939c','#6b7580',0);
-  }
+
 }

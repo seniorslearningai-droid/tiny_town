@@ -41,7 +41,7 @@ function portBig(c,x,y,S,t,k,s,seed){const W=S*2,lw2=Math.max(1,S*.03);
   gable(c,x+W*.06,y+W*.08,W*.88,W*.84,h,S*.22,'#7d8a96','#6b7782',shade(col,.12));doors(c,x+W*.06,y+W*.08,W*.88,W*.84,h,4,'#5d5a55');
   const q=P(x+W*.5,y+W*.92,h*.75);scr(c,()=>{c.fillStyle='rgba(255,255,255,.85)';c.font='700 '+Math.max(5,S*.16)+'px Fredoka';c.textAlign='center';c.fillText('PORT '+(1+(hh(seed,5)*9|0)),q[0],q[1])});return}
  /* container yard: rows of stacks with an overhead gantry crane rolling along them */
- const D=DS();for(let r=0;r<4;r++)for(let k2=0;k2<3;k2++){const ox=x+W*(.08+k2*.3),oy=y+W*(.1+r*.21),hgt=1+((hh(seed*7+r*5+k2,4)*(s===4?4:3))|0);
+ const D=createDrawQueue();for(let r=0;r<4;r++)for(let k2=0;k2<3;k2++){const ox=x+W*(.08+k2*.3),oy=y+W*(.1+r*.21),hgt=1+((hh(seed*7+r*5+k2,4)*(s===4?4:3))|0);
   D.add(ox+W*.12,oy+W*.07,()=>{for(let z=0;z<hgt;z++){const col=CONT[(hh(seed+r*11+k2*3+z,6)*CONT.length)|0];box3(c,ox,oy,W*.26,W*.15,z*S*.13,S*.13,shade(col,.1),col,z?0:1)}})}
 D.add(x+W*.5,y+W*.96,()=>reachStk(c,x+W*.04,y+W*.88,S,t,seed,0));D.run();const g=(Math.sin(t*.35+seed)*.5+.5)*W*.7,gx=x+W*.08+g,gh=S*(s===4?1:.85),col='#e8a91c';
  for(const [a,b] of [[0,.04],[0,.92],[.14,.04],[.14,.92]])box3(c,gx+W*a*.5,y+W*b,S*.05,S*.05,0,gh,col,shade(col,.15),0);
@@ -60,8 +60,8 @@ function stsCrane(c,px,py,dx,dy,S,t,qi,s){const col=s===4?'#e5484d':'#3d8bfd',sd
  box3(c,bx0-(dx?0:S*.15)+(dx<0?-S*.3:0),by0-(dy?0:S*.15)+(dy<0?-S*.3:0),dx?S*.3:S*.3,dy?S*.3:S*.3,lh-S*.05,S*.2,'#e6e8ea','#c9ced3',0);
  const f=Math.sin(t*.5+qi)*.5+.5,tx=mid[0]+(dx||0)*(-S*.2+f*(S*.6+out)),ty=mid[1]+(dy||0)*(-S*.2+f*(S*.6+out));box3(c,tx-S*.08,ty-S*.08,S*.16,S*.16,lh-S*.1,S*.1,'#f2f2f2','#bbb',0);
  const hz=lh*(.45+.35*Math.abs(Math.sin(t*.9+qi)));seg(c,P(tx,ty,lh-S*.1),P(tx,ty,hz),'#333',Math.max(.6,S*.012));box3(c,tx-S*.1,ty-S*.05,S*.2,S*.1,hz-S*.08,S*.08,CONT[qi%CONT.length],shade(CONT[qi%CONT.length],.15),0)}
-function drawSeaportBuilding(c,x,y,W,S,t,k){
-{lot(c,x,y,W,'#b8bcc0');const D=DS(),lw2=Math.max(1,S*.025),CC=['#e5484d','#3d8bfd','#f5c518','#3fb85c','#e8762c','#2f8f8a','#8a5cd6','#c9ced3'];
+function drawSeaportBuilding(c,x,y,W,S,t){
+lot(c,x,y,W,'#b8bcc0');const D=createDrawQueue(),lw2=Math.max(1,S*.025),CC=['#e5484d','#3d8bfd','#f5c518','#3fb85c','#e8762c','#2f8f8a','#8a5cd6','#c9ced3'];
   /* a working harbour laid out in local coordinates (v=0 is the quay) and turned to face the water: quay with bollards, two gantry cranes, container stacks, straddle carrier, transit shed, office with radar, fuel tanks, lorries */
   const tx0=Math.round(x/S),ty0=Math.round(y/S),wet=(px,py)=>{const j=T(px,py);return j>=0&&ter[j]===1},side=[0,1,2,3].map(o=>{let n=0;for(let k=0;k<3;k++){if(o===0&&wet(tx0+k,ty0-1))n++;if(o===1&&wet(tx0-1,ty0+k))n++;if(o===2&&wet(tx0+k,ty0+3))n++;if(o===3&&wet(tx0+3,ty0+k))n++}return n}),o=side.indexOf(Math.max(...side));
   const M2=(u,v,fw=0,fd=0)=>o===0?[u,v,fw,fd]:o===1?[v,u,fd,fw]:o===2?[u,1-v-fd,fw,fd]:[1-v-fd,u,fd,fw];
@@ -84,5 +84,5 @@ function drawSeaportBuilding(c,x,y,W,S,t,k){
    const an=t*2,pp=Q(.85,.73,W*.34);scr(c,()=>{c.strokeStyle='#e5484d';c.lineWidth=Math.max(1,S*.03);c.beginPath();c.moveTo(pp[0]-Math.cos(an)*S*.1,pp[1]-Math.sin(an)*S*.04);c.lineTo(pp[0]+Math.cos(an)*S*.1,pp[1]+Math.sin(an)*S*.04);c.stroke()})}); // port office with spinning radar
   for(const [u,v] of [[.58,.74],[.66,.84]])add(u,v,()=>{const [px,py]=XY(u,v);cyl(c,px,py,W*.045,W*.1,'#eef1f4',1)}); // fuel tanks
   for(let k=0;k<2;k++){const u=.04+((t*.05+k*.5)%1)*.8;add(u,.95,()=>{const [px,py]=XY(u,.925);truck(c,px,py,S*.9,CC[(k*3+1)%8],o===1||o===3)})} // lorries on the gate road
-  D.run();}
+  D.run();
 }

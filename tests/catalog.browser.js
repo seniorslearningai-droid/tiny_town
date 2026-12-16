@@ -21,14 +21,14 @@
     check(visible, 'Empty drawing ' + count);
     count++;
   }
-  for (const key of Object.keys(B)) render(() => bld(g,key,0,0,S,12,-1,3*S));
+  for (const key of Object.keys(B)) render(() => drawBuilding(g,key,0,0,S,12,-1,3*S));
   for (let v = 0; v < 14; v++) {
     const a = anc.findIndex((_, i) => Math.floor(hh(i,208)*14) === v);
-    render(() => techLot(g,a,0,0,4*S,4*S,S,3,12));
+    render(() => drawTechCampus(g,a,0,0,4*S,4*S,S,3,12));
   }
   for (const type of [3,4,5,6,7,8,9,11]) {
     for (let v = 0; v < (type === 11 ? 20 : type === 4 ? 18 : type >= 6 ? 8 : 12); v++)
-      render(() => zMod(g,type,v,0,0,3*S,S,12,42));
+      render(() => drawZoneModule(g,type,v,0,0,3*S,S,12,42));
   }
   Date.now = clock;
   results.push('Catalog: ' + count + ' drawings, pixel checksum ' + (hash >>> 0));

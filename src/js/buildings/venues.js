@@ -1,6 +1,6 @@
 const CROWD=['#e5484d','#f5c518','#ffffff','#3d8bfd','#f0c8a0','#3fb85c','#7a5cd6'];
 /* small sports ground: a striped pitch with goals and players, a covered main stand full of fans, an open terrace, a clubhouse in team colours, a scoreboard, turnstiles with a queue and four floodlights */
-function sportsGround(c,x,y,W,S,t){const D=DS(),X=f=>x+W*f,Y=f=>y+W*f,tc=zTeam(((x*7+y*13)|0)&1023),lw2=Math.max(.8,S*.02);Rc(c,x,y,W,W,'#c9ccd1');
+function sportsGround(c,x,y,W,S,t){const D=createDrawQueue(),X=f=>x+W*f,Y=f=>y+W*f,tc=zTeam(((x*7+y*13)|0)&1023),lw2=Math.max(.8,S*.02);Rc(c,x,y,W,W,'#c9ccd1');
  Rc(c,X(.1),Y(.2),W*.8,W*.48,'#5fb84a');for(let k=0;k<8;k++)if(k%2)Rc(c,X(.1)+W*.1*k,Y(.2),W*.1,W*.48,'#6fc455');setM(c,GM);c.strokeStyle='#ffffff';c.lineWidth=Math.max(.8,S*.02);c.strokeRect(X(.13),Y(.23),W*.74,W*.42);c.beginPath();c.moveTo(X(.5),Y(.23));c.lineTo(X(.5),Y(.65));c.stroke();c.beginPath();c.ellipse(X(.5),Y(.44),W*.07,W*.07,0,0,7);c.stroke();c.strokeRect(X(.13),Y(.34),W*.1,W*.2);c.strokeRect(X(.77),Y(.34),W*.1,W*.2);
  for(const fx of [.13,.87])D.add(X(fx),Y(.44),()=>{seg(c,P(X(fx),Y(.4),0),P(X(fx),Y(.4),W*.06),'#ffffff',lw2);seg(c,P(X(fx),Y(.48),0),P(X(fx),Y(.48),W*.06),'#ffffff',lw2);seg(c,P(X(fx),Y(.4),W*.06),P(X(fx),Y(.48),W*.06),'#ffffff',lw2)});
  for(let k=0;k<10;k++){const an=t*(.3+hh(k,860)*.5)*(k%2?1:-1)+k,px=X(.5)+Math.cos(an)*W*.3*(.3+.7*hh(k,861)),py=Y(.44)+Math.sin(an*1.3)*W*.17*(.3+.7*hh(k,862));D.add(px,py,()=>zPpl(c,px,py,S,k===9?'#f5c518':k%2?tc[0]:'#ffffff'))}

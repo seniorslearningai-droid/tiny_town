@@ -38,22 +38,22 @@ function indBig(c,m,bx,by,bw,bd,S,t,sd,l){const pc=(k,A)=>A[(hh(sd,k)*A.length)|
   for(let k=0;k<2;k++)seg(c,P(X(.05),Y(.75+k*.06),S*.2),P(X(.95),Y(.75+k*.06),S*.2),k?'#e8a91c':'#7d868f',lw*2.2);
   for(let k=0;k<4;k++)seg(c,P(X(.1+k*.27),Y(.78),0),P(X(.1+k*.27),Y(.78),S*.2),'#5d6670',lw*1.2);
   const fx=X(.88),fy=Y(.2),fh=S*(1.4+l*.15);seg(c,P(fx,fy,0),P(fx,fy,fh),'#9aa3ab',lw*1.6);const q=P(fx,fy,fh);scr(c,()=>{const f=1+Math.sin(t*9+sd)*.25;c.fillStyle='#ff8a3d';c.beginPath();c.ellipse(q[0],q[1]-S*.08*f,S*.05,S*.1*f,0,0,6.3);c.fill();c.fillStyle='#ffd34d';c.beginPath();c.ellipse(q[0],q[1]-S*.05*f,S*.025,S*.05*f,0,0,6.3);c.fill()})}}
-function indMod(c,m,bx,by,bw,bd,S,t,sd,l){
- if(INDN.includes(m)){indModN(c,m,bx,by,bw,bd,S,t,sd,l);return}
- if(INDW.includes(m)){indModW(c,m,bx,by,bw,bd,S,t,sd,l);return}
- if(['pump','solar','vats','green','mill','chem'].includes(m)){indModX(c,m,bx,by,bw,bd,S,t,sd,l);return}
- if(INDY.includes(m)){indModY(c,m,bx,by,bw,bd,S,t,sd,l);return}
- if(INDZ.includes(m)){indModZ(c,m,bx,by,bw,bd,S,t,sd,l);return}
+function drawIndustrialModule(c,m,bx,by,bw,bd,S,t,sd,l){
+ if(INDN.includes(m)){drawIndustrialYard(c,m,bx,by,bw,bd,S,t,sd,l);return}
+ if(INDW.includes(m)){drawIndustrialFacilities(c,m,bx,by,bw,bd,S,t,sd,l);return}
+ if(['pump','solar','vats','green','mill','chem'].includes(m)){drawProcessingPlant(c,m,bx,by,bw,bd,S,t,sd,l);return}
+ if(INDY.includes(m)){drawHeavyIndustry(c,m,bx,by,bw,bd,S,t,sd,l);return}
+ if(INDZ.includes(m)){drawManufacturingPlant(c,m,bx,by,bw,bd,S,t,sd,l);return}
  const LC=['#d08c60','#a4ac86','#b6ad90','#7d8597','#c2c5aa','#e9d8a6','#94d2bd','#ee9b00','#ca6702','#bb3e03','#005f73','#0a9396','#9b2226','#adb5bd','#6c584c','#a98467','#b7a58b','#a9b4bd','#c7b08a','#9fa8a0','#c9a98a','#8fa9b8','#b38b8b','#9db59a','#c4b6d4','#d9c27a','#7f9aa8','#c97f5a','#6f8f7a','#e0d6c2','#2f5d7a','#8f4a3a','#c9a23a','#5a8f7b','#7a3f4a','#e8b4a0','#3f6f5f','#b5c99a','#d4a373','#6d6875','#457b9d','#e76f51','#2a9d8f','#f4a261','#8d99ae','#a3b18a','#bc6c25','#588157'],lowC=LC[(hh(sd,1)*LC.length)|0];
  if(m==='hall'){const h=S*(.24+l*.04);saw(c,bx,by,bw,bd,h,Math.max(2,Math.round(bw/S*3)),IROOF[(hh(sd,2)*IROOF.length)|0],0,lowC);doors(c,bx,by,bw,bd,h,Math.max(1,Math.round(bw/S*2)),'#5d5a55');
   for(let k=0;k<2;k++)box3(c,bx+bw*(.2+k*.4),by+bd*.3,S*.06,S*.06,h+S*.1,S*.05,'#cfd4d8','#9aa3ab',0)}
  else if(m==='box'){const h=S*(.22+l*.05);box3(c,bx,by,bw,bd,0,h,IROOF2[(hh(sd,9)*IROOF2.length)|0],lowC);doors(c,bx,by,bw,bd,h,Math.max(2,Math.round(bw/S*3)),'#6d6458');
   for(let k=0;k<3;k++)box3(c,bx+bw*(.15+k*.28),by+bd*.35,S*.08,S*.08,h,S*.05,'#e6e8ea','#aab3bd',0);
   const ly=GM[3]>0?by+bd+S*.03:by-S*.05;Rc(c,bx,ly,bw,S*.03,['#f5c518','#e5484d','#3d8bfd'][(hh(sd,3)*3)|0])}
- else if(m==='tanks'){const n=bw*bd>S*S*.3?4:2,r=Math.min(bw,bd)*(n===4?.2:.28),D=DS();
+ else if(m==='tanks'){const n=bw*bd>S*S*.3?4:2,r=Math.min(bw,bd)*(n===4?.2:.28),D=createDrawQueue();
   for(let k=0;k<n;k++){const px=bx+bw*(n===4?(k%2?.72:.28):(k?.72:.28)),py=by+bd*(n===4?(k>1?.72:.28):.5);D.add(px,py,()=>cyl(c,px,py,r,S*(.28+hh(sd,k)*.2+l*.04),['#c4ccd3','#e8e4da','#9fb0bf','#d9d2c3','#f2f2f2','#e8c35a','#9ec9a1','#e5484d','#6fa8dc'][(hh(sd,k+5)*9)|0],0))}D.run();
   seg(c,P(bx+bw*.28,by+bd*.5,S*.2),P(bx+bw*.72,by+bd*.5,S*.2),'#8a8580',Math.max(1,S*.03))}
- else if(m==='silos'){const n=3,r=Math.min(bw/n*.42,bd*.4),D=DS();for(let k=0;k<n;k++){const px=bx+bw*(k+.5)/n,py=by+bd*.5;D.add(px,py,()=>cyl(c,px,py,r,S*(.6+l*.08),'#d8d2c4',1))}D.run();
+ else if(m==='silos'){const n=3,r=Math.min(bw/n*.42,bd*.4),D=createDrawQueue();for(let k=0;k<n;k++){const px=bx+bw*(k+.5)/n,py=by+bd*.5;D.add(px,py,()=>cyl(c,px,py,r,S*(.6+l*.08),'#d8d2c4',1))}D.run();
   seg(c,P(bx-S*.05,by+bd,0),P(bx+bw*.5/n,by+bd*.5,S*(.6+l*.08)),'#7d6a52',Math.max(1,S*.035))}
  else if(m==='stack'){const px=bx+bw/2,py=by+bd/2,h=S*(.9+l*.15),r=S*.07;cyl(c,px,py,r,h,'#b8b1a7');const b=P(px,py);
   scr(c,()=>{c.fillStyle='#e5484d';for(let k=0;k<3;k++)c.fillRect(b[0]-r,b[1]-h*ZK+k*S*.1,r*2,S*.05)});const tp=P(px,py,h);withBB(c,tp[0],tp[1],()=>{});
@@ -68,21 +68,21 @@ function indMod(c,m,bx,by,bw,bd,S,t,sd,l){
    c.strokeStyle='rgba(60,60,60,.6)';c.lineWidth=Math.max(.6,S*.01);c.beginPath();c.moveTo(b[0]-r*.15,b[1]+ry*.95);c.quadraticCurveTo(b[0]-r*.12,b[1]-tH*.5,b[0]-r*.1,b[1]-tH*.9);c.stroke();
    c.strokeStyle='rgba(255,255,255,.25)';for(let k=1;k<6;k++){const f=-.9+k*.3;c.beginPath();c.moveTo(b[0]+f*r,b[1]+ry*.6);c.quadraticCurveTo(b[0]+f*r*.55,b[1]-tH*.6,b[0]+f*r*.72,b[1]-tH*.9);c.stroke()}
    for(let k=0;k<4;k++){const p=(t*.25+k/4+sd)%1;c.globalAlpha=(1-p)*.7;c.fillStyle='#ffffff';c.beginPath();c.arc(b[0]+p*S*.3*Math.sin(k),b[1]-tH-p*S*.9,r*(.35+p*.6),0,7);c.fill()}c.globalAlpha=1})}
- else if(m==='cont'){const cw=S*.24,cd=S*.1,nx=Math.max(1,Math.floor(bw/(cw+S*.03))),ny=Math.max(1,Math.floor(bd/(cd+S*.04))),D=DS();
+ else if(m==='cont'){const cw=S*.24,cd=S*.1,nx=Math.max(1,Math.floor(bw/(cw+S*.03))),ny=Math.max(1,Math.floor(bd/(cd+S*.04))),D=createDrawQueue();
   for(let yy=0;yy<ny;yy++)for(let xx=0;xx<nx;xx++){const px=bx+xx*(cw+S*.03),py=by+yy*(cd+S*.04),st2=1+((hh(sd+xx*7+yy*13,4)*3)|0);
    D.add(px+cw/2,py+cd/2,()=>{for(let k=0;k<st2;k++){const col=CONT[(hh(sd+xx+yy*5+k*11,6)*CONT.length)|0];box3(c,px,py,cw,cd,k*S*.09,S*.09,shade(col,.1),col,k?0:1)}})}D.run()}
- else if(m==='crane'){indMod(c,'cont',bx+bw*.08,by+bd*.15,bw*.84,bd*.7,S,t,sd,l);const lh2=S*(.55+l*.05),u=(Math.sin(t*.4+sd)*.5+.5);
+ else if(m==='crane'){drawIndustrialModule(c,'cont',bx+bw*.08,by+bd*.15,bw*.84,bd*.7,S,t,sd,l);const lh2=S*(.55+l*.05),u=(Math.sin(t*.4+sd)*.5+.5);
   for(const lx of [bx,bx+bw-S*.06])box3(c,lx,by+bd*.1,S*.06,S*.06,0,lh2,'#f2b705','#e0a400',1),box3(c,lx,by+bd*.84,S*.06,S*.06,0,lh2,'#f2b705','#e0a400',1);
   for(const ly of [by+bd*.1,by+bd*.84])box3(c,bx,ly,bw,S*.06,lh2,S*.06,'#f2b705','#e0a400',0);
   const tx=bx+bw*(.15+u*.7);box3(c,tx-S*.05,by+bd*.1,S*.1,bd*.8,lh2+S*.06,S*.05,'#3d8bfd','#2a6cd0',0);seg(c,P(tx,by+bd*.5,lh2),P(tx,by+bd*.5,lh2*.45),'#333',Math.max(.7,S*.015))}
- else if(m==='logs'){const D=DS(),rows=Math.max(1,Math.floor(bd/(S*.22)));for(let k=0;k<rows;k++){const py=by+bd*(k+.5)/rows;D.add(bx+bw/2,py,()=>{box3(c,bx,py-S*.07,bw,S*.14,0,S*.1,'#a5774d','#8a5f3a',1);
+ else if(m==='logs'){const D=createDrawQueue(),rows=Math.max(1,Math.floor(bd/(S*.22)));for(let k=0;k<rows;k++){const py=by+bd*(k+.5)/rows;D.add(bx+bw/2,py,()=>{box3(c,bx,py-S*.07,bw,S*.14,0,S*.1,'#a5774d','#8a5f3a',1);
    const fy2=GM[3]>0?py+S*.07:py-S*.07;for(let q=0;q<Math.round(bw/S*5);q++){const lx=bx+(q+.5)*bw/Math.round(bw/S*5);withBB(c,lx,fy2,()=>{Ci(c,lx,fy2-S*.05,S*.04,'#d9b07a');Ci(c,lx,fy2-S*.05,S*.015,'#a5774d')})}})}D.run()}
- else if(m==='trucks'){box3(c,bx,by,bw,bd*.25,0,S*.12,'#c9c2b0','#a89f8c',1);const n=Math.max(1,Math.round(bw/S*2.2)),D=DS();
+ else if(m==='trucks'){box3(c,bx,by,bw,bd*.25,0,S*.12,'#c9c2b0','#a89f8c',1);const n=Math.max(1,Math.round(bw/S*2.2)),D=createDrawQueue();
   for(let k=0;k<n;k++){const tx=bx+k*bw/n+S*.04,mv=k===0?Math.max(0,Math.sin(t*.3+sd))*bd*.4:0;D.add(tx,by+bd*.6+mv,()=>truck(c,tx,by+bd*.27+mv,S,CONT[(hh(sd,k+20)*CONT.length)|0],1))}D.run()}
  else if(m==='water'){const px=bx+bw/2,py=by+bd/2,h=S*(.55+l*.05),r=Math.min(bw,bd)*.35;for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]])seg(c,P(px+dx*r*.7,py+dy*r*.7,0),P(px+dx*r*.5,py+dy*r*.5,h),'#7d868f',Math.max(1,S*.025));
   cyl(c,px,py,r,S*.18,'#9fb0bf',1,h)}
  else if(m==='office'){const h=S*(.3+l*.05);box3(c,bx,by,bw,bd,0,h,'#e6e8ea','#c9d1d8',1);owins(c,bx,by,bw,bd,0,h,1,'#8fc3e8')}
- else if(m==='scrap'){const D=DS();for(let k=0;k<3;k++){const px=bx+bw*(.25+k*.25),py=by+bd*(.35+hh(sd,k+30)*.3);D.add(px,py,()=>withBB(c,px,py,()=>{c.fillStyle=tc_(['#8a7a6a','#9a5b47','#7d868f'][k]);c.beginPath();c.moveTo(px-S*.16,py);c.lineTo(px-S*.04,py-S*.16);c.lineTo(px+S*.06,py-S*.12);c.lineTo(px+S*.16,py);c.fill()}))}D.run()}
+ else if(m==='scrap'){const D=createDrawQueue();for(let k=0;k<3;k++){const px=bx+bw*(.25+k*.25),py=by+bd*(.35+hh(sd,k+30)*.3);D.add(px,py,()=>withBB(c,px,py,()=>{c.fillStyle=tc_(['#8a7a6a','#9a5b47','#7d868f'][k]);c.beginPath();c.moveTo(px-S*.16,py);c.lineTo(px-S*.04,py-S*.16);c.lineTo(px+S*.06,py-S*.12);c.lineTo(px+S*.16,py);c.fill()}))}D.run()}
  else if(m==='pipes'){for(let k=0;k<3;k++){const z=S*(.12+k*.06),col=['#c96f4a','#7d868f','#e8a91c'][k];seg(c,P(bx,by+bd*(.3+k*.2),z),P(bx+bw,by+bd*(.3+k*.2),z),col,Math.max(1,S*.035))}
   for(let k=0;k<=3;k++)seg(c,P(bx+bw*k/3,by+bd*.5,0),P(bx+bw*k/3,by+bd*.5,S*.25),'#5d5a55',Math.max(1,S*.025))}}
 const IND_L=[[['lab',.06,.06,.88,.88]],[['garage',.06,.06,.88,.88]],[['bottle',.06,.06,.88,.88]],[['furn',.06,.06,.88,.88]],[['cold',.06,.06,.88,.88]],[['data',.06,.06,.88,.88]],[['nursery',.06,.06,.88,.88]],[['mini',.06,.06,.88,.88]],[['lab',.06,.06,.88,.5],['nursery',.06,.6,.88,.36]],[['garage',.06,.06,.5,.88],['mini',.6,.06,.34,.88]],[['saw',.06,.08,.88,.5],['trucks',.1,.64,.5,.3]],[['dairy',.06,.06,.88,.88]],[['chip',.1,.1,.8,.55],['solar',.1,.7,.8,.24]],[['green',.06,.06,.88,.5],['office',.1,.64,.36,.28],['trucks',.52,.62,.42,.32]],[['solar',.06,.32,.88,.6],['water',.1,.04,.22,.22]],[['mill',.06,.06,.88,.88]],[['solar',.06,.06,.5,.5],['cont',.6,.1,.34,.8],['trucks',.06,.62,.5,.32]],[['hall',.08,.38,.84,.52],['cont',.08,.06,.6,.26]],[['box',.1,.42,.58,.48],['trucks',.7,.3,.24,.62],['water',.12,.08,.24,.24]],[['logs',.08,.08,.84,.36],['hall',.1,.52,.62,.4]],
@@ -101,9 +101,9 @@ function indPick(i,dn,l,n){const q=n*41,set=dn?IND_H:IND_L;let k=(hh(i,92+q)*set
  const r=.3+hh(i,98+q)*.4;return hh(i,96+q)<.5?[[a1,.06,.06,r*.88,.88],[a2,.06+r*.88+.04,.06,.84-r*.88,.88]]:[[a1,.06,.06,.88,r*.88],[a2,.06,.06+r*.88+.04,.88,.84-r*.88]]}
 /* the same kind of works within 2 squares makes a layout unlikely: each clash is kept only 15% of the time; remembered until the next month */
 const INDC=new Map();
-function indLay(i,dn,l){const key=i*8+dn*4+l;let r=INDC.get(key);if(r)return r;const x=i%COLS,y=(i/COLS)|0,near=new Set();
+function industrialLayout(i,dn,l){const key=i*8+dn*4+l;let r=INDC.get(key);if(r)return r;const x=i%COLS,y=(i/COLS)|0,near=new Set();
  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(!a&&!b)continue;const j=T(x+a,y+b);if(j<0||j>i||kind[j]!==3||zt[j]!==3||tech[j]||anc[j]!==j||lw[j]*lh[j]!==1)continue;
-  for(const e of (j<i?indLay(j,den[j]?1:0,Math.max(1,lv[j])):[]))near.add(e[0])} /* squares are settled in order, each avoiding the ones already chosen around it */
+  for(const e of (j<i?industrialLayout(j,den[j]?1:0,Math.max(1,lv[j])):[]))near.add(e[0])} /* squares are settled in order, each avoiding the ones already chosen around it */
  let best=null,bc=1e9;for(let n=0;n<8;n++){const L=indPick(i,dn,l,n);let cl=0;for(const e of L)if(near.has(e[0])&&hh(i,300+n*7+cl)>=.15)cl++;if(cl<bc){bc=cl;best=L}if(!cl)break}
  INDC.set(key,best);return best}
 /* heavy industry detail: concrete joints and oil stains, a hazard-striped walkway, drums and gas bottles, workers in hi-vis; bigger works add a barbed-wire fence with a gatehouse and barrier, an overhead pipe rack, floodlight masts with beacons and a truck coming and going */
@@ -135,13 +135,13 @@ function indHvy(c,x,y,W,H,S,t,a,l,D){const lw2=Math.max(.8,S*.015),big=W>S*1.5||
  /* staff car park by the gate and a forklift shuttling along the walkway */const cpx=x+W*.5-S*.7;Rc(c,cpx,y+H-S*.32,S*.5,S*.16,'#7d8288');for(let k=0;k<4;k++){Rc(c,cpx+k*S*.125,y+H-S*.32,Math.max(.5,S*.01),S*.16,'#ffffff');if(hh(a+k,716)<.7){const cx2=cpx+S*.02+k*S*.125,cc=['#e5484d','#3d8bfd','#f5f5f5','#2b2f36','#9aa0a8'][(a+k)%5];D.add(cx2,y+H-S*.25,()=>{box3(c,cx2,y+H-S*.3,S*.08,S*.12,S*.015,S*.04,cc,shade(cc,-.2),0);box3(c,cx2+S*.01,y+H-S*.28,S*.06,S*.07,S*.055,S*.03,'#bfe0f5',shade(cc,-.2),0)})}}
  const fp2=((t*.05+hh(a,717))%1),fx2=x+S*.2+(W-S*.4)*(fp2<.5?fp2*2:2-fp2*2),fy2=wy-S*.12;D.add(fx2,fy2,()=>{box3(c,fx2,fy2,S*.1,S*.07,S*.01,S*.06,'#f5c518','#d9a90f',0);seg(c,P(fx2+S*.1,fy2,S*.01),P(fx2+S*.1,fy2,S*.16),'#333',Math.max(.8,S*.02));seg(c,P(fx2+S*.1,fy2+S*.07,S*.01),P(fx2+S*.1,fy2+S*.07,S*.16),'#333',Math.max(.8,S*.02));box3(c,fx2+S*.11,fy2,S*.08,S*.07,S*.03,S*.04,'#a0704f','#7a5235',0);box3(c,fx2+S*.01,fy2+S*.01,S*.05,S*.05,S*.07,S*.06,'rgba(0,0,0,0)','#555',0)});
  /* a truck driving in through the gate and out again */const ph=(t*.06+hh(a,715))%1,tp=ph<.5?ph*2:2-ph*2,tx=x+W*.5-S*.06,ty=y+H-S*.05-tp*H*.35;D.add(tx,ty,()=>{box3(c,tx,ty,S*.12,S*.24,S*.02,S*.1,'#e5484d','#c33a3e',0);box3(c,tx+S*.01,ty+S*.18,S*.1,S*.06,S*.12,S*.06,'#bfe0f5','#8fc4de',0);box3(c,tx,ty-S*.02,S*.12,S*.16,S*.12,S*.1,'#9aa0a8','#7d868f',0)})}
-function indOne(c,x,y,S,i,l,dn,t){const GL=dn?IND_GND_H:IND_GND_L;Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,GL[(hh(i,97)*GL.length)|0]);const lay=indLay(i,dn?1:0,l);
- const D=DS();for(const [m,fx,fy,fw,fd] of lay){const bx=x+S*fx,by=y+S*fy,bw=S*fw,bd=S*fd;D.add(bx+bw/2,by+bd/2,()=>indMod(c,m,bx,by,bw,bd,S,t,i*3+fx*7,l))}
+function indOne(c,x,y,S,i,l,dn,t){const GL=dn?IND_GND_H:IND_GND_L;Rc(c,x+S*.03,y+S*.03,S*.94,S*.94,GL[(hh(i,97)*GL.length)|0]);const lay=industrialLayout(i,dn?1:0,l);
+ const D=createDrawQueue();for(const [m,fx,fy,fw,fd] of lay){const bx=x+S*fx,by=y+S*fy,bw=S*fw,bd=S*fd;D.add(bx+bw/2,by+bd/2,()=>drawIndustrialModule(c,m,bx,by,bw,bd,S,t,i*3+fx*7,l))}
  if(dn)indHvy(c,x,y,S,S,S,t,i,l,D);const zk0=ZK;if(dn){ZK*=INDZK[l]||1;IHD=1}try{D.run()}finally{ZK=zk0;IHD=0}}
 const INDZK=[1,1.1,1.4,1.8];
 /* heavy industry grows much taller than light */
 // big industrial complexes: halls, tank farms, stacks, cooling towers, container yards with cranes
-function indLot(c,a,x,y,W,H,S,t){const w=lw[a],h=lh[a],dn=den[a],l=lv[a],area=w*h;
+function drawIndustrialLot(c,a,x,y,W,H,S,t){const w=lw[a],h=lh[a],dn=den[a],l=lv[a],area=w*h;
  Rc(c,x+S*.03,y+S*.03,W-S*.06,H-S*.06,dn?'#b9b09c':'#cbc2ae');
  for(let k=1;k<h;k++)Rc(c,x+S*.05,y+k*S-S*.06,W-S*.1,S*.12,'#8c8f93');
  const occ=new Uint8Array(area),mods=[],put=(cx,cy,cw,ch,m)=>{for(let yy=cy;yy<cy+ch;yy++)for(let xx=cx;xx<cx+cw;xx++)occ[yy*w+xx]=1;mods.push([m,cx,cy,cw,ch])};
@@ -151,10 +151,10 @@ function indLot(c,a,x,y,W,H,S,t){const w=lw[a],h=lh[a],dn=den[a],l=lv[a],area=w*
   for(let tries=0;tries<12;tries++){const cx=(hh(a,10+tries+n*13)*(w-cw+1))|0,cy=(hh(a,30+tries+n*13)*(h-ch+1))|0;if(fitsC(cx,cy,cw,ch)){put(cx,cy,cw,ch,m);break}}n++}
  const singles=dn?['tanks','stack','silos','pipes','box','scrap','tanks','hall','pump','vats','chem','solar','steel','gas','flare','conv','kiln','paint','textile','print','column','fuel','blast','wtower','column','blast','cement','smelt','tyre','pulp','glass','sphere','magnet','subst','cement','smelt','tyre','pulp','glass','sphere','magnet','subst']:['cont','logs','trucks','box','water','office','hall','scrap','green','solar','mill','brew','robot','bake','recy','quarry','saw','dairy','chip','dock','pallets','wtower','dock','yardco','lab','garage','bottle','furn','cold','data','nursery','mini','lab','garage','bottle','furn','cold','data','nursery','mini'];
  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(!occ[yy*w+xx])put(xx,yy,1,1,singles[(hh(a*7+xx*3+yy*11,50)*singles.length)|0]);
- const D=DS();
+ const D=createDrawQueue();
  for(const [m,cx,cy,cw,ch] of mods){const bx=x+cx*S+S*.08,by=y+cy*S+S*.1,bw=cw*S-S*.16,bd=ch*S-S*.2,sd=a*5+cx*17+cy*29;
-  const mm=m==='bighall'?'hall':m==='tankfarm'?'tanks':m;if(IBIG.includes(m)&&m!=='bighall'){D.add(bx+bw/2,by+bd/2,()=>indBig(c,m,bx,by,bw,bd,S,t,sd,l));continue}D.add(bx+bw/2,by+bd/2,()=>indMod(c,mm,bx,by,bw,bd,S,t,sd,l));
-  if(m==='bighall'&&dn)D.add(bx+bw*.9,by+bd*.15,()=>indMod(c,'stack',bx+bw*.85,by+bd*.08,S*.1,S*.1,S,t,sd+1,l))}
+  const mm=m==='bighall'?'hall':m==='tankfarm'?'tanks':m;if(IBIG.includes(m)&&m!=='bighall'){D.add(bx+bw/2,by+bd/2,()=>indBig(c,m,bx,by,bw,bd,S,t,sd,l));continue}D.add(bx+bw/2,by+bd/2,()=>drawIndustrialModule(c,mm,bx,by,bw,bd,S,t,sd,l));
+  if(m==='bighall'&&dn)D.add(bx+bw*.9,by+bd*.15,()=>drawIndustrialModule(c,'stack',bx+bw*.85,by+bd*.08,S*.1,S*.1,S,t,sd+1,l))}
  if(!dn)for(const [px,py] of [[x+S*.15,y+H-S*.12],[x+W-S*.15,y+S*.15]])D.add(px,py,()=>treeAt(c,px,py,S*.12));else indHvy(c,x,y,W,H,S,t,a,l,D);
  const zk0=ZK;if(dn){ZK*=INDZK[l]||1;IHD=1}try{D.run()}finally{ZK=zk0;IHD=0}}
 /* yard life round factories: a forklift shuttling pallets, a lorry that arrives, waits at the dock and leaves, workers in hi-vis, pallet stacks, shift changes, floodlights at night; clean-tech works get a delivery drone and a little delivery robot */

@@ -11,7 +11,7 @@ const TL2={'2x3':[[[.1,.06,.5,.28,1.2],[.5,.64,.4,.28,1.5]],[[.25,.36,.5,.3,1.7]
 function tallK(h,S){const k=S*2;return Math.min(h<=k?h:k+(h-k)*.5,CAPH)}
 let CAPH=Infinity;
 const HCAP=area=>1.3+(Math.sqrt(area)-1)*1.6,capLot=(area,S)=>{CAPH=S*HCAP(area)};
-function bld(c,k,x,y,S,t,id=-1,Wo=0){bld0(c,k,x,y,S,t,id,Wo);if(t&&SVCL[k]&&S>=26){const W=Wo||S*((id>=0&&blds[id]?.t===k&&blds[id].s)||B[k].s),m0=CURM;try{SVCL[k](c,x,y,W,S,t,id)}finally{if(m0)setM(c,m0)}}}
+function drawBuilding(c,k,x,y,S,t,id=-1,Wo=0){drawBuildingStructure(c,k,x,y,S,t,id,Wo);if(t&&SVCL[k]&&S>=26){const W=Wo||S*((id>=0&&blds[id]?.t===k&&blds[id].s)||B[k].s),m0=CURM;try{SVCL[k](c,x,y,W,S,t,id)}finally{if(m0)setM(c,m0)}}}
 /* life round the city services: officers on foot and a bike patrol at the police station, firefighters washing the engine and drilling with a hose, an air ambulance landing on the clinic roof, kids at play time in the schoolyard, story time on the library lawn, a guided tour queueing at the museum */
 const SVCL={
  police:(c,x,y,W,S,t,id)=>{const X=f=>x+W*f,Y=f=>y+W*f;for(let k=0;k<2;k++){const u=((t*.03*(k?1:-1)+k*.5)%1+1)%1;zPpl(c,X(.06+u*.5),Y(.96),S*.85,'#1f3f8a')}
@@ -31,42 +31,42 @@ const SVCL={
  museum:(c,x,y,W,S,t,id)=>{const X=f=>x+W*f,Y=f=>y+W*f;if(NIGHT)return;const gx=X(.3)+Math.sin(t*.2)*W*.1,gy=Y(.8);zPpl(c,gx,gy,S*.85,'#3fb85c');const b=P(gx+S*.03,gy,S*.32);seg(c,P(gx+S*.03,gy,S*.1),b,'#8a5a3c',Math.max(1,S*.012));scr(c,()=>{c.fillStyle='#f5c518';c.fillRect(b[0],b[1],S*.07,S*.045)});
   for(let k=0;k<6;k++)zPpl(c,gx-S*(.08+k*.06),gy+S*((k%2)*.04),S*.8,CROWD[(k+2)%CROWD.length]);
   if(Math.sin(t*.08+(id||0))>.5){const vx=X(.55),vy=Y(.92);box3(c,vx,vy,W*.35,W*.1,S*.02,W*.12,'#3d8bfd','#2f6fd0',0);faceDo(c,vx,vy,W*.35,W*.1,()=>{c.fillStyle='#bfe0f5';for(let q=0;q<5;q++)c.fillRect(vx+W*(.02+q*.065),vy+W*.1-W*.11,W*.05,W*.04)})}}};
-function bld0(c,k,x,y,S,t,id=-1,Wo=0){const W=Wo||S*((id>=0&&blds[id]?.t===k&&blds[id].s)||B[k].s);
+function drawBuildingStructure(c,k,x,y,S,t,id=-1,Wo=0){const W=Wo||S*((id>=0&&blds[id]?.t===k&&blds[id].s)||B[k].s);
  switch(k){
 case 'coal':return drawCoalPlantBuilding(c,x,y,W,S,t);
 case 'wind':return drawWindTurbineBuilding(c,x,y,W,t);
-case 'nuclear':nuke3d(c,x,y,W,S,t);break;
-case 'solar':return drawSolarPlantBuilding(c,x,y,W,S,t,k);
+case 'nuclear':drawNuclearPlant(c,x,y,W,S,t);break;
+case 'solar':return drawSolarPlantBuilding(c,x,y,W,S,t);
 case 'pump':return drawPumpStationBuilding(c,x,y,W,S,t);
-case 'sewage':return drawTreatmentPlantBuilding(c,x,y,W,S,t,k);
-case 'dump':return drawLandfillBuilding(c,x,y,W,S,t,k);
-case 'recycle':return drawRecyclingCenterBuilding(c,x,y,W,S,t,k);
-case 'police':return drawPoliceBuilding(c,x,y,W,S,t,k);
-case 'firest':return drawFireStationBuilding(c,x,y,W,S,t,k);
+case 'sewage':return drawTreatmentPlantBuilding(c,x,y,W,S,t);
+case 'dump':return drawLandfillBuilding(c,x,y,W,S,t);
+case 'recycle':return drawRecyclingCenterBuilding(c,x,y,W,S,t);
+case 'police':return drawPoliceBuilding(c,x,y,W,S,t);
+case 'firest':return drawFireStationBuilding(c,x,y,W,S,t);
 case 'clinic':return drawClinicBuilding(c,x,y,W,S,t);
 case 'school':return drawSchoolBuilding(c,x,y,W,S,t);
-case 'library':return drawLibraryBuilding(c,x,y,W,S,k);
-case 'museum':return drawMuseumBuilding(c,x,y,W,k);
-case 'univ':return drawUniversityBuilding(c,x,y,W,S,t,k);
-case 'park':return drawParkBuilding(c,x,y,W,t,id,k);
+case 'library':return drawLibraryBuilding(c,x,y,W,S);
+case 'museum':return drawMuseumBuilding(c,x,y,W);
+case 'univ':return drawUniversityBuilding(c,x,y,W,S,t);
+case 'park':return drawParkBuilding(c,x,y,W,t,id);
 case 'playground':return drawPlaygroundBuilding(c,x,y,W,t);
-case 'fountain':return drawFountainBuilding(c,x,y,W,t,k);
-case 'restaurant':return drawRestaurantBuilding(c,x,y,W,S,t,k);
-case 'pool':return drawPoolBuilding(c,x,y,W,t,k);
+case 'fountain':return drawFountainBuilding(c,x,y,W,t);
+case 'restaurant':return drawRestaurantBuilding(c,x,y,W,S,t);
+case 'pool':return drawPoolBuilding(c,x,y,W,t);
 case 'lawn':
 case 'grove':return drawGroveOrLawnBuilding(c,x,y,W,S,k);
 case 'monument':return drawMonumentBuilding(c,x,y,W,S);
-case 'meadow':return drawMeadowBuilding(c,x,y,W,S,t,k);
-case 'rosegarden':return drawRosegardenBuilding(c,x,y,W,k);
-case 'formal':return drawFormalBuilding(c,x,y,W,k);
-case 'ballfield':return drawBallfieldBuilding(c,x,y,W,k);
-case 'track':return drawTrackBuilding(c,x,y,W,S,t,k);
-case 'rink':return drawRinkBuilding(c,x,y,W,t,k);
-case 'zoo':return drawZooBuilding(c,x,y,W,S,t,k);
-case 'theme':return drawThemeParkBuilding(c,x,y,W,S,t,k);
-case 'casino':return drawCasinoBuilding(c,x,y,W,S,t,k);
-case 'stadium':return drawStadiumBuilding(c,x,y,W,S,t,k);
-case 'seaport':return drawSeaportBuilding(c,x,y,W,S,t,k);
-case 'airport':return drawAirportBuilding(c,x,y,W,t,k);
-case 'station':return drawStationBuilding(c,x,y,W,S,t,id,k);
+case 'meadow':return drawMeadowBuilding(c,x,y,W,S);
+case 'rosegarden':return drawRosegardenBuilding(c,x,y,W);
+case 'formal':return drawFormalBuilding(c,x,y,W);
+case 'ballfield':return drawBallfieldBuilding(c,x,y,W);
+case 'track':return drawTrackBuilding(c,x,y,W,S,t);
+case 'rink':return drawRinkBuilding(c,x,y,W,t);
+case 'zoo':return drawZooBuilding(c,x,y,W,S,t);
+case 'theme':return drawThemeParkBuilding(c,x,y,W,S,t);
+case 'casino':return drawCasinoBuilding(c,x,y,W,S,t);
+case 'stadium':return drawStadiumBuilding(c,x,y,W,S,t);
+case 'seaport':return drawSeaportBuilding(c,x,y,W,S,t);
+case 'airport':return drawAirportBuilding(c,x,y,W,t);
+case 'station':return drawStationBuilding(c,x,y,W,S,t,id);
 }}

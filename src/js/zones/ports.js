@@ -1,5 +1,5 @@
-function portObj(c,i,px,py,S,t){portObj0(c,i,px,py,S,t);const C=PCOMP[PCI[i]];if(C&&C.type===1&&C.stage===4){const [C2,u,v,bd]=apIn(C,i);if(!bd&&C2.stage===4){const y=apLay(C2);if(y.mono){apLife4(c,C2,u,v,apRole(C2,u,v),y,S,t,i===C.tiles[C.tiles.length-1]);if(v===y.tr&&u>=y.mono.a&&u<=y.mono.m0+1)apMono(c,C2,u,y,S,t)}}}if(C&&C.stage&&t&&S>=26){const m0=CURM;try{zoneLife(c,C,i,px,py,S,t)}finally{if(m0)setM(c,m0)}}}
-function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){zObj(c,C,i,px,py,S,t);return}const s=C.stage;let [u,v]=pUV(C,i),bd=false;if(C.type===1&&s)[C,u,v,bd]=apIn(C,i);if(bd){apFence(c,i,px,py,S);return}const dirx=C.horiz?1:0,diry=C.horiz?0:1;
+function drawPortObjects(c,i,px,py,S,t){drawPortStructures(c,i,px,py,S,t);const C=PCOMP[PCI[i]];if(C&&C.type===1&&C.stage===4){const [C2,u,v,bd]=apIn(C,i);if(!bd&&C2.stage===4){const y=apLay(C2);if(y.mono){apLife4(c,C2,u,v,apRole(C2,u,v),y,S,t,i===C.tiles[C.tiles.length-1]);if(v===y.tr&&u>=y.mono.a&&u<=y.mono.m0+1)apMono(c,C2,u,y,S,t)}}}if(C&&C.stage&&t&&S>=26){const m0=CURM;try{zoneLife(c,C,i,px,py,S,t)}finally{if(m0)setM(c,m0)}}}
+function drawPortStructures(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){drawDistrictTile(c,C,i,px,py,S,t);return}const s=C.stage;let [u,v]=pUV(C,i),bd=false;if(C.type===1&&s)[C,u,v,bd]=apIn(C,i);if(bd){apFence(c,i,px,py,S);return}const dirx=C.horiz?1:0,diry=C.horiz?0:1;
  if(C.cons&&s>0&&hh(i,4)<.35){for(let k=0;k<3;k++){const cx=px+S*(.25+k*.25),cy=py+S*.8;withBB(c,cx,cy,()=>{c.fillStyle='#ff8a3d';c.beginPath();c.moveTo(cx-S*.035,cy);c.lineTo(cx,cy-S*.09);c.lineTo(cx+S*.035,cy);c.fill();Rc(c,cx-S*.02,cy-S*.05,S*.04,S*.012,'#fff')})}
   seg(c,P(px+S*.3,py+S*.4,0),P(px+S*.3,py+S*.4,S*.5),'#f2b705',Math.max(1,S*.04));seg(c,P(px+S*.3,py+S*.4,S*.5),P(px+S*.8,py+S*.3,S*.6),'#f2b705',Math.max(1,S*.03))}
  if(C.type===1){if(!s)return;if(s>=2&&t&&!apLay(C).strips){/* a large airport runs three flights round the full trip (gate, taxi, take-off, landing, back); how many fly each round comes in busy and quiet waves */const n=s===4&&apLay(C).mono?3:1,f=apFP(C),A=n>1?apAir(C):null;for(let k=0;k<n;k++){const tt=t+k*f.T/n,cy=Math.floor((tt+C.k*7.3)/f.T);if(k&&hh(cy*13+k*7+C.k,47)>.45+.45*Math.sin(cy*.9+k))continue;apFly(c,C,u,v,S,tt,A?A[(cy+k)%4][1]:null)}}const r=apRole(C,u,v),cl=['#e5484d','#3d8bfd','#3fb85c','#7a5cd6','#e8a91c','#14a3a3'][(hh(C.k+u,9)*6)|0];
@@ -48,11 +48,11 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
   else if(s>=2&&!C.pad&&r==='taxi'&&v>1&&v===C.W-2&&Math.floor(apTaxi(C,v,t).pu)===u){const q=apTaxi(C,v,t),[x,y]=pRect(C,u,v,q.pu-u,.5,0,0);plane(c,x,y,S*.85,dirx*q.sg,diry*q.sg,0,cl,0)}
   else if(r==='garage'){
    const lot=apLay(C).parking.get(u*64+v),[x,y]=pXY(C,lot.u,lot.v);
-   if(i===frontT(Math.round(x/S),Math.round(y/S),C.horiz?AP_PARK_WIDTH:AP_PARK_DEPTH,C.horiz?AP_PARK_DEPTH:AP_PARK_WIDTH))apCarPark(c,C,lot.u,lot.v,AP_PARK_DEPTH*S,s===4?5:4)
+   if(i===frontTile(Math.round(x/S),Math.round(y/S),C.horiz?AP_PARK_WIDTH:AP_PARK_DEPTH,C.horiz?AP_PARK_DEPTH:AP_PARK_WIDTH))apCarPark(c,C,lot.u,lot.v,AP_PARK_DEPTH*S,s===4?5:4)
   }
   else if((r==='lane'||r==='stand')&&u%4===2&&hh(C.k+u*3+v,25)<.5){const [mx,my]=pRect(C,u,v,.9,.05,0,0);seg(c,P(mx,my,0),P(mx,my,S*.9),'#8a939c',Math.max(1,S*.025));box3(c,mx-S*.06,my-S*.03,S*.12,S*.06,S*.9,S*.04,'#d9dde2','#9aa3ab',0);if(NIGHT){const q=P(mx,my,S*.88);scr(c,()=>{c.fillStyle='rgba(255,246,194,.5)';c.beginPath();c.arc(q[0],q[1]+S*.15,S*.25,0,7);c.fill()})}}
   else if(r==='lane'&&!C.wing&&hh(C.k*5+u*7+v,23)<.12){const [x,y]=pXY(C,u,v),m=((t*.15+u*.37)%1);const cx=C.horiz?x+m*S:x+.5*S,cy=C.horiz?y+.5*S:y+m*S;box3(c,cx-S*.07,cy-S*.05,S*.14,S*.1,0,S*.08,'#f5c518','#d9a800',0)}
-  else if(r==='tower'){const y0=apLay(C),key=-1-C.k;if(!DEFD.has(key)){DEFD.add(key);
+  else if(r==='tower'){const y0=apLay(C),key=-1-C.k;if(!queuedLots.has(key)){queuedLots.add(key);
     const [x1,y1]=pXY(C,y0.tu,y0.top),[x2,y2]=pXY(C,y0.tu+y0.tw-1,y0.tr),cx=(x1+x2)/2+S/2,cy=(y1+y2)/2+S/2,k=y0.tw;
     queueObject(cx,cy,()=>apTower(c,cx,cy,s,t,k));sortQueue()}}
   else if(r==='heli'){const k=apLay(C).heli.findIndex(h=>h[0]===u&&h[1]===v),h=heliSt(C,k,t);if(h&&h.pad)heliDraw(c,h)}
@@ -71,10 +71,10 @@ function portObj0(c,i,px,py,S,t){let C=PCOMP[PCI[i]];if(!C)return;if(C.type>=3){
    box3(c,Math.min(bx,ex),Math.min(by,ey),dx?Math.abs(ex-bx):S*.16,dy?Math.abs(ey-by):S*.16,lh,S*.08,shade(col,.15),col,0);
    const u2=(Math.sin(t*.5+qi)*.5+.5),tx=bx+(ex-bx)*u2,ty=by+(ey-by)*u2;box3(c,tx-S*.06+(dy?S*.02:0),ty-S*.06+(dx?S*.02:0),S*.12,S*.12,lh-S*.06,S*.06,'#f2f2f2','#ccc',0);seg(c,P(tx,ty,lh-S*.06),P(tx,ty,lh*.35),'#333',Math.max(.7,S*.015))}}
  else{const r=hh(i,11);
-  if(s>=2){const bk=portBlock(C,i);if(bk){if(bk.a===i){const key='pb'+i;if(!DEFD.has(key)){DEFD.add(key);const cx=(bk.x+1)*S,cy=(bk.y+1)*S,r13=hh(i,13),kind2=s>=3?(r13<.3?'yard':r13<.42?'shed':r13<.54?'cold':r13<.64?'silo':r13<.74?'tanks':r13<.86?'cars':'bulk'):(r13<.35?'shed':r13<.55?'cold':r13<.72?'silo':r13<.87?'tanks':'cars');
+  if(s>=2){const bk=portBlock(C,i);if(bk){if(bk.a===i){const key='pb'+i;if(!queuedLots.has(key)){queuedLots.add(key);const cx=(bk.x+1)*S,cy=(bk.y+1)*S,r13=hh(i,13),kind2=s>=3?(r13<.3?'yard':r13<.42?'shed':r13<.54?'cold':r13<.64?'silo':r13<.74?'tanks':r13<.86?'cars':'bulk'):(r13<.35?'shed':r13<.55?'cold':r13<.72?'silo':r13<.87?'tanks':'cars');
     queueObject(cx,cy,()=>portBig(c,bk.x*S,bk.y*S,S,t,kind2,s,i));sortQueue()}}return}}
   if(s===1){if(r<.5){box3(c,px+S*.2,py+S*.25,S*.6,S*.5,0,S*.2,'#a0703f','#b48a52',1);gable(c,px+S*.2,py+S*.25,S*.6,S*.5,S*.2,S*.12,'#7d5530','#6b4a30','#b48a52')}else for(let k=0;k<3;k++)box3(c,px+S*(.2+k*.2),py+S*.6,S*.12,S*.12,0,S*.1,'#b48a52','#8a5f3a',k?0:1)}
   else if(s===2||r<.25){const h=S*.24;box3(c,px+S*.1,py+S*.15,S*.8,S*.7,0,h,'#d8d2c4',['#b7a58b','#8fa9b8','#c97f5a','#9db59a'][(r*16|0)%4],1);gable(c,px+S*.1,py+S*.15,S*.8,S*.7,h,S*.1,'#8a949e','#77808a','#b7a58b');doors(c,px+S*.1,py+S*.15,S*.8,S*.7,h,2,'#5d5a55')}
   else if(s===4&&r>.92){box3(c,px+S*.2,py+S*.2,S*.6,S*.6,0,S*.8,'#e6ecf2','#5aa2e6',1);owins(c,px+S*.2,py+S*.2,S*.6,S*.6,0,S*.8,1,'#cfe8f8')}
   else if(r>.82)reachStk(c,px+S*.05,py+S*.4,S,t,i,hh(i,47)<.5);else if(r>.74){forklift(c,px+S*.1,py+S*.3,S,t,i);for(let k=0;k<3;k++)box3(c,px+S*(.15+k*.22),py+S*.65,S*.16,S*.12,0,S*.08,'#b48a52','#8a5f3a',k?0:1)}
-  else indMod(c,'cont',px+S*.06,py+S*.08,S*.88,S*.84,S,t,i*3,3)}}
+  else drawIndustrialModule(c,'cont',px+S*.06,py+S*.08,S*.88,S*.84,S,t,i*3,3)}}

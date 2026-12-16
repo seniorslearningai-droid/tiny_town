@@ -7,7 +7,7 @@ function utilities(){
  for(let i=0;i<N;i++)if(kind[i]===3&&!aban[i]&&!charred[i]){const l=Math.max(lv[i],.5),z=zt[i];
   const dn=den[i]?2.5:1;const ux=ULT(i)?2.5:1;use.pw+=l*(z===1?2:z===2?3:4)*dn*ux;use.wa+=l*(z===2?2:3)*dn*ux;use.waste+=lv[i]*(z===3?3:2)}
  for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]<8){use.pw+=Math.max(lv[i],.3)*5;use.wa+=lv[i]*2}
- utilZones(sup);
+ updateUtilitySupply(sup);
  // Keep both demand thresholds, with one shared pool of treatment capacity.
  if(st.peak<150)use.waste=0;
  if(st.peak>=300)use.waste+=Math.round(use.wa*.8);

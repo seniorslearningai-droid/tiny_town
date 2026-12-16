@@ -1,12 +1,12 @@
 let lastT=performance.now(),acc=0,TKNEXT=0;
 /* the city itself, without anything that sits on top (coins, warnings, overlays, the tool preview) */
-function drawWorld(c,t){const g=drawWorldG(c,t,null,VIS);while(!g.next().done){}}
+function drawWorld(c,t){const g=drawWorldSlices(c,t,null,VIS);while(!g.next().done){}}
 /* the whole-world drawing; it can pause between squares (dl = {t: deadline}) so a big zoomed-out picture can be redrawn a little each frame */
-function* drawWorldG(c,t,dl,vis){let yc=0;
+function* drawWorldSlices(c,t,dl,vis){let yc=0;
  BOXES=[];BBM=null;setM(c,SCR);c.fillStyle=NIGHT?'#173a5c':'#2f7fb8';c.fillRect(0,0,W,H);
  box3(c,0,0,COLS*S,ROWS*S,-S*.6,S*.6,'#b9c46b','#a07a52',0);setM(c,GM);
  for(let i=0;i<N;i++){const p=P((i%COLS+.5)*S,(((i/COLS)|0)+.5)*S);vis[i]=p[0]>-S*4&&p[0]<W+S*4&&p[1]>-S*3&&p[1]<H+S*8?1:0}
- const ord=order();VG=GM;
+ const ord=tilesByDepth();VG=GM;
  for(const i of ord){if(!vis[i])continue;if(dl&&++yc%32===0&&performance.now()>dl.t)yield;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
   if(elev[i]&&(!x||!y||x===COLS-1||y===ROWS-1))edgeWall(c,i);if(!ter[i]&&!FLAT[i])slopeGround(c,i);atT(c,i);if(!ter[i]&&FLAT[i]&&elev[i])Rc(c,px,py,S+.5,S+.5,LVC[elev[i]]);
   if(ter[i]){Rc(c,px,py,S+.5,S+.5,'#3a9ad9');const w=Math.sin(t*1.5+x*1.3+y*.7);if(w>.3)Rc(c,px+S*.2,py+S*(.3+w*.2),S*.3,Math.max(1,S*.05),'#7cc4f0');
@@ -27,21 +27,21 @@ function* drawWorldG(c,t,dl,vis){let yc=0;
  if(!FLATV)for(const i of ord){
   if(!vis[i]||kind[i]!==3||zt[i]!==1||den[i]||!lv[i])continue;
   const a=anc[i];
-  if(lw[a]*lh[a]<2||cons[a]||aban[a]||DEFD.has(a))continue;
+  if(lw[a]*lh[a]<2||cons[a]||aban[a]||queuedLots.has(a))continue;
   if(dl&&++yc%8===0&&performance.now()>dl.t)yield;
-  DEFD.add(a);atT(c,a);
-  const age0=AGEF;
+  queuedLots.add(a);atT(c,a);
+  const age0=buildingAgeFactor;
   try{
-   AGEF=1+Math.min(age[a],180)/180*.8;
+   buildingAgeFactor=1+Math.min(age[a],180)/180*.8;
    deferLot(c,a,(a%COLS)*S,Math.floor(a/COLS)*S,t)
-  }finally{AGEF=age0}
+  }finally{buildingAgeFactor=age0}
  }
  setG(VG);setM(c,GM);queueShips(c,t);const painted=new Set();
  for(const i of ord){if(!vis[i])continue;if(dl&&++yc%16===0&&performance.now()>dl.t)yield;const x=i%COLS,y=(i/COLS)|0,px=x*S,py=y*S;
   flushQueue(c,projectedDepth(px+S/2,py+S/2,VG));
   atT(c,i);
   if((kind[i]===1||kind[i]===2)&&ter[i]){drawBridge(c,i,px,py,S);atT(c,i)}
-  AGEF=1+Math.min(age[i],180)/180*.8;
+  buildingAgeFactor=1+Math.min(age[i],180)/180*.8;
   if(kind[i]===5){drawPortTile(c,i,t,painted,vis);continue}
   if(ter[i]&&SHIPAT.has(i))spr(c,()=>shipAt(c,i,px,py,S,t));
   if(kind[i]===3&&lv[i]&&age[i]>=48&&zt[i]!==3&&lotA(i)<2&&hh(i,6)>.4)treeAt(c,px+S*.1,py+S*.9,S*.09);
@@ -51,20 +51,20 @@ function* drawWorldG(c,t,dl,vis){let yc=0;
   if(FLATV&&kind[i]===3&&lv[i]){spr(c,()=>flatTile(c,i,px,py,S));continue}
   if(kind[i]===3&&lv[i]){const a=anc[i];
    const dfr=lw[a]*lh[a]>1&&!aban[a]&&!cons[a]&&(zt[a]===1||den[a]&&zt[a]===2||zt[a]===3&&!tech[a]);
-   if(dfr){if(!DEFD.has(a)){DEFD.add(a);const ax=(a%COLS)*S,ay=((a/COLS)|0)*S;deferLot(c,a,ax,ay,t);sortQueue()}}
-   else if(lw[a]*lh[a]>1){if(i===frontT(a%COLS,(a/COLS)|0,lw[a],lh[a])){const ax=(a%COLS)*S,ay=((a/COLS)|0)*S;
-     if(aban[a]){const L=LIT;LIT=null;c.save();c.globalAlpha=.55;spr(c,()=>drawBig(c,a,ax,ay,S,0));c.restore();CURM=null;LIT=L;for(const j of rectT(a))ruin(c,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}
+   if(dfr){if(!queuedLots.has(a)){queuedLots.add(a);const ax=(a%COLS)*S,ay=((a/COLS)|0)*S;deferLot(c,a,ax,ay,t);sortQueue()}}
+   else if(lw[a]*lh[a]>1){if(i===frontTile(a%COLS,(a/COLS)|0,lw[a],lh[a])){const ax=(a%COLS)*S,ay=((a/COLS)|0)*S;
+     if(aban[a]){const L=LIT;LIT=null;c.save();c.globalAlpha=.55;spr(c,()=>drawLargeLot(c,a,ax,ay,S,0));c.restore();CURM=null;LIT=L;for(const j of rectT(a))ruin(c,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}
      else if(cons[a])spr(c,()=>site(c,a,ax,ay,S,t))
-     else spr(c,()=>drawBig(c,a,ax,ay,S,t))}}
-   else if(aban[i]){const L=LIT;LIT=null;c.save();c.globalAlpha=.55;spr(c,()=>zoneB(c,zt[i],lv[i],den[i],tech[i],0,px,py,S,i,0));c.restore();CURM=null;LIT=L;ruin(c,px,py,S,i,aban[i]>=24)}
+     else spr(c,()=>drawLargeLot(c,a,ax,ay,S,t))}}
+   else if(aban[i]){const L=LIT;LIT=null;c.save();c.globalAlpha=.55;spr(c,()=>drawSingleTileLot(c,zt[i],lv[i],den[i],tech[i],0,px,py,S,i,0));c.restore();CURM=null;LIT=L;ruin(c,px,py,S,i,aban[i]>=24)}
    else if(cons[i])spr(c,()=>site(c,i,px,py,S,t))
-   else spr(c,()=>zoneB(c,zt[i],lv[i],den[i],tech[i],fam[i],px,py,S,i,t));
-   if(her[a]&&!cons[a]&&S>5&&i===(lw[a]*lh[a]>1?frontT(a%COLS,(a/COLS)|0,lw[a],lh[a]):a))spr(c,()=>cbFlag(c,px+S*.12,py+S*.88,S*.45,'#e8b81c',t,S))}
+   else spr(c,()=>drawSingleTileLot(c,zt[i],lv[i],den[i],tech[i],fam[i],px,py,S,i,t));
+   if(her[a]&&!cons[a]&&S>5&&i===(lw[a]*lh[a]>1?frontTile(a%COLS,(a/COLS)|0,lw[a],lh[a]):a))spr(c,()=>cbFlag(c,px+S*.12,py+S*.88,S*.45,'#e8b81c',t,S))}
   if(kind[i]===6){const pb={x:i%COLS,y:(i/COLS)|0,s:1};spr(c,()=>{parkFence(c,pb,0,S);parkFence(c,pb,1,S)})} /* empty park-zone grass is part of the park too */
-  if(kind[i]===4){const b=blds[bid[i]];if(b&&i===frontT(b.x,b.y,b.s,b.s))spr(c,()=>{const pk=PKS.has(b.t);if(pk)parkFence(c,b,0,S);bld(c,b.t,b.x*S,b.y*S,S,t,bid[i]);if(pk)parkFence(c,b,1,S)});
+  if(kind[i]===4){const b=blds[bid[i]];if(b&&i===frontTile(b.x,b.y,b.s,b.s))spr(c,()=>{const pk=PKS.has(b.t);if(pk)parkFence(c,b,0,S);drawBuilding(c,b.t,b.x*S,b.y*S,S,t,bid[i]);if(pk)parkFence(c,b,1,S)});
    if(b&&b.t==='seaport'){for(let k=0;k<3;k++)for(const [a,bb2] of [[b.x+k,b.y-1],[b.x+k,b.y+3],[b.x-1,b.y+k],[b.x+3,b.y+k]]){const j=T(a,bb2);if(j>=0&&ter[j]&&!b._s){b._s=[a,bb2]}}
-    if(b._s&&ter[T(...b._s)]&&i===frontT(b.x,b.y,b.s,b.s))spr(c,()=>ship(c,b._s[0]*S,b._s[1]*S,S,t))}}
-  AGEF=1;
+    if(b._s&&ter[T(...b._s)]&&i===frontTile(b.x,b.y,b.s,b.s))spr(c,()=>ship(c,b._s[0]*S,b._s[1]*S,S,t))}}
+  buildingAgeFactor=1;
   if(pline[i])poleAt(c,i,px,py,S);
   if(graf[i]&&kind[i]===3&&lv[i]&&S>7)tag(c,px,py,S,i);
   if(kind[i]===1&&!den[i]&&!ter[i]&&!xr[i]&&S>6)streetTrees(c,i,px,py,S,0);
@@ -72,8 +72,8 @@ function* drawWorldG(c,t,dl,vis){let yc=0;
   if(kind[i]===1&&!den[i]&&!ter[i]&&!xr[i]&&S>6)streetTrees(c,i,px,py,S,1);
   if(kind[i]===1&&xr[i]&&den[i]===2)spr(c,()=>railBridge(c,i,px,py,S));
   if(prot[i]&&kind[i]===1&&S>7)protesters(c,px,py,S,t,i)}
- flushQueue(c);DEFD.clear();setG(VG);setM(c,GM);}
-function liveMovers(c,t){const ord=order();
+ flushQueue(c);queuedLots.clear();setG(VG);setM(c,GM);}
+function liveMovers(c,t){const ord=tilesByDepth();
  portMovers(c,t);setG(VG);setM(c,GM);
  for(const i of ord)if(VIS[i]&&fire[i]){const px=(i%COLS)*S,py=((i/COLS)|0)*S;setG(tileG(i));
   withBB(c,px+S*.5,py+S*.75,()=>{flame(c,px+S*.35,py+S*.55,S*.18,t);flame(c,px+S*.65,py+S*.45,S*.15,t+1);smoke(c,px+S*.5,py+S*.2,S,t,'#555')})}}

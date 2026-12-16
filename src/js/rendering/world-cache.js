@@ -18,8 +18,8 @@ function worldCache(c,t,now){
  const key=[S,ANG,NIGHT,DPR,bw,bh,FLATV].join() /* flat view is cached too, so it stays fast zoomed out */;
  if(WC.job&&(WC.job.key!==key||WC.job.uv!==UV))wcJobDrop();
  if(key===WC.key&&WC.uv===UV&&WC.wv!==WV&&now-WC.at>400&&WC.cv){ /* only time has passed: rebuild in the background and keep showing the current picture */
-  if(!WC.job){const cv2=document.createElement('canvas');cv2.width=WC.cv.width;cv2.height=WC.cv.height;const g=cv2.getContext('2d'),live=captureDrawState(),dx0=x0-ox,dy0=y0-oy;ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());BOXES=[];BBM=null;resetDrawQueue();CURM=null;AGEF=1;TINT=null;const st0=captureDrawState();restoreDrawState(live);
-   WC.job={cv:cv2,g,key,s:S,ang:ANG,nk:[NIGHT,DPR,FLATV].join(),uv:UV,wv:WV,dx:dx0,dy:dy0,dl:{t:0},st:st0,gen:null};const j=WC.job;const l2=captureDrawState();restoreDrawState(j.st);try{j.gen=drawWorldG(g,t,j.dl,new Uint8Array(N))}finally{j.st=captureDrawState();restoreDrawState(l2)}}
+  if(!WC.job){const cv2=document.createElement('canvas');cv2.width=WC.cv.width;cv2.height=WC.cv.height;const g=cv2.getContext('2d'),live=captureDrawState(),dx0=x0-ox,dy0=y0-oy;ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());BOXES=[];BBM=null;resetDrawQueue();CURM=null;buildingAgeFactor=1;buildingTint=null;const st0=captureDrawState();restoreDrawState(live);
+   WC.job={cv:cv2,g,key,s:S,ang:ANG,nk:[NIGHT,DPR,FLATV].join(),uv:UV,wv:WV,dx:dx0,dy:dy0,dl:{t:0},st:st0,gen:null};const j=WC.job;const l2=captureDrawState();restoreDrawState(j.st);try{j.gen=drawWorldSlices(g,t,j.dl,new Uint8Array(N))}finally{j.st=captureDrawState();restoreDrawState(l2)}}
   wcJobStep(now)}
  else if(key!==WC.key||WC.uv!==UV){wcJobDrop();if(!WC.cv)WC.cv=document.createElement('canvas');const cc=WC.cv,cw=Math.ceil(bw*DPR),ch=Math.ceil(bh*DPR);if(cc.width!==cw||cc.height!==ch){cc.width=cw;cc.height=ch}const g=cc.getContext('2d');
   const sv=[ox,oy,W,H];ox-=x0;oy-=y0;W=bw;H=bh;setG(viewM());try{drawWorld(g,t);nightShade(g)}finally{[ox,oy,W,H]=sv;setG(viewM())}

@@ -1,6 +1,6 @@
 // light residential houses: five styles plus bushes, path and mailbox
-function lhouse(c,x,y,w,d,h,wall,r0,r1,i,l,t){lhouse0(c,x,y,w,d,h,wall,r0,r1,i,l,t);const m0=CURM;try{houseLife(c,x,y,w,d,h,i,l,t)}finally{if(m0)setM(c,m0)}}
-function lhouse0(c,x,y,w,d,h,wall,r0,r1,i,l,t){const sty=i>=0&&i<N?nVar(i,96,34):(hh(i,96)*34)|0,S2=S;
+function drawHouseWithActivity(c,x,y,w,d,h,wall,r0,r1,i,l,t){drawHouseStructure(c,x,y,w,d,h,wall,r0,r1,i,l,t);const m0=CURM;try{houseLife(c,x,y,w,d,h,i,l,t)}finally{if(m0)setM(c,m0)}}
+function drawHouseStructure(c,x,y,w,d,h,wall,r0,r1,i,l,t){const sty=i>=0&&i<N?nVar(i,96,34):(hh(i,96)*34)|0,S2=S;
  Rc(c,x+w*.42,y+d,w*.16,S2*.3,'#e3dccb'); // front path
  if(showCloseDetail()){
   // Paving stones and a low garden lamp beside the path.
@@ -26,14 +26,14 @@ function lhouse0(c,x,y,w,d,h,wall,r0,r1,i,l,t){const sty=i>=0&&i<N?nVar(i,96,34)
  else if(sty===3){const fv=GM[3]>0,porch=()=>{const py2=fv?y+d:y-S2*.09;for(const px2 of [x+w*.12,x+w*.88])seg(c,P(px2,py2+(fv?S2*.08:0),0),P(px2,py2+(fv?S2*.08:0),h*.6),'#f4f2ec',Math.max(1,S2*.02));
    box3(c,x+w*.08,py2,w*.84,S2*.09,h*.6,S2*.025,r0,r1,0)};if(!fv)porch();house(c,x,y,w,d,h,wall,r0,r1);if(fv)porch()}
  else if(sty===4){house(c,x+w*.08,y,w*.84,d,h*1.45,wall,r0,r1);box3(c,x+w*.3,y+d*.55,w*.16,d*.2,h*1.45,h*.25,shade(r0,-.1),wall,0)}
- else if(sty>=26)lhouseZ(c,x,y,w,d,h,wall,r0,r1,i,l,t,sty);
- else if(sty>=5)lhouseX(c,x,y,w,d,h,wall,r0,r1,i,l,t,sty);
+ else if(sty>=26)drawHouseStyles26To33(c,x,y,w,d,h,wall,r0,r1,i,l,t,sty);
+ else if(sty>=5)drawHouseStyles5To25(c,x,y,w,d,h,wall,r0,r1,i,l,t,sty);
  else house(c,x,y,w,d,h,wall,r0,r1);
  if(GM[3]>0)bush();if(hh(i,97)>.3)mail()}
 // apartments: slab, balconies, townhouses, terraces, twin towers, courtyard block
 const ABR=['#9c6644','#7f5539','#b08968','#e6ccb2','#a3b18a','#588157','#457b9d','#a8dadc','#e63946','#f1faee','#ffb703','#8338ec','#3a86ff','#fb5607','#ff006e','#606c38','#dda15e','#bc6c25','#cdb4db','#264653','#e06666','#6fa8dc','#ffd966','#8e7cc3','#45818e','#bf9000','#a64d79','#38761d','#f4cccc','#cfe2f3','#fff2cc','#d9d2e9','#ead1dc','#c27ba0','#93c47d','#76a5af','#e69138','#6fa8dc','#c9785a','#d9b48f','#9fb0c2','#e3d6c4','#b9a0c9','#a8c29a','#d6a2a2','#e8d7b0','#8fa8a0','#cf9f7a','#f0e6d2','#b5c7d3'];
 const ARF=['#8a6e5c','#6d7a86','#5e6b5a','#7a6a8a','#4a4e69','#9a8c98','#5e503f','#3d405b','#6b705c','#a5a58d','#7f5539','#2b2d42','#b08968','#585123'];
-function apt(c,bx,by,bw,bd,th,seed,l,t){apt0(c,bx,by,bw,bd,th,seed,l,t);const m0=CURM;try{aptLife(c,bx,by,bw,bd,Math.min(th,CAPH),seed,l,t)}finally{if(m0)setM(c,m0)}}
+function drawApartment(c,bx,by,bw,bd,th,seed,l,t){drawApartmentStructure(c,bx,by,bw,bd,th,seed,l,t);const m0=CURM;try{aptLife(c,bx,by,bw,bd,Math.min(th,CAPH),seed,l,t)}finally{if(m0)setM(c,m0)}}
 /* everyday life round homes, added on top of every house and apartment style: the seasons (chimney smoke in winter, lights in December, pumpkins in October, bunting in July), mailboxes, bins on collection day, someone mowing, a sprinkler, a kid on a bike; on apartments pigeons, dishes, aerials with warning lights, delivery vans, bike racks and the odd moving day */
 const LIGHTC=['#ff4d4d','#ffd23f','#3fb85c','#3d8bfd','#ff8fd0'];
 function eaveLights(c,pts,t,sd,S2){for(let s2=0;s2<pts.length-1;s2++){const [a,b]=[pts[s2],pts[s2+1]],n=Math.max(3,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/(S2*.07)));for(let k=0;k<=n;k++){const u=k/n,on=((t*2|0)+k+sd)%3!==0;if(!on&&!NIGHT)continue;sdot(c,P(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]),Math.max(1,S2*.012),LIGHTC[(k+sd)%5])}}}
@@ -63,18 +63,18 @@ function aptLife(c,bx,by,bw,bd,th,seed,l,t){if(t===0||!st||S<26)return;const big
  if(big&&r(5)<.5)for(let k=0;k<3;k++){const px=bx+bw*.08+k*S2*.05,py=fy+S2*.05;for(const o of [-.018,.018])sdot(c,P(px,py+o*S2,S2*.015),Math.max(.8,S2*.014),'#2b2f36');seg(c,P(px,py-S2*.018,S2*.03),P(px,py+S2*.018,S2*.03),LIGHTC[(k+seed)%5],Math.max(.8,S2*.01))}
  if(Math.sin(t*.12+seed)>.55){const vx=bx+bw*.55,vy=fy+S2*.07;box3(c,vx,vy,S2*.2,S2*.08,S2*.01,S2*.09,'#f2f4f6','#cfd5db',0);box3(c,vx+S2*.2,vy,S2*.06,S2*.08,S2*.01,S2*.06,'#f2f4f6','#cfd5db',0);const u=(Math.sin(t*.9+seed)+1)/2;zPpl(c,vx+S2*.05,vy-u*S2*.07,S2*.8,'#f28c28');box3(c,vx+S2*.03,vy-u*S2*.07-S2*.01,S2*.04,S2*.03,S2*.06,S2*.03,'#c9a27a','#a07850',0)}
  else if(r(6)<.06&&Math.sin(t*.05+seed*2)>.4){const vx=bx+bw*.3,vy=fy+S2*.07;box3(c,vx,vy,S2*.3,S2*.12,S2*.01,S2*.16,'#ffffff','#dfe3e7',0);box3(c,vx+S2*.3,vy+S2*.01,S2*.08,S2*.1,S2*.01,S2*.09,'#e5484d','#c0392b',0);for(let k=0;k<3;k++)box3(c,vx-S2*.12+k*S2*.035,vy+S2*.02,S2*.03,S2*.03,k%2?S2*.03:0,S2*.03,'#c9a27a','#a07850',0);for(let k=0;k<2;k++){const u=(Math.sin(t*.8+k*3)+1)/2;zPpl(c,vx-S2*.05-u*S2*.05,vy-u*S2*.1,S2*.8,LIGHTC[k+1])}}}
-function apt0(c,bx,by,bw,bd,th,seed,l,t){th=Math.min(th,CAPH);const sty=(hh(seed,95)*33)|0;if(sty>=25){aptZ(c,bx,by,bw,bd,th,seed,l,t,sty);return}if(sty>=6){aptX(c,bx,by,bw,bd,th,seed,l,t,sty);return}const br=ABR[(hh(seed,94)*ABR.length)|0],rf=ARF[(hh(seed,93)*ARF.length)|0],S2=S,ws=hh(seed,92)<.5?0:2;
+function drawApartmentStructure(c,bx,by,bw,bd,th,seed,l,t){th=Math.min(th,CAPH);const sty=(hh(seed,95)*33)|0;if(sty>=25){drawApartmentStyles25To32(c,bx,by,bw,bd,th,seed,l,t,sty);return}if(sty>=6){drawApartmentStyles6To24(c,bx,by,bw,bd,th,seed,l,t,sty);return}const br=ABR[(hh(seed,94)*ABR.length)|0],rf=ARF[(hh(seed,93)*ARF.length)|0],S2=S,ws=hh(seed,92)<.5?0:2;
  const roofTop=(px,py,z)=>{const rt=(hh(seed,91)*4)|0;if(rt===0)cyl(c,px,py,Math.min(bw,bd)*.14,S2*.14,'#9c7a5a',0,z);else if(rt===1){setM(c,roofM(z));c.fillStyle='#7cc36a';c.fillRect(px-bw*.3,py-bd*.3,bw*.6,bd*.6);CURM=null;treeAt(c,px,py,S2*.08)}
   else if(rt===2)for(let k=0;k<2;k++)box3(c,px-bw*.2+k*bw*.25,py-bd*.1,bw*.14,bd*.14,z,S2*.05,'#dfe3e8','#aab3bd',0)};
  const blink=(px,py,z)=>{if(l>=3&&(t*1.5+seed|0)%2){const q=P(px,py,z);scr(c,()=>{c.fillStyle='#ff3b30';c.fillRect(q[0]-1.5,q[1]-1.5,3,3)})}};
- if(sty===2&&th<S2*.9){const ax=bw>=bd,n=3,cols=[br,ABR[(hh(seed,90)*ABR.length)|0],ABR[(hh(seed,89)*ABR.length)|0]],D=DS();
+ if(sty===2&&th<S2*.9){const ax=bw>=bd,n=3,cols=[br,ABR[(hh(seed,90)*ABR.length)|0],ABR[(hh(seed,89)*ABR.length)|0]],D=createDrawQueue();
   for(let k=0;k<n;k++){const hx=ax?bx+k*bw/n:bx,hy=ax?by:by+k*bd/n,hw=ax?bw/n:bw,hd=ax?bd:bd/n,r=ROOF[(hh(seed,k+80)*5)|0];D.add(hx+hw/2,hy+hd/2,()=>house(c,hx+hw*.04,hy,hw*.92,hd,th*.9,cols[k],r[0],r[1]))}D.run();return}
- if(sty===3){const n=3,D=DS();let z=0;for(let k=0;k<n;k++){const dd=bd*(1-k*.25),th2=th/n,z0=z;D.add(bx+bw/2,by+dd/2+k*.001,()=>{box3(c,bx,by,bw,dd,z0,th2,rf,br,z0?0:1);owins(c,bx,by,bw,dd,z0,th2,ws,'#8fc3e8');
+ if(sty===3){const n=3,D=createDrawQueue();let z=0;for(let k=0;k<n;k++){const dd=bd*(1-k*.25),th2=th/n,z0=z;D.add(bx+bw/2,by+dd/2+k*.001,()=>{box3(c,bx,by,bw,dd,z0,th2,rf,br,z0?0:1);owins(c,bx,by,bw,dd,z0,th2,ws,'#8fc3e8');
    if(k<n-1){setM(c,roofM(z0+th2));c.fillStyle='#8fd16a';c.fillRect(bx+bw*.05,by+bd*(1-(k+1)*.25),bw*.9,bd*.2);CURM=null}});z+=th2}
   const L=[];D.run();blink(bx+bw/2,by+bd*.25,th);return}
- if(sty===4){const ax=bw>=bd,[A1,B1]=ax?[[bx,by,bw*.42,bd],[bx+bw*.58,by,bw*.42,bd]]:[[bx,by,bw,bd*.42],[bx,by+bd*.58,bw,bd*.42]],D=DS();
+ if(sty===4){const ax=bw>=bd,[A1,B1]=ax?[[bx,by,bw*.42,bd],[bx+bw*.58,by,bw*.42,bd]]:[[bx,by,bw,bd*.42],[bx,by+bd*.58,bw,bd*.42]],D=createDrawQueue();
   for(const [q,m] of [[A1,1],[B1,.8]])D.add(q[0]+q[2]/2,q[1]+q[3]/2,()=>{box3(c,...q,0,th*m,rf,br,1);owins(c,...q,0,th*m,ws,'#8fc3e8');roofTop(q[0]+q[2]/2,q[1]+q[3]/2,th*m)});D.run();blink(A1[0]+A1[2]/2,A1[1]+A1[3]/2,th);return}
- if(sty===5&&bw>S2*.5&&bd>S2*.4){const D=DS(),wd=Math.min(bw,bd)*.3,parts=[[bx,by,bw,wd],[bx,by+wd,wd,bd-wd],[bx+bw-wd,by+wd,wd,bd-wd]];
+ if(sty===5&&bw>S2*.5&&bd>S2*.4){const D=createDrawQueue(),wd=Math.min(bw,bd)*.3,parts=[[bx,by,bw,wd],[bx,by+wd,wd,bd-wd],[bx+bw-wd,by+wd,wd,bd-wd]];
   for(const q of parts)D.add(q[0]+q[2]/2,q[1]+q[3]/2,()=>{box3(c,...q,0,th,rf,br,1);owins(c,...q,0,th,ws,'#8fc3e8')});
   D.add(bx+bw/2,by+bd*.7,()=>treeAt(c,bx+bw/2,by+bd*.7,S2*.1));D.run();blink(bx+bw/2,by+wd/2,th);return}
  // slab (0) or balconies (1)

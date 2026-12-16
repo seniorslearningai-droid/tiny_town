@@ -7,7 +7,7 @@ function shipAt(c,wi,px,py,S,t){const e=SHIPAT.get(wi);if(!e||shipPos(e,t))retur
  const len=S*(s===2?1.3:s===3?2:2.6),wd=S*(s===2?.36:.46),cx=px+S*.5+dx*S*.1,cy=py+S*.5+dy*S*.1,along=dx?0:1;
  const x=along?cx-len/2:cx-wd/2,y=along?cy-wd/2:cy-len/2,w=along?len:wd,d=along?wd:len,hull=['#2f4f8f','#c0392b','#264653','#3a3f4a'][(hh(wi,2)*4)|0];
  box3(c,x,y,w,d,bob,S*.12,'#7d868f',hull,0);
- if(s>=3){const n=Math.floor(len/(S*.26)),D=DS();for(let k=1;k<n;k++)for(let r=0;r<2;r++){const ox=along?x+k*S*.26-S*.1:x+wd*(r*.5)+S*.02,oy=along?y+wd*(r*.5)+S*.02:y+k*S*.26-S*.1,cw=along?S*.2:wd*.44,cd=along?wd*.44:S*.2,hgt=1+((hh(wi*7+k*3+r,4)*3)|0);
+ if(s>=3){const n=Math.floor(len/(S*.26)),D=createDrawQueue();for(let k=1;k<n;k++)for(let r=0;r<2;r++){const ox=along?x+k*S*.26-S*.1:x+wd*(r*.5)+S*.02,oy=along?y+wd*(r*.5)+S*.02:y+k*S*.26-S*.1,cw=along?S*.2:wd*.44,cd=along?wd*.44:S*.2,hgt=1+((hh(wi*7+k*3+r,4)*3)|0);
    D.add(ox+cw/2,oy+cd/2,()=>{for(let z=0;z<hgt;z++)box3(c,ox,oy,cw,cd,S*.12+z*S*.07+bob,S*.07,shade(CONT[(hh(wi+k*5+r+z,6)*CONT.length)|0],.1),CONT[(hh(wi+k*5+r+z,6)*CONT.length)|0],0)})}D.run()}
  else{const ox=along?x+len*.3:x+wd*.2,oy=along?y+wd*.2:y+len*.3;box3(c,ox,oy,along?len*.4:wd*.6,along?wd*.6:len*.4,S*.12+bob,S*.06,'#b48a52','#8a5f3a',0)}
  const sx=along?x+len*.06:x+wd*.15,sy=along?y+wd*.15:y+len*.06;box3(c,sx,sy,along?S*.22:wd*.7,along?wd*.7:S*.22,S*.12+bob,S*.26,'#ffffff','#e6e8ea',0);

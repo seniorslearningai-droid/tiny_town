@@ -42,7 +42,7 @@ function drawUniversityModule(c,tp,v,x,y,W,S,t,sd,D,X,Y,lw2){Rc(c,X(.03),Y(.03),
   else if(v===3){/* sports field with a running track, a stand and a boathouse-style pavilion */setM(c,GM);c.fillStyle='#c7743f';c.beginPath();c.ellipse(X(.5),Y(.5),W*.42,W*.3,0,0,7);c.fill();c.fillStyle='#5cb84a';c.beginPath();c.ellipse(X(.5),Y(.5),W*.33,W*.21,0,0,7);c.fill();CURM=null;
    seg(c,P(X(.5),Y(.3),0),P(X(.5),Y(.7),0),'#ffffff',lw2);D.add(X(.5),Y(.9),()=>{for(let k=0;k<3;k++)box3(c,X(.2),Y(.86)+k*W*.03,W*.6,W*.03,0,W*(.09-k*.03),'#d8d2c4','#9aa0a8',0)});D.add(X(.5),Y(.1),()=>{box3(c,X(.38),Y(.04),W*.24,W*.1,0,W*.12,stone,brick,1);gable(c,X(.38),Y(.04),W*.24,W*.1,W*.12,W*.06,'#2f6f2c','#245a22',brick)});
    for(let k=0;k<8;k++){const an=t*.6+k*.8;sdot(c,P(X(.5)+Math.cos(an)*W*.375,Y(.5)+Math.sin(an)*W*.255,S*.05),Math.max(1.2,S*.035),['#e5484d','#3d8bfd','#f5c518','#ffffff'][k%4])}}
-  else if(v===4){if(W>=S*3){bld(c,'library',x+S*.07,y+S*.07,S,t,-1,W-S*.14);return false}/* domed library rotunda with a columned porch */D.add(X(.5),Y(.45),()=>{cyl(c,X(.5),Y(.42),W*.3,W*.28,stone);for(let k=0;k<10;k++){const an=k*.628;if(Math.sin(an)<-.1)continue;cyl(c,X(.5)+Math.cos(an)*W*.31,Y(.42)+Math.sin(an)*W*.31,W*.02,W*.26,'#fbfbf6')}
+  else if(v===4){if(W>=S*3){drawBuilding(c,'library',x+S*.07,y+S*.07,S,t,-1,W-S*.14);return}/* domed library rotunda with a columned porch */D.add(X(.5),Y(.45),()=>{cyl(c,X(.5),Y(.42),W*.3,W*.28,stone);for(let k=0;k<10;k++){const an=k*.628;if(Math.sin(an)<-.1)continue;cyl(c,X(.5)+Math.cos(an)*W*.31,Y(.42)+Math.sin(an)*W*.31,W*.02,W*.26,'#fbfbf6')}
     cyl(c,X(.5),Y(.42),W*.32,W*.03,shade(stone,-.1),0,W*.28);cyl(c,X(.5),Y(.42),W*.24,W*.2,'#6f9fb8',1,W*.31);cyl(c,X(.5),Y(.42),W*.03,W*.08,'#d4a017',0,W*.5);for(let k=0;k<3;k++)box3(c,X(.36)+k*W*.01,Y(.72)+W*.05-k*W*.025,W*.28-k*W*.02,W*.03,k*W*.012,W*.012,'#e6dccb','#d6c4a8',0)});for(const f of [.12,.88])D.add(X(f),Y(.88),()=>treeAt(c,X(f),Y(.88),S*.14));kids(3,.38)}
   else if(v===5){/* cloister: brick ranges with an arcade round a lawn and a fountain */Rc(c,X(.25),Y(.25),W*.5,W*.5,'#6fc455');Rc(c,X(.47),Y(.25),W*.06,W*.5,'#e9dcc0');Rc(c,X(.25),Y(.47),W*.5,W*.06,'#e9dcc0');
    D.add(X(.5),Y(.12),()=>range(.06,.06,.88,.18,W*.22));D.add(X(.14),Y(.5),()=>range(.06,.24,.18,.52,W*.2));D.add(X(.86),Y(.5),()=>range(.76,.24,.18,.52,W*.2));
@@ -98,10 +98,10 @@ function drawUniversityModule(c,tp,v,x,y,W,S,t,sd,D,X,Y,lw2){Rc(c,X(.03),Y(.03),
     const sw=Math.sin(t*2)*S*.025;sdot(c,P(X(.5)+sw,Y(.5),h*.8),Math.max(1.5,S*.05),'#c9a227');box3(c,bx-S*.01,by-S*.01,tw+S*.02,tw+S*.02,h*.88,S*.03,UNI.stone,shade(UNI.stone,-.12),0);
     const ap=P(X(.5),Y(.5),h+W*.1);setM(c,SCR);for(const [a2,b2] of [[[bx,by],[bx+tw,by]],[[bx+tw,by],[bx+tw,by+tw]],[[bx+tw,by+tw],[bx,by+tw]],[[bx,by+tw],[bx,by]]])poly(c,[P(a2[0],a2[1],h*.91),P(b2[0],b2[1],h*.91),ap],'#4a7a6a');CURM=null;sdot(c,ap,Math.max(1,S*.025),'#d4a017')});
    for(const [fx,fy] of [[.3,.7],[.7,.3]])D.add(X(fx),Y(fy),()=>uBench(c,X(fx),Y(fy),S));for(const [fx,fy] of [[.2,.2],[.8,.8]])D.add(X(fx),Y(fy),()=>uLamp(c,X(fx),Y(fy),S,t));kids(5,.3)}}
-function drawUniversityBuilding(c,x,y,W,S,t,k){
-{lot(c,x,y,W,'#64c94c');setM(c,GM);c.strokeStyle='#e9dcc0';c.lineWidth=W*.05;c.beginPath();c.moveTo(x+W*.5,y+W);c.lineTo(x+W*.5,y+W*.45);c.moveTo(x+W*.08,y+W*.92);c.lineTo(x+W*.92,y+W*.62);c.moveTo(x+W*.92,y+W*.92);c.lineTo(x+W*.08,y+W*.62);c.stroke();CURM=null;
+function drawUniversityBuilding(c,x,y,W,S,t){
+lot(c,x,y,W,'#64c94c');setM(c,GM);c.strokeStyle='#e9dcc0';c.lineWidth=W*.05;c.beginPath();c.moveTo(x+W*.5,y+W);c.lineTo(x+W*.5,y+W*.45);c.moveTo(x+W*.08,y+W*.92);c.lineTo(x+W*.92,y+W*.62);c.moveTo(x+W*.92,y+W*.92);c.lineTo(x+W*.08,y+W*.62);c.stroke();CURM=null;
   for(let k=0;k<10;k++){const an=k*.628;Ci(c,x+W*.5+Math.cos(an)*W*.1,y+W*.77+Math.sin(an)*W*.07,W*.018,['#ff8fa3','#f5c518','#ff6b4a','#c38bff','#ffffff'][k%5])}
-  Ci(c,x+W*.5,y+W*.77,W*.065,'#bfb6a5');Ci(c,x+W*.5,y+W*.77,W*.05,'#64b8ec');const D=DS(),sd=hh(x*7+y,77);
+  Ci(c,x+W*.5,y+W*.77,W*.065,'#bfb6a5');Ci(c,x+W*.5,y+W*.77,W*.05,'#64b8ec');const D=createDrawQueue(),sd=hh(x*7+y,77);
   D.add(x+W*.5,y+W*.77,()=>{cyl(c,x+W*.5,y+W*.77,W*.012,W*.05,UNI.stone,0,0);const j=Math.abs(Math.sin(t*3))*W*.03;sdot(c,P(x+W*.5,y+W*.77,W*.07+j),Math.max(1.2,W*.012),'#e6f6ff')});
   /* two wings and a taller central hall with a columned portico */
   D.add(x+W*.17,y+W*.3,()=>uRange(c,x+W*.04,y+W*.12,W*.26,W*.36,W*.22,W,S,sd,1,0));D.add(x+W*.83,y+W*.3,()=>uRange(c,x+W*.7,y+W*.12,W*.26,W*.36,W*.22,W,S,sd+1,1,0));
@@ -120,5 +120,5 @@ function drawUniversityBuilding(c,x,y,W,S,t,k){
   for(const [fx,fy] of [[.44,.56],[.56,.56],[.44,.97],[.56,.97],[.3,.75],[.7,.75]])D.add(x+W*fx,y+W*fy,()=>uLamp(c,x+W*fx,y+W*fy,S,t));
   for(const [fx,fy] of [[.36,.86],[.64,.86],[.36,.66],[.64,.66]])D.add(x+W*fx,y+W*fy,()=>uBench(c,x+W*fx,y+W*fy,S));
   D.add(x+W*.5,y+W*.6,()=>uStatue(c,x+W*.5,y+W*.6,S));
-  for(let k=0;k<8;k++){const p=(t*.05+k/8)%1,px=x+W*(.5+(k%2?1:-1)*.36*p),py=y+W*(.92-.3*p);D.add(px,py,()=>{sdot(c,P(px,py,W*.012),Math.max(1,W*.009),['#e5484d','#3d8bfd','#f5c518','#7a5cd6','#3fb85c','#2b2f36'][k%6]);sdot(c,P(px,py,W*.025),Math.max(.8,W*.007),'#f1c27d')})}D.run();}
+  for(let k=0;k<8;k++){const p=(t*.05+k/8)%1,px=x+W*(.5+(k%2?1:-1)*.36*p),py=y+W*(.92-.3*p);D.add(px,py,()=>{sdot(c,P(px,py,W*.012),Math.max(1,W*.009),['#e5484d','#3d8bfd','#f5c518','#7a5cd6','#3fb85c','#2b2f36'][k%6]);sdot(c,P(px,py,W*.025),Math.max(.8,W*.007),'#f1c27d')})}D.run();
 }

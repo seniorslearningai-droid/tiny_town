@@ -94,7 +94,7 @@ function apTower(c,cx,cy,s,t,k){const m=k===2?1.75:1,th=S*(s===1?.55:.75+s*.2)*(
  const top=th+S*.17*m;box3(c,cx-cw*1.05,cy-cw*1.05,cw*2.1,cw*2.1,top,S*.025,'#4a5560','#4a5560',0);seg(c,P(cx,cy,top),P(cx,cy,top+S*.22*m),'#5d6670',Math.max(1,S*.02*m));
  if(s>=3){const a=t*2,rx=Math.cos(a)*S*.1*m,ry=Math.sin(a)*S*.1*m;seg(c,P(cx-rx,cy-ry,top+S*.08*m),P(cx+rx,cy+ry,top+S*.08*m),'#e6e8ea',Math.max(1.2,S*.035*m))}
  if((t*2|0)%2){const q=P(cx,cy,top+S*.22*m);scr(c,()=>{c.fillStyle='#e5484d';c.fillRect(q[0]-2,q[1]-2,4,4)})}}
-function drawAirportBuilding(c,x,y,W,t,k){
+function drawAirportBuilding(c,x,y,W,t){
 lot(c,x,y,W,'#5fc24a');Rc(c,x,y+W*.62,W,W*.18,'#555b63');for(let k=0;k<8;k++)Rc(c,x+W*(.06+k*.12),y+W*.705,W*.06,W*.012,'#fff');
   for(let k=0;k<4;k++){Rc(c,x+W*.015,y+W*(.64+k*.04),W*.03,W*.02,'#fff');Rc(c,x+W*.955,y+W*(.64+k*.04),W*.03,W*.02,'#fff')}
   Rc(c,x+W*.2,y+W*.5,W*.08,W*.12,'#6d737b');block(c,x+W*.06,y+W*.46,W*.48,W*.22,W*.12,'#dfe6ee','#b8c4d0');wins(c,x+W*.08,y+W*.46-W*.1,W*.44,W*.08,6,1);

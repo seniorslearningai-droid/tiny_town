@@ -1,5 +1,5 @@
 /* stadium zone attractions: training pitch, tailgate car park, indoor arena, fan zone, running track, tennis centre, baseball diamond, basketball and skate park */
-function zStadMod(c,v,x,y,W,S,t,sd,D,X,Y){const tc=zTeam(sd>>3),lw2=Math.max(.8,S*.018);Rc(c,X(.03),Y(.03),W*.94,W*.94,'#c9ccd1');for(const [fx,fy] of [[.06,.94],[.94,.06]])D.add(X(fx),Y(fy),()=>tpLamp(c,X(fx),Y(fy),S,t));
+function drawStadiumModule(c,v,x,y,W,S,t,sd,D,X,Y){const tc=zTeam(sd>>3),lw2=Math.max(.8,S*.018);Rc(c,X(.03),Y(.03),W*.94,W*.94,'#c9ccd1');for(const [fx,fy] of [[.06,.94],[.94,.06]])D.add(X(fx),Y(fy),()=>tpLamp(c,X(fx),Y(fy),S,t));
  const lines=(pts,col)=>{setM(c,GM);c.strokeStyle=col;c.lineWidth=Math.max(.8,S*.02);c.beginPath();pts.forEach((p,k)=>k?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke()};
  const mast=(fx,fy)=>D.add(X(fx),Y(fy),()=>{const h=W*.7;seg(c,P(X(fx),Y(fy),0),P(X(fx),Y(fy),h),'#9aa3ab',Math.max(1,S*.03));box3(c,X(fx)-W*.05,Y(fy)-W*.01,W*.1,W*.02,h,W*.06,'#ffffff','#e6eaee',0)});
  const players=(cx,cy,rx,ry,n,cols)=>{for(let k=0;k<n;k++){const an=t*(.3+hh(sd+k,840)*.4)*(k%2?1:-1)+k,px=cx+Math.cos(an)*rx*(.3+.7*hh(sd+k,841)),py=cy+Math.sin(an*1.3)*ry*(.3+.7*hh(sd+k,842));D.add(px,py,()=>zPpl(c,px,py,S,cols[k%cols.length]))}};
@@ -70,7 +70,7 @@ function stadium3d(c,x,y,W,S,t){lot(c,x,y,W,'#b9bdc2');const cx=x+W*.5,cy=y+W*.5
    if(k%6===0){const p=pt(ro,am,zT),q=pt(ro,am,zT+W*.09),w=Math.sin(t*3+k)*W*.01;c.strokeStyle='#ddd';c.lineWidth=1;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke();c.fillStyle=k%12?home:away;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+W*.05,q[1]+W*.01+w);c.lineTo(q[0],q[1]+W*.025);c.fill()}}});
  for(const [fx,fy] of corners)if(P(fx,fy,0)[1]>=cy0)flood(fx,fy);
  for(let k=0;k<6;k++){const u=(t*.04+k/6)%1;Ci(c,x+W*(.1+u*.8),y+W*.97,W*.008,CROWD[k%CROWD.length])}}
-function drawStadiumBuilding(c,x,y,W,S,t,k){
+function drawStadiumBuilding(c,x,y,W,S,t){
 if(W>=S*3.5){stadium3d(c,x,y,W,S,t);return}sportsGround(c,x,y,W,S,t);return;lot(c,x,y,W,'#b9bdc2');c.fillStyle='#8e949b';c.beginPath();c.ellipse(x+W*.5,y+W*.52,W*.47,W*.4,0,0,7);c.fill();
   c.fillStyle='#c94f3d';c.beginPath();c.ellipse(x+W*.5,y+W*.52,W*.42,W*.35,0,0,7);c.fill();c.fillStyle='#4caf50';c.beginPath();c.ellipse(x+W*.5,y+W*.52,W*.3,W*.23,0,0,7);c.fill();
   c.strokeStyle='#fff';c.lineWidth=Math.max(1,W*.008);c.beginPath();c.moveTo(x+W*.5,y+W*.29);c.lineTo(x+W*.5,y+W*.75);c.stroke();c.beginPath();c.arc(x+W*.5,y+W*.52,W*.06,0,7);c.stroke();

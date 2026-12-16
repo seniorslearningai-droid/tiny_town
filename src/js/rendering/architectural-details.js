@@ -23,7 +23,7 @@ function roofTiles(c,p,w,rise){
  }
  c.restore()
 }
-function gable(c,x,y,w,d,z,rh,roof,roof2,wall){if(TINT){roof=mix(roof,TINT,.28);roof2=mix(roof2,TINT,.28)}const e=w*.05,ym=y+d/2,z2=z+rh,x0=x-e,x1=x+w+e,y0=y-e*.7,y1=y+d+e*.7;
+function gable(c,x,y,w,d,z,rh,roof,roof2,wall){if(buildingTint){roof=mix(roof,buildingTint,.28);roof2=mix(roof2,buildingTint,.28)}const e=w*.05,ym=y+d/2,z2=z+rh,x0=x-e,x1=x+w+e,y0=y-e*.7,y1=y+d+e*.7;
  const Fs=[[[x0,y0,z],[x1,y0,z],[x1,ym,z2],[x0,ym,z2],0,-1],[[x0,y1,z],[x1,y1,z],[x1,ym,z2],[x0,ym,z2],0,1],[[x,y,z],[x,y+d,z],[x,ym,z2],null,-1,0],[[x+w,y,z],[x+w,y+d,z],[x+w,ym,z2],null,1,0]];
  const dp=q=>{let t2=0,n=0;for(let k=0;k<4;k++)if(q[k]){t2+=GM[1]*q[k][0]+GM[3]*q[k][1];n++}return t2/n};Fs.sort((a,b)=>dp(a)-dp(b));
  for(const q of Fs){const pts=q.slice(0,4).filter(Boolean).map(p=>P(p[0],p[1],p[2])),front=GM[1]*q[4]+GM[3]*q[5]>0,sx=GM[0]*q[4]+GM[2]*q[5];poly(c,pts,q[3]?shade(front?roof:roof2,-.1*sx):shade(wall,-.1-.15*sx));
@@ -48,8 +48,8 @@ function zLamp(c,px,py,S,h){seg(c,P(px,py,0),P(px,py,h),'#4a4e57',Math.max(.8,S*
 function zBins(c,px,py,S){box3(c,px,py,S*.05,S*.05,0,S*.06,'#2f8a3f','#3fa860',0);box3(c,px+S*.06,py,S*.05,S*.05,0,S*.06,'#3d6fd8','#3d8bfd',0)}
 function zPlanter(c,px,py,S,k){box3(c,px,py,S*.08,S*.08,0,S*.04,'#9aa3ab','#b9c0c7',0);cyl(c,px+S*.04,py+S*.04,S*.04,S*.05,['#3fa860','#2f8a3f','#6ccd52'][k%3],1,S*.04)}
 function awn(c,x,y,w,h,col='#ff6b4a'){for(let k=0;k<6;k++)Rc(c,x+k*w/6,y,w/6,h,k%2?'#fff':col)}
-function chim(c,x,y,S,t){withBB(c,x+S*.05,y+S*.62,()=>chim0(c,x,y,S,t))}
-function chim0(c,x,y,S,t){Rc(c,x,y,S*.1,S*.62,'#9a5b47');Rc(c,x,y+S*.08,S*.1,S*.05,'#e8e2d8');smoke(c,x+S*.05,y,S,t,'#8c8c8c')}
+function chim(c,x,y,S,t){withBB(c,x+S*.05,y+S*.62,()=>drawChimneySprite(c,x,y,S,t))}
+function drawChimneySprite(c,x,y,S,t){Rc(c,x,y,S*.1,S*.62,'#9a5b47');Rc(c,x,y+S*.08,S*.1,S*.05,'#e8e2d8');smoke(c,x+S*.05,y,S,t,'#8c8c8c')}
 // little shared details for civic buildings
 function cbFlag(c,fx,fy,h,col,t,S){seg(c,P(fx,fy,0),P(fx,fy,h),'#cfd5db',Math.max(.8,S*.015));const q=P(fx,fy,h),w=Math.sin(t*3+fx)*S*.015;scr(c,()=>{c.fillStyle=col;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+S*.16,q[1]+S*.03+w);c.lineTo(q[0],q[1]+S*.08);c.fill()})}
 function cbLamp(c,px,py,z,col,on,S){if(!on)return;const q=P(px,py,z);scr(c,()=>{c.fillStyle=col;c.beginPath();c.arc(q[0],q[1],Math.max(1.5,S*.03),0,7);c.fill()})}

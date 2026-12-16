@@ -1,5 +1,5 @@
-function drawRoboticsCampus({c,a,x,y,W,H,S,t,gl,wl,rf,D,X,Y,k,h0,cars}){
-{/* robotics: a stepped building with planted terraces and an orange robot arm working in the yard */
+function drawRoboticsCampus({c,a,x,y,W,H,S,t,gl,wl,rf,D,X,Y,h0,cars}){
+/* robotics: a stepped building with planted terraces and an orange robot arm working in the yard */
   D.add(X(.41),Y(.38),()=>{for(let q=0;q<3;q++){const f=q*.09,bx2=X(.06+f),by2=Y(.08+f),bw2=W*(.7-2*f),bd2=H*(.6-2*f),z0=h0*.5*q;box3(c,bx2,by2,bw2,bd2,z0,h0*.5,rf,wl,1);owins(c,bx2,by2,bw2,bd2,z0,h0*.5,1,shade(gl,-.1));
    faceDo(c,bx2,by2,bw2,bd2,()=>{const fy=by2+bd2-z0,hh2=h0*.5,nf=Math.max(4,Math.round(bw2/(S*.12)));c.fillStyle='rgba(255,255,255,.75)';for(let k=0;k<=nf;k++)c.fillRect(bx2+bw2*k/nf-S*.006,fy-hh2,Math.max(.8,S*.012),hh2);
     c.fillStyle='rgba(255,233,168,.8)';for(let k=0;k<nf;k++)for(let r=0;r<2;r++)if(hh(a+q*5+r,k+770)<.22)c.fillRect(bx2+bw2*(k+.2)/nf,fy-hh2*(.8-r*.4),bw2*.6/nf,hh2*.18);
@@ -36,5 +36,5 @@ function drawRoboticsCampus({c,a,x,y,W,H,S,t,gl,wl,rf,D,X,Y,k,h0,cars}){
   for(let k=0;k<3;k++)D.add(X(.52)+k*S*.07,Y(.76),()=>{const b=P(X(.52)+k*S*.07,Y(.75)+S*.06,0);scr(c,()=>{c.fillStyle=['#e5484d','#3fb85c','#2b2f36'][k];c.fillRect(b[0]-S*.018,b[1]-S*.09,S*.036,S*.075);c.fillStyle='#e8b88a';c.beginPath();c.arc(b[0],b[1]-S*.11,S*.02,0,7);c.fill()})});
   {const u=(t*.04)%1,sx=x+S*.2+(W-S*.6)*u,sy=y+H-S*.16;D.add(sx,sy+S*.1,()=>{box3(c,sx,sy,S*.26,S*.12,S*.02,S*.14,'#f2f4f6','#d6dbe0',0);box3(c,sx+S*.02,sy+S*.01,S*.22,S*.1,S*.08,S*.05,'rgba(140,200,235,.9)','rgba(110,175,215,.9)',0);for(const f of [.15,.85])cyl(c,sx+S*.26*f,sy+S*.12,S*.025,S*.02,'#2b2f36',0,0);sdot(c,P(sx+S*.26,sy+S*.06,S*.1),Math.max(.8,S*.02),'#ffe9a8')})}
   for(let k=0;k<5;k++){const px=X(.06)+k*S*.07,py=Y(.6)+H*.005;D.add(px,py+H*.08,()=>{seg(c,P(px,py+H*.08,0),P(px,py+H*.08,S*.07),'#3a3f4a',Math.max(.8,S*.015));if(hh(a+k,790)<.7)scr(c,()=>{const p=P(px,py+H*.08+S*.03,S*.04);c.strokeStyle='#3fb85c';c.lineWidth=Math.max(.8,S*.012);c.beginPath();c.arc(p[0]-S*.025,p[1],S*.022,0,7);c.arc(p[0]+S*.025,p[1],S*.022,0,7);c.stroke()})})}
-  cars(.06,.78,.6,.16)}
+  cars(.06,.78,.6,.16)
 }

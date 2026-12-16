@@ -49,7 +49,7 @@ function roofTrim(c,x,y,w,d,z){
  }
  c.restore();CURM=SCR
 }
-function box3o(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(TINT){const ta=TINT===ZTN[2]?.36:TINT===ZTN[1]?.36:.27;top=mix(top,TINT,ta);side=mix(side,TINT,ta)}const z1=z0+h;
+function drawBoxFaces(c,x,y,w,d,z0,h,top,side,sh=1){setM(c,SCR);if(buildingTint){const ta=buildingTint===ZTN[2]?.36:buildingTint===ZTN[1]?.36:.27;top=mix(top,buildingTint,ta);side=mix(side,buildingTint,ta)}const z1=z0+h;
  if(sh&&!z0&&h>0){const o=h*.45;poly(c,[P(x,y),P(x+w,y),P(x+w+o,y+o*.6),P(x+w+o,y+d+o*.6),P(x+o,y+d+o*.6),P(x,y+d)],'rgba(20,40,20,.2)')}
  for(const [x1,y1,x2,y2,nx,ny] of SIDES(x,y,w,d)){if(GM[1]*nx+GM[3]*ny<=.001)continue;const sx=GM[0]*nx+GM[2]*ny;
   poly(c,[P(x1,y1,z0),P(x2,y2,z0),P(x2,y2,z1),P(x1,y1,z1)],shade(side,-.08-.2*sx))}

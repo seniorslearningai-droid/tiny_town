@@ -53,7 +53,7 @@ function zAnimal(c,k,px,py,u,f,t,ph,z){const b=P(px,py,z||0);scr(c,()=>{c.save()
  else if(k==='parrot'){const cols=[['#e5484d','#3d8bfd'],['#3fb85c','#f5c518'],['#3d8bfd','#f5c518'],['#f28c28','#3fb85c']][(ph|0)%4],fl=Math.sin(t*14+ph)*.18;E(0,0,.16,.07,cols[0]);E(.15,-.03,.06,.05,cols[0]);L(-.15,0,-.3,.05,.04,cols[1]);c.fillStyle=cols[1];c.beginPath();c.moveTo(-.05*u,0);c.lineTo(.02*u,(-.25-fl)*u);c.lineTo(.08*u,0);c.fill();c.fillStyle='#f5c518';c.beginPath();c.moveTo(.2*u,-.04*u);c.lineTo(.25*u,-.01*u);c.lineTo(.2*u,0);c.fill()}
  c.restore()})}
 /* zoo enclosures: each one has its own ground, a fence, a name board, a visitor walk along the front and animals that wander about */
-function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
+function drawZooModule(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
  const wander=(k,fx,fy,rx,ry,sp,ph,us,z)=>{const a=t*sp+ph,px=X(fx+Math.cos(a)*rx),py=Y(fy+Math.sin(a)*ry),q0=P(px,py),q1=P(X(fx+Math.cos(a+.05)*rx),Y(fy+Math.sin(a+.05)*ry)),f=q1[0]>=q0[0]?1:-1;D.add(px,py,()=>zAnimal(c,k,px,py,U*(us||1),f,t,ph,z))};
  const still=(k,fx,fy,f,us,ph,z)=>D.add(X(fx),Y(fy),()=>zAnimal(c,k,X(fx),Y(fy),U*(us||1),f,t,ph||0,z));
  const tree=(fx,fy,s2)=>D.add(X(fx),Y(fy),()=>treeAt(c,X(fx),Y(fy),S*(s2||.16)));
@@ -157,7 +157,7 @@ function zZooMod(c,v,x,y,W,S,t,sd,D,X,Y){const lw2=Math.max(.8,S*.015),U=W*.2;
  else{/* giant tortoises: a grassy yard with a muddy pond, tortoises plodding and otters in a stream */Rc(c,X(.05),Y(.05),W*.9,W*.8,'#a9c46a');setM(c,GM);c.fillStyle='#5aa8de';c.beginPath();c.ellipse(X(.7),Y(.3),W*.14,W*.08,0,0,7);c.fill();CURM=null;tree(.2,.2,.14);
   wander('tort',.4,.5,.1,.06,.02,0,.8);still('tort',.6,.6,-1,.75,1);wander('otter',.7,.3,.08,.04,.25,2,.5);walk();sign('TORTOISES')}}
 /* zoo: elephants by a pool, giraffes and zebras on the savanna, penguins on the ice, a big walk-through aviary, paths full of visitors and a gate */
-function zoo3d(c,x,y,W,S,t){lot(c,x,y,W,'#5cc24a');const D=DS(),X=f=>x+W*f,Y=f=>y+W*f,lw=Math.max(.8,S*.015);
+function zoo3d(c,x,y,W,S,t){lot(c,x,y,W,'#5cc24a');const D=createDrawQueue(),X=f=>x+W*f,Y=f=>y+W*f,lw=Math.max(.8,S*.015);
  Rc(c,X(.46),Y(.03),W*.08,W*.94,'#e3d3a8');Rc(c,X(.03),Y(.46),W*.94,W*.08,'#e3d3a8');
  const fence=(a,b,c2,d)=>{for(const [p0,p1] of [[[a,b],[c2,b]],[[a,d],[c2,d]],[[a,b],[a,d]],[[c2,b],[c2,d]]]){const mx=X((p0[0]+p1[0])/2),my=Y((p0[1]+p1[1])/2);D.add(mx,my,()=>{const n=8;for(let k=0;k<=n;k++){const fx=X(p0[0]+(p1[0]-p0[0])*k/n),fy=Y(p0[1]+(p1[1]-p0[1])*k/n);seg(c,P(fx,fy,0),P(fx,fy,W*.025),'#8a5a3c',lw)}seg(c,P(X(p0[0]),Y(p0[1]),W*.022),P(X(p1[0]),Y(p1[1]),W*.022),'#8a5a3c',lw)})}};
  /* elephants */
@@ -188,11 +188,11 @@ function zoo3d(c,x,y,W,S,t){lot(c,x,y,W,'#5cc24a');const D=DS(),X=f=>x+W*f,Y=f=>
  for(let k=0;k<12;k++){const u=(t*.03+k/12)%1,on=k%2,px=on?X(.5)+(k%4<2?-1:1)*W*.015:X(.05+u*.9),py=on?Y(.05+u*.9):Y(.5)+(k%4<2?-1:1)*W*.015;Ci(c,px,py,W*.007,CROWD[k%CROWD.length])}
  for(const [a,b] of [[.03,.5],[.97,.5],[.5,.03],[.03,.97],[.97,.97],[.97,.03]])D.add(X(a),Y(b),()=>treeAt(c,X(a),Y(b),W*.035));
  D.run()}
-function drawZooBuilding(c,x,y,W,S,t,k){
+function drawZooBuilding(c,x,y,W,S,t){
 if(W>=S*2.5){zoo3d(c,x,y,W,S,t);return}lot(c,x,y,W,'#52bf3e');c.strokeStyle='#8a5a3c';c.lineWidth=Math.max(1,W*.012);c.strokeRect(x+W*.04,y+W*.04,W*.92,W*.92);c.beginPath();c.moveTo(x+W*.5,y+W*.04);c.lineTo(x+W*.5,y+W*.96);c.moveTo(x+W*.04,y+W*.5);c.lineTo(x+W*.96,y+W*.5);c.stroke();
   /* the small zoo: an elephant, a giraffe and a lion standing in their pens (the same figures as the big zoos), plus a pond */
   Rc(c,x+W*.56,y+W*.06,W*.38,W*.38,'#d9c26a');Rc(c,x+W*.56,y+W*.56,W*.38,W*.38,'#c9b070');Ci(c,x+W*.26,y+W*.74,W*.13,'#5aa9de');Ci(c,x+W*.29,y+W*.7,W*.05,'#7cc4f0');
-  {const D=DS();D.add(x+W*.4,y+W*.14,()=>treeAt(c,x+W*.4,y+W*.14,W*.06));D.add(x+W*.9,y+W*.9,()=>treeAt(c,x+W*.9,y+W*.9,W*.06));D.add(x+W*.08,y+W*.56,()=>treeAt(c,x+W*.08,y+W*.56,W*.05));
+  {const D=createDrawQueue();D.add(x+W*.4,y+W*.14,()=>treeAt(c,x+W*.4,y+W*.14,W*.06));D.add(x+W*.9,y+W*.9,()=>treeAt(c,x+W*.9,y+W*.9,W*.06));D.add(x+W*.08,y+W*.56,()=>treeAt(c,x+W*.08,y+W*.56,W*.05));
    const an=(k,ax,ay,sz,sp,ph)=>{const m=Math.sin(t*sp+ph)*W*.05,px=ax+m,py=ay;D.add(px,py,()=>zAnimal(c,k,px,py,W*sz,Math.cos(t*sp+ph)>0?1:-1,t,ph))};
    an('ele',x+W*.22,y+W*.3,.15,.25,0);an('gir',x+W*.75,y+W*.3,.13,.2,1);an('lion',x+W*.74,y+W*.76,.11,.3,2);D.run()}
 

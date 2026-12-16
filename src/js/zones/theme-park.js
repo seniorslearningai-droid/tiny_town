@@ -61,7 +61,7 @@ function drawThemeParkModule(c,tp,v,x,y,W,S,t,sd,D,X,Y,lw2){Rc(c,X(.03),Y(.03),W
   /* every attraction gets lamps with hanging flowers at its corners */
   for(const [fx,fy] of [[.05,.05],[.95,.95]])D.add(X(fx),Y(fy),()=>tpLamp(c,X(fx),Y(fy),S,t))}
 /* theme park: a figure-eight roller coaster, a big wheel, a carousel, a drop tower, a fairy-tale castle, food stalls, balloons and crowds */
-function theme3d(c,x,y,W,S,t){lot(c,x,y,W,'#6dd056');const D=DS(),X=f=>x+W*f,Y=f=>y+W*f,lw=Math.max(.8,S*.015);
+function theme3d(c,x,y,W,S,t){lot(c,x,y,W,'#6dd056');const D=createDrawQueue(),X=f=>x+W*f,Y=f=>y+W*f,lw=Math.max(.8,S*.015);
  Rc(c,X(.05),Y(.47),W*.9,W*.06,'#e9d8b0');Rc(c,X(.47),Y(.05),W*.06,W*.9,'#e9d8b0');prim(c,X(.5),Y(.5),()=>{c.fillStyle='#e9d8b0';c.beginPath();c.ellipse(X(.5),Y(.5),W*.11,W*.11,0,0,7);c.fill()});
  /* roller coaster */
  D.add(X(.75),Y(.25),()=>{const n=72,cpt=u=>{const a=u*Math.PI*2;return [X(.75)+Math.sin(a)*W*.18,Y(.25)+Math.sin(2*a)*W*.13,W*(.08+.14*(.5+.5*Math.sin(3*a+1)))]};
@@ -92,7 +92,7 @@ function theme3d(c,x,y,W,S,t){lot(c,x,y,W,'#6dd056');const D=DS(),X=f=>x+W*f,Y=f
  for(let k=0;k<16;k++){const u=(t*.025+k/16)%1,on=k%2,px=on?X(.5)+(k%4<2?-1:1)*W*.012:X(.06+u*.88),py=on?Y(.06+u*.88):Y(.5)+(k%4<2?-1:1)*W*.012;Ci(c,px,py,W*.007,CROWD[k%CROWD.length])}
  for(const [a,b] of [[.04,.04],[.96,.96],[.04,.96],[.5,.04],[.96,.6]])D.add(X(a),Y(b),()=>treeAt(c,X(a),Y(b),W*.035));
  D.run()}
-function drawThemeParkBuilding(c,x,y,W,S,t,k){
+function drawThemeParkBuilding(c,x,y,W,S,t){
 if(W>=S*3.5){theme3d(c,x,y,W,S,t);return}lot(c,x,y,W,'#6dd056');c.strokeStyle='#e5484d';c.lineWidth=Math.max(1.5,W*.025);c.beginPath();
   for(let k=0;k<=30;k++){const px=x+W*(.1+k/30*.8),py=y+W*(.86-Math.abs(Math.sin(k/30*7))*.22);k?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();
   {const k=(t*.25)%1,px=x+W*(.1+k*.8),py=y+W*(.86-Math.abs(Math.sin(k*7))*.22);RR(c,px-W*.03,py-W*.03,W*.06,W*.04,2,'#3d8bfd')}

@@ -5,8 +5,8 @@ function settleBudget({pop,lvW,happy,air,act,hInc,cS,cO,svc,avgEdu,cPv,ji}){
  const avgLv=pop?lvW/pop:0; // pricier homes attract richer residents who pay more tax
   // where the money comes from: every resident and business pays tax, plus tourism, exports and side income
  /* the longer taxes are felt above what people accept, the more income is hidden or moved out of town */
- const TFk=st.taxF??st.tax,dodge=1/(1+Math.pow(Math.max(0,TFk-TOK),2)*.03);st.dodge=dodge;
- const k=st.tax/100*4.5*dodge,svcUp=blds.reduce((a,b)=>a+(b&&B[b.t].up>0?B[b.t].up:0),0)+PCOMP.reduce((a,C)=>a+(C.type>=8?utilOut(C)*UCOST[C.type]:C.type>=3&&C.stage?Math.max(0,B[PZK[C.type]].up)*zScale(C):0),0),biz=blds.reduce((a,b)=>a+(b&&B[b.t].up<0?-B[b.t].up:0),0)+PCOMP.reduce((a,C)=>a+(C.type>=3&&C.stage&&B[PZK[C.type]].up<0?-B[PZK[C.type]].up*zScale(C):0),0);
+ const TFk=st.taxF??st.tax,dodge=1/(1+Math.pow(Math.max(0,TFk-acceptedTaxRate),2)*.03);st.dodge=dodge;
+ const k=st.tax/100*4.5*dodge,svcUp=blds.reduce((a,b)=>a+(b&&B[b.t].up>0?B[b.t].up:0),0)+PCOMP.reduce((a,C)=>a+(C.type>=8?utilityOutput(C)*UTILITY_COSTS[C.type]:C.type>=3&&C.stage?Math.max(0,B[PZK[C.type]].up)*zScale(C):0),0),biz=blds.reduce((a,b)=>a+(b&&B[b.t].up<0?-B[b.t].up:0),0)+PCOMP.reduce((a,C)=>a+(C.type>=3&&C.stage&&B[PZK[C.type]].up<0?-B[PZK[C.type]].up*zScale(C):0),0);
  const tf=st.tax/9;let tour=0,hN=0;for(let i=0;i<N;i++)if(her[i]&&anc[i]===i&&kind[i]===3&&lv[i])hN++;tour+=hN*2;for(const C of PCOMP)if(C.type>=3&&C.stage)tour+=(B[PZK[C.type]].tour||0)*zScale(C);for(const b of blds)if(b){tour+=B[b.t].tour||0;if(b.t==='park'&&b.pier)tour+=6}
  tour*=(.4+happy/100)*(air?1.6:1)*(act?1.2:1);
  const inc0={homes:hInc*k*.6,sales:(cS+cO*.4+svc*.5)*.3*k*(.6+happy/120),offices:cO*.3*k*(.5+avgEdu/60),cprop:cPv*.05*k,industry:ji*1.1*k,tourism:tour*3*(1+pop/50000),

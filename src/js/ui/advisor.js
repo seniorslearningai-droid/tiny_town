@@ -2,8 +2,8 @@ const rankOf=p=>{let r=0;RANKS.forEach(([v],i)=>{if(p>=v)r=i});return r};
 /* ---------- advisor & news ---------- */
 const FUN=['Local cat elected honorary mayor of Elm Street.','Bakery reports record croissant sales.','Kids petition for a bigger slide.',
  'Retired teacher wins the town pie contest.','Mysterious garden gnome appears in the park.','Mayor spotted eating ice cream. Approval soars.','Pigeons demand more benches.'];
-var TOK=9,SVC=.33;
-function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services (${Math.round(SVC*100)}% coverage), people accept up to ${TOK}% tax. Build police, schools, clinics and fire stations near homes to raise this (up to 15%).`+(st.taxF!=null&&Math.abs(st.taxF-st.tax)>.5?` People still feel it as about ${Math.round(st.taxF)}%; that catches up over the coming months.`:'');$('#tax').style.setProperty('--ok',TOK/20*100+'%')}
+
+function taxHint(){const el=$('#taxOk');if(el)el.textContent=`With your services (${Math.round(serviceCoverage*100)}% coverage), people accept up to ${acceptedTaxRate}% tax. Build police, schools, clinics and fire stations near homes to raise this (up to 15%).`+(st.taxF!=null&&Math.abs(st.taxF-st.tax)>.5?` People still feel it as about ${Math.round(st.taxF)}%; that catches up over the coming months.`:'');$('#tax').style.setProperty('--ok',acceptedTaxRate/20*100+'%')}
 /* shortage messages say only that more is needed: working out how much is part of the game */
 /* power, water, and waste amounts are shown at 1/100 of the game's internal numbers so they stay short */
 const uN=x=>{const v=(x||0)/100;return (v>0&&v<10?Math.round(v*10)/10:Math.round(v)).toLocaleString('en-US')};
@@ -96,7 +96,7 @@ function trafficHint(){const j=worst(k=>kind[k]===1?M.cong[k]:null);if(j<0||M.co
  const green=[...g].slice(0,60);
  return {red,green,text:RG+' roads are jammed. '+(green.length?'Draw a <b>road</b> along the '+GG+' squares, right beside the busy one: the two join into a wide road that carries twice the cars.':'There is no room beside them for a second road: add roads on other routes, or a train station.'),tool:green.length?'road':'station',at:j}}
 const UZ={pw:['EZ',8,'power'],wa:['WZ',9,'water'],waste:['GZ',11,'waste']};
-function utilHint(k){const [zk,port,name]=UZ[k],sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='waste'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
+function utilHint(k){const [zk,port,name]=UZ[k],sp=U.sup[k]||0,us=U.use[k]||0,per=UTILITY_RATES[k]*(k==='waste'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
  const red=[];if(k==='pw'||k==='wa')for(let i=0;i<N&&red.length<120;i++)if(kind[i]===3&&lv[i]&&!aban[i]&&!(k==='pw'?pow[i]:wat[i]))red.push(i);
  let green=[];if(need>0){const want=9 /* a starting patch, not the exact amount */,seen=new Set,q=[];for(let i=0;i<N;i++)if(kind[i]===5&&pz[i]===port){seen.add(i);q.push(i)}
   /* grow the zone you already have; with none yet, start a new 3x3 next to a road, away from homes for smoky kinds */
@@ -118,7 +118,7 @@ function serviceHint(k,need,what){const s=B[k].s,r=B[k].r||8,H=[];for(let j=0;j<
  return {red,green,text:RG+`: ${what}. Build a <b>${B[k].n.toLowerCase()}</b> on the ${GG} spot (${fmt(B[k].cost)}): it covers the most of them.`,tool:k,at:green[0]}}
 function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLowerCase()+' ('+fmt(B[k].cost)+')',()=>{selectTool(k);$('#advH').hidden=true}]),go=(i,lab,ovk)=>{if(i>=0)A.push([lab,()=>{$('#advH').hidden=true;if(ovk)$('#ovl').querySelector(`[data-ov="${ovk}"]`)?.click();goTile(i);showInspect(i)}])};
  const home=i=>kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i];
- const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=URATE[k]*(k==='waste'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
+ const util=(k,name,zk)=>{const sp=U.sup[k]||0,us=U.use[k]||0,per=UTILITY_RATES[k]*(k==='waste'&&ETIER?1.35:1),need=Math.max(0,Math.ceil((us*1.1-sp)/per));
   F.push(need?(k==='waste'?`Your city makes more ${name} than it can handle.`:`Your city uses more ${name} than it makes.`)+` Paint more <b>${Z[zk].n.toLowerCase()}</b>. Zones take a few years to grow fully, so give it time before painting even more.`:(k==='waste'?`Your city handles all its ${name} right now, with a little to spare.`:`Your city makes enough ${name} right now, with a little to spare.`))},
   ztool=(k,lab)=>A.push([lab,()=>{selectTool(k);$('#advH').hidden=true}]),
   hint=fn=>A.unshift(['📍 Show me on the map',()=>{const h=fn();if(h)showHint(h);else{$('#advH').hidden=true;toast('Nothing to point at right now.')}}]);
@@ -139,7 +139,7 @@ function advX(m){const F=[],A=[],tool=(k,lab)=>A.push([lab||'Build '+B[k].n.toLo
  else if(/Waste|Garbage|Sewage|Trash|litter/i.test(m)){util('waste','waste','GZ');ztool('GZ','Paint a waste zone');hint(()=>utilHint('waste'))}
  else if(/Traffic/.test(m)){const i=worst(j=>kind[j]===1?M.cong[j]:null);let n=0;for(let j=0;j<N;j++)if(kind[j]===1&&M.cong[j]>70)n++;F.push(`<b>${n}</b> road squares are badly jammed.`+(i>=0?' The worst one is shown by the button below.':''));go(i,'Show the worst jam','cong');tool('road','Add roads beside busy ones');tool('station','Build a train station');hint(trafficHint)}
  else if(/abandoned/.test(m)){const i=worst(j=>aban[j]?1+M.crime[j]:null);F.push(`<b>${stats.abN}</b> buildings stand empty. Click one with Look to see why people left.`);go(i,'Show an empty building')}
- else if(/in the red/.test(m)){F.push(`Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${TOK}%</b> with your services.`+(st.tax<TOK?' You can raise taxes a little without people leaving.':' Raising taxes further will make people leave, so cut costs or add services first.'));
+ else if(/in the red/.test(m)){F.push(`Money: <b>${fmt(st.money)}</b>. Tax is <b>${st.tax}%</b>; people accept up to <b>${acceptedTaxRate}%</b> with your services.`+(st.tax<acceptedTaxRate?' You can raise taxes a little without people leaving.':' Raising taxes further will make people leave, so cut costs or add services first.'));
   A.push(['Raise tax by 1%',()=>{st.tax=Math.min(20,st.tax+1);$('#tax').value=st.tax;$('#taxV').textContent=st.tax+'%';taxHint();openAdvice()}])}
  else if(/Fire!/.test(m)){const i=worst(j=>fire[j]?1:null);go(i,'Show the fire');tool('firest');hint(()=>serviceHint('firest',j=>fire[j]?300:Math.max(0,40-M.fire[j]),'burning or poorly protected buildings'))}
  else if(/schools|educated/.test(m)){const i=worst(j=>home(j)?100-M.edu[j]:null);if(i>=0)F.push(`The least-schooled homes have education <b>${Math.round(M.edu[i])}</b> out of 100.`);go(i,'Show where schools are needed','edu');tool('school');tool('library');hint(()=>serviceHint('school',j=>zt[j]===1?Math.max(0,60-M.edu[j]):0,'homes with little schooling'))}
@@ -163,7 +163,7 @@ $('#tickBox').onclick=openAdvice;
 /* happiness breakdown: what pushes it up and down across all homes, and the biggest ways to raise it */
 function openHappy(){let w=0;const A={fun:0,police:0,health:0,edu:0,pol:0,crime:0,lit:0,traf:0,nopow:0,nowat:0,graf:0};
  for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]){const p=popOf(i);w+=p;A.fun+=p*M.fun[i];A.police+=p*M.police[i];A.health+=p*M.health[i];A.edu+=p*M.edu[i];A.pol+=p*M.pol[i];A.crime+=p*M.crime[i];A.lit+=p*M.lit[i];A.traf+=p*M.traf[i];if(!pow[i])A.nopow+=p;if(!wat[i])A.nowat+=p;if(graf[i])A.graf+=p}
- if(w)for(const k in A)A[k]/=w;const un=stats.unemp||0,TF=st.taxF??st.tax,tx=TF<=TOK?(TOK-TF)*2:-(TF-TOK)*4;
+ if(w)for(const k in A)A[k]/=w;const un=stats.unemp||0,TF=st.taxF??st.tax,tx=TF<=acceptedTaxRate?(acceptedTaxRate-TF)*2:-(TF-acceptedTaxRate)*4;
  /* [name, effect now, most it could add, tool, tool label, map view, advice] */
  const R=[['Fun and parks',A.fun*.22,(100-A.fun)*.22,'PK','Paint park zones','fun','Build parks, playgrounds, a zoo, a stadium zone or a theme park near homes.'],
   ['Health care',A.health*.12,(100-A.health)*.12,'clinic','Build a hospital','health','Build hospitals so every neighbourhood is covered.'],
@@ -176,7 +176,7 @@ function openHappy(){let w=0;const A={fun:0,police:0,health:0,edu:0,pol:0,crime:
   ['No power',-A.nopow*25,A.nopow*25,'pline','Draw power lines','util','Connect every home to a power zone with power lines.'],
   ['No water',-A.nowat*25,A.nowat*25,'WZ','Paint a water zone','util','Make your water zone bigger so every home has water.'],
   ['Graffiti',-A.graf*4,A.graf*4,'police','Build a police station','crime','Police clean up graffiti; happier, busier neighbourhoods get less of it.'],
-  ['Taxes',tx,st.tax>TOK?(st.tax-TOK)*4:0,null,null,null,st.tax>TOK?`Tax is ${st.tax}%, above the ${TOK}% people accept with your services. Lower it, or add police, schools, hospitals and fire stations so people accept more.`:`Tax is ${st.tax}%, within the ${TOK}% people accept. Lower taxes would add a little more happiness.`],
+  ['Taxes',tx,st.tax>acceptedTaxRate?(st.tax-acceptedTaxRate)*4:0,null,null,null,st.tax>acceptedTaxRate?`Tax is ${st.tax}%, above the ${acceptedTaxRate}% people accept with your services. Lower it, or add police, schools, hospitals and fire stations so people accept more.`:`Tax is ${st.tax}%, within the ${acceptedTaxRate}% people accept. Lower taxes would add a little more happiness.`],
   ['Jobs',-un*40,un*40,'I','Zone industry',null,'Zone more industry, shops and offices so everyone has a job.'],
   ['City in debt',st.money<0?-10:0,st.money<0?10:0,null,null,null,'Get back above $0: raise taxes a little, cut costly buildings or take a loan.'],
   ['Waste piling up',U.wasteShort?-8:0,U.wasteShort?8:0,'GZ','Paint a waste zone',null,'Make your waste zone bigger, or paint another one.']];

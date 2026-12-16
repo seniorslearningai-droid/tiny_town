@@ -1,4 +1,4 @@
-function indModZ(c,m,bx,by,bw,bd,S,t,sd,l){const lw2=Math.max(1,S*.02),h=S*(.24+l*.03);
+function drawManufacturingPlant(c,m,bx,by,bw,bd,S,t,sd,l){const lw2=Math.max(1,S*.02),h=S*(.24+l*.03);
  if(m==='saw'){box3(c,bx,by,bw*.6,bd,0,h,'#8a5a3c','#a0703f',1);gable(c,bx,by,bw*.6,bd,h,S*.1,'#5d6670','#4a5560','#a0703f');
   for(let r=0;r<3;r++)for(let k=0;k<4-r;k++){const px=bx+bw*(.68+k*.075+r*.04),py=by+bd*.75;box3(c,px,py-bd*.5,bw*.06,bd*.5,r*S*.05,S*.05,'#c9a27e','#8a5a3c',0)}
   const q=P(bx+bw*.3,by+bd,h*.5);scr(c,()=>{c.strokeStyle='#cfd5db';c.lineWidth=Math.max(1,S*.02);c.beginPath();const a=t*8;for(let k=0;k<6;k++){c.moveTo(q[0],q[1]);c.lineTo(q[0]+Math.cos(a+k)*S*.05,q[1]+Math.sin(a+k)*S*.05)}c.stroke()})}

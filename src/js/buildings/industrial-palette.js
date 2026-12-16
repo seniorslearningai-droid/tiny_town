@@ -4,7 +4,7 @@ const IROOF=['#8f7f66','#7d8a96','#a0704f','#4f7a8a','#7a4f4f','#5f7a4f','#6b6b8
  IACC=['#e5484d','#3d8bfd','#f5c518','#3fb85c','#7a5cd6','#f28c28','#1fa3a3','#d94f8a','#ffffff','#333a44'];
 const INDW=['lab','garage','bottle','furn','cold','data','nursery','mini','cement','smelt','tyre','pulp','glass','sphere','magnet','subst'];
 /* sixteen more kinds of factory: eight light, eight heavy, each in its own colours */
-function indModW(c,m,bx,by,bw,bd,S,t,sd,l){const pc=(k,A)=>A[(hh(sd,k)*A.length)|0],wl=pc(41,IWALL),rf=pc(42,IROOF2),ac=pc(43,IACC),lw=Math.max(.8,S*.015),D=DS(),X=f=>bx+bw*f,Y=f=>by+bd*f;
+function drawIndustrialFacilities(c,m,bx,by,bw,bd,S,t,sd,l){const pc=(k,A)=>A[(hh(sd,k)*A.length)|0],wl=pc(41,IWALL),rf=pc(42,IROOF2),ac=pc(43,IACC),lw=Math.max(.8,S*.015),D=createDrawQueue(),X=f=>bx+bw*f,Y=f=>by+bd*f;
  if(m==='lab'){const h=S*(.28+l*.06);D.add(X(.38),Y(.45),()=>{box3(c,X(.04),Y(.12),bw*.68,bd*.62,0,h,rf,wl,1);owins(c,X(.04),Y(.12),bw*.68,bd*.62,0,h,1,'#9fd3f0');cyl(c,X(.25),Y(.4),Math.min(bw,bd)*.12,S*.06,'#eef1f4',1,h);box3(c,X(.46),Y(.2),bw*.14,bd*.14,h,S*.06,'#cfd4d8','#9aa3ab',0)});
   D.add(X(.84),Y(.5),()=>{box3(c,X(.74),Y(.3),bw*.22,bd*.4,0,h*.7,'rgba(200,235,250,.7)','rgba(150,205,235,.7)',0)});D.add(X(.5),Y(.88),()=>{miniCar(c,X(.1),Y(.82),S*.1,S*.06,ac,0);miniCar(c,X(.35),Y(.82),S*.1,S*.06,pc(44,CARC),0)})}
  else if(m==='garage'){const h=S*(.2+l*.03);D.add(X(.45),Y(.35),()=>{box3(c,X(.04),Y(.06),bw*.9,bd*.5,0,h,rf,wl,1);doors(c,X(.04),Y(.06),bw*.9,bd*.5,h,3,'#5d6670');box3(c,X(.3),Y(.06),bw*.4,S*.01,h,S*.07,ac,ac,0)});

@@ -1,4 +1,4 @@
-function zLayout(C){const set=new Set(C.tiles),used=new Set(),B2=[];C.mainP=null;
+function layoutDistrict(C){const set=new Set(C.tiles),used=new Set(),B2=[];C.mainP=null;
  if(C.type===4&&C.tiles.length>=64){let x0=1e9,x1=-1,y0=1e9,y1=-1;for(const j of C.tiles){const x=j%COLS,y=(j/COLS)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   const mx=(x0+x1)>>1,my=(y0+y1)>>1;C.zq={mx,my,rot:(hh(C.tiles[0],83)*4)|0};C.mainP=new Set();for(const j of C.tiles){const x=j%COLS,y=(j/COLS)|0;if(x===mx||y===my){used.add(j);C.mainP.add(j)}}}const fit=(x,y,k)=>{for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const j=T(x+dx,y+dy);if(j<0||x+dx>=COLS||!set.has(j)||used.has(j))return false}return true};
  const take=(x,y,k)=>{const b={x,y,k,tiles:[]};for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const j=T(x+dx,y+dy);used.add(j);b.tiles.push(j)}B2.push(b)};

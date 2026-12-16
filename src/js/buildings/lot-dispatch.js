@@ -1,5 +1,5 @@
-function drawBig(c,a,x,y,S,t){const h0=HSALT;HSALT=(rbn[a]||0)*1013.7;try{drawBig0(c,a,x,y,S,t);if((zt[a]===2||zt[a]===3)&&kind[a]===3&&lv[a]&&t){const m0=CURM;try{(zt[a]===2?bizLife:indLife)(c,x,y,S*lw[a],S*lh[a],a,lv[a],den[a],t)}finally{if(m0)setM(c,m0)}}}finally{HSALT=h0}}
-function drawBig0(c,a,x,y,S,t){TINT=ZTN[zt[a]];capLot(lw[a]*lh[a],S);
+function drawLargeLot(c,a,x,y,S,t){const h0=designSeedOffset;designSeedOffset=(rbn[a]||0)*1013.7;try{drawLargeLotStructure(c,a,x,y,S,t);if((zt[a]===2||zt[a]===3)&&kind[a]===3&&lv[a]&&t){const m0=CURM;try{(zt[a]===2?bizLife:indLife)(c,x,y,S*lw[a],S*lh[a],a,lv[a],den[a],t)}finally{if(m0)setM(c,m0)}}}finally{designSeedOffset=h0}}
+function drawLargeLotStructure(c,a,x,y,S,t){buildingTint=ZTN[zt[a]];capLot(lw[a]*lh[a],S);
  const w=lw[a],h=lh[a],W=w*S,H=h*S,z=zt[a],dn=den[a],l=lv[a],v=hh(a,11),q=(hh(a,12)*3)|0,area=w*h,key=w+'x'+h,r=ROOF[(v*ROOF.length)|0];
  const tw=(fx,fy,fw,fd,th,top,side)=>{const bx=x+W*fx,by=y+H*fy,bw=W*fw,bd=H*fd;block(c,bx,by,bw,bd,th,top,side);
   wins(c,bx+bw*.06,by+bd-th+th*.06,bw*.88,th*.86,Math.max(1,Math.round(bw/S*3)),Math.max(1,Math.round(th/S*4)))};
@@ -17,8 +17,8 @@ function drawBig0(c,a,x,y,S,t){TINT=ZTN[zt[a]];capLot(lw[a]*lh[a],S);
   else if(z===1&&area>=4)treeAt(c,x+W*.85,y+H*.25,S*.16);
   const brick=['#c9785a','#d9b48f','#9fb0c2','#e3d6c4','#b9a0c9'][(v*5)|0],glass=['#5aa2e6','#2bb3a3','#7f98b3','#3f78b8'][(v*4)|0];
   let top=L[0];for(const p of L)if(p[4]>top[4])top=p;
-  if(z===1){const D=DS();L.forEach(([fx,fy,fw,fd,m],k)=>D.add(x+W*(fx+fw/2),y+H*(fy+fd/2),()=>(capLot(area,S),apt(c,x+W*fx,y+H*fy,W*fw,H*fd,tallK(hb*m,S)*(.9+hh(a,60+k)*.25),a*17+k*3,l,t))));D.run();return}
-  if(z===2){const D=DS();L.forEach(([fx,fy,fw,fd,m],k)=>D.add(x+W*(fx+fw/2),y+H*(fy+fd/2),()=>(capLot(area,S),otower(c,x+W*fx,y+H*fy,W*fw,H*fd,tallK(hb*m,S)*(.9+hh(a,60+k)*.25),a*13+k*5,l,t))));D.run();return}
+  if(z===1){const D=createDrawQueue();L.forEach(([fx,fy,fw,fd,m],k)=>D.add(x+W*(fx+fw/2),y+H*(fy+fd/2),()=>(capLot(area,S),drawApartment(c,x+W*fx,y+H*fy,W*fw,H*fd,tallK(hb*m,S)*(.9+hh(a,60+k)*.25),a*17+k*3,l,t))));D.run();return}
+  if(z===2){const D=createDrawQueue();L.forEach(([fx,fy,fw,fd,m],k)=>D.add(x+W*(fx+fw/2),y+H*(fy+fd/2),()=>(capLot(area,S),drawOfficeTower(c,x+W*fx,y+H*fy,W*fw,H*fd,tallK(hb*m,S)*(.9+hh(a,60+k)*.25),a*13+k*5,l,t))));D.run();return}
   for(const [fx,fy,fw,fd,m] of L){tw(fx,fy,fw,fd,tallK(hb*m,S),z===1?'#8a6e5c':'#c9d6e3',z===1?brick:(m===top[4]&&l===4?'#e8c35a':glass));
    if(l>=2&&(t*1.5|0)%2)Ci(c,x+W*(fx+fw*.5),y+H*fy-tallK(hb*m,S)+H*fd*.3,Math.max(1.5,S*.035),'#ff3b30');
    if(fx===top[0]&&fy===top[1]&&l>=3){const cx=x+W*(fx+fw/2),ty=y+H*fy-tallK(hb*m,S);
@@ -35,11 +35,11 @@ function drawBig0(c,a,x,y,S,t){TINT=ZTN[zt[a]];capLot(lw[a]*lh[a],S);
   park(fy+fd+.05,.95-(fy+fd+.05));return}
  // industry
  lotSurface(c,x+S*.03,y+S*.03,W-S*.06,H-S*.06,dn?'#bdb4a0':'#cfc6b2');
- if(tech[a]){techLot(c,a,x,y,W,H,S,l,t);return}
+ if(tech[a]){drawTechCampus(c,a,x,y,W,H,S,l,t);return}
  if(false){
   green(.05,.06,.4,.32);for(let k=0;k<4;k++)RR(c,x+W*(.52+(k%2)*.22),y+H*(.08+(k>>1)*.16),W*.18,H*.12,2,'#2b4c86');
   tw(.08,.5,.5,.4,S*(.3+l*.1),'#e6f0f2','#9cc7cf');tw(.62,.6,.32,.3,S*(.25+l*.08),'#e6f0f2','#9cc7cf');Ci(c,x+W*.33,y+H*.5-S*(.3+l*.1)+H*.2,S*.1,'#3d8bfd');return}
- if(area>=2){indLot(c,a,x,y,W,H,S,t);return}
+ if(area>=2){drawIndustrialLot(c,a,x,y,W,H,S,t);return}
  if(!dn){ // warehouses with loading docks and trucks
   const th=S*(.3+l*.05),bx=x+W*.05,by=y+H*.3,bw=W*.66,bd=H*.6,n=Math.max(2,Math.round(bw/S*3));
   for(let k=0;k<3;k++)Rc(c,x+W*(.08+k*.07),y+H*.12,S*.12,S*.12,'#b8864f');chim(c,x+W*.12,y+H*.04,S,t);block(c,bx,by,bw,bd,th,'#b7a58b','#ddd2bc');

@@ -17,8 +17,8 @@ function spawnCoins(inc){const now=performance.now(),cand=[];
 function drawCoins(c,S){const now=performance.now();coins=coins.filter(k=>now-k.t<1500);
  for(const k of coins){const a=(now-k.t)/1500,pp=P(k.x*S,k.y*S,S*.8+a*S*1.3/ZK),x=pp[0],y=pp[1],r=Math.max(4,S*.18);c.globalAlpha=1-a;
   Ci(c,x,y,r,'#f5c518');Ci(c,x,y,r*.75,'#ffd84d');c.fillStyle='#8a6500';c.font=`800 ${r*1.3}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('$',x,y+r*.05)}c.globalAlpha=1}
-function protesters(c,x,y,S,t,i){withBB(c,x+S*.5,y+S*.8,()=>prot0(c,x,y,S,t,i))}
-function prot0(c,x,y,S,t,i){const shirts=['#e5484d','#7a5cd6','#3d8bfd','#e8a91c'];
+function protesters(c,x,y,S,t,i){withBB(c,x+S*.5,y+S*.8,()=>drawProtesterSprites(c,x,y,S,t,i))}
+function drawProtesterSprites(c,x,y,S,t,i){const shirts=['#e5484d','#7a5cd6','#3d8bfd','#e8a91c'];
  for(let k=0;k<3;k++){const bx=x+S*(.2+k*.3),by=y+S*.62+Math.sin(t*6+k*2+i)*S*.04,up=Math.abs(Math.sin(t*3+k))*S*.06;
   Ci(c,bx+S*.04,y+S*.86,S*.08,'rgba(0,0,0,.2)');RR(c,bx-S*.07,by-S*.1,S*.14,S*.2,S*.05,shirts[(k+i)%4]);Ci(c,bx,by-S*.16,S*.065,'#f0c8a0');
   Rc(c,bx+S*.07,by-S*.42-up,Math.max(1,S*.025),S*.34,'#7a5238');Rc(c,bx-S*.02,by-S*.52-up,S*.2,S*.13,'#fff');Rc(c,bx+S*.01,by-S*.47-up,S*.14,Math.max(1,S*.03),'#e5484d')}}

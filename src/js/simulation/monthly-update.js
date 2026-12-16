@@ -1,12 +1,12 @@
 let NUKE=false;
-function tick(){INTICK=1;try{tick0()}finally{INTICK=0;if(DIRTYQ){DIRTYQ=0;dirty();UV--}}}
-function tick0(){INDC.clear();countFP();
+function tick(){INTICK=1;try{advanceMonth()}finally{INTICK=0;if(DIRTYQ){DIRTYQ=0;dirty();UV--}}}
+function advanceMonth(){INDC.clear();countFP();
  for(let i=0;i<N;i++)if(cons[i]){
   cons[i]--;if(cons[i])continue;
   if(kind[i]===3)for(const j of lotT(i))bt[j]=st.month;
   else if(kind[i]===5)bt[i]=st.month;
  }
- fixLots();utilities();const act=railNet();maps();portsScan();
+ fixLots();utilities();const act=railNet();maps();scanDistricts();
  if(NUKE)for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===3&&lv[i]&&!tech[i]&&!aban[i]&&anc[i]===i&&M.edu[i]>25&&Math.random()<.04){for(const j of lotT(i))tech[j]=1;dirty()}
  let retP=0,hInc=0,cS=0,cO=0,cPv=0,pop=0,jc=0,ji=0,nR=0,famN=0,eduW=0,lvW=0,hap=0,crimeS=0,crimeN=0,polS=0,fires=updateFires();
  for(let i=0;i<N;i++)if(kind[i]===3&&lv[i]&&!aban[i]){const z=zt[i];
@@ -17,9 +17,9 @@ function tick0(){INDC.clear();countFP();
  const avgEdu=pop?eduW/pop:0;
  // how much tax people put up with depends on the services they get: police, schools, health care and fire stations near their homes
  {let sw=0,ss=0;for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]){const w=popOf(i);sw+=w;ss+=w*(Math.min(100,M.police[i])+Math.min(100,M.edu[i])+Math.min(100,M.health[i])+Math.min(100,M.fire[i]))/400}
-  SVC=sw?ss/sw:.33;TOK=Math.round(6+9*SVC)} /* no homes yet: the usual 9% */
+  serviceCoverage=sw?ss/sw:.33;acceptedTaxRate=Math.round(6+9*serviceCoverage)} /* no homes yet: the usual 9% */
  // happiness
- let hw=0;M.hap.fill(0);const broke=st.money<0,TF=st.taxF??st.tax,g=(TF<=TOK?(TOK-TF)*2:-(TF-TOK)*4)-(broke?10:0)-unemp*40-(U.wasteShort?8:0);
+ let hw=0;M.hap.fill(0);const broke=st.money<0,TF=st.taxF??st.tax,g=(TF<=acceptedTaxRate?(acceptedTaxRate-TF)*2:-(TF-acceptedTaxRate)*4)-(broke?10:0)-unemp*40-(U.wasteShort?8:0);
  for(let i=0;i<N;i++)if(kind[i]===3&&zt[i]===1&&lv[i]&&!aban[i]){const w=popOf(i),
   h=62+M.fun[i]*.22+M.police[i]*.08+M.health[i]*.12+M.edu[i]*.1-M.pol[i]*.35-M.crime[i]*.25-(pow[i]?0:25)-(wat[i]?0:25)-M.lit[i]*.15-M.traf[i]*.25-(graf[i]?4:0)+(isRet(i)?8:0);
   M.hap[i]=clamp(h+g,0,100);hap+=w*h;hw+=w}
@@ -119,7 +119,7 @@ function tick0(){INDC.clear();countFP();
  }
  const avgLv=settleBudget({pop,lvW,happy,air,act,hInc,cS,cO,svc,avgEdu,cPv,ji});
 
- st.pop=Math.round(pop);st.happy=happy;st.month++;zoneRedev();parkGrow();if(st.taxF==null)st.taxF=st.tax;st.taxF+=(st.tax-st.taxF)/18; /* people and firms feel a tax change slowly, over a year or two */
+ st.pop=Math.round(pop);st.happy=happy;st.month++;redevelopDistricts();growParks();if(st.taxF==null)st.taxF=st.tax;st.taxF+=(st.tax-st.taxF)/18; /* people and firms feel a tax change slowly, over a year or two */
  stats={eduCap,jobs,unemp,fam:nR?famN/nR:0,crime:crimeN?crimeS/crimeN:0,pol:crimeN?polS/crimeN:0,avgEdu,avgLv,fires,act,prot:protN,litN,grafN,abN,crumN,jam};
  // milestones
  if(st.pop>st.peak){const before=rankOf(st.peak);st.peak=st.pop;const after=rankOf(st.peak);

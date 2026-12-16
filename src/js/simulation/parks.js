@@ -1,4 +1,4 @@
-function parkGrow(){const cand=[];for(let i=0;i<N;i++)if(kind[i]===6)cand.push(i);if(!cand.length)return;
+function growParks(){const cand=[];for(let i=0;i<N;i++)if(kind[i]===6)cand.push(i);if(!cand.length)return;
  const tries=1+Math.min(5,cand.length/25|0);
  for(let n=0;n<tries;n++){if(Math.random()>.4)continue;const i=cand[(Math.random()*cand.length)|0];if(kind[i]!==6)continue;const x=i%COLS,y=(i/COLS)|0;
   const far=M.rd[i]>3; /* squares deep inside a park, far from roads, become lawn, trees or a monument */

@@ -7,17 +7,17 @@ const NVAR=new Map();
 function nVar(i,k,n){const key=k*1000+n;let A=NVAR.get(key);if(!A||A.length!==N){A=new Int16Array(N);const raw=j=>(hh(j,k)*n)|0;
   for(let j=0;j<N;j++){const x=j%COLS,y=(j/COLS)|0,used=new Set();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=COLS||yy>=ROWS)continue;const m=yy*COLS+xx;used.add(m<j?A[m]:raw(m))}
    let v=raw(j);for(let q=0;q<n&&used.has(v);q++)v=(v+1+((hh(j,k+7)*3)|0))%n;A[j]=v}NVAR.set(key,A)}return A[i]}
-function zoneB(c,z,l,dn,tc,fm,x,y,S,i,t){const h0=HSALT;HSALT=(rbn[i]||0)*1013.7;try{zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t);if((z===2||z===3)&&l&&t&&i>=0&&i<N&&kind[i]===3){const m0=CURM;try{(z===2?bizLife:indLife)(c,x,y,S,S,i,l,dn,t)}finally{if(m0)setM(c,m0)}}}finally{HSALT=h0}}
-function zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1),q=(hh(i*3+l,2)*3)|0,ri=z===1&&!dn?nVar(i,1,ROOF.length):(v*ROOF.length)|0;
+function drawSingleTileLot(c,z,l,dn,tc,fm,x,y,S,i,t){const h0=designSeedOffset;designSeedOffset=(rbn[i]||0)*1013.7;try{drawSingleTileStructure(c,z,l,dn,tc,fm,x,y,S,i,t);if((z===2||z===3)&&l&&t&&i>=0&&i<N&&kind[i]===3){const m0=CURM;try{(z===2?bizLife:indLife)(c,x,y,S,S,i,l,dn,t)}finally{if(m0)setM(c,m0)}}}finally{designSeedOffset=h0}}
+function drawSingleTileStructure(c,z,l,dn,tc,fm,x,y,S,i,t){buildingTint=ZTN[z];capLot(1,S);const v=hh(i,1),q=(hh(i*3+l,2)*3)|0,ri=z===1&&!dn?nVar(i,1,ROOF.length):(v*ROOF.length)|0;
  const r=ROOF[ri],r2=ROOF[(ri+5)%ROOF.length],r3=ROOF[(ri+9)%ROOF.length];
  const sideWins=(bx,by,w,d,h,cols,rows)=>wins(c,bx+w*.06,by+d-h+h*.08,w*.88,h*.84,cols,rows);
  if(l===4&&z===1&&!dn){ // landmark mansion; other landmarks use the normal tower designs at full height so a valuable district is not all one building
   {Rc(c,x,y,S,S,'#6fcf55');c.strokeStyle='#2f8a3f';c.lineWidth=Math.max(1,S*.06);c.strokeRect(x+S*.04,y+S*.04,S*.92,S*.92);
    {const my=(hh(i,605)*3)|0;if(my===0)RR(c,x+S*.1,y+S*.08,S*.36,S*.18,S*.05,'#47b3ea');else if(my===1){Rc(c,x+S*.08,y+S*.07,S*.4,S*.2,'#4f9a3f');Rc(c,x+S*.1,y+S*.09,S*.36,S*.16,'#e8dcc0');for(let k=0;k<4;k++)shrub(c,x+S*(.13+k*.1),y+S*.17,S*.03,['#ff8fa3','#c38bff','#f5c518','#ffffff'][k])}else for(const [fx,fy] of [[.12,.12],[.26,.1],[.4,.14]])treeAt(c,x+S*fx,y+S*fy,S*.08,2)}Ci(c,x+S*.78,y+S*.18,S*.08,'#bfb6a5');Ci(c,x+S*.78,y+S*.18,S*.05,'#64b8ec');
-   yardFence(c,x,y,S,S,S,1,x+S*.42,x+S*.58);{const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}}{const MW=['#fffaf0','#f3ead8','#e8dcc8','#dfe7ef','#f2e2e2','#e6eee0','#d9c3a5','#c9b8a8'];lhouse(c,x+S*.28,y+S*.52,S*.42,S*.24,S*.2,MW[nVar(i,23,MW.length)],r[0],r[1],i,3,t)}treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
+   yardFence(c,x,y,S,S,S,1,x+S*.42,x+S*.58);{const tx=i%COLS,ty=(i/COLS)|0;for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const j=T(tx+dx,ty+dy);if(j<0||ter[j]!==1)continue;houseDock(c,x,y,S,dx,dy,i,t);break}}{const MW=['#fffaf0','#f3ead8','#e8dcc8','#dfe7ef','#f2e2e2','#e6eee0','#d9c3a5','#c9b8a8'];drawHouseWithActivity(c,x+S*.28,y+S*.52,S*.42,S*.24,S*.2,MW[nVar(i,23,MW.length)],r[0],r[1],i,3,t)}treeAt(c,x+S*.15,y+S*.9,S*.1);treeAt(c,x+S*.85,y+S*.85,S*.1)}
   return}
  if(z===1&&dn){ // high density: apartment buildings in many styles
-  lotSurface(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');zprops(c,'apt',x,y,S,i,t);zmore(c,'apt',x,y,S,i,t,l);treeAt(c,x+S*.86,y+S*.88,S*.09);apt(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
+  lotSurface(c,x+S*.04,y+S*.04,S*.92,S*.92,'#cfe3b8');zprops(c,'apt',x,y,S,i,t);zmore(c,'apt',x,y,S,i,t,l);treeAt(c,x+S*.86,y+S*.88,S*.09);drawApartment(c,x+S*.14,y+S*.24,S*.72,S*.56,S*(l===1?.45:l===2?.72:1.1)*(.9+hh(i,81)*.3)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*11+5,l,t)}
  else if(z===1){ // low density: a house with a yard, a driveway and maybe a pool, playground or dog
   const wall=HWALL[nVar(i,23,HWALL.length)],k2=hh(i,21);
   const k3=hh(i,604),yard=l>=2&&k3<(M.lval[i]>70?.3:.12)?'pool':fm&&k2>.5?'play':['veg','flowers','trees','garden','play','tramp','veg','flowers','trees'][(k2*9)|0]; /* not everyone wants a pool: vegetable plots, flower beds or just trees */
@@ -42,13 +42,13 @@ function zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1
   for(let k=0;k<4;k++)if(k%2)Rc(c,x+S*.05,y+S*(.05+k*.225),S*.62,S*.225,'#6ccd52'); // big mowed lawn
   const lvk=M.lval[i]>75?1.25:M.lval[i]>60?1.12:1,hw=S*(l===1?.17:l===2?.2:.23)*lvk,hd=S*(l===1?.12:l===2?.13:.14)*lvk,hh2=S*(l===1?.1:l===2?.13:.15)*(lvk>1?lvk+.15:1);
   for(const [tx,ty] of [[.1,.42],[.58,.36],[.12,.9]])if(hh(i*5+tx*9,24)>.35)treeAt(c,x+S*tx,y+S*ty,S*.09);
-  zprops(c,'house',x,y,S,i,t);yardExtra(c,x+S*.06,y+S*.5,S,i,t,l);lhouse(c,x+S*.3,y+S*.56,hw,hd,hh2,wall,(l===3?r2:r)[0],(l===3?r2:r)[1],i,l,t);
+  zprops(c,'house',x,y,S,i,t);yardExtra(c,x+S*.06,y+S*.5,S,i,t,l);drawHouseWithActivity(c,x+S*.3,y+S*.56,hw,hd,hh2,wall,(l===3?r2:r)[0],(l===3?r2:r)[1],i,l,t);
   if(l===3)Rc(c,x+S*.3,y+S*.72,hw,S*.02,'#ff8fa3'); // flower bed
   treeAt(c,x+S*.84,y+S*.2,S*.11);
   if(hh(i,22)>.45){const p=Math.sin(t*.9+i),dir=Math.cos(t*.9+i)>0?1:-1;dog(c,x+S*(.34+p*.26),y+S*.93,S*.06,t,dir)}
   if(fm){Ci(c,x+S*.62,y+S*.94,S*.04,'#ff6b4a');Ci(c,x+S*.56,y+S*.95,S*.035,'#7a5cd6')}}
  else if(z===2&&dn){const h=S*(.5+l*.3),gl=['#5aa2e6','#2bb3a3','#7f98b3','#3f78b8'][(v*4)|0],rw=m=>Math.max(1,Math.round(h*m/S*5)); // office towers
-  lotSurface(c,x+S*.04,y+S*.04,S*.92,S*.92,'#d6dbe1');zprops(c,'office',x,y,S,i,t);zmore(c,'office',x,y,S,i,t,l);otower(c,x+S*.18,y+S*.22,S*.64,S*.6,h*(.85+hh(i,59)*.35)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*7+3,l,t)}
+  lotSurface(c,x+S*.04,y+S*.04,S*.92,S*.92,'#d6dbe1');zprops(c,'office',x,y,S,i,t);zmore(c,'office',x,y,S,i,t,l);drawOfficeTower(c,x+S*.18,y+S*.22,S*.64,S*.6,h*(.85+hh(i,59)*.35)*LVH(i)*(1+tech[i]*.22)*(tech[i]>=4?1.5:1),i*7+3,l,t)}
  else if(z===2){const sw=SHOPW[(hh(i,61)*SHOPW.length)|0],sw2=SHOPW[(hh(i,63)*SHOPW.length)|0],aw=SHOPA[(hh(i,62)*SHOPA.length)|0],aw2=SHOPA[(hh(i,64)*SHOPA.length)|0],rf=SHOPR[(hh(i,65)*SHOPR.length)|0],gA=OGL[(hh(i,66)*OGL.length)|0],gB=OFR[(hh(i,67)*OFR.length)|0];
   if(l<=2&&hh(i,91)<.85){shop(c,x,y,S,i,l,t);zmore(c,'shop',x,y,S,i,t,l)}
   else if(l===1){
@@ -68,7 +68,7 @@ function zoneB0(c,z,l,dn,tc,fm,x,y,S,i,t){TINT=ZTN[z];capLot(1,S);const v=hh(i,1
  else{
   if(!tc&&hh(i,98)<.8){indOne(c,x,y,S,i,l,dn,t);return}
   if(dn&&!tc){l=Math.min(3,l+1);for(const [a,b] of [[.84,.18],[.64,.12]]){Ci(c,x+S*a,y+S*b,S*.13,'#7d868f');Ci(c,x+S*a,y+S*b,S*.1,'#c4ccd3')}} // heavy: bigger works and tanks
-  if(tc){lotSurface(c,x+S*.03,y+S*.03,S*.94,S*.94,'#cfd8cc');techCell(c,x+S*.04,y+S*.04,S*.92,S*.92,S,t,i*7+3,l,0,techV(i));return}
+  if(tc){lotSurface(c,x+S*.03,y+S*.03,S*.94,S*.94,'#cfd8cc');drawTechCell(c,x+S*.04,y+S*.04,S*.92,S*.92,S,t,i*7+3,l,0,techV(i));return}
   if(false){Ci(c,x+S*.7,y+S*.52-S*(.16+l*.07)+S*.14,S*.1,'#3d8bfd');wins(c,x+S*.14,y+S*.92-S*.14,S*.72,S*.1,4,1);return}
   if(l===1){
    if(q===0)block(c,x+S*.15,y+S*.52,S*.7,S*.38,S*.22,'#b7a58b','#ddd2bc');

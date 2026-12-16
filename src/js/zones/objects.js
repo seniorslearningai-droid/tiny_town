@@ -2,12 +2,12 @@ function zGround(c,C,i,px,py,S){if(!C.stage){const [f,s2]=ZEM[C.type];Rc(c,px,py
  const [g,p]=ZGR[C.type];Rc(c,px,py,S+.5,S+.5,g);const b=C.bAt.get(i);if(b&&b.on)return;
  if(C.mainP&&C.mainP.has(i)){Rc(c,px,py,S+.5,S+.5,'#e9dcb8');const x=i%COLS,y=(i/COLS)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=T(x+dx,y+dy);if(j>=0&&C.mainP.has(j))continue;Rc(c,dx>0?px+S*.94:px,dy>0?py+S*.94:py,dx?S*.06:S+.5,dy?S*.06:S+.5,'#7fc65a')}if((x+y)%2)Rc(c,px+S*.3,py+S*.3,S*.4,S*.4,'#e2d2a8');return}const x=i%COLS,y=(i/COLS)|0,inn=(dx,dy)=>{const j=T(x+dx,y+dy);return j>=0&&PCI[j]===PCI[i]};
  Rc(c,px+S*.38,py+S*.38,S*.24,S*.24,p);if(inn(1,0))Rc(c,px+S*.5,py+S*.38,S*.5+.5,S*.24,p);if(inn(-1,0))Rc(c,px,py+S*.38,S*.5,S*.24,p);if(inn(0,1))Rc(c,px+S*.38,py+S*.5,S*.24,S*.5+.5,p);if(inn(0,-1))Rc(c,px+S*.38,py,S*.24,S*.5,p)}
-function zObj(c,C,i,px,py,S,t){if(!C.stage)return;const b=C.bAt.get(i),inB=C.type===3&&b&&b.on;if(C.type===3)zWall(c,C,i,px,py,S,false);zObj2(c,C,i,px,py,S,t);if(C.type===3&&!inB)zWall(c,C,i,px,py,S,true);
- if(inB&&i===frontT(b.x,b.y,b.k,b.k))for(const fr of [true])for(const j of b.tiles)zWall(c,C,j,(j%COLS)*S,((j/COLS)|0)*S,S,fr)}
-function zObj2(c,C,i,px,py,S,t){const b=C.bAt.get(i);
- if(b&&b.on){if(i!==frontT(b.x,b.y,b.k,b.k))return;const x=b.x*S,y=b.y*S,W=b.k*S;if(b.redo||C.cons&&b===C.blocks[Math.min(C.blocks.length-1,C.blocks.filter(q=>q.on).length-1)]){zBuild(c,x,y,W,S,t);return}
-  if(b.main){if(C.type===3){Rc(c,x,y,W,W,'#7fcf5f');bld(c,'univ',x+S*.07,y+S*.07,S,t,-1,W-S*.14)}else bld(c,C.type>=8?utilMain(C):PZK[C.type],x,y,S,t,-1,W);return}zMod(c,C.type,b.v,x,y,W,S,t,b.x*7+b.y);return}
- if(b&&!b.on){if(i===frontT(b.x,b.y,b.k,b.k)){const x=b.x*S,y=b.y*S,W=b.k*S;Rc(c,x+S*.08,y+S*.08,W-S*.16,W-S*.16,'#c9b98a');yardFence(c,x,y,W,W,S,5,x+W*.4,x+W*.6)}return}
+function drawDistrictTile(c,C,i,px,py,S,t){if(!C.stage)return;const b=C.bAt.get(i),inB=C.type===3&&b&&b.on;if(C.type===3)zWall(c,C,i,px,py,S,false);drawDistrictContents(c,C,i,px,py,S,t);if(C.type===3&&!inB)zWall(c,C,i,px,py,S,true);
+ if(inB&&i===frontTile(b.x,b.y,b.k,b.k))for(const fr of [true])for(const j of b.tiles)zWall(c,C,j,(j%COLS)*S,((j/COLS)|0)*S,S,fr)}
+function drawDistrictContents(c,C,i,px,py,S,t){const b=C.bAt.get(i);
+ if(b&&b.on){if(i!==frontTile(b.x,b.y,b.k,b.k))return;const x=b.x*S,y=b.y*S,W=b.k*S;if(b.redo||C.cons&&b===C.blocks[Math.min(C.blocks.length-1,C.blocks.filter(q=>q.on).length-1)]){zBuild(c,x,y,W,S,t);return}
+  if(b.main){if(C.type===3){Rc(c,x,y,W,W,'#7fcf5f');drawBuilding(c,'univ',x+S*.07,y+S*.07,S,t,-1,W-S*.14)}else drawBuilding(c,C.type>=8?mainUtilityBuilding(C):PZK[C.type],x,y,S,t,-1,W);return}drawZoneModule(c,C.type,b.v,x,y,W,S,t,b.x*7+b.y);return}
+ if(b&&!b.on){if(i===frontTile(b.x,b.y,b.k,b.k)){const x=b.x*S,y=b.y*S,W=b.k*S;Rc(c,x+S*.08,y+S*.08,W-S*.16,W-S*.16,'#c9b98a');yardFence(c,x,y,W,W,S,5,x+W*.4,x+W*.6)}return}
  if(C.type===4&&C.mainP){if(C.mainP.has(i)){zooPath(c,C,i,px,py,S,t);return}if(hh(i,82)<.45){zPicnic(c,px,py,S,t,i);return}}
  const v=hh(i,81),cx=px+S*.18,cy=py+S*.2;if(C.type===3){
   if(v<.3){treeAt(c,cx,cy,S*.14);uLamp(c,px+S*.8,py+S*.8,S,t);shrub(c,px+S*.75,py+S*.25,S*.06)}
@@ -31,11 +31,11 @@ function zObj2(c,C,i,px,py,S,t){const b=C.bAt.get(i);
 function zBuild(c,x,y,W,S,t){Rc(c,x+S*.08,y+S*.08,W-S*.16,W-S*.16,'#c9b98a');yardFence(c,x,y,W,W,S,5,x+W*.4,x+W*.6);const h=W*.35;box3(c,x+W*.3,y+W*.3,W*.4,W*.4,0,h*(.4+.1*Math.sin(t*.2)),'#d8d2c4','#bdb6a8',1);
  for(let k=0;k<4;k++)seg(c,P(x+W*(.3+(k&1)*.4),y+W*(.3+(k>>1)*.4),0),P(x+W*(.3+(k&1)*.4),y+W*(.3+(k>>1)*.4),h*.6),'#f2b705',Math.max(1,S*.03));
  seg(c,P(x+W*.8,y+W*.2,0),P(x+W*.8,y+W*.2,W*.6),'#f2b705',Math.max(1.5,S*.05));const a=t*.4;seg(c,P(x+W*.8,y+W*.2,W*.6),P(x+W*(.8-.5*Math.cos(a)),y+W*(.2+.5*Math.sin(a)*.6),W*.6),'#f2b705',Math.max(1,S*.035))}
-function zMod(c,tp,v,x,y,W,S,t,sd){const D=DS(),X=f=>x+W*f,Y=f=>y+W*f,lw2=Math.max(.8,S*.015);
- if(tp>=8){if(tp===11&&v>=12)utilMod(c,10,v-12,x,y,W,S,t,sd,D,X,Y);else utilMod(c,tp,v,x,y,W,S,t,sd,D,X,Y);D.run();return}
- if(tp===6){zCasinoMod(c,v,x,y,W,S,t,sd,D,X,Y);D.run();return}
- if(tp===7){zStadMod(c,v,x,y,W,S,t,sd,D,X,Y);D.run();return}
- if(tp===3){if(drawUniversityModule(c,tp,v,x,y,W,S,t,sd,D,X,Y,lw2)===false)return}
- else if(tp===4){Rc(c,X(.03),Y(.03),W*.94,W*.94,'#cfae55');yardFence(c,x,y,W,W,S,5,X(.4),X(.6));zZooMod(c,v,x,y,W,S,t,sd,D,X,Y)}
- else{if(drawThemeParkModule(c,tp,v,x,y,W,S,t,sd,D,X,Y,lw2)===false)return}
+function drawZoneModule(c,tp,v,x,y,W,S,t,sd){const D=createDrawQueue(),X=f=>x+W*f,Y=f=>y+W*f,lw2=Math.max(.8,S*.015);
+ if(tp>=8){if(tp===11&&v>=12)drawUtilityModule(c,10,v-12,x,y,W,S,t,sd,D,X,Y);else drawUtilityModule(c,tp,v,x,y,W,S,t,sd,D,X,Y);D.run();return}
+ if(tp===6){drawCasinoModule(c,v,x,y,W,S,t,sd,D,X,Y);D.run();return}
+ if(tp===7){drawStadiumModule(c,v,x,y,W,S,t,sd,D,X,Y);D.run();return}
+ if(tp===3){drawUniversityModule(c,tp,v,x,y,W,S,t,sd,D,X,Y,lw2)}
+ else if(tp===4){Rc(c,X(.03),Y(.03),W*.94,W*.94,'#cfae55');yardFence(c,x,y,W,W,S,5,X(.4),X(.6));drawZooModule(c,v,x,y,W,S,t,sd,D,X,Y)}
+ else{drawThemeParkModule(c,tp,v,x,y,W,S,t,sd,D,X,Y,lw2)}
  D.run()}

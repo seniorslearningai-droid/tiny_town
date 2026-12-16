@@ -1,6 +1,6 @@
 const LAWNC=['#6fcf55','#7ad35a','#83d867','#8bd46a','#74c95a','#7fce63','#90d870','#78cc4e','#86d25c','#9ad874','#6dd062','#80c95c','#a2d77a','#72c065'];
 /* fence round a yard: 0 none, 1 white picket, 2 hedge, 3 black iron, 4 low stone wall, 5 ranch rails, 6 wooden boards; gap is the drive or gate on the front edge */
-function houseDock(c,x,y,S,dx,dy,i,t){const tn=TINT;TINT=null;const L=S*.5,wd=S*.13,o=.62,pl='#b58a5c',dk='#8a6440',z=S*.03;
+function houseDock(c,x,y,S,dx,dy,i,t){const tn=buildingTint;buildingTint=null;const L=S*.5,wd=S*.13,o=.62,pl='#b58a5c',dk='#8a6440',z=S*.03;
  const ax=dx?(dx>0?x+S*.9:x-L+S*.1):x+S*o,ay=dy?(dy>0?y+S*.9:y-L+S*.1):y+S*o,w=dx?L:wd,d=dy?L:wd;
  box3(c,ax,ay,w,d,0,z,pl,dk,0);c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=Math.max(.5,S*.008);setM(c,GM);
  for(let k=1;k<7;k++){const u=k/7;c.beginPath();if(dx){c.moveTo(ax+w*u,ay);c.lineTo(ax+w*u,ay+d)}else{c.moveTo(ax,ay+d*u);c.lineTo(ax+w,ay+d*u)}c.stroke()}CURM=null;
@@ -8,7 +8,7 @@ function houseDock(c,x,y,S,dx,dy,i,t){const tn=TINT;TINT=null;const L=S*.5,wd=S*
  const bob=Math.sin(t*1.6+i)*S*.008,col=['#ffffff','#e5484d','#3d8bfd','#f5c518'][(hh(i,611)*4)|0],far=dx?ax+(dx>0?w*.55:w*.05):ax+w+S*.03,fy=dy?ay+(dy>0?d*.55:d*.05):ay+d+S*.03;
  const bw=dx?S*.32:S*.12,bd=dy?S*.32:S*.12,bx=dx?far:far,by=dy?fy:fy;
  box3(c,bx,by,bw,bd,bob,S*.04,col,shade(col,-.25),0);box3(c,bx+bw*.25,by+bd*.25,bw*.4,bd*.4,bob+S*.04,S*.04,'#f4f6f8','#cfd5db',0); // moored motor boat with a little cabin
- TINT=tn}
+ buildingTint=tn}
 function yardFence(c,x,y,W,H,S,type,g0,g1){if(!type||S<7)return;const e=S*.04,x0=x+e,y0=y+e,x1=x+W-e,y1=y+H-e,lw=Math.max(.7,S*.018);
  const edges=[[x0,y0,x1,y0],[x0,y0,x0,y1],[x1,y0,x1,y1],[x0,y1,g0,y1],[g1,y1,x1,y1]];
  const C={1:['#ffffff','#e6e6e6',S*.08],2:['#3f8f3a','#2f7a30',S*.1],3:['#2b2f36','#2b2f36',S*.09],4:['#cfc3ad','#b3a68f',S*.06],5:['#a87a52','#8a5f3c',S*.08],6:['#b98a5e','#9a6c45',S*.12],7:['#c9c0ad','#a39a88',S*.07],8:['#b8643f','#94502f',S*.075]}[type],[col,dk,fh]=C;
@@ -49,7 +49,7 @@ function bDetail(c,x,y,w,d,h,top){const k=hh(x*3.1+y*7.3,77),fl=S*.24,lw=Math.ma
  else if(k<.8){const p0=P(x+w*.7,y+d*.6,h),p1=P(x+w*.7,y+d*.6,h+S*.45);c.strokeStyle='#5d6670';c.lineWidth=lw*1.3;c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke();
   const p2=P(x+w*.7,y+d*.6,h+S*.3);c.beginPath();c.moveTo(p2[0]-S*.06,p2[1]);c.lineTo(p2[0]+S*.06,p2[1]);c.stroke();if((TT*2|0)%2){c.fillStyle='#ff4a4a';c.fillRect(p1[0]-1.5,p1[1]-1.5,3,3)}}
  else box3(c,x+w*.25,y+d*.55,w*.26,d*.24,h,S*.13,shade(top,-.12),'#9aa0a8',0)}
-function house(c,x,y,w,d,h,wall,roof,roof2){if(TINT){roof=mix(roof,TINT,.28);roof2=mix(roof2,TINT,.28)}BOXES.push({x,y,w,d,h});box3(c,x,y,w,d,0,h,wall,wall);if(S>9)hDetail(c,x,y,w,d,h,wall);
+function house(c,x,y,w,d,h,wall,roof,roof2){if(buildingTint){roof=mix(roof,buildingTint,.28);roof2=mix(roof2,buildingTint,.28)}BOXES.push({x,y,w,d,h});box3(c,x,y,w,d,0,h,wall,wall);if(S>9)hDetail(c,x,y,w,d,h,wall);
  const e=w*.06,rh=Math.min(d*.5,w*.4),ym=y+d/2,z=h,z2=h+rh,x0=x-e,x1=x+w+e,y0=y-e*.7,y1=y+d+e*.7;
  const Fs=[[[x0,y0,z],[x1,y0,z],[x1,ym,z2],[x0,ym,z2],0,-1],[[x0,y1,z],[x1,y1,z],[x1,ym,z2],[x0,ym,z2],0,1],[[x,y,z],[x,y+d,z],[x,ym,z2],null,-1,0],[[x+w,y,z],[x+w,y+d,z],[x+w,ym,z2],null,1,0]];
  const dp=f=>{let t2=0,n=0;for(let k=0;k<4;k++)if(f[k]){t2+=GM[1]*f[k][0]+GM[3]*f[k][1];n++}return t2/n};Fs.sort((a,b)=>dp(a)-dp(b));

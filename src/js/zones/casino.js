@@ -1,5 +1,5 @@
 /* casino zone attractions: hotel tower, pool and cabanas, show theatre, parking garage, wedding chapel, fountain lake, nightclub, buffet hall */
-function zCasinoMod(c,v,x,y,W,S,t,sd,D,X,Y){const on=(t*3|0)%2,gold='#e8c35a',gold2='#c9a227',pur='#6b3fa0',pink='#ff5ac8',lit=NIGHT?'#ffe9a8':'#f5e3a8';
+function drawCasinoModule(c,v,x,y,W,S,t,sd,D,X,Y){const on=(t*3|0)%2,gold='#e8c35a',gold2='#c9a227',pur='#6b3fa0',pink='#ff5ac8',lit=NIGHT?'#ffe9a8':'#f5e3a8';
  Rc(c,X(.03),Y(.03),W*.94,W*.94,'#4a3a66');for(const [fx,fy] of [[.06,.94],[.94,.06]])D.add(X(fx),Y(fy),()=>tpLamp(c,X(fx),Y(fy),S,t));
  if(v===0){/* hotel tower with a lit crown and a pool, palms at the door */const th=W*1.15,bx=X(.15),by=Y(.12),bw=W*.5,bd=W*.4,hc=['#e8c35a','#d9dde1','#c9785a','#1f3f6b'][sd%4];
   D.add(X(.4),Y(.32),()=>{box3(c,bx,by,bw,bd,0,th,hc,shade(hc,-.18),1);owins(c,bx,by,bw,bd,0,th,1,lit);faceDo(c,bx,by,bw,bd,()=>{const fy=by+bd;c.fillStyle=pink;c.font='700 '+Math.max(6,W*.06)+'px Fredoka';c.textAlign='center';c.fillText('HOTEL',bx+bw/2,fy-th*.92)});
@@ -39,8 +39,8 @@ function zCasinoMod(c,v,x,y,W,S,t,sd,D,X,Y){const on=(t*3|0)%2,gold='#e8c35a',go
   D.add(X(.47),Y(.37),()=>{box3(c,bx,by,bw,bd,0,h,gold,gold2,1);owins(c,bx,by,bw,bd,0,h,0,lit);faceDo(c,bx,by,bw,bd,()=>{const fy=by+bd;c.fillStyle=pur;c.fillRect(bx+bw*.2,fy-h*.95,bw*.6,h*.3);c.fillStyle=on?'#fff3a0':pink;c.font='700 '+Math.max(6,W*.065)+'px Fredoka';c.textAlign='center';c.fillText('BUFFET',bx+bw/2,fy-h*.72)});
    const cq=P(bx+bw*.5,by+bd*.5,h+W*.22),rw=W*.14*Math.abs(Math.cos(t*1.2))+S*.02;seg(c,P(bx+bw*.5,by+bd*.5,h),P(bx+bw*.5,by+bd*.5,h+W*.1),'#c9a227',Math.max(1,S*.03));scr(c,()=>{c.fillStyle='#e5484d';c.beginPath();c.ellipse(cq[0],cq[1],rw,W*.14,0,0,7);c.fill();c.fillStyle='#ffffff';c.beginPath();c.ellipse(cq[0],cq[1],rw*.6,W*.085,0,0,7);c.fill();c.fillStyle='#e5484d';c.beginPath();c.ellipse(cq[0],cq[1],rw*.4,W*.055,0,0,7);c.fill()})});
   for(let k=0;k<3;k++)D.add(X(.25+k*.25),Y(.82),()=>{cyl(c,X(.25+k*.25),Y(.82),W*.04,S*.08,'#ffffff');zUmb(c,X(.25+k*.25),Y(.82),W*.25,[pink,'#ffd23f','#7fd0ff'][k],t)});D.add(X(.5),Y(.9),()=>tpCrowd(c,X(.5),Y(.9),W*.35,W*.04,6,t,sd,S))}}
-function drawCasinoBuilding(c,x,y,W,S,t,k){
-{lot(c,x,y,W,'#3a2d52');const D=DS(),X=f=>x+W*f,Y=f=>y+W*f,on=(t*3|0)%2,lw2=Math.max(1,S*.025);
+function drawCasinoBuilding(c,x,y,W,S,t){
+lot(c,x,y,W,'#3a2d52');const D=createDrawQueue(),X=f=>x+W*f,Y=f=>y+W*f,on=(t*3|0)%2,lw2=Math.max(1,S*.025);
   /* casino resort: hotel tower with a lit crown, a gaming podium with marquee lights, a porte-cochere drop-off, a dancing fountain, palms and the pylon sign */
   Rc(c,X(.04),Y(.58),W*.8,W*.38,'#2f2540');Rc(c,X(.3),Y(.56),W*.26,W*.4,'#4a3a66'); // forecourt and driveway
   setM(c,GM);c.fillStyle='#bfb6a5';c.beginPath();c.ellipse(X(.62),Y(.8),W*.17,W*.1,0,0,7);c.fill();c.fillStyle='#3f8fd0';c.beginPath();c.ellipse(X(.62),Y(.8),W*.15,W*.085,0,0,7);c.fill();
@@ -60,5 +60,5 @@ function drawCasinoBuilding(c,x,y,W,S,t,k){
    miniCar(c,X(.34),Y(.6),W*.2,W*.05,'#111111',0);if(hh(Math.floor(t/7),3)<.6)miniCar(c,X(.36),Y(.72),W*.1,W*.05,'#f5c518',0)}); // porte-cochere with a limo and a taxi
   const sx=X(.9),sy=Y(.36);D.add(sx,sy,()=>{seg(c,P(sx,sy,0),P(sx,sy,W*.7),'#c9a227',Math.max(1.2,S*.03));box3(c,sx-W*.06,sy-W*.02,W*.12,W*.04,W*.62,W*.28,'#6b3fa0','#ff5ac8',0);for(let k=0;k<6;k++)cbLamp(c,sx,sy+W*.02,W*(.64+k*.045),(k+(t*5|0))%2?'#fff3a0':'#ffd23f',1,S)}); // pylon sign
   if(NIGHT)for(const [fx,fy,ph] of [[.12,.5,0],[.8,.5,2]])D.add(X(fx),Y(fy),()=>{const q=P(X(fx),Y(fy),W*.27),an=-Math.PI/2+Math.sin(t*.6+ph)*.5;scr(c,()=>{const g=c.createLinearGradient(q[0],q[1],q[0]+Math.cos(an)*S*4,q[1]+Math.sin(an)*S*4);g.addColorStop(0,'rgba(255,250,210,.45)');g.addColorStop(1,'rgba(255,250,210,0)');c.fillStyle=g;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]+Math.cos(an-.06)*S*4,q[1]+Math.sin(an-.06)*S*4);c.lineTo(q[0]+Math.cos(an+.06)*S*4,q[1]+Math.sin(an+.06)*S*4);c.fill()})}); // searchlights
-  D.run();}
+  D.run();
 }

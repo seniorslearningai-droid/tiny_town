@@ -9,7 +9,7 @@ function waterWorksYard(c,x,y,w){
   cyl(c,px,py,S*.07,S*.026,'#e34c3c',0,S*.12)
  }
 }
-function watMod(c,k8,x,y,W,S,t,sd,D,X,Y){const rail=(x0,y0,x1,y1,z)=>seg(c,P(x0,y0,z),P(x1,y1,z),'#f5c518',Math.max(.8,S*.012)),wheel=(p,r)=>scr(c,()=>{c.strokeStyle='#e5484d';c.lineWidth=Math.max(.8,S*.012);c.beginPath();c.arc(p[0],p[1],r,0,7);c.moveTo(p[0]-r,p[1]);c.lineTo(p[0]+r,p[1]);c.stroke()});
+function drawWaterModule(c,k8,x,y,W,S,t,sd,D,X,Y){const rail=(x0,y0,x1,y1,z)=>seg(c,P(x0,y0,z),P(x1,y1,z),'#f5c518',Math.max(.8,S*.012)),wheel=(p,r)=>scr(c,()=>{c.strokeStyle='#e5484d';c.lineWidth=Math.max(.8,S*.012);c.beginPath();c.arc(p[0],p[1],r,0,7);c.moveTo(p[0]-r,p[1]);c.lineTo(p[0]+r,p[1]);c.stroke()});
  if(k8===4){/* clarifiers: two round tanks of clear water with turning bridges and a weir ring, and a chemical dosing hut with drums and a lime silo */
   for(let q=0;q<2;q++){const cx=X(.3+q*.36),cy=Y(.32+q*.3),r=W*.2;Ci(c,cx,cy,r,'#9aa0a8');Ci(c,cx,cy,r*.88,'#5fb3e6');setM(c,GM);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=Math.max(.6,S*.01);c.beginPath();c.ellipse(cx,cy,r*.72,r*.72,0,0,7);c.stroke();CURM=null;
    D.add(cx,cy,()=>{const an=t*.35+q*2+sd;box3(c,cx-S*.03,cy-S*.03,S*.06,S*.06,0,S*.1,'#c9ccd1','#a8adb3',0);const e=P(cx+Math.cos(an)*r*.88,cy+Math.sin(an)*r*.88,S*.07);seg(c,P(cx,cy,S*.09),e,'#e8ebee',Math.max(1.5,S*.045));seg(c,P(cx,cy,S*.13),P(cx+Math.cos(an)*r*.88,cy+Math.sin(an)*r*.88,S*.11),'#f5c518',Math.max(.8,S*.012));sdot(c,e,Math.max(1,S*.02),'#4a5560')})}
@@ -34,7 +34,7 @@ function watMod(c,k8,x,y,W,S,t,sd,D,X,Y){const rail=(x0,y0,x1,y1,z)=>seg(c,P(x0,
  for(let q=0;q<8;q++){const fx=.08+(q%2)*.03,fy=.25+((q/2)|0)*.14;D.add(X(fx),Y(fy),()=>seg(c,P(X(fx),Y(fy),0),P(X(fx)+S*.015*Math.sin(t+q),Y(fy),S*.15),'#4f8a3a',Math.max(1,S*.018)))}
  D.add(X(.5),Y(.9),()=>zPpl(c,X(.5),Y(.88),S*.8,'#f28c28'));return}
 /* a water treatment plant: intake tower, settling tanks with turning arms, filter beds, a pump hall and a water tower */
-function waterPlant(c,x,y,W,S,t){lot(c,x,y,W,'#cdd5c0');Rc(c,x+W*.03,y+W*.03,W*.94,W*.94,'#bfc6b6');Rc(c,x,y+W*.48,W,W*.05,'#a8ae9f');Rc(c,x+W*.48,y,W*.05,W*.48,'#a8ae9f');
+function drawWaterPlant(c,x,y,W,S,t){lot(c,x,y,W,'#cdd5c0');Rc(c,x+W*.03,y+W*.03,W*.94,W*.94,'#bfc6b6');Rc(c,x,y+W*.48,W,W*.05,'#a8ae9f');Rc(c,x+W*.48,y,W*.05,W*.48,'#a8ae9f');
  if(showCloseDetail())waterWorksYard(c,x,y,W);
  /* filter beds */
  for(let r=0;r<2;r++)for(let q=0;q<3;q++){const bx=x+W*(.56+q*.135),by=y+W*(.06+r*.2),bw=W*.12,bd=W*.17;box3(c,bx,by,bw,bd,0,S*.08,'#9aa3ab','#8a939c',0);setM(c,roofM(S*.08));c.fillStyle=(t*.5+q+r*2)%6<1?'#7cc4f0':'#3a9ad9';c.fillRect(bx+bw*.08,by+bd*.08,bw*.84,bd*.84);
@@ -75,7 +75,7 @@ function waterPlant(c,x,y,W,S,t){lot(c,x,y,W,'#cdd5c0');Rc(c,x+W*.03,y+W*.03,W*.
  /* pipes joining it all */
  for(const [a,b,c2,d] of [[.22,.22,.22,.7],[.22,.7,.44,.8],[.44,.8,.6,.72],[.6,.2,.6,.6]])seg(c,P(x+W*a,y+W*b,S*.05),P(x+W*c2,y+W*d,S*.05),'#3a7fc0',Math.max(1.2,S*.06))}
 function drawPumpStationBuilding(c,x,y,W,S,t){
-{if(W>=S*3){waterPlant(c,x,y,W,S,t);return}lot(c,x,y,W,'#cdd5c0');Rc(c,x+W*.04,y+W*.04,W*.92,W*.92,'#bfc6b6'); // waterworks: tower, pump house, pipes and a well
+if(W>=S*3){drawWaterPlant(c,x,y,W,S,t);return}lot(c,x,y,W,'#cdd5c0');Rc(c,x+W*.04,y+W*.04,W*.92,W*.92,'#bfc6b6'); // waterworks: tower, pump house, pipes and a well
   const cx=x+W*.32,cy=y+W*.32,lz=W*.5,tr=W*.17,th=W*.2,lw2=Math.max(1,W*.025);
   const pq=Math.sin(t*1.5)*.5+.5;Ci(c,x+W*.25,y+W*.76,W*.17,'#8e948c');Ci(c,x+W*.25,y+W*.76,W*.14,'#3d8bfd');c.globalAlpha=.5*(1-pq);c.strokeStyle='#cfe8f8';c.lineWidth=1;setM(c,GM);c.beginPath();c.arc(x+W*.25,y+W*.76,W*(.03+pq*.1),0,7);c.stroke();c.globalAlpha=1;CURM=null;
   for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]])seg(c,P(cx+dx*W*.13,cy+dy*W*.13,0),P(cx+dx*W*.09,cy+dy*W*.09,lz),'#7d868f',lw2);
@@ -86,5 +86,5 @@ function drawPumpStationBuilding(c,x,y,W,S,t){
   const hx=x+W*.52,hy=y+W*.55,hw=W*.38,hd=W*.32,hh2=W*.22;box3(c,hx,hy,hw,hd,0,hh2,'#c9785a','#b5654a',1);gable(c,hx,hy,hw,hd,hh2,W*.1,'#6b7580','#59626b','#c9785a');
   faceDo(c,hx,hy,hw,hd,()=>{c.fillStyle='#5b4636';c.fillRect(hx+hw*.15,hy+hd-hh2*.75,hw*.22,hh2*.75);c.fillStyle='#8fc3e8';c.fillRect(hx+hw*.55,hy+hd-hh2*.7,hw*.3,hh2*.35)});
   const vw=P(hx+hw*.5,hy+hd+W*.02,hh2*.25);scr(c,()=>{c.strokeStyle='#e5484d';c.lineWidth=Math.max(1,W*.02);c.beginPath();c.arc(vw[0],vw[1],Math.max(1.5,W*.045),0,7);c.stroke();const an=t*2;c.beginPath();c.moveTo(vw[0]-Math.cos(an)*W*.045,vw[1]-Math.sin(an)*W*.045);c.lineTo(vw[0]+Math.cos(an)*W*.045,vw[1]+Math.sin(an)*W*.045);c.stroke()});
-  }
+
 }

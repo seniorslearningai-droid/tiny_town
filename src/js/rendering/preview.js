@@ -1,6 +1,6 @@
 // the Look panel shows the selected property on its own, drawn live in its own little scene
-function inspPic(c){const el=document.querySelector('#inspect .ipic');if(!el||$('#inspect').hidden)return;const S0=S,G0=GM,GA0=GMA;S=PREVIEW_ZOOM;setG([GM[0],GM[1],GM[2],GM[3],0,0]);const off=IPOFF||(IPOFF=document.createElement('canvas'));off.width=off.height=640;
- try{inspPic2(c,off)}finally{S=S0;GM=G0;GMA=GA0;setM(c,GM)}
+function drawInspectorPreview(c){const el=document.querySelector('#inspect .ipic');if(!el||$('#inspect').hidden)return;const S0=S,G0=GM,GA0=GMA;S=PREVIEW_ZOOM;setG([GM[0],GM[1],GM[2],GM[3],0,0]);const off=IPOFF||(IPOFF=document.createElement('canvas'));off.width=off.height=640;
+ try{renderInspectorScene(c,off)}finally{S=S0;GM=G0;GMA=GA0;setM(c,GM)}
  if(IPC.i!==insp||!(IPC.n++%15)){IPC.i=insp;const D=off.getContext('2d').getImageData(0,0,640,640).data;let x0=640,y0=640,x1=-1,y1=-1;
   for(let y=0;y<640;y+=2)for(let x=0;x<640;x+=2)if(D[(y*640+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1>x0){const p=Math.max(x1-x0,y1-y0)*.03;IPC.r=[x0-p,y0-p,x1-x0+2*p,y1-y0+2*p]}}
@@ -9,7 +9,7 @@ function inspPic(c){const el=document.querySelector('#inspect .ipic');if(!el||$(
  g.imageSmoothingEnabled=true;g.drawImage(off,r[0],r[1],r[2],r[3],(EW-r[2]*k)/2,(EH-r[3]*k)/2,r[2]*k,r[3]*k)}
 let IPOFF=null;
 const IPC={i:-1,n:0,r:null};
-function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6;
+function renderInspectorScene(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6;
  if(kind[i]===3){const a=anc[i];x0=a%COLS;y0=(a/COLS)|0;w=lw[a];h=lh[a];const l=lv[a];ht=zt[a]===3?S*(.8+l*.25)*(1+w*h*.06):den[a]?S*(.6+l*.55)*(1+w*h*.06)*(1+tech[a]*.22)*(ULT(a)?1.7:1):S*(.5+l*.15)*Math.max(1,w*.7)}
  else if(kind[i]===4){const b=blds[bid[i]];if(b){x0=b.x;y0=b.y;w=h=b.s;ht=S*(.55+b.s*.3)*(b.t==='coal'?1.7:1)}}
  else if(kind[i]===5){const C=PCOMP[PCI[i]];if(C){x0=C.x0;y0=C.y0;w=C.x1-C.x0+1;h=C.y1-C.y0+1;ht=S*1.2}}
@@ -21,12 +21,12 @@ function inspPic2(c,el){const i=insp;let x0=i%COLS,y0=(i/COLS)|0,w=1,h=1,ht=S*.6
  try{ // ground under the property
   for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const j=T(x,y);if(j<0)continue;const px=x*S,py=y*S;setM(g,GM);
    if(kind[j]===3)Rc(g,px,py,S+.5,S+.5,ZG[zt[j]][den[j]?1:0]);else if(kind[j]===5)portGround(g,j,px,py,S,t);else if(kind[j]!==4)Rc(g,px,py,S+.5,S+.5,'#b9c46b')}
-  if(kind[i]===3){const a=anc[i],ax=(a%COLS)*S,ay=((a/COLS)|0)*S;AGEF=1+Math.min(age[a],180)/180*.8;
-   if(charred[a])drawBurnSite(g,ax,ay,S,a);else if(!lv[a]){}else if(lw[a]*lh[a]>1){if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>drawBig(g,a,ax,ay,S,0));g.restore();for(const j of rectT(a))ruin(g,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}
-    else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>drawBig(g,a,ax,ay,S,t))}
-   else if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],0,ax,ay,S,a,0));g.restore();ruin(g,ax,ay,S,a,aban[a]>=24)}
-   else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>zoneB(g,zt[a],lv[a],den[a],tech[a],fam[a],ax,ay,S,a,t))}
-  else if(kind[i]===4){const b=blds[bid[i]];if(b)spr(g,()=>bld(g,b.t,b.x*S,b.y*S,S,t,bid[i]))}
-  else if(kind[i]===5){const C=PCOMP[PCI[i]];if(C){const set=new Set(C.tiles),painted=new Set();for(const j of order())if(set.has(j))drawPortTile(g,j,t,painted,null)}}
+  if(kind[i]===3){const a=anc[i],ax=(a%COLS)*S,ay=((a/COLS)|0)*S;buildingAgeFactor=1+Math.min(age[a],180)/180*.8;
+   if(charred[a])drawBurnSite(g,ax,ay,S,a);else if(!lv[a]){}else if(lw[a]*lh[a]>1){if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>drawLargeLot(g,a,ax,ay,S,0));g.restore();for(const j of rectT(a))ruin(g,(j%COLS)*S,((j/COLS)|0)*S,S,j,aban[a]>=24)}
+    else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>drawLargeLot(g,a,ax,ay,S,t))}
+   else if(aban[a]){g.save();g.globalAlpha=.55;spr(g,()=>drawSingleTileLot(g,zt[a],lv[a],den[a],tech[a],0,ax,ay,S,a,0));g.restore();ruin(g,ax,ay,S,a,aban[a]>=24)}
+   else if(cons[a])spr(g,()=>site(g,a,ax,ay,S,t));else spr(g,()=>drawSingleTileLot(g,zt[a],lv[a],den[a],tech[a],fam[a],ax,ay,S,a,t))}
+  else if(kind[i]===4){const b=blds[bid[i]];if(b)spr(g,()=>drawBuilding(g,b.t,b.x*S,b.y*S,S,t,bid[i]))}
+  else if(kind[i]===5){const C=PCOMP[PCI[i]];if(C){const set=new Set(C.tiles),painted=new Set();for(const j of tilesByDepth())if(set.has(j))drawPortTile(g,j,t,painted,null)}}
  flushQueue(g);
  }catch(e){console.error("Property preview failed",e)}finally{restoreDrawState(sv);setM(c,GM)}}

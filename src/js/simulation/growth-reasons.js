@@ -6,4 +6,4 @@ const WHY={road:'Not growing: too far from a road. Zones need a road within 5 ti
  crime:'Not growing: too much crime here. Build a police station nearby.',smog:'Not growing: the air is too dirty for homes. Move industry away or plant parks.',
  demand:'Not growing: nobody wants this kind of zone right now (see "What people want"). It will fill in as the town grows.'};
 function complaint(i,unemp){return !pow[i]?'power':!wat[i]?'water':M.crime[i]>35?'safe streets':M.pol[i]>35?'clean air':
- M.traf[i]>25?'less traffic':M.edu[i]<25?'schools':st.tax>TOK+2?'lower taxes':unemp>.12?'jobs':M.fun[i]<20?'parks':U.wasteShort?'waste collection':'a better town'}
+ M.traf[i]>25?'less traffic':M.edu[i]<25?'schools':st.tax>acceptedTaxRate+2?'lower taxes':unemp>.12?'jobs':M.fun[i]<20?'parks':U.wasteShort?'waste collection':'a better town'}
