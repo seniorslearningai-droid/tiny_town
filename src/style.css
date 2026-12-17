@@ -19,6 +19,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .ver{font:600 11px Fredoka,sans-serif;opacity:.55}
 .rank{background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font:600 13px Fredoka,sans-serif}
 .stats{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
+#moneyBox{background-color:transparent;border:0;align-items:flex-start}
+#moneyBox:hover{background-color:rgba(255,255,255,.12)}
+#cashDialog{border:0;color:var(--ink)}
+#cashDialog::backdrop{background:rgba(0,0,0,.45)}
 .st{display:flex;flex-direction:column;line-height:1.1}
 .hbar{display:block;width:84px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin-top:3px;overflow:hidden}.hbar i{display:block;height:100%;width:0;border-radius:9px}
 .st span{font-size:12px;opacity:.7}.st b{font:600 18px Fredoka,sans-serif;white-space:nowrap}
@@ -116,7 +120,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 /* city name in the header, the new-city window and the Save and load window */
 .cname{background:rgba(255,255,255,.12);border:0;color:inherit;font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:3px 10px;min-height:0;cursor:pointer;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cname[hidden]{display:none}
-.newc{max-width:400px}.newc input#nName{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);margin-top:4px}
+.newc{max-width:400px}.newc input#nName,#cashAmount{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);margin-top:4px}
 #nGen{margin-top:12px;display:grid;gap:8px}#nGen[hidden]{display:none}
 .gen{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:10px;font-weight:800}.gen b{text-align:right}.gen input:disabled{opacity:.4}
 .rnd{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}.rnd input{width:18px;height:18px}

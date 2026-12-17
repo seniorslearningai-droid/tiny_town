@@ -67,3 +67,31 @@ $('#restartBtn').onclick = () => {
   );
 };
 $('#undoBtn').onclick = () => undo();
+
+const cashDialog = $('#cashDialog'),
+  cashAmount = $('#cashAmount');
+$('#moneyBox').onclick = () => {
+  $('#cashBalance').textContent = fmt(st.money);
+  cashAmount.value = '';
+  cashAmount.setCustomValidity('');
+  cashDialog.showModal();
+};
+$('#cashCancel').onclick = () => cashDialog.close();
+cashAmount.oninput = () => cashAmount.setCustomValidity('');
+$('#cashForm').onsubmit = (event) => {
+  event.preventDefault();
+  if (!cashDialog.open) return;
+  const text = cashAmount.value.trim().replace(/^\$\s*/, '');
+  const amount = Number(text.replaceAll(',', ''));
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(text) || amount < 1) {
+    cashAmount.setCustomValidity('Enter a positive whole dollar amount.');
+  } else if (!Number.isSafeInteger(amount) || st.money + amount > 1e15) {
+    cashAmount.setCustomValidity('The city balance cannot exceed ' + fmt(1e15) + '.');
+  }
+  if (!cashAmount.reportValidity()) return;
+  st.money += amount;
+  cashDialog.close();
+  ui();
+  save();
+  toast('Added ' + fmt(amount) + ' to city funds.');
+};

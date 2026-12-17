@@ -7,10 +7,10 @@
 /*@STYLE@*/
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21d</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21e</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
-  <div class="st"><span>Money</span><b id="sMoney">$100,000</b></div>
+  <button type="button" class="st stclick" id="moneyBox" aria-haspopup="dialog" title="Money cheat"><span>Money ›</span><b id="sMoney">$100,000</b></button>
   <div class="st"><span>People</span><b id="sPop">0</b></div>
   <div class="st" title="Reach the next rank for a cash grant and new buildings"><span>Next goal</span><b id="sGoal">Village at 500</b><i class="hbar"><i id="gFill" style="background:#ffd23f"></i></i></div>
   <div class="st stclick" id="happyBox" title="Click to see what makes people happy or unhappy" role="button" tabindex="0"><span>Happiness ›</span><b id="sHappy">–</b><i class="hbar"><i id="hFill"></i></i></div>
@@ -77,6 +77,15 @@
  <p class="err" id="nErr" role="alert"></p>
  <div class="row"><button id="nNo">Cancel</button><button class="go" id="nGo">Start building</button></div>
  <div id="nOpen" hidden><p class="csub">Or keep playing a saved city:</p><div id="nOpenL" class="nopen"></div></div></div></div>
+<dialog class="card" id="cashDialog" aria-labelledby="cashTitle">
+ <form id="cashForm">
+  <h2 id="cashTitle">Money cheat</h2>
+  <p>City balance <b id="cashBalance"></b></p>
+  <label for="cashAmount">Dollars to add</label>
+  <input id="cashAmount" inputmode="numeric" autocomplete="off" placeholder="100,000" required autofocus>
+  <div class="row"><button type="button" id="cashCancel">Cancel</button><button class="go" type="submit">Add money</button></div>
+ </form>
+</dialog>
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT"></h2><p id="mP"></p>
  <div class="row"><button id="mNo">Keep playing</button><button class="go" id="mYes"></button></div></div></div>
 <script>

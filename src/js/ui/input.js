@@ -200,6 +200,7 @@ addEventListener('blur', () => {
   }
 });
 addEventListener('keydown', (e) => {
+  if (cashDialog.open) return;
   const typing =
     e.target.tagName === 'TEXTAREA' ||
     (e.target.tagName === 'INPUT' && !/^(range|checkbox|radio|button|file)$/.test(e.target.type));

@@ -16,7 +16,7 @@ function frame(now) {
     oy += my * v;
   }
   const iv = [0, 1000, 333, 100, 33][st.speed];
-  if (iv) {
+  if (iv && !cashDialog.open) {
     acc += dt;
     if (acc > iv * 3) acc = iv;
     if (performance.now() >= TKNEXT)

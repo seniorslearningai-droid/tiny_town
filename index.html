@@ -25,6 +25,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .ver{font:600 11px Fredoka,sans-serif;opacity:.55}
 .rank{background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font:600 13px Fredoka,sans-serif}
 .stats{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
+#moneyBox{background-color:transparent;border:0;align-items:flex-start}
+#moneyBox:hover{background-color:rgba(255,255,255,.12)}
+#cashDialog{border:0;color:var(--ink)}
+#cashDialog::backdrop{background:rgba(0,0,0,.45)}
 .st{display:flex;flex-direction:column;line-height:1.1}
 .hbar{display:block;width:84px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin-top:3px;overflow:hidden}.hbar i{display:block;height:100%;width:0;border-radius:9px}
 .st span{font-size:12px;opacity:.7}.st b{font:600 18px Fredoka,sans-serif;white-space:nowrap}
@@ -122,7 +126,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 /* city name in the header, the new-city window and the Save and load window */
 .cname{background:rgba(255,255,255,.12);border:0;color:inherit;font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:3px 10px;min-height:0;cursor:pointer;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cname[hidden]{display:none}
-.newc{max-width:400px}.newc input#nName{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);margin-top:4px}
+.newc{max-width:400px}.newc input#nName,#cashAmount{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);margin-top:4px}
 #nGen{margin-top:12px;display:grid;gap:8px}#nGen[hidden]{display:none}
 .gen{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:10px;font-weight:800}.gen b{text-align:right}.gen input:disabled{opacity:.4}
 .rnd{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}.rnd input{width:18px;height:18px}
@@ -198,10 +202,10 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21d</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21e</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
-  <div class="st"><span>Money</span><b id="sMoney">$100,000</b></div>
+  <button type="button" class="st stclick" id="moneyBox" aria-haspopup="dialog" title="Money cheat"><span>Money ›</span><b id="sMoney">$100,000</b></button>
   <div class="st"><span>People</span><b id="sPop">0</b></div>
   <div class="st" title="Reach the next rank for a cash grant and new buildings"><span>Next goal</span><b id="sGoal">Village at 500</b><i class="hbar"><i id="gFill" style="background:#ffd23f"></i></i></div>
   <div class="st stclick" id="happyBox" title="Click to see what makes people happy or unhappy" role="button" tabindex="0"><span>Happiness ›</span><b id="sHappy">–</b><i class="hbar"><i id="hFill"></i></i></div>
@@ -268,6 +272,15 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
  <p class="err" id="nErr" role="alert"></p>
  <div class="row"><button id="nNo">Cancel</button><button class="go" id="nGo">Start building</button></div>
  <div id="nOpen" hidden><p class="csub">Or keep playing a saved city:</p><div id="nOpenL" class="nopen"></div></div></div></div>
+<dialog class="card" id="cashDialog" aria-labelledby="cashTitle">
+ <form id="cashForm">
+  <h2 id="cashTitle">Money cheat</h2>
+  <p>City balance <b id="cashBalance"></b></p>
+  <label for="cashAmount">Dollars to add</label>
+  <input id="cashAmount" inputmode="numeric" autocomplete="off" placeholder="100,000" required autofocus>
+  <div class="row"><button type="button" id="cashCancel">Cancel</button><button class="go" type="submit">Add money</button></div>
+ </form>
+</dialog>
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT"></h2><p id="mP"></p>
  <div class="row"><button id="mNo">Keep playing</button><button class="go" id="mYes"></button></div></div></div>
 <script>
@@ -6450,6 +6463,7 @@ addEventListener('blur', () => {
   }
 });
 addEventListener('keydown', (e) => {
+  if (cashDialog.open) return;
   const typing =
     e.target.tagName === 'TEXTAREA' ||
     (e.target.tagName === 'INPUT' && !/^(range|checkbox|radio|button|file)$/.test(e.target.type));
@@ -21623,6 +21637,34 @@ $('#restartBtn').onclick = () => {
   );
 };
 $('#undoBtn').onclick = () => undo();
+
+const cashDialog = $('#cashDialog'),
+  cashAmount = $('#cashAmount');
+$('#moneyBox').onclick = () => {
+  $('#cashBalance').textContent = fmt(st.money);
+  cashAmount.value = '';
+  cashAmount.setCustomValidity('');
+  cashDialog.showModal();
+};
+$('#cashCancel').onclick = () => cashDialog.close();
+cashAmount.oninput = () => cashAmount.setCustomValidity('');
+$('#cashForm').onsubmit = (event) => {
+  event.preventDefault();
+  if (!cashDialog.open) return;
+  const text = cashAmount.value.trim().replace(/^\$\s*/, '');
+  const amount = Number(text.replaceAll(',', ''));
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(text) || amount < 1) {
+    cashAmount.setCustomValidity('Enter a positive whole dollar amount.');
+  } else if (!Number.isSafeInteger(amount) || st.money + amount > 1e15) {
+    cashAmount.setCustomValidity('The city balance cannot exceed ' + fmt(1e15) + '.');
+  }
+  if (!cashAmount.reportValidity()) return;
+  st.money += amount;
+  cashDialog.close();
+  ui();
+  save();
+  toast('Added ' + fmt(amount) + ' to city funds.');
+};
 
 function stTrk(b) {
   const R = (x, y) => {
@@ -41193,7 +41235,7 @@ function frame(now) {
     oy += my * v;
   }
   const iv = [0, 1000, 333, 100, 33][st.speed];
-  if (iv) {
+  if (iv && !cashDialog.open) {
     acc += dt;
     if (acc > iv * 3) acc = iv;
     if (performance.now() >= TKNEXT)
