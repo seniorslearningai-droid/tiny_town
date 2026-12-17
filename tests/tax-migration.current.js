@@ -43,10 +43,10 @@
   };
   const initial = revenue();
   check(Math.abs(initial - 540) < 0.001, 'Higher bill applied immediately');
-  for (let i = 0; i < 36; i++) adjustTaxResponse();
+  for (let i = 0; i < 60; i++) adjustTaxResponse();
   check(
     st.taxF > st.taxLongTerm && st.taxF < 20 && revenue() > initial * 0.75,
-    'Higher receipts after three years on the same tax base'
+    'Higher receipts after five years on the same tax base'
   );
   const saved = snap(),
     felt = st.taxF,
@@ -55,7 +55,7 @@
     loadData(saved) && st.taxLongTerm === longTerm && st.taxF === felt,
     'Save preserves both tax effects'
   );
-  for (let i = 0; i < 144; i++) adjustTaxResponse();
+  for (let i = 0; i < 120; i++) adjustTaxResponse();
   check(revenue() < initial * 0.75, 'Persistent high taxes eventually reduce collections');
   st.tax = 12;
   for (let i = 0; i < 24; i++) adjustTaxResponse();

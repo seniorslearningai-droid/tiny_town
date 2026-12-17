@@ -5,8 +5,8 @@ let acceptedTaxRate = 9,
 function adjustTaxResponse() {
   const felt = st.taxF ?? st.tax;
   const longTerm = st.taxLongTerm ?? felt;
-  st.taxF = felt + (st.tax - felt) / (st.tax > felt ? 24 : 9);
-  st.taxLongTerm = longTerm + (st.tax - longTerm) / (st.tax > longTerm ? 90 : 9);
+  st.taxF = felt + (st.tax - felt) / (st.tax > felt ? 36 : 9);
+  st.taxLongTerm = longTerm + (st.tax - longTerm) / (st.tax > longTerm ? 150 : 9);
 }
 
 function housingDemand(jobs, workers, happy, adjustment) {
