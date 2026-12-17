@@ -26,8 +26,8 @@
 {
   for (const [type, rate] of [
     [8, 675 * 1.15],
-    [9, 495],
-    [11, 363],
+    [9, 990],
+    [11, 726],
   ])
     for (const tier of [0, 1, 2])
       for (let stage = 0; stage <= 4; stage++)

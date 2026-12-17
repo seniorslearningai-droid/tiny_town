@@ -479,13 +479,13 @@ Z.EZ = {
 Z.WZ = {
   n: 'Water zone',
   port: 9,
-  cost: 30,
+  cost: 60,
   d: 'Paint a water zone (at least 3x3). It grows in stages into a waterworks with pumps, water towers, reservoirs and filter beds. The bigger the zone, the more water it supplies.',
 };
 Z.GZ = {
   n: 'Waste',
   port: 11,
-  cost: 43,
+  cost: 86,
   d: 'Paint a Waste zone at least 3x3 beside a road. It treats wastewater and handles solid waste. Larger zones and better education increase capacity.',
 };
 Z.CZ = {

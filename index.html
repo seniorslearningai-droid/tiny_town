@@ -202,7 +202,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21j</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21k</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <button type="button" class="st stclick" id="moneyBox" aria-haspopup="dialog" title="Money cheat"><span>Money ›</span><b id="sMoney">$100,000</b></button>
@@ -1153,13 +1153,13 @@ Z.EZ = {
 Z.WZ = {
   n: 'Water zone',
   port: 9,
-  cost: 30,
+  cost: 60,
   d: 'Paint a water zone (at least 3x3). It grows in stages into a waterworks with pumps, water towers, reservoirs and filter beds. The bigger the zone, the more water it supplies.',
 };
 Z.GZ = {
   n: 'Waste',
   port: 11,
-  cost: 43,
+  cost: 86,
   d: 'Paint a Waste zone at least 3x3 beside a road. It treats wastewater and handles solid waste. Larger zones and better education increase capacity.',
 };
 Z.CZ = {
@@ -16705,7 +16705,7 @@ let ETIER = 0,
 // More generation from each power zone, with the same upkeep per developed tile.
 const POWER_YIELD = 1.15;
 const UKEY = { 8: 'pw', 9: 'wa', 11: 'waste' },
-  UTILITY_RATES = { pw: 675 * POWER_YIELD, wa: 495, waste: 363 },
+  UTILITY_RATES = { pw: 675 * POWER_YIELD, wa: 990, waste: 726 },
   UTILITY_COSTS = { 8: 0.03 / POWER_YIELD, 9: 0.004, 11: 0.022 };
 function updateUtilitySupply(sup) {
   let es = 0,

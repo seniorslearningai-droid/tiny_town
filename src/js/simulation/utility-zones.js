@@ -4,7 +4,7 @@ let ETIER = 0,
 // More generation from each power zone, with the same upkeep per developed tile.
 const POWER_YIELD = 1.15;
 const UKEY = { 8: 'pw', 9: 'wa', 11: 'waste' },
-  UTILITY_RATES = { pw: 675 * POWER_YIELD, wa: 495, waste: 363 },
+  UTILITY_RATES = { pw: 675 * POWER_YIELD, wa: 990, waste: 726 },
   UTILITY_COSTS = { 8: 0.03 / POWER_YIELD, 9: 0.004, 11: 0.022 };
 function updateUtilitySupply(sup) {
   let es = 0,

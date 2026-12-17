@@ -1,4 +1,5 @@
 {
+  check(Z.WZ.cost === 60 && Z.GZ.cost === 86, 'Water and waste construction costs');
   fresh();
   st.name = 'Growth test';
   init();
