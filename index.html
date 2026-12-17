@@ -198,7 +198,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20x</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20y</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$100,000</b></div>
@@ -21801,8 +21801,11 @@ function measureScenery() {
     M.wnear[i] = [0, 1, 0.75, 0.55, 0.35, 0.18][water] ?? 0;
   }
 }
+function elevationPremium(i) {
+  return elev[i] ** 2;
+}
 function sceneryTax(i) {
-  return Math.max(elev[i], sceneryPremium[Math.min(M.waterDistance[i], M.mountainDistance[i])]);
+  return Math.max(elevationPremium(i), sceneryPremium[Math.min(M.waterDistance[i], M.mountainDistance[i])]);
 }
 function sceneryInfo(i) {
   const bonus = sceneryTax(i);
@@ -21810,8 +21813,16 @@ function sceneryInfo(i) {
   const w = M.waterDistance[i],
     m = M.mountainDistance[i];
   const label =
-    bonus === elev[i] ? 'Elevation' : w === m ? 'Water and mountain' : w < m ? 'Water' : 'Mountain';
-  return ' The ' + label.toLowerCase() + ' bonus adds <b>+' + Math.round(100 * bonus) + '%</b> to home taxes.';
+    bonus === elevationPremium(i)
+      ? 'Elevation'
+      : w === m
+        ? 'Water and mountain'
+        : w < m
+          ? 'Water'
+          : 'Mountain';
+  return (
+    ' The ' + label.toLowerCase() + ' bonus adds <b>+' + Math.round(100 * bonus) + '%</b> to home taxes.'
+  );
 }
 // Compute the residential tax base before the citywide rate and tax avoidance.
 function homeTaxBase(i) {

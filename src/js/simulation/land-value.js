@@ -21,8 +21,11 @@ function measureScenery() {
     M.wnear[i] = [0, 1, 0.75, 0.55, 0.35, 0.18][water] ?? 0;
   }
 }
+function elevationPremium(i) {
+  return elev[i] ** 2;
+}
 function sceneryTax(i) {
-  return Math.max(elev[i], sceneryPremium[Math.min(M.waterDistance[i], M.mountainDistance[i])]);
+  return Math.max(elevationPremium(i), sceneryPremium[Math.min(M.waterDistance[i], M.mountainDistance[i])]);
 }
 function sceneryInfo(i) {
   const bonus = sceneryTax(i);
@@ -30,8 +33,16 @@ function sceneryInfo(i) {
   const w = M.waterDistance[i],
     m = M.mountainDistance[i];
   const label =
-    bonus === elev[i] ? 'Elevation' : w === m ? 'Water and mountain' : w < m ? 'Water' : 'Mountain';
-  return ' The ' + label.toLowerCase() + ' bonus adds <b>+' + Math.round(100 * bonus) + '%</b> to home taxes.';
+    bonus === elevationPremium(i)
+      ? 'Elevation'
+      : w === m
+        ? 'Water and mountain'
+        : w < m
+          ? 'Water'
+          : 'Mountain';
+  return (
+    ' The ' + label.toLowerCase() + ' bonus adds <b>+' + Math.round(100 * bonus) + '%</b> to home taxes.'
+  );
 }
 // Compute the residential tax base before the citywide rate and tax avoidance.
 function homeTaxBase(i) {

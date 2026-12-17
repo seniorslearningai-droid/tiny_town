@@ -50,10 +50,17 @@
   maps();
   check(sceneryTax(T(21, 20)) === 0, 'Reset shoreline on city change');
   for (let h = 1; h <= 5; h++) {
-    const i = T(h * 20, 40);
+    const i = T(h * 20, 40),
+      bonus = [0, 1, 4, 9, 16, 25][h];
     check(
-      sceneryTax(i) === h && Math.abs(homeTaxBase(i) - homeTaxBase(T(10, 40)) * (1 + h)) < 0.00001,
+      sceneryTax(i) === bonus && Math.abs(homeTaxBase(i) - homeTaxBase(T(10, 40)) * (1 + bonus)) < 0.00001,
       'Elevation bonus ' + h
     );
   }
+  ter[T(61, 40)] = 1;
+  measureScenery();
+  check(
+    sceneryTax(T(60, 40)) === 9 && sceneryInfo(T(60, 40)).includes('+900%'),
+    'Elevation three beats waterfront without stacking'
+  );
 }
