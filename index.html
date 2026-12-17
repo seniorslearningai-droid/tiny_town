@@ -198,7 +198,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.20z</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21a</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <div class="st"><span>Money</span><b id="sMoney">$100,000</b></div>
@@ -2902,7 +2902,7 @@ function expectationPenalty(i, pressure) {
   );
 }
 
-function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji }) {
+function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji, industryTaxBase }) {
   // money
   let roads = 0;
   for (let i = 0; i < N; i++) {
@@ -2952,7 +2952,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
       sales: (cS + cO * 0.4 + svc * 0.5) * 0.3 * k * (0.6 + happy / 120),
       offices: cO * 0.3 * k * (0.5 + avgEdu / 60),
       cprop: cPv * 0.05 * k,
-      industry: ji * 1.1 * k,
+      industry: industryTaxBase * 1.1 * k,
       tourism: tour * 3 * (1 + pop / 50000),
       exports:
         ji *
@@ -3057,6 +3057,7 @@ function advanceMonth() {
     pop = 0,
     jc = 0,
     ji = 0,
+    industryTaxBase = 0,
     nR = 0,
     famN = 0,
     eduW = 0,
@@ -3081,12 +3082,18 @@ function advanceMonth() {
         nR++;
         if (fam[i]) famN++;
       } else if (z === 2) {
-        const j = jobsOf(i);
+        const j = jobsOf(i),
+          factor = 1 + sceneryTax(i);
         jc += j;
-        if (den[i]) cO += j;
-        else cS += j;
-        cPv += (M.lval[i] * (den[i] ? 1.8 : 1) * lv[i]) / 2;
-      } else ji += jobsOf(i);
+        if (den[i]) cO += j * factor;
+        else cS += j * factor;
+        cPv += (M.taxLand[i] * (den[i] ? 1.8 : 1) * lv[i] * factor) / 2;
+      } else {
+        // Keep actual jobs for demand, employment and seaport exports.
+        const j = jobsOf(i);
+        ji += j;
+        industryTaxBase += j * (1 + sceneryTax(i));
+      }
     }
   const svc =
     blds.reduce(
@@ -3643,7 +3650,21 @@ function advanceMonth() {
       polS += M.pol[i];
     } else M.crime[i] = 0;
   }
-  const avgLv = settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji });
+  const avgLv = settleBudget({
+    pop,
+    lvW,
+    happy,
+    air,
+    act,
+    hInc,
+    cS,
+    cO,
+    svc,
+    avgEdu,
+    cPv,
+    ji,
+    industryTaxBase,
+  });
 
   st.pop = Math.round(pop);
   st.happy = happy;
@@ -21822,7 +21843,8 @@ function sceneryInfo(i) {
     parts.push(
       (mountain === elevationPremium(i) ? 'elevation' : 'mountain') + ' +' + Math.round(100 * mountain) + '%'
     );
-  return ' Home tax bonus <b>+' + Math.round(100 * bonus) + '%</b> (' + parts.join(', ') + ').';
+  const label = zt[i] === 2 ? 'Commercial' : zt[i] === 3 ? 'Industrial' : 'Home';
+  return ' ' + label + ' tax bonus <b>+' + Math.round(100 * bonus) + '%</b> (' + parts.join(', ') + ').';
 }
 // Compute the residential tax base before the citywide rate and tax avoidance.
 function homeTaxBase(i) {
@@ -22018,8 +22040,8 @@ function maps() {
     const score = lvSum(i);
     mapScores.lval[i] = score;
     M.lval[i] = clamp(score, 0, 100);
-    // Replace the waterfront and hilltop value lifts for home taxes only. Remove it before
-    // clamping so already expensive homes still get the full premium.
+    // Remove waterfront and hilltop boosts from the taxable land value before
+    // clamping. The tax calculation applies the scenery premium once.
     M.taxLand[i] = clamp(score - M.wnear[i] * 35 - elev[i] * 6, 0, 100);
   }
   // road distance
@@ -22421,12 +22443,15 @@ function showInspect(i) {
       ? ' Heritage landmark: the city looks after it, so it will never be torn down.'
       : ` Built in ${1900 + Math.floor(bt[a] / 12)}. Expected lifespan is about ${Math.round(lifeY(a))} years. Strong demand can bring denser development after ${DENSE_WAIT / 12} years.`;
   }
-  if (!ter[i] && elev[i] < 4 && (!kind[i] || (kind[i] === 3 && zt[i] === 1 && !lv[i])) && sceneryTax(i))
-    sub += ' Potential home tax bonus +' + Math.round(sceneryTax(i) * 100) + '%.';
+  if (!ter[i] && elev[i] < 4 && (!kind[i] || (kind[i] === 3 && !lv[i])) && sceneryTax(i))
+    sub += ' Potential tax bonus +' + Math.round(sceneryTax(i) * 100) + '%.';
   el.innerHTML =
     `<button class="x" aria-label="Close">×</button><canvas class="ipic" width="520" height="280" aria-hidden="true"></canvas><h3></h3><p class="hint" style="margin:0 0 6px"></p>` +
     (kind[i] === 3 && zt[i] === 1 && lv[i] && !aban[i]
       ? meter('Happiness', M.hap[i], '#f5c518', Math.round(M.hap[i]) + '/100') + resLine(i)
+      : '') +
+    (kind[i] === 3 && (z === 2 || z === 3) && lv[i] && !aban[i] && sceneryTax(i)
+      ? '<p class="hint">' + sceneryInfo(i) + '</p>'
       : '') +
     (prot[i] ? '<p class="hint" style="color:var(--bad)">Protest on this street!</p>' : '') +
     (litter[i] > 1 ? '<p class="hint" style="color:var(--bad)">Litter on the ground.</p>' : '') +

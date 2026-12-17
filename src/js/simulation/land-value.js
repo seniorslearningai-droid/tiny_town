@@ -42,7 +42,8 @@ function sceneryInfo(i) {
     parts.push(
       (mountain === elevationPremium(i) ? 'elevation' : 'mountain') + ' +' + Math.round(100 * mountain) + '%'
     );
-  return ' Home tax bonus <b>+' + Math.round(100 * bonus) + '%</b> (' + parts.join(', ') + ').';
+  const label = zt[i] === 2 ? 'Commercial' : zt[i] === 3 ? 'Industrial' : 'Home';
+  return ' ' + label + ' tax bonus <b>+' + Math.round(100 * bonus) + '%</b> (' + parts.join(', ') + ').';
 }
 // Compute the residential tax base before the citywide rate and tax avoidance.
 function homeTaxBase(i) {
@@ -238,8 +239,8 @@ function maps() {
     const score = lvSum(i);
     mapScores.lval[i] = score;
     M.lval[i] = clamp(score, 0, 100);
-    // Replace the waterfront and hilltop value lifts for home taxes only. Remove it before
-    // clamping so already expensive homes still get the full premium.
+    // Remove waterfront and hilltop boosts from the taxable land value before
+    // clamping. The tax calculation applies the scenery premium once.
     M.taxLand[i] = clamp(score - M.wnear[i] * 35 - elev[i] * 6, 0, 100);
   }
   // road distance

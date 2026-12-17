@@ -21,6 +21,7 @@
     avgEdu: 0,
     cPv: 0,
     ji: 0,
+    industryTaxBase: 0,
   });
   const premium = st.budget.cost.metro;
   check(

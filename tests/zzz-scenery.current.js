@@ -75,3 +75,48 @@
     'Water stacks with elevation without double counting nearby mountains'
   );
 }
+{
+  fresh();
+  st.name = 'Business tax test';
+  ter.fill(0);
+  tree.fill(0);
+  elev.fill(0);
+  ter[T(20, 20)] = 1;
+  elev[T(22, 20)] = 3;
+  hillsPrep();
+  const shop = T(21, 20),
+    office = T(21, 21),
+    factory = T(21, 19),
+    inland = T(50, 20);
+  for (const i of [shop, office, factory, inland]) {
+    kind[i] = 3;
+    zt[i] = i === factory || i === inland ? 3 : 2;
+    den[i] = i === office || i === factory ? 1 : 0;
+    lv[i] = 1;
+  }
+  init();
+  M.traf.fill(0);
+  maps();
+  check(
+    sceneryInfo(shop).includes('Commercial tax bonus <b>+800%') &&
+      sceneryInfo(factory).includes('Industrial tax bonus <b>+800%'),
+    'Business inspectors show stacked premiums'
+  );
+  const jobs = jobsOf(shop) + jobsOf(office) + jobsOf(factory) + jobsOf(inland);
+  const sales = (jobsOf(shop) + 0.4 * jobsOf(office)) * 9;
+  const offices = jobsOf(office) * 9;
+  const property = ((M.taxLand[shop] + 1.8 * M.taxLand[office]) * 9) / 2;
+  const industry = jobsOf(factory) * 9 + jobsOf(inland);
+  st.taxF = st.tax = 5;
+  tick();
+  const inc = st.budget.inc,
+    k = 0.05 * 4.5;
+  check(stats.jobs === jobs, 'Tax premiums do not create jobs');
+  check(Math.abs(inc.sales - sales * 0.3 * k * (0.6 + st.happy / 120)) < 0.001, 'Shop and office sales tax');
+  check(Math.abs(inc.offices - offices * 0.3 * k * 0.5) < 0.001, 'Office income tax');
+  check(property > 0 && Math.abs(inc.cprop - property * 0.05 * k) < 0.001, 'Commercial property tax');
+  check(
+    Math.abs(inc.industry - industry * 1.1 * k) < 0.001,
+    'Industrial tax premium only on eligible properties'
+  );
+}

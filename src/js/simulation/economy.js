@@ -1,4 +1,4 @@
-function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji }) {
+function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji, industryTaxBase }) {
   // money
   let roads = 0;
   for (let i = 0; i < N; i++) {
@@ -48,7 +48,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
       sales: (cS + cO * 0.4 + svc * 0.5) * 0.3 * k * (0.6 + happy / 120),
       offices: cO * 0.3 * k * (0.5 + avgEdu / 60),
       cprop: cPv * 0.05 * k,
-      industry: ji * 1.1 * k,
+      industry: industryTaxBase * 1.1 * k,
       tourism: tour * 3 * (1 + pop / 50000),
       exports:
         ji *

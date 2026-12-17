@@ -140,12 +140,15 @@ function showInspect(i) {
       ? ' Heritage landmark: the city looks after it, so it will never be torn down.'
       : ` Built in ${1900 + Math.floor(bt[a] / 12)}. Expected lifespan is about ${Math.round(lifeY(a))} years. Strong demand can bring denser development after ${DENSE_WAIT / 12} years.`;
   }
-  if (!ter[i] && elev[i] < 4 && (!kind[i] || (kind[i] === 3 && zt[i] === 1 && !lv[i])) && sceneryTax(i))
-    sub += ' Potential home tax bonus +' + Math.round(sceneryTax(i) * 100) + '%.';
+  if (!ter[i] && elev[i] < 4 && (!kind[i] || (kind[i] === 3 && !lv[i])) && sceneryTax(i))
+    sub += ' Potential tax bonus +' + Math.round(sceneryTax(i) * 100) + '%.';
   el.innerHTML =
     `<button class="x" aria-label="Close">×</button><canvas class="ipic" width="520" height="280" aria-hidden="true"></canvas><h3></h3><p class="hint" style="margin:0 0 6px"></p>` +
     (kind[i] === 3 && zt[i] === 1 && lv[i] && !aban[i]
       ? meter('Happiness', M.hap[i], '#f5c518', Math.round(M.hap[i]) + '/100') + resLine(i)
+      : '') +
+    (kind[i] === 3 && (z === 2 || z === 3) && lv[i] && !aban[i] && sceneryTax(i)
+      ? '<p class="hint">' + sceneryInfo(i) + '</p>'
       : '') +
     (prot[i] ? '<p class="hint" style="color:var(--bad)">Protest on this street!</p>' : '') +
     (litter[i] > 1 ? '<p class="hint" style="color:var(--bad)">Litter on the ground.</p>' : '') +

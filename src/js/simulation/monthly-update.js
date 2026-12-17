@@ -50,6 +50,7 @@ function advanceMonth() {
     pop = 0,
     jc = 0,
     ji = 0,
+    industryTaxBase = 0,
     nR = 0,
     famN = 0,
     eduW = 0,
@@ -74,12 +75,18 @@ function advanceMonth() {
         nR++;
         if (fam[i]) famN++;
       } else if (z === 2) {
-        const j = jobsOf(i);
+        const j = jobsOf(i),
+          factor = 1 + sceneryTax(i);
         jc += j;
-        if (den[i]) cO += j;
-        else cS += j;
-        cPv += (M.lval[i] * (den[i] ? 1.8 : 1) * lv[i]) / 2;
-      } else ji += jobsOf(i);
+        if (den[i]) cO += j * factor;
+        else cS += j * factor;
+        cPv += (M.taxLand[i] * (den[i] ? 1.8 : 1) * lv[i] * factor) / 2;
+      } else {
+        // Keep actual jobs for demand, employment and seaport exports.
+        const j = jobsOf(i);
+        ji += j;
+        industryTaxBase += j * (1 + sceneryTax(i));
+      }
     }
   const svc =
     blds.reduce(
@@ -636,7 +643,21 @@ function advanceMonth() {
       polS += M.pol[i];
     } else M.crime[i] = 0;
   }
-  const avgLv = settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji });
+  const avgLv = settleBudget({
+    pop,
+    lvW,
+    happy,
+    air,
+    act,
+    hInc,
+    cS,
+    cO,
+    svc,
+    avgEdu,
+    cPv,
+    ji,
+    industryTaxBase,
+  });
 
   st.pop = Math.round(pop);
   st.happy = happy;
