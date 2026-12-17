@@ -59,6 +59,7 @@ function checkCity(d) {
       return { left: l.left, pay: l.pay };
     });
   }
+  o.history = readHistory(s.history, o, n, bad);
   if (isObj(s.budget) && isObj(s.budget.inc) && isObj(s.budget.cost)) {
     const pick = (src, keys) => {
       const r = {};

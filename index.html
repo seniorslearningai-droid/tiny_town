@@ -202,7 +202,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21e</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21f</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <button type="button" class="st stclick" id="moneyBox" aria-haspopup="dialog" title="Money cheat"><span>Money ›</span><b id="sMoney">$100,000</b></button>
@@ -255,7 +255,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
  <p class="ccur">Playing now: <b id="cCur"></b></p><p class="hint" id="cLast"></p>
  <div class="row"><button class="go" id="cNow">Save now</button><button id="cRen">Rename</button><button id="restartBtn">Restart</button></div>
  <h3 class="csub">Other cities</h3>
- <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser. Use <b>Download file</b> now and then to keep a copy on your computer.</p>
+ <ul id="cList"></ul><p class="hint" id="cHint">Saved cities stay in this browser. Use <b>Download file</b> now and then to keep a copy on your computer. The file includes all recorded monthly reports, decisions and events.</p>
  <div class="row"><button id="cExport">Download file</button><button id="cImport">Open file</button><input type="file" id="cFile" accept=".json,application/json" hidden></div>
  <div class="row"><button id="newBtn" class="go">New City</button><button id="cClose">Close</button></div></div></div>
 <div class="modal" id="advH" hidden><div class="card advh" role="dialog" aria-modal="true" aria-labelledby="aT">
@@ -1714,7 +1714,7 @@ const M = {
 };
 for (const k in M) M[k] = new Float32Array(N);
 function fresh() {
-  hasMonthlyMapData=false;
+  hasMonthlyMapData = false;
   ter = new Uint8Array(N);
   elev = new Uint8Array(N);
   tree = new Uint8Array(N);
@@ -1759,6 +1759,7 @@ function fresh() {
     lastOut: 0,
     seen: {},
   };
+  st.history = startHistory(st);
   genTerrain();
   genElev();
   const nf = Math.round((9 * N) / 1320);
@@ -2849,6 +2850,7 @@ function borrow() {
   if (!canBorrow()) return;
   (st.loans ??= []).push({ left: LOAN_MONTHS, pay: LOAN_PAYMENT });
   st.money += LOAN_PRINCIPAL;
+  logCityEvent('loan', LOAN_MONTHS + ' months at ' + ANNUAL_LOAN_RATE * 100 + '% annually', LOAN_PRINCIPAL);
   news('Took out a ' + fmt(LOAN_PRINCIPAL) + ' loan.');
   ui();
 }
@@ -2857,7 +2859,8 @@ function collectLoanPayments() {
   // Older loans retain their saved payment and remaining term.
   st.loans = (st.loans || []).filter((loan) => {
     amount += loan.pay;
-    return --loan.left > 0;
+    if (--loan.left === 0) logCityEvent('loan paid off', 'Final payment ' + fmt(loan.pay));
+    return loan.left > 0;
   });
   return amount;
 }
@@ -3024,10 +3027,14 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
     st.debtM = (st.debtM || 0) + 1;
     if (st.debtM === 1)
       news('We are in the red! Workers go unpaid, people are unhappy and fewer want to move here.');
-    if (st.debtM === 6) toast('6 months in the red. After a year the town goes bankrupt!');
+    if (st.debtM === 6) {
+      logCityEvent('debt warning', '6 months in debt');
+      toast('6 months in the red. After a year the town goes bankrupt!');
+    }
     if (st.debtM >= 12) {
       st.debtM = 6;
       setSpeed(0);
+      logCityEvent('bankruptcy', '12 months in debt');
       news('Tinytown went bankrupt.');
       ask(
         'Tinytown is bankrupt',
@@ -3043,10 +3050,12 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
 
 let NUKE = false;
 function tick() {
+  reportingMonth = st.month;
   INTICK = 1;
   try {
     advanceMonth();
   } finally {
+    reportingMonth = null;
     INTICK = 0;
     if (DIRTYQ) {
       DIRTYQ = 0;
@@ -3443,6 +3452,8 @@ function advanceMonth() {
     crumN = 0,
     collapsed = 0,
     eduCap = 0;
+  // New vacancies by primary cause, then reoccupations, in history column order.
+  const vacancies = [0, 0, 0, 0, 0, 0, 0];
   const grow = (i) => {
     const L = lotT(i),
       z = zt[i],
@@ -3454,10 +3465,19 @@ function advanceMonth() {
     const exitChance =
       z === 1 && !unsafe ? housingExitChance(d, demandWithoutExcessTax, M.hap[i], taxPenalty) : 0.15;
     if (lv[i] && (aban[i] || bad)) {
+      const wasEmpty = aban[i] > 0;
       const cut = !pow[i] || !wat[i];
       if (bad) {
         if (aban[i] || cut || Math.random() < exitChance) aban[i] += cut ? 2 : 1;
       } else aban[i] = Math.max(0, aban[i] - 3);
+      if (!wasEmpty && aban[i]) {
+        if (!pow[i]) vacancies[0]++;
+        else if (!wat[i]) vacancies[1]++;
+        else if (!ok) vacancies[2]++;
+        else if (unsafe) vacancies[3]++;
+        else if (z === 1 && M.hap[i] && M.hap[i] < 18) vacancies[4]++;
+        else vacancies[5]++;
+      } else if (wasEmpty && !aban[i]) vacancies[6]++;
       if (cut && aban[i] >= 24) {
         for (const j of L) {
           aban[j] = 0;
@@ -3719,7 +3739,7 @@ function advanceMonth() {
   st.month++;
   redevelopDistricts();
   growParks();
-  adjustTaxResponse();
+  let grant = 0;
   stats = {
     eduCap,
     jobs,
@@ -3756,6 +3776,8 @@ function advanceMonth() {
       let cash = 0;
       for (let r = before + 1; r <= after; r++) cash += RANKCASH[r] || 0;
       st.money += cash;
+      grant = cash;
+      logCityEvent('rank grant', RANKS[after][1], cash);
       const m =
         `Tinytown is now a ${RANKS[after][1]}! The state sends a ${fmt(cash)} grant.` +
         (un.length ? ` New: ${un.join(', ')}.` : '');
@@ -3765,6 +3787,8 @@ function advanceMonth() {
       buildTools();
     }
   }
+  reportMonth({ workers, collapsed, vacancies, grant });
+  adjustTaxResponse();
   advise();
   ui();
 }
@@ -4662,7 +4686,7 @@ function adviceActions({ topic, title, facility }) {
     A.push([
       'Raise tax by 1%',
       () => {
-        st.tax = Math.min(20, st.tax + 1);
+        changeTax(Math.min(20, st.tax + 1));
         $('#tax').value = st.tax;
         $('#taxV').textContent = st.tax + '%';
         taxHint();
@@ -5037,7 +5061,7 @@ function openHappy() {
       b.className = 'go';
       b.textContent = 'Lower tax by 1%';
       b.onclick = () => {
-        st.tax = Math.max(0, st.tax - 1);
+        changeTax(Math.max(0, st.tax - 1));
         $('#tax').value = st.tax;
         $('#taxV').textContent = st.tax + '%';
         taxHint();
@@ -5063,6 +5087,7 @@ $('#advH').onclick = (e) => {
 };
 
 function news(m) {
+  logCityEvent('news', m);
   st.news.unshift([st.month || 0, m]);
   st.news.length = Math.min(st.news.length, 6);
   if (st.month !== undefined) renderNews();
@@ -5287,7 +5312,7 @@ $('#ovl').onclick = (e) => {
     .forEach((x) => x.setAttribute('aria-pressed', x === b));
 };
 $('#tax').oninput = (e) => {
-  st.tax = +e.target.value;
+  changeTax(+e.target.value);
   $('#taxV').textContent = st.tax + '%';
 };
 
@@ -5381,6 +5406,7 @@ let pre = null,
   redos = [];
 function beginAction() {
   pre = {
+    tool,
     a: Object.fromEntries(Object.entries(UA()).map(([k, v]) => [k, v.slice()])),
     n: blds.length,
     b: blds.map((b) => b && { ...b }),
@@ -5400,14 +5426,16 @@ function endAction(cancel = false) {
   const buildings = [];
   for (let id = 0; id < blds.length; id++)
     if (id >= pre.n || (pre.b[id] && !blds[id])) buildings.push([id, pre.b[id] ?? null]);
-  if (tiles.length || buildings.length) {
+  if (tiles.length || buildings.length || pre.money !== st.money) {
     const action = {
+      tool: pre.tool,
       tiles: tiles.map((i) => [i, Object.fromEntries(Object.keys(cur).map((k) => [k, pre.a[k][i]]))]),
       buildings,
       cost: pre.money - st.money,
     };
     if (cancel) swapAction(action);
     else {
+      recordEdit(action);
       undos.push(action);
       if (undos.length > 30) undos.shift();
       redos.length = 0;
@@ -5438,6 +5466,7 @@ function undo(redo = false) {
   const refund = action.cost;
   if (redo && refund < 0 && !can(-refund)) return;
   swapAction(action);
+  logCityEvent(redo ? 'redo' : 'undo', 'edit #' + action.eventId, refund);
   (redo ? undos : redos).push(from.pop());
   $('#undoBtn').disabled = !undos.length;
   if (redo) toast(refund < 0 ? 'Redone. Spent ' + fmt(-refund) + '.' : 'Redone.');
@@ -20867,7 +20896,10 @@ function setSpeed(v) {
 }
 document.querySelector('.speed').onclick = (e) => {
   const b = e.target.closest('button');
-  if (b) setSpeed(+b.dataset.sp);
+  if (b) {
+    setSpeed(+b.dataset.sp);
+    logCityEvent('speed', b.textContent);
+  }
 };
 
 const KEY = 'tinytown-v1' /* older versions kept the current city here */,
@@ -21037,6 +21069,7 @@ function checkCity(d) {
       return { left: l.left, pay: l.pay };
     });
   }
+  o.history = readHistory(s.history, o, n, bad);
   if (isObj(s.budget) && isObj(s.budget.inc) && isObj(s.budget.cost)) {
     const pick = (src, keys) => {
       const r = {};
@@ -21181,6 +21214,236 @@ addEventListener('visibilitychange', () => {
   if (document.hidden) save();
 });
 addEventListener('pagehide', save);
+
+// Compact, self-describing rows. Month zero is January 1900. Money is in dollars.
+// The monthly snapshot closes after grants. Changes between ticks belong to
+// the upcoming month and remain in the log even when the game is paused.
+let reportingMonth = null;
+const historyRound = (n) => Math.round(n * 100) / 100;
+const historyColumns = [
+  'month',
+  'balance',
+  'income',
+  'expenses',
+  'operatingNet',
+  'grants',
+  'debtCounter',
+  'activeLoans',
+  'remainingLoanPaymentsDollars',
+  ...BIN.map((k) => 'income.' + k),
+  ...BOUT.map((k) => 'cost.' + k),
+  'taxPercent',
+  'acceptedTaxPercent',
+  'feltTaxPercent',
+  'longTermTaxPercent',
+  'collectionPercent',
+  'population',
+  'jobs',
+  'workers',
+  'unemploymentPercent',
+  'happiness',
+  'residentialDemand',
+  'commercialDemand',
+  'industrialDemand',
+  'powerSupply',
+  'powerUse',
+  'waterSupply',
+  'waterUse',
+  'wasteCapacity',
+  'wasteUse',
+  'serviceCoveragePercent',
+  'overloadedSchools',
+  'overloadedHospitals',
+  'overloadedPolice',
+  'education',
+  'landValue',
+  'crime',
+  'pollution',
+  'congestedRoads',
+  'fires',
+  'protests',
+  'abandonedTiles',
+  'crumblingTiles',
+  'collapsedBuildings',
+  'abandonedNoPower',
+  'abandonedNoWater',
+  'abandonedNoRoad',
+  'abandonedCrime',
+  'abandonedUnhappy',
+  'abandonedLowDemand',
+  'reoccupiedLots',
+  'eventCount',
+];
+const eventColumns = ['month', 'type', 'detail', 'cashChange', 'balance', 'tiles'];
+function startHistory(s, legacy = false) {
+  return {
+    version: 1,
+    legacy,
+    startMonth: s.month,
+    openingBalance: s.money,
+    openingPopulation: s.pop ?? 0,
+    openingTax: s.tax ?? 9,
+    openingLoans: (s.loans || []).map((l) => [l.left, l.pay]),
+    monthlyColumns: historyColumns,
+    eventColumns,
+    months: [],
+    events: [],
+  };
+}
+function logCityEvent(type, detail = '', cash = 0, tiles = []) {
+  const h = st.history;
+  if (!h) return;
+  h.events.push([
+    reportingMonth ?? st.month,
+    type,
+    detail,
+    historyRound(cash),
+    historyRound(st.money),
+    tiles,
+  ]);
+}
+function changeTax(rate) {
+  if (rate === st.tax) return;
+  logCityEvent('tax', st.tax + '% to ' + rate + '%');
+  st.tax = rate;
+}
+function recordEdit(action) {
+  const { tool, tiles, buildings, cost } = action;
+  const removed = buildings.filter(([, b]) => b).map(([, b]) => b.t);
+  action.eventId = st.history.events.length;
+  logCityEvent(
+    'edit',
+    tool + (removed.length ? ' removed ' + removed.join(', ') : ''),
+    -cost,
+    tiles.map(([i]) => i)
+  );
+}
+function reportMonth({ workers, collapsed, vacancies, grant }) {
+  const { inc, cost } = st.budget;
+  const overload = { school: 0, clinic: 0, police: 0 };
+  for (const [b, load] of facilityLoads) if (load.efficiency < 0.995) overload[b.t]++;
+  const loans = st.loans || [];
+  const row = [
+    reportingMonth,
+    st.money,
+    st.lastIn,
+    st.lastOut,
+    st.lastIn - st.lastOut,
+    grant,
+    st.debtM || 0,
+    loans.length,
+    loans.reduce((a, l) => a + l.left * l.pay, 0),
+    ...BIN.map((k) => inc[k] ?? 0),
+    ...BOUT.map((k) => cost[k] ?? 0),
+    st.tax,
+    acceptedTaxRate,
+    st.taxF ?? st.tax,
+    st.taxLongTerm ?? st.taxF ?? st.tax,
+    100 * st.dodge,
+    st.pop,
+    stats.jobs,
+    workers,
+    100 * stats.unemp,
+    st.happy,
+    D.R,
+    D.C,
+    D.I,
+    U.sup.pw,
+    U.use.pw,
+    U.sup.wa,
+    U.use.wa,
+    U.sup.waste,
+    U.use.waste,
+    serviceCoverage * 100,
+    overload.school,
+    overload.clinic,
+    overload.police,
+    stats.avgEdu,
+    stats.avgLv,
+    stats.crime,
+    stats.pol,
+    stats.jam,
+    stats.fires,
+    stats.prot,
+    stats.abN,
+    stats.crumN,
+    collapsed,
+    ...vacancies,
+    st.history.events.length,
+  ];
+  st.history.months.push(row.map(historyRound));
+}
+function readHistory(h, s, n, bad) {
+  if (h === undefined) return startHistory(s, true);
+  const finite = Number.isFinite;
+  const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
+  if (
+    !isObj(h) ||
+    h.version !== 1 ||
+    typeof h.legacy !== 'boolean' ||
+    !Number.isInteger(h.startMonth) ||
+    h.startMonth < 0 ||
+    h.startMonth > s.month ||
+    ![h.openingBalance, h.openingPopulation, h.openingTax].every(finite) ||
+    !Array.isArray(h.openingLoans) ||
+    h.openingLoans.length > 10 ||
+    !h.openingLoans.every((l) => Array.isArray(l) && l.length === 2 && l.every(finite)) ||
+    !same(h.monthlyColumns, historyColumns) ||
+    !same(h.eventColumns, eventColumns) ||
+    !Array.isArray(h.months) ||
+    !Array.isArray(h.events)
+  )
+    bad('history');
+  let last = h.startMonth - 1,
+    count = 0;
+  for (const row of h.months) {
+    if (
+      !Array.isArray(row) ||
+      row.length !== historyColumns.length ||
+      !row.every(finite) ||
+      !Number.isInteger(row[0]) ||
+      row[0] <= last ||
+      row[0] >= s.month ||
+      !Number.isInteger(row.at(-1)) ||
+      row.at(-1) < count ||
+      row.at(-1) > h.events.length
+    )
+      bad('monthly history');
+    last = row[0];
+    count = row.at(-1);
+  }
+  last = h.startMonth;
+  for (const e of h.events) {
+    if (
+      !Array.isArray(e) ||
+      e.length !== eventColumns.length ||
+      !Number.isInteger(e[0]) ||
+      e[0] < last ||
+      e[0] > s.month ||
+      typeof e[1] !== 'string' ||
+      e[1].length > 64 ||
+      typeof e[2] !== 'string' ||
+      e[2].length > 1e6 ||
+      !finite(e[3]) ||
+      !finite(e[4]) ||
+      !Array.isArray(e[5]) ||
+      e[5].length > n ||
+      !e[5].every((i) => Number.isInteger(i) && i >= 0 && i < n)
+    )
+      bad('event history');
+    last = e[0];
+  }
+  return {
+    ...startHistory(s, h.legacy),
+    startMonth: h.startMonth,
+    openingBalance: h.openingBalance,
+    openingPopulation: h.openingPopulation,
+    openingTax: h.openingTax,
+    openingLoans: h.openingLoans,
+    months: h.months,
+    events: h.events,
+  };
+}
 
 /* switch to another saved city: the page reloads and opens it */
 function openCity(name) {
@@ -21428,16 +21691,27 @@ const fmtAt = (t) =>
     minute: '2-digit',
   });
 function openCities() {
-  save();
+  const saved = save();
   $('#cities').hidden = false;
   $('#cities .card').scrollTop = 0;
   const ul = $('#cList');
   CL = idx();
   ul.innerHTML = '';
   $('#cCur').textContent = st.name || '';
-  $('#cLast').textContent = LASTSAVE
-    ? 'Saves itself as you play. Last saved ' + fmtAt(LASTSAVE) + '.'
-    : 'Not saved yet: the browser storage may be full.';
+  const h = st.history;
+  $('#cLast').textContent =
+    (saved
+      ? 'Last saved ' + fmtAt(LASTSAVE) + '. '
+      : 'Not saved. Download a file before switching cities. ') +
+    'History since ' +
+    MON[h.startMonth % 12] +
+    ' ' +
+    (1900 + Math.floor(h.startMonth / 12)) +
+    ' · ' +
+    nf(h.months.length) +
+    ' monthly reports · ' +
+    nf(h.events.length) +
+    ' events';
   const others = CL.filter((c) => c.name !== st.name);
   if (!others.length) ul.innerHTML = '<li class="empty">No other saved cities yet.</li>';
   CL.forEach((c, k) => {
@@ -21470,8 +21744,12 @@ $('#cRen').onclick = () => {
     (n) => {
       if (n === old) return;
       st.name = n;
+      logCityEvent('rename', old + ' to ' + n);
       if (save()) delCity(old);
-      else st.name = old;
+      else {
+        st.history.events.pop();
+        st.name = old;
+      }
       showCityName();
       if (st.name === n) toast(`Renamed to "${n}".`);
     }
@@ -21660,6 +21938,7 @@ $('#cashForm').onsubmit = (event) => {
   }
   if (!cashAmount.reportValidity()) return;
   st.money += amount;
+  logCityEvent('money cheat', '', amount);
   cashDialog.close();
   ui();
   save();
@@ -22180,12 +22459,14 @@ function updateFires() {
       fires++;
       fire[i]++;
       if (Math.random() < M.fire[i] / 110) {
+        logCityEvent('fire out', '', 0, [i]);
         fire[i] = 0;
         continue;
       }
       if (fire[i] > 9) {
         const months = 6 + Math.floor(Math.random() * 7),
           a = anc[i];
+        logCityEvent('burned down', months + ' months cleanup', 0, lotT(a));
         for (const j of lotT(a)) {
           charred[j] = months;
           fire[j] =
@@ -22222,7 +22503,10 @@ function updateFires() {
             [0, -1],
           ][(Math.random() * 4) | 0],
           k = T(x + dx, y + dy);
-        if (k >= 0 && kind[k] === 3 && lv[k] && !fire[k]) fire[k] = 1;
+        if (k >= 0 && kind[k] === 3 && lv[k] && !fire[k]) {
+          fire[k] = 1;
+          logCityEvent('fire spread', '', 0, [i, k]);
+        }
       }
     } else if (
       kind[i] === 3 &&
@@ -22230,6 +22514,7 @@ function updateFires() {
       Math.random() < 0.00018 * lv[i] * (zt[i] === 3 ? (den[i] ? 2.2 : 1.6) : 1) * (1 - M.fire[i] / 100)
     ) {
       fire[i] = 1;
+      logCityEvent('fire started', '', 0, [i]);
       if (!M.fire[i]) news('Fire! A building is burning.');
     }
   }

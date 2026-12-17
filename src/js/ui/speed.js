@@ -8,5 +8,8 @@ function setSpeed(v) {
 }
 document.querySelector('.speed').onclick = (e) => {
   const b = e.target.closest('button');
-  if (b) setSpeed(+b.dataset.sp);
+  if (b) {
+    setSpeed(+b.dataset.sp);
+    logCityEvent('speed', b.textContent);
+  }
 };

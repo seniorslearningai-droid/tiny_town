@@ -90,6 +90,7 @@ $('#cashForm').onsubmit = (event) => {
   }
   if (!cashAmount.reportValidity()) return;
   st.money += amount;
+  logCityEvent('money cheat', '', amount);
   cashDialog.close();
   ui();
   save();

@@ -1,4 +1,5 @@
 function news(m) {
+  logCityEvent('news', m);
   st.news.unshift([st.month || 0, m]);
   st.news.length = Math.min(st.news.length, 6);
   if (st.month !== undefined) renderNews();
@@ -223,6 +224,6 @@ $('#ovl').onclick = (e) => {
     .forEach((x) => x.setAttribute('aria-pressed', x === b));
 };
 $('#tax').oninput = (e) => {
-  st.tax = +e.target.value;
+  changeTax(+e.target.value);
   $('#taxV').textContent = st.tax + '%';
 };

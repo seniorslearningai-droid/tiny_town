@@ -76,7 +76,7 @@ const M = {
 };
 for (const k in M) M[k] = new Float32Array(N);
 function fresh() {
-  hasMonthlyMapData=false;
+  hasMonthlyMapData = false;
   ter = new Uint8Array(N);
   elev = new Uint8Array(N);
   tree = new Uint8Array(N);
@@ -121,6 +121,7 @@ function fresh() {
     lastOut: 0,
     seen: {},
   };
+  st.history = startHistory(st);
   genTerrain();
   genElev();
   const nf = Math.round((9 * N) / 1320);

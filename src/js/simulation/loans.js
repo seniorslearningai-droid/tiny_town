@@ -13,6 +13,7 @@ function borrow() {
   if (!canBorrow()) return;
   (st.loans ??= []).push({ left: LOAN_MONTHS, pay: LOAN_PAYMENT });
   st.money += LOAN_PRINCIPAL;
+  logCityEvent('loan', LOAN_MONTHS + ' months at ' + ANNUAL_LOAN_RATE * 100 + '% annually', LOAN_PRINCIPAL);
   news('Took out a ' + fmt(LOAN_PRINCIPAL) + ' loan.');
   ui();
 }
@@ -21,7 +22,8 @@ function collectLoanPayments() {
   // Older loans retain their saved payment and remaining term.
   st.loans = (st.loans || []).filter((loan) => {
     amount += loan.pay;
-    return --loan.left > 0;
+    if (--loan.left === 0) logCityEvent('loan paid off', 'Final payment ' + fmt(loan.pay));
+    return loan.left > 0;
   });
   return amount;
 }

@@ -88,6 +88,7 @@ let pre = null,
   redos = [];
 function beginAction() {
   pre = {
+    tool,
     a: Object.fromEntries(Object.entries(UA()).map(([k, v]) => [k, v.slice()])),
     n: blds.length,
     b: blds.map((b) => b && { ...b }),
@@ -107,14 +108,16 @@ function endAction(cancel = false) {
   const buildings = [];
   for (let id = 0; id < blds.length; id++)
     if (id >= pre.n || (pre.b[id] && !blds[id])) buildings.push([id, pre.b[id] ?? null]);
-  if (tiles.length || buildings.length) {
+  if (tiles.length || buildings.length || pre.money !== st.money) {
     const action = {
+      tool: pre.tool,
       tiles: tiles.map((i) => [i, Object.fromEntries(Object.keys(cur).map((k) => [k, pre.a[k][i]]))]),
       buildings,
       cost: pre.money - st.money,
     };
     if (cancel) swapAction(action);
     else {
+      recordEdit(action);
       undos.push(action);
       if (undos.length > 30) undos.shift();
       redos.length = 0;
@@ -145,6 +148,7 @@ function undo(redo = false) {
   const refund = action.cost;
   if (redo && refund < 0 && !can(-refund)) return;
   swapAction(action);
+  logCityEvent(redo ? 'redo' : 'undo', 'edit #' + action.eventId, refund);
   (redo ? undos : redos).push(from.pop());
   $('#undoBtn').disabled = !undos.length;
   if (redo) toast(refund < 0 ? 'Redone. Spent ' + fmt(-refund) + '.' : 'Redone.');

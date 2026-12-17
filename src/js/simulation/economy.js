@@ -84,10 +84,14 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
     st.debtM = (st.debtM || 0) + 1;
     if (st.debtM === 1)
       news('We are in the red! Workers go unpaid, people are unhappy and fewer want to move here.');
-    if (st.debtM === 6) toast('6 months in the red. After a year the town goes bankrupt!');
+    if (st.debtM === 6) {
+      logCityEvent('debt warning', '6 months in debt');
+      toast('6 months in the red. After a year the town goes bankrupt!');
+    }
     if (st.debtM >= 12) {
       st.debtM = 6;
       setSpeed(0);
+      logCityEvent('bankruptcy', '12 months in debt');
       news('Tinytown went bankrupt.');
       ask(
         'Tinytown is bankrupt',

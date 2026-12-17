@@ -10,7 +10,17 @@ Double-click `index.html` to open it in your browser. Nothing to install.
 
 Your current city saves itself automatically in the browser.
 
-Click **💾 Save** to keep named cities in the browser too. Use **Download file** to save a copy of your city to your computer (it goes to Downloads), and **Open file** to load one back. Download a file now and then: clearing your browser's data would wipe cities kept only in the browser.
+Open **Cities → Download file** for a JSON copy of the current city, including its recorded history. Use **Cities → Open file** to load a copy. Browser storage is shared between cities and can fill up. If saving fails, download the city before switching or reloading. Clearing browser data removes local saves.
+
+### Diagnosing a city
+
+The Cities dialog shows when recording began and how many reports and events are in the file. New cities record from January 1900. Older saves start with an opening snapshot when first loaded by a history-aware version. A restart starts a new history. The game never discards reports by age or replaces them with annual summaries.
+
+In the JSON, `st.history` contains two tables. Pair each row in `months` with `monthlyColumns`, and each row in `events` with `eventColumns`. Month 0 is January 1900. Tile IDs are zero-based, with `x = id % cols` and `y = floor(id / cols)`. The history describes decisions and outcomes. It does not store a complete map for every month.
+
+- Each monthly report includes the closing balance, income and costs by category, loan payments, tax response, population, jobs, demand, services, utilities and new vacancies by primary cause. Demand runs from −1 to 1. The debt counter resets to six when the bankruptcy prompt grants another six months.
+- The event log records edits by tool and affected tiles, undo and redo by zero-based event index, tax changes, loans, grants, money cheats, fires and city news. Events after the last report include decisions made while paused.
+- To reconcile cash, start with the previous closing balance or `openingBalance`. Add `operatingNet` and signed `cashChange` values since the previous report through the current report’s cumulative `eventCount`. Grants are already included in those events. Loan payments are already included in expenses. Reports round to cents. Opening loans are pairs of remaining months and monthly payment in dollars.
 
 ## Changing the game
 

@@ -8,12 +8,14 @@ function updateFires() {
       fires++;
       fire[i]++;
       if (Math.random() < M.fire[i] / 110) {
+        logCityEvent('fire out', '', 0, [i]);
         fire[i] = 0;
         continue;
       }
       if (fire[i] > 9) {
         const months = 6 + Math.floor(Math.random() * 7),
           a = anc[i];
+        logCityEvent('burned down', months + ' months cleanup', 0, lotT(a));
         for (const j of lotT(a)) {
           charred[j] = months;
           fire[j] =
@@ -50,7 +52,10 @@ function updateFires() {
             [0, -1],
           ][(Math.random() * 4) | 0],
           k = T(x + dx, y + dy);
-        if (k >= 0 && kind[k] === 3 && lv[k] && !fire[k]) fire[k] = 1;
+        if (k >= 0 && kind[k] === 3 && lv[k] && !fire[k]) {
+          fire[k] = 1;
+          logCityEvent('fire spread', '', 0, [i, k]);
+        }
       }
     } else if (
       kind[i] === 3 &&
@@ -58,6 +63,7 @@ function updateFires() {
       Math.random() < 0.00018 * lv[i] * (zt[i] === 3 ? (den[i] ? 2.2 : 1.6) : 1) * (1 - M.fire[i] / 100)
     ) {
       fire[i] = 1;
+      logCityEvent('fire started', '', 0, [i]);
       if (!M.fire[i]) news('Fire! A building is burning.');
     }
   }

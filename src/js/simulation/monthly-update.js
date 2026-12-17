@@ -1,9 +1,11 @@
 let NUKE = false;
 function tick() {
+  reportingMonth = st.month;
   INTICK = 1;
   try {
     advanceMonth();
   } finally {
+    reportingMonth = null;
     INTICK = 0;
     if (DIRTYQ) {
       DIRTYQ = 0;
@@ -400,6 +402,8 @@ function advanceMonth() {
     crumN = 0,
     collapsed = 0,
     eduCap = 0;
+  // New vacancies by primary cause, then reoccupations, in history column order.
+  const vacancies = [0, 0, 0, 0, 0, 0, 0];
   const grow = (i) => {
     const L = lotT(i),
       z = zt[i],
@@ -411,10 +415,19 @@ function advanceMonth() {
     const exitChance =
       z === 1 && !unsafe ? housingExitChance(d, demandWithoutExcessTax, M.hap[i], taxPenalty) : 0.15;
     if (lv[i] && (aban[i] || bad)) {
+      const wasEmpty = aban[i] > 0;
       const cut = !pow[i] || !wat[i];
       if (bad) {
         if (aban[i] || cut || Math.random() < exitChance) aban[i] += cut ? 2 : 1;
       } else aban[i] = Math.max(0, aban[i] - 3);
+      if (!wasEmpty && aban[i]) {
+        if (!pow[i]) vacancies[0]++;
+        else if (!wat[i]) vacancies[1]++;
+        else if (!ok) vacancies[2]++;
+        else if (unsafe) vacancies[3]++;
+        else if (z === 1 && M.hap[i] && M.hap[i] < 18) vacancies[4]++;
+        else vacancies[5]++;
+      } else if (wasEmpty && !aban[i]) vacancies[6]++;
       if (cut && aban[i] >= 24) {
         for (const j of L) {
           aban[j] = 0;
@@ -676,7 +689,7 @@ function advanceMonth() {
   st.month++;
   redevelopDistricts();
   growParks();
-  adjustTaxResponse();
+  let grant = 0;
   stats = {
     eduCap,
     jobs,
@@ -713,6 +726,8 @@ function advanceMonth() {
       let cash = 0;
       for (let r = before + 1; r <= after; r++) cash += RANKCASH[r] || 0;
       st.money += cash;
+      grant = cash;
+      logCityEvent('rank grant', RANKS[after][1], cash);
       const m =
         `Tinytown is now a ${RANKS[after][1]}! The state sends a ${fmt(cash)} grant.` +
         (un.length ? ` New: ${un.join(', ')}.` : '');
@@ -722,6 +737,8 @@ function advanceMonth() {
       buildTools();
     }
   }
+  reportMonth({ workers, collapsed, vacancies, grant });
+  adjustTaxResponse();
   advise();
   ui();
 }

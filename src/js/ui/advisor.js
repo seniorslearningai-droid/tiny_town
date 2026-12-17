@@ -810,7 +810,7 @@ function adviceActions({ topic, title, facility }) {
     A.push([
       'Raise tax by 1%',
       () => {
-        st.tax = Math.min(20, st.tax + 1);
+        changeTax(Math.min(20, st.tax + 1));
         $('#tax').value = st.tax;
         $('#taxV').textContent = st.tax + '%';
         taxHint();
@@ -1185,7 +1185,7 @@ function openHappy() {
       b.className = 'go';
       b.textContent = 'Lower tax by 1%';
       b.onclick = () => {
-        st.tax = Math.max(0, st.tax - 1);
+        changeTax(Math.max(0, st.tax - 1));
         $('#tax').value = st.tax;
         $('#taxV').textContent = st.tax + '%';
         taxHint();

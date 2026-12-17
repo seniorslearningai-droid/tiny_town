@@ -63,6 +63,7 @@ rendering/preview.js
 ui/speed.js
 persistence/storage.js
 persistence/load.js
+persistence/history.js
 ui/cities.js
 ui/dialogs.js
 simulation/rail.js

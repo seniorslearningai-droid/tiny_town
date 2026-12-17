@@ -244,16 +244,27 @@ const fmtAt = (t) =>
     minute: '2-digit',
   });
 function openCities() {
-  save();
+  const saved = save();
   $('#cities').hidden = false;
   $('#cities .card').scrollTop = 0;
   const ul = $('#cList');
   CL = idx();
   ul.innerHTML = '';
   $('#cCur').textContent = st.name || '';
-  $('#cLast').textContent = LASTSAVE
-    ? 'Saves itself as you play. Last saved ' + fmtAt(LASTSAVE) + '.'
-    : 'Not saved yet: the browser storage may be full.';
+  const h = st.history;
+  $('#cLast').textContent =
+    (saved
+      ? 'Last saved ' + fmtAt(LASTSAVE) + '. '
+      : 'Not saved. Download a file before switching cities. ') +
+    'History since ' +
+    MON[h.startMonth % 12] +
+    ' ' +
+    (1900 + Math.floor(h.startMonth / 12)) +
+    ' · ' +
+    nf(h.months.length) +
+    ' monthly reports · ' +
+    nf(h.events.length) +
+    ' events';
   const others = CL.filter((c) => c.name !== st.name);
   if (!others.length) ul.innerHTML = '<li class="empty">No other saved cities yet.</li>';
   CL.forEach((c, k) => {
@@ -286,8 +297,12 @@ $('#cRen').onclick = () => {
     (n) => {
       if (n === old) return;
       st.name = n;
+      logCityEvent('rename', old + ' to ' + n);
       if (save()) delCity(old);
-      else st.name = old;
+      else {
+        st.history.events.pop();
+        st.name = old;
+      }
       showCityName();
       if (st.name === n) toast(`Renamed to "${n}".`);
     }
