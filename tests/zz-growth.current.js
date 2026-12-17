@@ -4,10 +4,30 @@
   init();
   check(
     largeCityCosts(20000, 100, 100) === 0 &&
-      largeCityCosts(120000, 100, 100) === 21 &&
+      largeCityCosts(120000, 100, 100) === 17.5 &&
       largeCityCosts(500000, 100, 100) > 21,
     'Progressive overhead'
   );
+  for (const [pop, wages] of [
+    [0, 0],
+    [5000, 650],
+    [20000, 4200],
+    [40000, 10800],
+    [120000, 43200],
+  ]) {
+    check(Math.abs(cityWorkerWages(pop) - wages) < 0.001, 'Gradual worker wages at ' + pop);
+  }
+  const totalWages = (pop) => cityWorkerWages(pop) + largeCityCosts(pop, cityWorkerWages(pop), 0);
+  check(
+    Math.abs(totalWages(20001) - 2 * totalWages(20000) + totalWages(19999)) < 0.0001,
+    'No sudden wage increase at 20,000'
+  );
+  for (let pop = 1000; pop <= 1000000; pop += 1000) {
+    check(
+      totalWages(pop) > totalWages(pop - 1000) && totalWages(pop) < pop * 0.56,
+      'Rising, bounded payroll at ' + pop
+    );
+  }
   settleBudget({
     pop: 120000,
     lvW: 0,
@@ -25,7 +45,9 @@
   });
   const premium = st.budget.cost.metro;
   check(
-    premium === 8640 && st.lastOut === Object.values(st.budget.cost).reduce((a, b) => a + b, 0),
+    st.budget.cost.staff === 43200 &&
+      premium === 4320 &&
+      st.lastOut === Object.values(st.budget.cost).reduce((a, b) => a + b, 0),
     'Large city budget includes staffing premium once'
   );
   check(loadData(snap()) && st.budget.cost.metro === premium, 'Restore large city budget');

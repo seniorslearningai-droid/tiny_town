@@ -1,8 +1,15 @@
-// Staffing and operating overhead grows smoothly beyond the original cost ramp.
-// At 120,000 residents the premiums are 12% on wages and 9% on service upkeep.
+// Start at nine cents per resident. At 40,000 residents the rate is halfway
+// to the long-run 45-cent ceiling, with no abrupt change in marginal cost.
+function cityWorkerWages(pop) {
+  return pop * (0.09 + 0.36 * (pop / (pop + 40000)));
+}
+
+// Ease the surcharge in from zero so its slope is also zero at 20,000.
+// At 120,000 residents it adds 10% of wages and 7.5% of building upkeep.
 function largeCityCosts(pop, wages, upkeep) {
   const extra = Math.max(0, pop - 20000);
-  return (extra / (extra + 100000)) * (wages * 0.24 + upkeep * 0.18);
+  const phase = (extra / (extra + 20000)) * (extra / (extra + 100000));
+  return phase * (wages * 0.24 + upkeep * 0.18);
 }
 
 // Capacity is in residents served, not pupils, visits or arrests. Use a separate

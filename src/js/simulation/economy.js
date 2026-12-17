@@ -67,7 +67,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
     Uu = U.use || {}; // running a big city costs more per person than a village
   const cost = {
     services: svcUp * (1 + ramp),
-    staff: pop * 0.6 * ramp,
+    staff: cityWorkerWages(pop),
     utilRun: ((Uu.pw || 0) * 0.45 + (Uu.wa || 0) * 0.33 + (Uu.waste || 0) * 0.26) * ramp,
     roads: roads * (1 + 2 * ramp),
     heritage: hN * 30 * (1 + ramp),
