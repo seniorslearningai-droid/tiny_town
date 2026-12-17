@@ -22,12 +22,12 @@
   let expected = 0;
   for (let d = 1; d <= 10; d++) {
     const i = T(20 + d, 20),
-      bonus = [0, 200, 150, 100, 50, 25, 20, 15, 10, 5, 0][d];
+      bonus = [0, 400, 300, 200, 100, 75, 50, 25, 10, 5, 0][d];
     check(Math.abs(homeTaxBase(i) - ordinary * (1 + bonus / 100)) < 1e-6, 'Water premium at distance ' + d);
     check(sceneryTax(T(20 + d, 20 + d)) === bonus / 100, 'Diagonal water premium ' + d);
     check(sceneryTax(T(60 + d, 20)) === bonus / 100, 'Mountain premium ' + d);
     check(
-      d === 10 ? !resLine(i).includes('tax bonus') : resLine(i).includes('+' + bonus + '%'),
+      d === 10 ? !resLine(i).includes('bonus adds') : resLine(i).includes('+' + bonus + '%'),
       'Inspector premium ' + d
     );
     expected += popOf(i) * ordinary * (1 + bonus / 100);
@@ -41,7 +41,7 @@
   );
   elev[T(22, 20)] = 4;
   measureScenery();
-  check(sceneryTax(T(21, 20)) === 2 && sceneryTax(T(23, 20)) === 2, 'Best nearby view only');
+  check(sceneryTax(T(21, 20)) === 4 && sceneryTax(T(23, 20)) === 4, 'Best nearby view only');
   ter.fill(0);
   elev.fill(0);
   for (let h = 1; h <= 5; h++) elev[T(h * 20, 40)] = h;

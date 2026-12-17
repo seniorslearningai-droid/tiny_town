@@ -1,6 +1,6 @@
 // Distance includes diagonal neighbors. Use the highest single premium across all three sources.
 // Cache both distances once per city. 10 marks tiles beyond the last band.
-const sceneryPremium = [0, 2, 1.5, 1, 0.5, 0.25, 0.2, 0.15, 0.1, 0.05, 0];
+const sceneryPremium = [0, 4, 3, 2, 1, 0.75, 0.5, 0.25, 0.1, 0.05, 0];
 function measureScenery() {
   for (let i = 0; i < N; i++) {
     const x = i % COLS,
@@ -13,7 +13,8 @@ function measureScenery() {
         if (j < 0) continue;
         const d = Math.max(Math.abs(dx), Math.abs(dy));
         if (ter[j]) water = Math.min(water, d);
-        else if (elev[j] > 2) mountain = Math.min(mountain, Math.max(1, d));
+        // The current tile earns its own elevation bonus at distance zero.
+        else if (d > 0 && elev[j] > 2) mountain = Math.min(mountain, d);
       }
     M.waterDistance[i] = water;
     M.mountainDistance[i] = mountain;
