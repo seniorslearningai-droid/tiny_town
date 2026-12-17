@@ -43,12 +43,14 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
       if (b.t === 'park' && b.pier) tour += 6;
     }
   tour *= (0.4 + happy / 100) * (air ? 1.6 : 1) * (act ? 1.2 : 1);
+  // Calibrated for similar contributions in a mixed city. Commercial taxes
+  // include shop sales, office income and property tax together.
   const inc0 = {
-      homes: hInc * k * 0.6,
-      sales: (cS + cO * 0.4 + svc * 0.5) * 0.3 * k * (0.6 + happy / 120),
-      offices: cO * 0.3 * k * (0.5 + avgEdu / 60),
-      cprop: cPv * 0.05 * k,
-      industry: industryTaxBase * 1.1 * k,
+      homes: hInc * k * 0.36,
+      sales: (cS + cO * 0.4 + svc * 0.5) * 1.2 * k * (0.6 + happy / 120),
+      offices: cO * 1.2 * k * (0.5 + avgEdu / 60),
+      cprop: cPv * 0.2 * k,
+      industry: industryTaxBase * 1.6 * k,
       tourism: tour * 3 * (1 + pop / 50000),
       exports:
         ji *

@@ -42,7 +42,7 @@
     return st.budget.inc.homes;
   };
   const initial = revenue();
-  check(Math.abs(initial - 540) < 0.001, 'Higher bill applied immediately');
+  check(Math.abs(initial - 324) < 0.001, 'Higher bill applied immediately');
   for (let i = 0; i < 60; i++) adjustTaxResponse();
   check(
     st.taxF > st.taxLongTerm && st.taxF < 20 && revenue() > initial * 0.75,

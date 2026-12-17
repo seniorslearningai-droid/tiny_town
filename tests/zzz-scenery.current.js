@@ -36,7 +36,7 @@
   st.taxF = st.tax = 5;
   tick();
   check(
-    Math.abs(st.budget.inc.homes - expected * 0.05 * 4.5 * 0.6) < 0.001,
+    Math.abs(st.budget.inc.homes - expected * 0.05 * 4.5 * 0.36) < 0.001,
     'Collected residential waterfront tax'
   );
   elev[T(22, 20)] = 4;
@@ -112,11 +112,11 @@
   const inc = st.budget.inc,
     k = 0.05 * 4.5;
   check(stats.jobs === jobs, 'Tax premiums do not create jobs');
-  check(Math.abs(inc.sales - sales * 0.3 * k * (0.6 + st.happy / 120)) < 0.001, 'Shop and office sales tax');
-  check(Math.abs(inc.offices - offices * 0.3 * k * 0.5) < 0.001, 'Office income tax');
-  check(property > 0 && Math.abs(inc.cprop - property * 0.05 * k) < 0.001, 'Commercial property tax');
+  check(Math.abs(inc.sales - sales * 1.2 * k * (0.6 + st.happy / 120)) < 0.001, 'Shop and office sales tax');
+  check(Math.abs(inc.offices - offices * 1.2 * k * 0.5) < 0.001, 'Office income tax');
+  check(property > 0 && Math.abs(inc.cprop - property * 0.2 * k) < 0.001, 'Commercial property tax');
   check(
-    Math.abs(inc.industry - industry * 1.1 * k) < 0.001,
+    Math.abs(inc.industry - industry * 1.6 * k) < 0.001,
     'Industrial tax premium only on eligible properties'
   );
 }
