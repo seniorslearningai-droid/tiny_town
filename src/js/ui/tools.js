@@ -192,7 +192,11 @@ function showInfo(k) {
   el.append(h, p);
   const ch = [];
   if (d.cost) ch.push(['Costs ' + fmt(d.cost) + (Z[k] ? ' a tile' : ''), '']);
-  if (d.up) ch.push([d.up < 0 ? `Earns ${fmt(-d.up)}/mo` : `${fmt(d.up)}/mo upkeep`, d.up < 0 ? 'good' : '']);
+  if (d.up)
+    ch.push([
+      d.up < 0 ? `Earns ${fmt(-d.up)}/mo` : `${fmt(d.up * OPERATING_COST_FACTOR)}/mo upkeep`,
+      d.up < 0 ? 'good' : '',
+    ]);
   for (const [a, n] of [
     ['pw', 'power'],
     ['wa', 'water'],

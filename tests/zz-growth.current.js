@@ -45,8 +45,8 @@
   });
   const premium = st.budget.cost.metro;
   check(
-    st.budget.cost.staff === 43200 &&
-      premium === 4320 &&
+    st.budget.cost.staff === 45360 &&
+      premium === 4536 &&
       st.lastOut === Object.values(st.budget.cost).reduce((a, b) => a + b, 0),
     'Large city budget includes staffing premium once'
   );

@@ -1,3 +1,4 @@
+const OPERATING_COST_FACTOR = 1.05;
 function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji, industryTaxBase }) {
   // money
   let roads = 0;
@@ -76,6 +77,8 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
     loans: loanPay,
   };
   cost.metro = largeCityCosts(pop, cost.staff, cost.services);
+  // Apply once after computing the surcharge. Contractual loan payments are fixed.
+  for (const key in cost) if (key !== 'loans') cost[key] *= OPERATING_COST_FACTOR;
   const tin = Object.values(inc).reduce((a, b) => a + b, 0),
     tout = Object.values(cost).reduce((a, b) => a + b, 0);
   st.money += tin - tout;

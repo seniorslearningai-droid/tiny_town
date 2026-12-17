@@ -202,7 +202,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21i</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21j</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <button type="button" class="st stclick" id="moneyBox" aria-haspopup="dialog" title="Money cheat"><span>Money ›</span><b id="sMoney">$100,000</b></button>
@@ -2955,6 +2955,7 @@ function expectationPenalty(i, pressure) {
   );
 }
 
+const OPERATING_COST_FACTOR = 1.05;
 function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cPv, ji, industryTaxBase }) {
   // money
   let roads = 0;
@@ -3033,6 +3034,8 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
     loans: loanPay,
   };
   cost.metro = largeCityCosts(pop, cost.staff, cost.services);
+  // Apply once after computing the surcharge. Contractual loan payments are fixed.
+  for (const key in cost) if (key !== 'loans') cost[key] *= OPERATING_COST_FACTOR;
   const tin = Object.values(inc).reduce((a, b) => a + b, 0),
     tout = Object.values(cost).reduce((a, b) => a + b, 0);
   st.money += tin - tout;
@@ -5527,7 +5530,11 @@ function showInfo(k) {
   el.append(h, p);
   const ch = [];
   if (d.cost) ch.push(['Costs ' + fmt(d.cost) + (Z[k] ? ' a tile' : ''), '']);
-  if (d.up) ch.push([d.up < 0 ? `Earns ${fmt(-d.up)}/mo` : `${fmt(d.up)}/mo upkeep`, d.up < 0 ? 'good' : '']);
+  if (d.up)
+    ch.push([
+      d.up < 0 ? `Earns ${fmt(-d.up)}/mo` : `${fmt(d.up * OPERATING_COST_FACTOR)}/mo upkeep`,
+      d.up < 0 ? 'good' : '',
+    ]);
   for (const [a, n] of [
     ['pw', 'power'],
     ['wa', 'water'],
