@@ -1,4 +1,4 @@
-// Distance includes diagonal neighbors. Use the highest single premium across all three sources.
+// Distance includes diagonal neighbors.
 // Cache both distances once per city. 10 marks tiles beyond the last band.
 const sceneryPremium = [0, 4, 3, 2, 1, 0.75, 0.5, 0.25, 0.1, 0.05, 0];
 function measureScenery() {
@@ -24,25 +24,25 @@ function measureScenery() {
 function elevationPremium(i) {
   return elev[i] ** 2;
 }
+// Water stacks with the better of the home's elevation and nearby mountain views.
+function mountainPremium(i) {
+  return Math.max(elevationPremium(i), sceneryPremium[M.mountainDistance[i]]);
+}
 function sceneryTax(i) {
-  return Math.max(elevationPremium(i), sceneryPremium[Math.min(M.waterDistance[i], M.mountainDistance[i])]);
+  return sceneryPremium[M.waterDistance[i]] + mountainPremium(i);
 }
 function sceneryInfo(i) {
   const bonus = sceneryTax(i);
   if (!bonus) return '';
-  const w = M.waterDistance[i],
-    m = M.mountainDistance[i];
-  const label =
-    bonus === elevationPremium(i)
-      ? 'Elevation'
-      : w === m
-        ? 'Water and mountain'
-        : w < m
-          ? 'Water'
-          : 'Mountain';
-  return (
-    ' The ' + label.toLowerCase() + ' bonus adds <b>+' + Math.round(100 * bonus) + '%</b> to home taxes.'
-  );
+  const water = sceneryPremium[M.waterDistance[i]],
+    mountain = mountainPremium(i);
+  const parts = [];
+  if (water) parts.push('water +' + Math.round(100 * water) + '%');
+  if (mountain)
+    parts.push(
+      (mountain === elevationPremium(i) ? 'elevation' : 'mountain') + ' +' + Math.round(100 * mountain) + '%'
+    );
+  return ' Home tax bonus <b>+' + Math.round(100 * bonus) + '%</b> (' + parts.join(', ') + ').';
 }
 // Compute the residential tax base before the citywide rate and tax avoidance.
 function homeTaxBase(i) {

@@ -27,7 +27,7 @@
     check(sceneryTax(T(20 + d, 20 + d)) === bonus / 100, 'Diagonal water premium ' + d);
     check(sceneryTax(T(60 + d, 20)) === bonus / 100, 'Mountain premium ' + d);
     check(
-      d === 10 ? !resLine(i).includes('bonus adds') : resLine(i).includes('+' + bonus + '%'),
+      d === 10 ? !resLine(i).includes('Home tax bonus') : resLine(i).includes('+' + bonus + '%'),
       'Inspector premium ' + d
     );
     expected += popOf(i) * ordinary * (1 + bonus / 100);
@@ -41,7 +41,15 @@
   );
   elev[T(22, 20)] = 4;
   measureScenery();
-  check(sceneryTax(T(21, 20)) === 4 && sceneryTax(T(23, 20)) === 4, 'Best nearby view only');
+  check(
+    sceneryTax(T(21, 20)) === 8 && sceneryTax(T(23, 20)) === 6,
+    'Water and mountain bonuses add at equal and different distances'
+  );
+  check(
+    sceneryInfo(T(23, 20)).includes('+600%') &&
+      sceneryInfo(T(23, 20)).includes('water +200%, mountain +400%'),
+    'Inspector explains combined tax'
+  );
   ter.fill(0);
   elev.fill(0);
   for (let h = 1; h <= 5; h++) elev[T(h * 20, 40)] = h;
@@ -58,9 +66,12 @@
     );
   }
   ter[T(61, 40)] = 1;
+  elev[T(59, 40)] = 4;
   measureScenery();
   check(
-    sceneryTax(T(60, 40)) === 9 && sceneryInfo(T(60, 40)).includes('+900%'),
-    'Elevation three beats waterfront without stacking'
+    sceneryTax(T(60, 40)) === 13 &&
+      sceneryInfo(T(60, 40)).includes('+1300%') &&
+      Math.abs(homeTaxBase(T(60, 40)) - 14 * homeTaxBase(T(10, 40))) < 0.00001,
+    'Water stacks with elevation without double counting nearby mountains'
   );
 }
