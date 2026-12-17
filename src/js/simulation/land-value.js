@@ -1,9 +1,48 @@
-// what makes a tile valuable: each part is [label, points]
+// Distance includes diagonal neighbors. Use the highest single premium across all three sources.
+// Cache both distances once per city. 10 marks tiles beyond the last band.
+const sceneryPremium = [0, 2, 1.5, 1, 0.5, 0.25, 0.2, 0.15, 0.1, 0.05, 0];
+function measureScenery() {
+  for (let i = 0; i < N; i++) {
+    const x = i % COLS,
+      y = (i / COLS) | 0;
+    let water = 10,
+      mountain = 10;
+    for (let dy = -9; dy <= 9; dy++)
+      for (let dx = -9; dx <= 9; dx++) {
+        const j = T(x + dx, y + dy);
+        if (j < 0) continue;
+        const d = Math.max(Math.abs(dx), Math.abs(dy));
+        if (ter[j]) water = Math.min(water, d);
+        else if (elev[j] > 2) mountain = Math.min(mountain, Math.max(1, d));
+      }
+    M.waterDistance[i] = water;
+    M.mountainDistance[i] = mountain;
+    M.wnear[i] = [0, 1, 0.75, 0.55, 0.35, 0.18][water] ?? 0;
+  }
+}
+function sceneryTax(i) {
+  return Math.max(elev[i], sceneryPremium[Math.min(M.waterDistance[i], M.mountainDistance[i])]);
+}
+function sceneryInfo(i) {
+  const bonus = sceneryTax(i);
+  if (!bonus) return '';
+  const w = M.waterDistance[i],
+    m = M.mountainDistance[i];
+  const label =
+    bonus === elev[i] ? 'Elevation' : w === m ? 'Water and mountain' : w < m ? 'Water' : 'Mountain';
+  return ' The ' + label.toLowerCase() + ' bonus adds <b>+' + Math.round(100 * bonus) + '%</b> to home taxes.';
+}
+// Compute the residential tax base before the citywide rate and tax avoidance.
+function homeTaxBase(i) {
+  const value = M.taxLand[i];
+  const base = 0.5 + resEdu(i, value) / 130 + Math.pow(value / 100, 1.5) * 1.3 + (isRet(i) ? 0.6 : 0);
+  return base * (1 + sceneryTax(i));
+}
 function resLine(i) {
   const rt = isRet(i),
     w = wealth(i),
     e = resEdu(i),
-    r = 0.5 + e / 130 + Math.pow(w, 1.5) * 1.3 + (rt ? 0.6 : 0);
+    r = homeTaxBase(i);
   return (
     '<p class="hint" style="margin:2px 0 6px">' +
     (rt
@@ -15,7 +54,9 @@ function resLine(i) {
     (e > 75 ? 'highly educated' : e > 50 ? 'well educated' : e > 25 ? 'some schooling' : 'little schooling') +
     '</b>. They pay ' +
     (r / 0.72).toFixed(1) +
-    'x the tax of a modest household.</p>'
+    'x the tax of a modest household.' +
+    sceneryInfo(i) +
+    '</p>'
   );
 }
 function isRet(i) {
@@ -185,6 +226,9 @@ function maps() {
     const score = lvSum(i);
     mapScores.lval[i] = score;
     M.lval[i] = clamp(score, 0, 100);
+    // Replace the waterfront and hilltop value lifts for home taxes only. Remove it before
+    // clamping so already expensive homes still get the full premium.
+    M.taxLand[i] = clamp(score - M.wnear[i] * 35 - elev[i] * 6, 0, 100);
   }
   // road distance
   M.rd.fill(9);

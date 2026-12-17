@@ -10,7 +10,7 @@ const lotT = (i) => rectT(anc[i]),
   lotA = (i) => lw[anc[i]] * lh[anc[i]],
   lotMul = (i) => 1 + 0.05 * (lotA(i) - 1);
 const ULT = (i) => den[i] && zt[i] !== 3 && tech[i] >= 4,
-  resEdu = (i) => clamp(M.edu[i] * 0.75 + M.lval[i] * 0.45 - 10, 0, 100),
+  resEdu = (i, value = M.lval[i]) => clamp(M.edu[i] * 0.75 + value * 0.45 - 10, 0, 100),
   wealth = (i) => M.lval[i] / 100,
   HMIX = (i) => {
     const a = anc[i],

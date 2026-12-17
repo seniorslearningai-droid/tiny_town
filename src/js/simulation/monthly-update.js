@@ -70,7 +70,7 @@ function advanceMonth() {
         if (rt) retP += p;
         eduW += re * p;
         lvW += M.lval[i] * p;
-        hInc += p * (0.5 + re / 130 + Math.pow(wealth(i), 1.5) * 1.3 + (rt ? 0.6 : 0));
+        hInc += p * homeTaxBase(i);
         nR++;
         if (fam[i]) famN++;
       } else if (z === 2) {

@@ -3,18 +3,7 @@ function init() {
   pre = null;
   clearHint();
   $('#undoBtn').disabled = true;
-  for (let i = 0; i < N; i++) {
-    const x = i % COLS,
-      y = (i / COLS) | 0;
-    let w = 0;
-    for (let dy = -5; dy <= 5; dy++)
-      for (let dx = -5; dx <= 5; dx++) {
-        const j = T(x + dx, y + dy);
-        if (j >= 0 && ter[j])
-          w = Math.max(w, [1, 1, 0.75, 0.55, 0.35, 0.18][Math.max(Math.abs(dx), Math.abs(dy))]);
-      }
-    M.wnear[i] = ter[i] ? 0 : w;
-  }
+  measureScenery();
   M.crime.fill(0);
   $('#tax').value = st.tax;
   $('#taxV').textContent = st.tax + '%';
