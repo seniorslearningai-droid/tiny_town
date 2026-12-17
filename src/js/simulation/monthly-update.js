@@ -405,6 +405,7 @@ function advanceMonth() {
   // New vacancies by primary cause, then reoccupations, in history column order.
   const vacancies = [0, 0, 0, 0, 0, 0, 0];
   const grow = (i) => {
+    if (waitingForUtilities(i)) return;
     const L = lotT(i),
       z = zt[i],
       ok = Math.min(...L.map((j) => M.rd[j])) <= 5 && pow[i] && wat[i],
@@ -442,8 +443,8 @@ function advanceMonth() {
           st.lastCut = st.month;
           news(
             !pow[i]
-              ? 'With no electricity for a year, a building was abandoned and torn down. It will be rebuilt once power is back.'
-              : 'With no running water for a year, a building was abandoned and torn down. It will be rebuilt once water is back.'
+              ? 'After prolonged power loss, a building was abandoned and torn down. It will be rebuilt once power is back.'
+              : 'After prolonged water loss, a building was abandoned and torn down. It will be rebuilt once water is back.'
           );
         }
         return;

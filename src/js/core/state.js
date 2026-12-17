@@ -23,6 +23,7 @@ let rdv,
   lh,
   pline,
   aban,
+  outageMonths,
   den,
   age,
   ter,
@@ -90,6 +91,7 @@ function fresh() {
   fam = new Uint8Array(N);
   pline = new Uint8Array(N);
   aban = new Uint8Array(N);
+  outageMonths = new Uint8Array(N);
   den = new Uint8Array(N);
   age = new Uint16Array(N);
   anc = Int32Array.from({ length: N }, (_, i) => i); /* square numbers go past 32,767 on big maps */

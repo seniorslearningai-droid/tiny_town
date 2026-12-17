@@ -67,6 +67,10 @@ function showInspect(i) {
                           : '. Hires workers with little schooling.'
                         : '')
                     : WHY[whyNot(i)] || 'Waiting to grow.';
+    if (outageMonths[a] && (!pow[a] || !wat[a])) {
+      const left = outageLimit(a) - outageMonths[a];
+      sub += ` Restore ${!pow[a] && !wat[a] ? 'power and water' : !pow[a] ? 'power' : 'water'} within ${left} more month${left === 1 ? '' : 's'} to prevent abandonment.`;
+    }
     if (z === 2 && lv[i] && !aban[i] && M.edu[i] < (den[i] ? 55 : 15))
       sub += ' Needs more education nearby to grow (build a school).';
   } else if (kind[i] === 6) {

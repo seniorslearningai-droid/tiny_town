@@ -202,7 +202,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:800;text-align:right;wh
 
 </style></head><body>
 <header class="top">
- <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21h</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
+ <div class="brand"><div class="bname"><h1>Tinytown</h1><small class="ver" title="Game version: check this after pressing F5 to be sure you have the newest game">v2026.12.21i</small></div><button class="cname" id="cityName" hidden title="Your city: open Cities"></button><span class="rank" id="rank">Hamlet</span></div>
  <div class="stats">
   <div class="st"><span>Date</span><b id="sDate">Jan 1900</b></div>
   <button type="button" class="st stclick" id="moneyBox" aria-haspopup="dialog" title="Money cheat"><span>Money ›</span><b id="sMoney">$100,000</b></button>
@@ -338,6 +338,7 @@ const PKEYS = [
   'bid',
   'fam',
   'aban',
+  'outageMonths',
   'pline',
   'den',
   'age',
@@ -486,6 +487,7 @@ const LAYR = {
     bid: [-1, 32767],
     fam: [0, 255],
     aban: [0, 255],
+    outageMonths: [0, 8],
     pline: [0, 1],
     den: [0, 2],
     age: [0, 65535],
@@ -603,6 +605,7 @@ function snap() {
       bid,
       fam,
       aban,
+      outageMonths,
       pline,
       den,
       age,
@@ -1345,6 +1348,7 @@ function syncLot(a) {
     if (j !== a) {
       lv[j] = lv[a];
       aban[j] = aban[a];
+      outageMonths[j] = outageMonths[a];
       tech[j] = tech[a];
       fam[j] = fam[a];
       her[j] = her[a];
@@ -1609,6 +1613,7 @@ function tryMerge(a, dm = 0) {
         tech[j] = tech[a];
         fam[j] = fam[a];
         aban[j] = 0;
+        outageMonths[j] = 0;
       }
       lw[A] = w;
       lh[A] = h;
@@ -1661,6 +1666,7 @@ let rdv,
   lh,
   pline,
   aban,
+  outageMonths,
   den,
   age,
   ter,
@@ -1728,6 +1734,7 @@ function fresh() {
   fam = new Uint8Array(N);
   pline = new Uint8Array(N);
   aban = new Uint8Array(N);
+  outageMonths = new Uint8Array(N);
   den = new Uint8Array(N);
   age = new Uint16Array(N);
   anc = Int32Array.from({ length: N }, (_, i) => i); /* square numbers go past 32,767 on big maps */
@@ -3464,6 +3471,7 @@ function advanceMonth() {
   // New vacancies by primary cause, then reoccupations, in history column order.
   const vacancies = [0, 0, 0, 0, 0, 0, 0];
   const grow = (i) => {
+    if (waitingForUtilities(i)) return;
     const L = lotT(i),
       z = zt[i],
       ok = Math.min(...L.map((j) => M.rd[j])) <= 5 && pow[i] && wat[i],
@@ -3501,8 +3509,8 @@ function advanceMonth() {
           st.lastCut = st.month;
           news(
             !pow[i]
-              ? 'With no electricity for a year, a building was abandoned and torn down. It will be rebuilt once power is back.'
-              : 'With no running water for a year, a building was abandoned and torn down. It will be rebuilt once water is back.'
+              ? 'After prolonged power loss, a building was abandoned and torn down. It will be rebuilt once power is back.'
+              : 'After prolonged water loss, a building was abandoned and torn down. It will be rebuilt once water is back.'
           );
         }
         return;
@@ -5397,6 +5405,7 @@ const UA = () => ({
   bid,
   fam,
   aban,
+  outageMonths,
   den,
   age,
   pline,
@@ -5719,6 +5728,7 @@ function paint(i) {
     tree[i] = 0;
     age[i] = 0;
     aban[i] = 0;
+    outageMonths[i] = 0;
     graf[i] = 0;
     pline[i] = 0;
     pz[i] = 0;
@@ -5811,6 +5821,7 @@ function zoneCells(L, z, dn = 0) {
     den[i] = dn;
     age[i] = 0;
     aban[i] = 0;
+    outageMonths[i] = 0;
     graf[i] = 0;
     lv[i] = 0;
     tech[i] = 0;
@@ -5842,6 +5853,7 @@ function parkRect(a, b) {
     den[i] = 0;
     lv[i] = 0;
     aban[i] = 0;
+    outageMonths[i] = 0;
     graf[i] = 0;
     tech[i] = 0;
     fam[i] = 0;
@@ -5941,6 +5953,7 @@ function portRect(a, b, pt) {
     den[i] = 0;
     lv[i] = 0;
     aban[i] = 0;
+    outageMonths[i] = 0;
     graf[i] = 0;
     tech[i] = 0;
     fam[i] = 0;
@@ -21161,6 +21174,7 @@ function loadData(text) {
     fam.set(d.fam);
     if (d.den) den.set(d.den);
     if (d.aban) aban.set(d.aban);
+    if (d.outageMonths) outageMonths.set(d.outageMonths);
     if (d.pline) pline.set(d.pline);
     else for (let i = 0; i < N; i++) if (kind[i] === 1) pline[i] = 1; // older saves: lines along every road
     if (d.age) age.set(d.age);
@@ -22058,6 +22072,22 @@ function railNet() {
   return act;
 }
 
+// Stable per lot so saving and loading never rerolls the grace period.
+function outageLimit(anchor) {
+  return 4 + Math.floor(hh(anchor, 817) * 5);
+}
+// Called once per simulated month, never during map or UI refreshes.
+function waitingForUtilities(i) {
+  if (!lv[i] || aban[i] || (pow[i] && wat[i])) {
+    outageMonths[i] = 0;
+    return false;
+  }
+  outageMonths[i]++;
+  if (outageMonths[i] < outageLimit(i)) return true;
+  outageMonths[i] = 0;
+  return false;
+}
+
 // wind blows harder up high; pumps draw more water down in the valleys
 function hillMul(b, k) {
   const e = elev[T(b.x, b.y)] || 0;
@@ -22481,6 +22511,7 @@ function updateFires() {
           fire[j] =
             lv[j] =
             cons[j] =
+            outageMonths[j] =
             aban[j] =
             her[j] =
             fam[j] =
@@ -22761,6 +22792,10 @@ function showInspect(i) {
                           : '. Hires workers with little schooling.'
                         : '')
                     : WHY[whyNot(i)] || 'Waiting to grow.';
+    if (outageMonths[a] && (!pow[a] || !wat[a])) {
+      const left = outageLimit(a) - outageMonths[a];
+      sub += ` Restore ${!pow[a] && !wat[a] ? 'power and water' : !pow[a] ? 'power' : 'water'} within ${left} more month${left === 1 ? '' : 's'} to prevent abandonment.`;
+    }
     if (z === 2 && lv[i] && !aban[i] && M.edu[i] < (den[i] ? 55 : 15))
       sub += ' Needs more education nearby to grow (build a school).';
   } else if (kind[i] === 6) {

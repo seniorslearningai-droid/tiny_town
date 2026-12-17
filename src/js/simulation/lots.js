@@ -68,6 +68,7 @@ function syncLot(a) {
     if (j !== a) {
       lv[j] = lv[a];
       aban[j] = aban[a];
+      outageMonths[j] = outageMonths[a];
       tech[j] = tech[a];
       fam[j] = fam[a];
       her[j] = her[a];
@@ -332,6 +333,7 @@ function tryMerge(a, dm = 0) {
         tech[j] = tech[a];
         fam[j] = fam[a];
         aban[j] = 0;
+        outageMonths[j] = 0;
       }
       lw[A] = w;
       lh[A] = h;

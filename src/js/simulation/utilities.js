@@ -1,3 +1,19 @@
+// Stable per lot so saving and loading never rerolls the grace period.
+function outageLimit(anchor) {
+  return 4 + Math.floor(hh(anchor, 817) * 5);
+}
+// Called once per simulated month, never during map or UI refreshes.
+function waitingForUtilities(i) {
+  if (!lv[i] || aban[i] || (pow[i] && wat[i])) {
+    outageMonths[i] = 0;
+    return false;
+  }
+  outageMonths[i]++;
+  if (outageMonths[i] < outageLimit(i)) return true;
+  outageMonths[i] = 0;
+  return false;
+}
+
 // wind blows harder up high; pumps draw more water down in the valleys
 function hillMul(b, k) {
   const e = elev[T(b.x, b.y)] || 0;

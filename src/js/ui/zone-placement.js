@@ -70,6 +70,7 @@ function portRect(a, b, pt) {
     den[i] = 0;
     lv[i] = 0;
     aban[i] = 0;
+    outageMonths[i] = 0;
     graf[i] = 0;
     tech[i] = 0;
     fam[i] = 0;

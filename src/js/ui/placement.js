@@ -173,6 +173,7 @@ function paint(i) {
     tree[i] = 0;
     age[i] = 0;
     aban[i] = 0;
+    outageMonths[i] = 0;
     graf[i] = 0;
     pline[i] = 0;
     pz[i] = 0;
@@ -265,6 +266,7 @@ function zoneCells(L, z, dn = 0) {
     den[i] = dn;
     age[i] = 0;
     aban[i] = 0;
+    outageMonths[i] = 0;
     graf[i] = 0;
     lv[i] = 0;
     tech[i] = 0;
@@ -296,6 +298,7 @@ function parkRect(a, b) {
     den[i] = 0;
     lv[i] = 0;
     aban[i] = 0;
+    outageMonths[i] = 0;
     graf[i] = 0;
     tech[i] = 0;
     fam[i] = 0;

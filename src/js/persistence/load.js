@@ -142,6 +142,7 @@ function loadData(text) {
     fam.set(d.fam);
     if (d.den) den.set(d.den);
     if (d.aban) aban.set(d.aban);
+    if (d.outageMonths) outageMonths.set(d.outageMonths);
     if (d.pline) pline.set(d.pline);
     else for (let i = 0; i < N; i++) if (kind[i] === 1) pline[i] = 1; // older saves: lines along every road
     if (d.age) age.set(d.age);

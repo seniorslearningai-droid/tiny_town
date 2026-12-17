@@ -21,6 +21,7 @@ function updateFires() {
           fire[j] =
             lv[j] =
             cons[j] =
+            outageMonths[j] =
             aban[j] =
             her[j] =
             fam[j] =

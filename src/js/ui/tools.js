@@ -70,6 +70,7 @@ const UA = () => ({
   bid,
   fam,
   aban,
+  outageMonths,
   den,
   age,
   pline,
