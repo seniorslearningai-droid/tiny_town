@@ -247,8 +247,7 @@ addEventListener('keydown', (e) => {
       $('#mNo').click();
     } else if (drag && drag.m !== 'pan') {
       if (drag.m === 'paint') {
-        endAction();
-        undo(true);
+        endAction(true);
       }
       drag = null;
       toast('Cancelled.');
@@ -265,6 +264,6 @@ addEventListener('keydown', (e) => {
       endAction();
       drag = null;
     }
-    undo();
+    undo(e.shiftKey);
   }
 });

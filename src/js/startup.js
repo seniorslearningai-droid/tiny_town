@@ -1,5 +1,6 @@
 function init() {
   undos = [];
+  redos = [];
   pre = null;
   clearHint();
   $('#undoBtn').disabled = true;
