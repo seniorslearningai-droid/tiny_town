@@ -1,5 +1,26 @@
 let acceptedTaxRate = 9,
   serviceCoverage = 0.33;
+// Tax bills change immediately. Moving takes time, and reorganizing a
+// business to avoid sustained high rates takes longer. Cuts unwind both sooner.
+function adjustTaxResponse() {
+  const felt = st.taxF ?? st.tax;
+  const longTerm = st.taxLongTerm ?? felt;
+  st.taxF = felt + (st.tax - felt) / (st.tax > felt ? 24 : 9);
+  st.taxLongTerm = longTerm + (st.tax - longTerm) / (st.tax > longTerm ? 90 : 9);
+}
+
+function housingDemand(jobs, workers, happy, adjustment) {
+  return clamp((jobs * 1.1 + 40 - workers) / (workers * 0.3 + 40) + (happy - 50) / 80 + adjustment, -1, 1);
+}
+
+// Households relocate gradually when tax pressure alone pushes them over
+// the threshold. Keep the usual response to independent local problems.
+function housingExitChance(demand, demandWithoutExcessTax, happiness, taxPenalty) {
+  if (!taxPenalty || demandWithoutExcessTax < -0.6 || happiness + taxPenalty < 18) return 0.15;
+  const stress = clamp(Math.max((-0.6 - demand) / 0.4, (18 - happiness) / 18), 0, 1);
+  return 0.005 + 0.01 * stress;
+}
+
 function updateDemand({ broke, act, pop, ji, jobs, workers, happy, jc, unemp, avgEdu }) {
   const TF2 = st.taxF ?? st.tax,
     tx =
@@ -14,7 +35,9 @@ function updateDemand({ broke, act, pop, ji, jobs, workers, happy, jc, unemp, av
     air = (airB ? 0.15 : 0) + Math.min(0.3, airS * 0.06),
     sea = (seaB ? 0.2 : 0) + Math.min(0.35, seaS * 0.08);
   growDistricts(pop, ji);
-  D.R = clamp((jobs * 1.1 + 40 - workers) / (workers * 0.3 + 40) + (happy - 50) / 80 + tx, -1, 1);
+  // Lower rates draw new households to available housing near jobs.
+  const attraction = Math.min(0.5, Math.max(0, acceptedTaxRate - TF2) * 0.12);
+  D.R = housingDemand(jobs, workers, happy, tx + attraction);
   D.C = clamp(
     (pop * 0.22 + 10 - jc) / (pop * 0.1 + 15) + tx + trains + air + unemp + (avgEdu - 30) / 90,
     -1,

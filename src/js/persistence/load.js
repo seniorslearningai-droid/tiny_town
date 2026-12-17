@@ -17,6 +17,7 @@ function checkCity(d) {
   for (const [k, lo, hi] of [
     ['tax', 0, 100],
     ['taxF', 0, 100],
+    ['taxLongTerm', 0, 100],
     ['peak', 0, 1e9],
     ['pop', 0, 1e9],
     ['happy', -1000, 1000],

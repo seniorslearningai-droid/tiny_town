@@ -122,8 +122,9 @@ function advanceMonth() {
   M.hap.fill(0);
   const broke = st.money < 0,
     TF = st.taxF ?? st.tax,
+    taxPenalty = 4 * Math.max(0, TF - acceptedTaxRate),
     g =
-      (TF <= acceptedTaxRate ? (acceptedTaxRate - TF) * 2 : -(TF - acceptedTaxRate) * 4) -
+      (TF <= acceptedTaxRate ? (acceptedTaxRate - TF) * 2 : -taxPenalty) -
       (broke ? 10 : 0) -
       unemp * 40 -
       (U.wasteShort ? 8 : 0);
@@ -149,7 +150,8 @@ function advanceMonth() {
       hap += w * h;
       hw += w;
     }
-  const happy = clamp((hw ? hap / hw : 50) + g, 0, 100);
+  const rawHappy = (hw ? hap / hw : 50) + g;
+  const happy = clamp(rawHappy, 0, 100);
   // protests: unhappy neighbourhoods march onto nearby roads
   let protN = 0;
   for (let i = 0; i < N; i++)
@@ -244,6 +246,12 @@ function advanceMonth() {
   const air = updateDemand({ broke, act, pop, ji, jobs, workers, happy, jc, unemp, avgEdu });
   // growth
   const dz = [0, D.R, D.C, D.I];
+  const demandWithoutExcessTax = housingDemand(
+    jobs,
+    workers,
+    clamp(rawHappy + taxPenalty, 0, 100),
+    broke ? -0.3 : 0
+  );
   // traffic: every home, shop and factory sends cars onto the roads near it
   const trips = new Float32Array(N),
     stn = new Float32Array(N);
@@ -398,11 +406,14 @@ function advanceMonth() {
       ok = Math.min(...L.map((j) => M.rd[j])) <= 5 && pow[i] && wat[i],
       d = dz[z];
     // bad areas: people move out, the building is boarded up, then it crumbles and finally collapses
-    const bad = !ok || M.crime[i] > (z === 3 ? 75 : 62) || (z === 1 && M.hap[i] && M.hap[i] < 18) || d < -0.6;
+    const unsafe = !ok || M.crime[i] > (z === 3 ? 75 : 62);
+    const bad = unsafe || (z === 1 && M.hap[i] && M.hap[i] < 18) || d < -0.6;
+    const exitChance =
+      z === 1 && !unsafe ? housingExitChance(d, demandWithoutExcessTax, M.hap[i], taxPenalty) : 0.15;
     if (lv[i] && (aban[i] || bad)) {
       const cut = !pow[i] || !wat[i];
       if (bad) {
-        if (aban[i] || cut || Math.random() < 0.15) aban[i] += cut ? 2 : 1;
+        if (aban[i] || cut || Math.random() < exitChance) aban[i] += cut ? 2 : 1;
       } else aban[i] = Math.max(0, aban[i] - 3);
       if (cut && aban[i] >= 24) {
         for (const j of L) {
@@ -483,7 +494,7 @@ function advanceMonth() {
       else if (den[i] && M.edu[i] < 55) cap = Math.min(cap, 2);
     } // commerce needs schooling
     if (z !== 3 && cap === 3 && age[i] >= (d > 0.5 ? 30 : 96) && M.lval[i] > (d > 0.5 ? 50 : 58)) cap = 4; // strong demand pushes buildings taller sooner
-    if ((lv[i] > cap && Math.random() < 0.08) || (d < -0.3 && Math.random() < -d * 0.15)) {
+    if ((lv[i] > cap && Math.random() < 0.08) || (d < -0.3 && Math.random() < -d * exitChance)) {
       if (lv[i] && buildingOld(i)) lv[i]--;
     } else if (d > 0 && lv[i] < cap && Math.random() < d * 0.6 * (den[i] ? 0.45 : 1)) {
       let g = i;
@@ -665,8 +676,7 @@ function advanceMonth() {
   st.month++;
   redevelopDistricts();
   growParks();
-  if (st.taxF == null) st.taxF = st.tax;
-  st.taxF += (st.tax - st.taxF) / 18; /* people and firms feel a tax change slowly, over a year or two */
+  adjustTaxResponse();
   stats = {
     eduCap,
     jobs,

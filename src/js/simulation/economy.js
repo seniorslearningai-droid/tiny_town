@@ -9,7 +9,7 @@ function settleBudget({ pop, lvW, happy, air, act, hInc, cS, cO, svc, avgEdu, cP
   const avgLv = pop ? lvW / pop : 0; // pricier homes attract richer residents who pay more tax
   // where the money comes from: every resident and business pays tax, plus tourism, exports and side income
   /* the longer taxes are felt above what people accept, the more income is hidden or moved out of town */
-  const TFk = st.taxF ?? st.tax,
+  const TFk = st.taxLongTerm ?? st.taxF ?? st.tax,
     dodge = 1 / (1 + Math.pow(Math.max(0, TFk - acceptedTaxRate), 2) * 0.03);
   st.dodge = dodge;
   const k = (st.tax / 100) * 4.5 * dodge,

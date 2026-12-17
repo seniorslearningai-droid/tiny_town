@@ -22,7 +22,7 @@ function taxHint() {
     el.textContent =
       `With your services (${Math.round(serviceCoverage * 100)}% coverage), people accept up to ${acceptedTaxRate}% tax. Build police, schools, clinics and fire stations near homes to raise this (up to 15%).` +
       (st.taxF != null && Math.abs(st.taxF - st.tax) > 0.5
-        ? ` People still feel it as about ${Math.round(st.taxF)}%; that catches up over the coming months.`
+        ? ` People still feel it as about ${Math.round(st.taxF)}%; residents adjust to increases over several years and respond faster to cuts.`
         : '');
   $('#tax').style.setProperty('--ok', (acceptedTaxRate / 20) * 100 + '%');
 }
